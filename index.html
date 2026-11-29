@@ -1,5 +1,5 @@
 
-<!DOCTYPE html>
+ html><!DOCTYPE
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -256,10 +256,9 @@ function playDreamAlarm() {
 
     let count = 0;
 
-    const beep = setInterval(() => {
+    alarmBeepTimer = setInterval(() => {
       if (count >= 20) {
-        clearInterval(beep);
-        return;
+        clearInterval(alarmBeepTimer);      return;
       }
 
       const osc = alarmSound.createOscillator();
@@ -286,6 +285,7 @@ function playDreamAlarm() {
 function stopDreamAlarm() {
   dreamAlarm = null;
   if (alarmTimer) clearInterval(alarmTimer);
+  if (alarmBeepTimer) clearInterval(alarmBeepTimer);
   if (alarmSound) alarmSound.close();
   document.getElementById("alarmStatus").textContent ="Alarma desactivada";}
 </script>
