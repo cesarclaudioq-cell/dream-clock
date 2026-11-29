@@ -1,12 +1,16 @@
 
- html><!DOCTYPE
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DREAM CLOCK</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: #101d35;
@@ -14,39 +18,56 @@ body {
   font-family: Arial, sans-serif;
   text-align: center;
 }
-header { padding: 20px; }
-h1 { color: #91e9d0; letter-spacing: 5px; }
+
+header {
+  padding: 20px;
+}
+
+h1 {
+  color: #91e9d0;
+  letter-spacing: 5px;
+}
+
 .clock {
   font-size: 48px;
   font-weight: bold;
   margin: 15px;
 }
+
 .scene {
   position: relative;
   margin: 15px;
   height: 390px;
   border-radius: 25px;
   overflow: hidden;
-  background: linear-gradient(#172c50 0%,#405e83 65%,#285e71 66%);
+  background: linear-gradient(
+    #172c50 0%,
+    #405e83 65%,
+    #285e71 66%
+  );
 }
+
 .moon {
   position: absolute;
   top: 30px;
   right: 45px;
   font-size: 55px;
 }
+
 .stars {
   position: absolute;
   top: 20px;
   left: 25px;
   font-size: 23px;
 }
+
 .tree {
   position: absolute;
   top: 35px;
   left: 5px;
   font-size: 105px;
 }
+
 .river {
   position: absolute;
   bottom: 0;
@@ -54,6 +75,7 @@ h1 { color: #91e9d0; letter-spacing: 5px; }
   height: 125px;
   background: linear-gradient(#438eaa,#174d79);
 }
+
 .fisherman {
   position: absolute;
   bottom: 105px;
@@ -61,6 +83,7 @@ h1 { color: #91e9d0; letter-spacing: 5px; }
   font-size: 100px;
   animation: sleep 3s ease-in-out infinite;
 }
+
 .pet {
   position: absolute;
   bottom: 95px;
@@ -68,6 +91,7 @@ h1 { color: #91e9d0; letter-spacing: 5px; }
   font-size: 65px;
   animation: dream 2s ease-in-out infinite;
 }
+
 .dream {
   position: absolute;
   bottom: 195px;
@@ -75,6 +99,7 @@ h1 { color: #91e9d0; letter-spacing: 5px; }
   font-size: 32px;
   animation: float 3s infinite;
 }
+
 .ball {
   position: absolute;
   bottom: 185px;
@@ -82,15 +107,25 @@ h1 { color: #91e9d0; letter-spacing: 5px; }
   font-size: 25px;
   animation: float 2s infinite;
 }
+
 @keyframes sleep {
-  50% { transform: translateY(5px) rotate(-3deg); }
+  50% {
+    transform: translateY(5px) rotate(-3deg);
+  }
 }
+
 @keyframes dream {
-  50% { transform: translateY(-8px); }
+  50% {
+    transform: translateY(-8px);
+  }
 }
+
 @keyframes float {
-  50% { transform: translateY(-12px); }
+  50% {
+    transform: translateY(-12px);
+  }
 }
+
 button {
   background: #71d9b8;
   color: #102b38;
@@ -100,16 +135,57 @@ button {
   font-size: 17px;
   margin: 12px;
   font-weight: bold;
+  cursor: pointer;
 }
-footer { padding: 20px; color: #a9c8d8; }
+
+footer {
+  padding: 20px;
+  color: #a9c8d8;
+}
+
+.alarm-panel {
+  background: #1c3155;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 20px;
+  color: white;
+}
+
+.alarm-panel select {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  margin: 12px auto;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.alarm-panel input[type="range"] {
+  width: 80%;
+  max-width: 300px;
+}
+
+.alarm-panel input[type="time"] {
+  font-size: 25px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+#alarmStatus {
+  color: #91e9d0;
+  font-weight: bold;
+  min-height: 24px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>DREAM CLOCK</h1>
-<p>Un mundo de sueños y aventuras</p>
-<div class="clock" id="clock">00:00:00</div>
+  <h1>DREAM CLOCK</h1>
+  <p>Un mundo de sueños y aventuras</p>
+  <div class="clock" id="clock">00:00:00</div>
 </header>
 
 <div class="scene">
@@ -124,170 +200,242 @@ footer { padding: 20px; color: #a9c8d8; }
 </div>
 
 <h2>¡Que tengas dulces sueños!</h2>
+
 <button onclick="alert('¡Buenas noches! 🌙')">
   Modo sueños
 </button>
 
 <footer>
-DREAM CLOCK © 2026
+  DREAM CLOCK © 2026
 </footer>
 
 <script>
 function updateClock() {
   const now = new Date();
+
   document.getElementById("clock").textContent =
     now.toLocaleTimeString("es-AR");
 }
+
 updateClock();
 setInterval(updateClock, 1000);
 </script>
 
-<section style="background:#1c3155;padding:20px;margin:20px;border-radius:20px;color:white;text-align:center;">
+<section class="alarm-panel">
+
   <h2>⏰ Mi alarma</h2>
+
   <p>Elegí la hora para despertar</p>
-  <input id="alarmTime" type="time" style="font-size:25px;padding:10px;border-radius:10px;">
+
+  <input
+    id="alarmTime"
+    type="time"
+  >
+
+  <br><br>
+
   <label>🔔 Sonido de alarma</label>
-<select id="alarmTone">
-  <option value="classic">Despertador clásico</option>
-  <option value="gentle">Despertar suave</option>
-  <option value="bells">Campanitas</option>
-  <option value="digital">Alarma digital</option>
-</select>
 
-<br><br>
+  <select id="alarmTone">
 
-<label>🔊 Volumen</label>
-<input id="alarmVolume" type="range"
-min="0" max="100" value="50">
+    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">
+      Christmas Cinematic
+    </option>
 
-<br><br>
+    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">
+      Retro Funky
+    </option>
 
-<button onclick="testAlarmSound()">
-▶️ Probar sonido
-</button>
+    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">
+      Urban Hip Hop
+    </option>
 
-<br><br><br><br>
-  <button onclick="setDreamAlarm()" style="padding:12px 22px;border-radius:12px;background:#91e9d0;color:#101d35;font-weight:bold;border:0;">
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">
+      Campanitas y pájaros 1
+    </option>
+
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">
+      Campanitas y pájaros 2
+    </option>
+
+    <option value="jonasblakewood-humor-intro-634991.mp3">
+      Humor Intro
+    </option>
+
+    <option value="jonasblakewood-trap-gym-623048.mp3">
+      Trap Gym
+    </option>
+
+  </select>
+
+  <br>
+
+  <label>🔊 Volumen</label>
+
+  <br>
+
+  <input
+    id="alarmVolume"
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+  >
+
+  <br><br>
+
+  <button onclick="testAlarmSound()">
+    ▶️ Probar sonido
+  </button>
+
+  <br><br>
+
+  <button
+    onclick="setDreamAlarm()"
+    style="background:#91e9d0;"
+  >
     Activar alarma
   </button>
-  <button onclick="stopDreamAlarm()" style="padding:12px 22px;border-radius:12px;margin-top:10px;">
+
+  <button onclick="stopDreamAlarm()">
     Apagar alarma
   </button>
+
   <p id="alarmStatus">Alarma desactivada</p>
+
 </section>
 
 <script>
+
 let dreamAlarm = null;
 let alarmTimer = null;
 let alarmSound = null;
+let previewSound = null;
 let alarmFired = "";
-let alarmBeepTimer = null;
+
 function setDreamAlarm() {
-  const time = document.getElementById("alarmTime").value;
+
+  const time =
+    document.getElementById("alarmTime").value;
+
   if (!time) {
     alert("Elegí una hora primero");
     return;
   }
+
   dreamAlarm = time;
   alarmFired = "";
-  if (alarmTimer) clearInterval(alarmTimer);
+
+  if (alarmTimer) {
+    clearInterval(alarmTimer);
+  }
+
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
+
   alarmTimer = setInterval(checkDreamAlarm, 1000);
 }
 
 function checkDreamAlarm() {
+
   if (!dreamAlarm) return;
+
   const now = new Date();
-  const current = String(now.getHours()).padStart(2,"0") + ":" +
-                  String(now.getMinutes()).padStart(2,"0");
+
+  const current =
+    String(now.getHours()).padStart(2, "0") + ":" +
+    String(now.getMinutes()).padStart(2, "0");
+
   const today = now.toDateString();
+
   if (current === dreamAlarm && alarmFired !== today) {
+
     alarmFired = today;
+
     playDreamAlarm();
   }
 }
+
 function testAlarmSound() {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
-  const audio = new AudioContext();
 
-  const tone = document.getElementById("alarmTone").value;
-  const volume = document.getElementById("alarmVolume").value / 100;
+  const soundFile =
+    document.getElementById("alarmTone").value;
 
-  const sounds = {
-    classic: 880,
-    gentle: 440,
-    bells: 660,
-    digital: 1200
-  };
+  const volume =
+    document.getElementById("alarmVolume").value / 100;
 
-  const osc = audio.createOscillator();
-  const gain = audio.createGain();
-
-  osc.type = tone === "bells" ? "sine" : "triangle";
-  osc.frequency.value = sounds[tone];
-  gain.gain.value = volume * 0.3;
-
-  osc.connect(gain);
-  gain.connect(audio.destination);
-
-  osc.start();
-  osc.stop(audio.currentTime + 2);
-
-  osc.onended = () => audio.close();
+  if (previewSound) {
+    previewSound.pause();
+    previewSound.currentTime = 0;
   }
+
+  previewSound = new Audio("./" + soundFile);
+
+  previewSound.volume = volume;
+
+  previewSound.play().catch(() => {
+    alert("No se pudo reproducir el sonido. Probá nuevamente.");
+  });
+}
+
 function playDreamAlarm() {
+
   document.getElementById("alarmStatus").textContent =
     "☀️ ¡Buenos días! ¡Es hora de despertar!";
 
-  try {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    alarmSound = new AudioContext();
+  const soundFile =
+    document.getElementById("alarmTone").value;
 
-    const tone = document.getElementById("alarmTone").value;
-    const volume = document.getElementById("alarmVolume").value / 100;
+  const volume =
+    document.getElementById("alarmVolume").value / 100;
 
-    const sounds = {
-      classic: 880,
-      gentle: 440,
-      bells: 660,
-      digital: 1200
-    };
-
-    let count = 0;
-
-    alarmBeepTimer = setInterval(() => {
-      if (count >= 20) {
-        clearInterval(alarmBeepTimer);      return;
-      }
-
-      const osc = alarmSound.createOscillator();
-      const gain = alarmSound.createGain();
-
-      osc.type = tone === "bells" ? "sine" : "triangle";
-      osc.frequency.value = sounds[tone];
-      gain.gain.value = volume * 0.3;
-
-      osc.connect(gain);
-      gain.connect(alarmSound.destination);
-
-      osc.start();
-      osc.stop(alarmSound.currentTime + 0.3);
-
-      count++;
-    }, 600);
-
-  } catch(e) {
-    alert("¡Buenos días! Es hora de despertar");
+  if (alarmSound) {
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
   }
+
+  if (previewSound) {
+    previewSound.pause();
+    previewSound.currentTime = 0;
+    previewSound = null;
+  }
+
+  alarmSound = new Audio("./" + soundFile);
+
+  alarmSound.volume = volume;
+  alarmSound.loop = true;
+
+  alarmSound.play().catch(() => {
+    document.getElementById("alarmStatus").textContent =
+      "Tocá la pantalla para activar el sonido";
+  });
 }
 
 function stopDreamAlarm() {
+
   dreamAlarm = null;
-  if (alarmTimer) clearInterval(alarmTimer);
-  if (alarmBeepTimer) clearInterval(alarmBeepTimer);
-  if (alarmSound) alarmSound.close();
-  document.getElementById("alarmStatus").textContent ="Alarma desactivada";}
+
+  if (alarmTimer) {
+    clearInterval(alarmTimer);
+    alarmTimer = null;
+  }
+
+  if (alarmSound) {
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
+    alarmSound = null;
+  }
+
+  if (previewSound) {
+    previewSound.pause();
+    previewSound.currentTime = 0;
+    previewSound = null;
+  }
+
+  document.getElementById("alarmStatus").textContent =
+    "Alarma desactivada";
+}
+
 </script>
 
 </body>
