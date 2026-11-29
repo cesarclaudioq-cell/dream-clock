@@ -146,7 +146,27 @@ setInterval(updateClock, 1000);
   <h2>⏰ Mi alarma</h2>
   <p>Elegí la hora para despertar</p>
   <input id="alarmTime" type="time" style="font-size:25px;padding:10px;border-radius:10px;">
-  <br><br>
+  <label>🔔 Sonido de alarma</label>
+<select id="alarmTone">
+  <option value="classic">Despertador clásico</option>
+  <option value="gentle">Despertar suave</option>
+  <option value="bells">Campanitas</option>
+  <option value="digital">Alarma digital</option>
+</select>
+
+<br><br>
+
+<label>🔊 Volumen</label>
+<input id="alarmVolume" type="range"
+min="0" max="100" value="50">
+
+<br><br>
+
+<button onclick="testAlarmSound()">
+▶️ Probar sonido
+</button>
+
+<br><br><br><br>
   <button onclick="setDreamAlarm()" style="padding:12px 22px;border-radius:12px;background:#91e9d0;color:#101d35;font-weight:bold;border:0;">
     Activar alarma
   </button>
@@ -187,31 +207,79 @@ function checkDreamAlarm() {
     playDreamAlarm();
   }
 }
+function testAlarmSound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const audio = new AudioContext();
 
+  const tone = document.getElementById("alarmTone").value;
+  const volume = document.getElementById("alarmVolume").value / 100;
+
+  const sounds = {
+    classic: 880,
+    gentle: 440,
+    bells: 660,
+    digital: 1200
+  };
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.type = tone === "bells" ? "sine" : "triangle";
+  osc.frequency.value = sounds[tone];
+  gain.gain.value = volume * 0.3;
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime + 2);
+
+  osc.onended = () => audio.close();
+  }
 function playDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "☀️ ¡Buenos días! ¡Es hora de despertar!";
+
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     alarmSound = new AudioContext();
+
+    const tone = document.getElementById("alarmTone").value;
+    const volume = document.getElementById("alarmVolume").value / 100;
+
+    const sounds = {
+      classic: 880,
+      gentle: 440,
+      bells: 660,
+      digital: 1200
+    };
+
     let count = 0;
+
     const beep = setInterval(() => {
       if (count >= 20) {
         clearInterval(beep);
         return;
       }
+
       const osc = alarmSound.createOscillator();
       const gain = alarmSound.createGain();
+
+      osc.type = tone === "bells" ? "sine" : "triangle";
+      osc.frequency.value = sounds[tone];
+      gain.gain.value = volume * 0.3;
+
       osc.connect(gain);
       gain.connect(alarmSound.destination);
-      osc.frequency.value = 880;
-      gain.gain.value = 0.2;
+
       osc.start();
-      osc.stop(alarmSound.currentTime + 0.25);
+      osc.stop(alarmSound.currentTime + 0.3);
+
       count++;
     }, 600);
+
   } catch(e) {
-    alert("¡Buenos días! Es hora de despertar.");
+    alert("¡Buenos días! Es hora de despertar");
   }
 }
 
