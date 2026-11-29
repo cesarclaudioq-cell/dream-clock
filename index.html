@@ -181,7 +181,7 @@ let dreamAlarm = null;
 let alarmTimer = null;
 let alarmSound = null;
 let alarmFired = "";
-
+let alarmBeepTimer = null;
 function setDreamAlarm() {
   const time = document.getElementById("alarmTime").value;
   if (!time) {
