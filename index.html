@@ -142,5 +142,87 @@ updateClock();
 setInterval(updateClock, 1000);
 </script>
 
+<section style="background:#1c3155;padding:20px;margin:20px;border-radius:20px;color:white;text-align:center;">
+  <h2>⏰ Mi alarma</h2>
+  <p>Elegí la hora para despertar</p>
+  <input id="alarmTime" type="time" style="font-size:25px;padding:10px;border-radius:10px;">
+  <br><br>
+  <button onclick="setDreamAlarm()" style="padding:12px 22px;border-radius:12px;background:#91e9d0;color:#101d35;font-weight:bold;border:0;">
+    Activar alarma
+  </button>
+  <button onclick="stopDreamAlarm()" style="padding:12px 22px;border-radius:12px;margin-top:10px;">
+    Apagar alarma
+  </button>
+  <p id="alarmStatus">Alarma desactivada</p>
+</section>
+
+<script>
+let dreamAlarm = null;
+let alarmTimer = null;
+let alarmSound = null;
+let alarmFired = "";
+
+function setDreamAlarm() {
+  const time = document.getElementById("alarmTime").value;
+  if (!time) {
+    alert("Elegí una hora primero");
+    return;
+  }
+  dreamAlarm = time;
+  alarmFired = "";
+  if (alarmTimer) clearInterval(alarmTimer);
+  document.getElementById("alarmStatus").textContent =
+    "🌙 Alarma activada para las " + time;
+  alarmTimer = setInterval(checkDreamAlarm, 1000);
+}
+
+function checkDreamAlarm() {
+  if (!dreamAlarm) return;
+  const now = new Date();
+  const current = String(now.getHours()).padStart(2,"0") + ":" +
+                  String(now.getMinutes()).padStart(2,"0");
+  const today = now.toDateString();
+  if (current === dreamAlarm && alarmFired !== today) {
+    alarmFired = today;
+    playDreamAlarm();
+  }
+}
+
+function playDreamAlarm() {
+  document.getElementById("alarmStatus").textContent =
+    "☀️ ¡Buenos días! ¡Es hora de despertar!";
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    alarmSound = new AudioContext();
+    let count = 0;
+    const beep = setInterval(() => {
+      if (count >= 20) {
+        clearInterval(beep);
+        return;
+      }
+      const osc = alarmSound.createOscillator();
+      const gain = alarmSound.createGain();
+      osc.connect(gain);
+      gain.connect(alarmSound.destination);
+      osc.frequency.value = 880;
+      gain.gain.value = 0.2;
+      osc.start();
+      osc.stop(alarmSound.currentTime + 0.25);
+      count++;
+    }, 600);
+  } catch(e) {
+    alert("¡Buenos días! Es hora de despertar.");
+  }
+}
+
+function stopDreamAlarm() {
+  dreamAlarm = null;
+  if (alarmTimer) clearInterval(alarmTimer);
+  if (alarmSound) alarmSound.close();
+  document.getElementById("alarmStatus").textContent =
+    "Alarma desactivada";
+}
+</script>
+
 </body>
 </html>
