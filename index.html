@@ -16,113 +16,363 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  transition: background .4s, color .4s;
+  transition: background .5s, color .5s;
 }
 
-header { padding: 20px 10px; }
+header { padding: 20px 10px 5px; }
 
 h1 {
   color: #91e9d0;
   letter-spacing: 5px;
   margin-bottom: 5px;
+  text-shadow: 0 0 20px #91e9d080;
 }
 
 .clock {
-  font-size: clamp(38px, 10vw, 58px);
+  font-size: clamp(40px, 11vw, 65px);
   font-weight: bold;
   margin: 15px;
-  text-shadow: 0 0 18px #91e9d080;
+  text-shadow: 0 0 22px #91e9d080;
 }
+
+.subtitle { color: #c1d8e9; }
+
+/* ESCENARIO PRINCIPAL */
 
 .scene {
   position: relative;
   margin: 15px;
-  height: 370px;
+  height: 390px;
   border-radius: 25px;
   overflow: hidden;
-  background: linear-gradient(#172c50 0%, #405e83 65%, #285e71 66%);
-  transition: background .5s;
+  isolation: isolate;
+  background: linear-gradient(#101d45 0%, #536f99 70%, #285c70 71%);
+  box-shadow: 0 12px 35px #0008;
+  transition: background 1s;
 }
 
-.scene::after {
-  content: "✨   ·   ✨   ·   ✨";
+.sky-glow {
   position: absolute;
-  top: 95px;
-  left: 15%;
-  color: white;
-  opacity: .8;
-  font-size: 19px;
-  animation: float 4s infinite;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  top: -100px;
+  left: 20%;
+  background: #91b9ff20;
+  filter: blur(35px);
 }
 
 .moon {
   position: absolute;
-  top: 25px;
+  top: 22px;
   right: 35px;
-  font-size: 55px;
+  font-size: 65px;
+  filter: drop-shadow(0 0 18px #fff8);
+  animation: moonGlow 4s ease-in-out infinite;
+  z-index: 3;
 }
 
 .stars {
   position: absolute;
-  top: 20px;
-  left: 25px;
-  font-size: 24px;
+  inset: 15px 10px auto;
+  height: 150px;
+  font-size: 19px;
+  letter-spacing: 17px;
+  line-height: 2.7;
+  animation: twinkle 3s infinite alternate;
+  z-index: 1;
 }
 
-.tree {
+.shooting-star {
   position: absolute;
-  top: 45px;
-  left: 5px;
-  font-size: 100px;
+  top: 75px;
+  left: -80px;
+  width: 65px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, white);
+  transform: rotate(-25deg);
+  animation: shooting 8s linear infinite;
+  z-index: 3;
+}
+
+.cloud {
+  position: absolute;
+  font-size: 44px;
+  opacity: .55;
+  animation: cloudMove 25s linear infinite;
+  z-index: 2;
+}
+
+.cloud.one { top: 100px; left: -70px; }
+.cloud.two {
+  top: 155px;
+  left: -130px;
+  animation-delay: -12s;
+  font-size: 32px;
+}
+
+.mountains {
+  position: absolute;
+  bottom: 105px;
+  left: -5%;
+  width: 110%;
+  height: 160px;
+  background: #273c60;
+  clip-path: polygon(0 100%, 0 65%, 17% 15%, 32% 65%,
+    51% 5%, 72% 70%, 88% 25%, 100% 75%, 100% 100%);
+  z-index: 2;
+}
+
+.mountain-back {
+  position: absolute;
+  bottom: 110px;
+  left: -5%;
+  width: 110%;
+  height: 140px;
+  background: #526887;
+  clip-path: polygon(0 100%, 15% 40%, 35% 75%,
+    57% 12%, 75% 75%, 91% 30%, 100% 80%, 100% 100%);
+  opacity: .65;
+  z-index: 1;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  height: 120px;
+  width: 100%;
+  background: linear-gradient(#255d54, #123d37);
+  z-index: 3;
 }
 
 .river {
   position: absolute;
   bottom: 0;
   width: 100%;
-  height: 125px;
-  background: linear-gradient(#438eaa,#174d79);
+  height: 115px;
+  background: linear-gradient(#4b9bb3, #174b75);
+  clip-path: polygon(0 12%, 30% 25%, 55% 8%,
+    100% 22%, 100% 100%, 0 100%);
+  z-index: 4;
 }
 
-.fisherman {
+.water-light {
   position: absolute;
-  bottom: 105px;
-  left: 42%;
+  bottom: 45px;
+  left: 15%;
+  width: 70%;
+  height: 3px;
+  border-radius: 50%;
+  background: #b5f4ff;
+  box-shadow: 0 0 15px #b5f4ff;
+  opacity: .55;
+  animation: water 3s ease-in-out infinite;
+  z-index: 5;
+}
+
+.tree {
+  position: absolute;
+  bottom: 65px;
+  left: 5px;
+  font-size: 105px;
+  z-index: 6;
+  filter: drop-shadow(5px 5px 5px #0006);
+}
+
+.second-tree {
+  position: absolute;
+  bottom: 65px;
+  right: 5px;
   font-size: 85px;
-  animation: sleep 3s infinite;
-  z-index: 2;
+  z-index: 6;
 }
 
 .pet {
   position: absolute;
-  bottom: 95px;
-  left: 15%;
-  font-size: 65px;
-  animation: dream 2s infinite;
-  z-index: 2;
+  bottom: 75px;
+  left: 17%;
+  font-size: 66px;
+  z-index: 8;
+  animation: petDream 3s ease-in-out infinite;
+  filter: drop-shadow(3px 5px 4px #0008);
+}
+
+.fisherman {
+  position: absolute;
+  bottom: 90px;
+  left: 53%;
+  font-size: 75px;
+  z-index: 8;
+  animation: sleep 3s ease-in-out infinite;
 }
 
 .dream {
   position: absolute;
-  bottom: 195px;
+  bottom: 175px;
   left: 12%;
   font-size: 32px;
   animation: float 3s infinite;
+  z-index: 9;
 }
 
 .ball {
   position: absolute;
-  bottom: 185px;
-  left: 27%;
-  font-size: 25px;
-  animation: float 2s infinite;
+  bottom: 72px;
+  left: 35%;
+  font-size: 24px;
+  animation: ballMove 4s ease-in-out infinite;
+  z-index: 8;
+}
+
+.scene-caption {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  color: white;
+  font-size: 13px;
+  letter-spacing: 2px;
+  z-index: 10;
+  text-shadow: 0 2px 5px #000;
+}
+
+/* ESCENARIOS */
+
+.scene[data-scene="forest"] {
+  background: linear-gradient(#0d1930, #315e65 70%, #123e2c);
+}
+
+.scene[data-scene="forest"] .ground {
+  background: linear-gradient(#246047, #102d22);
+}
+
+.scene[data-scene="beach"] {
+  background: linear-gradient(#192b50, #a17b91 68%, #e4ad72);
+}
+
+.scene[data-scene="beach"] .ground {
+  background: linear-gradient(#d9b47d, #a87951);
+}
+
+.scene[data-scene="beach"] .river {
+  background: linear-gradient(#4bb5ca, #176b8c);
+  clip-path: none;
+  height: 105px;
+}
+
+.scene[data-scene="mountain"] {
+  background: linear-gradient(#182b50, #7793b3 70%, #344d6b);
+}
+
+.scene[data-scene="mountain"] .ground {
+  background: linear-gradient(#536b79, #263d52);
+}
+
+.scene[data-scene="space"] {
+  background: radial-gradient(circle at 75% 25%, #674c9c, #17102f 65%, #08091d);
+}
+
+.scene[data-scene="space"] .ground,
+.scene[data-scene="space"] .river {
+  background: linear-gradient(#403478, #17113c);
+}
+
+.scene[data-scene="space"] .mountains {
+  background: #302653;
+}
+
+.scene[data-scene="lake"] {
+  background: linear-gradient(#142849, #467d9b 70%, #164d71);
+}
+
+.scene[data-scene="lake"] .ground {
+  background: linear-gradient(#276c58, #123c34);
+}
+
+/* ELEMENTOS SEGÚN ESCENARIO */
+
+.scene[data-scene="space"] .tree,
+.scene[data-scene="space"] .second-tree,
+.scene[data-scene="space"] .fisherman,
+.scene[data-scene="space"] .ball {
+  display: none;
+}
+
+.scene[data-scene="space"] .river {
+  clip-path: none;
+  height: 100px;
+}
+
+.scene[data-scene="beach"] .tree { font-size: 110px; }
+
+/* ESTILOS DE COLOR */
+
+body[data-theme="pink"] { background: #321d39; }
+body[data-theme="pink"] h1 { color: #ffb9df; }
+body[data-theme="pink"] .panel,
+body[data-theme="pink"] .alarm-panel { background: #59365d; }
+
+body[data-theme="gold"] { background: #302817; }
+body[data-theme="gold"] h1 { color: #ffdc91; }
+body[data-theme="gold"] .panel,
+body[data-theme="gold"] .alarm-panel { background: #514128; }
+
+body[data-theme="light"] {
+  background: #dcebf5;
+  color: #18304a;
+}
+
+body[data-theme="light"] h1 { color: #287b9d; }
+
+body[data-theme="light"] .panel,
+body[data-theme="light"] .alarm-panel {
+  background: #b9d5e9;
+  color: #18304a;
+}
+
+body[data-theme="light"] .memory-note,
+body[data-theme="light"] footer,
+body[data-theme="light"] .subtitle {
+  color: #294f6c;
+}
+
+body[data-theme="light"] .phone-audio {
+  background: #d1e5f4;
+}
+
+body[data-theme="light"] #fileStatus,
+body[data-theme="light"] #alarmStatus {
+  color: #17624f;
+}
+
+/* ANIMACIONES */
+
+@keyframes twinkle {
+  from { opacity: .5; }
+  to { opacity: 1; }
+}
+
+@keyframes moonGlow {
+  50% { filter: drop-shadow(0 0 30px #fff); }
+}
+
+@keyframes shooting {
+  0%, 70% { transform: translate(0,0) rotate(-25deg); opacity: 0; }
+  72% { opacity: 1; }
+  85% { transform: translate(420px,150px) rotate(-25deg); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes cloudMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(550px); }
 }
 
 @keyframes sleep {
   50% { transform: translateY(5px) rotate(-3deg); }
 }
 
-@keyframes dream {
+@keyframes petDream {
   50% { transform: translateY(-8px); }
 }
 
@@ -130,98 +380,15 @@ h1 {
   50% { transform: translateY(-12px); }
 }
 
-/* ESCENARIOS */
-
-.scene[data-scene="forest"] {
-  background: linear-gradient(#101d38, #315d62 65%, #174532 66%);
+@keyframes water {
+  50% { transform: scaleX(.5); opacity: .2; }
 }
 
-.scene[data-scene="beach"] {
-  background: linear-gradient(#192e57, #927a9e 65%, #d29d69 66%);
+@keyframes ballMove {
+  50% { transform: translateX(20px) rotate(180deg); }
 }
 
-.scene[data-scene="mountain"] {
-  background: linear-gradient(#172c50, #7189aa 65%, #425a70 66%);
-}
-
-.scene[data-scene="space"] {
-  background: radial-gradient(circle at 75% 25%, #654b91, #15102e 65%, #08091d);
-}
-
-.scene[data-scene="lake"] {
-  background: linear-gradient(#142849, #467d9b 65%, #164d71 66%);
-}
-
-.scene[data-scene="beach"] .tree { content: ""; }
-
-.scene[data-scene="space"] .river {
-  background: linear-gradient(#44358d,#17113c);
-}
-
-.scene[data-scene="mountain"] .river {
-  background: linear-gradient(#8bb4cc,#405c7c);
-}
-
-.scene[data-scene="forest"] .river {
-  background: linear-gradient(#367b69,#174532);
-}
-
-/* ESTILOS */
-
-body[data-theme="pink"] {
-  background: #321d39;
-}
-
-body[data-theme="pink"] .alarm-panel {
-  background: #59365d;
-}
-
-body[data-theme="pink"] h1 {
-  color: #ffb9df;
-}
-
-body[data-theme="gold"] {
-  background: #302817;
-}
-
-body[data-theme="gold"] .alarm-panel {
-  background: #514128;
-}
-
-body[data-theme="gold"] h1 {
-  color: #ffdc91;
-}
-
-body[data-theme="light"] {
-  background: #dcebf5;
-  color: #18304a;
-}
-
-body[data-theme="light"] .alarm-panel {
-  background: #b9d5e9;
-  color: #18304a;
-}
-
-body[data-theme="light"] .phone-audio {
-  background: #d1e5f4;
-}
-
-body[data-theme="light"] .phone-audio p,
-body[data-theme="light"] .memory-note {
-  color: #294f6c;
-}
-
-body[data-theme="light"] #fileStatus {
-  color: #17624f;
-}
-
-body[data-theme="light"] #alarmStatus {
-  color: #17624f;
-}
-
-body[data-theme="light"] footer {
-  color: #42627a;
-}
+/* PANELES Y CONTROLES */
 
 button {
   background: #71d9b8;
@@ -235,26 +402,16 @@ button {
   cursor: pointer;
 }
 
-button:active {
-  transform: scale(.96);
-}
+button:active { transform: scale(.96); }
 
-.panel {
+.panel, .alarm-panel {
   background: #1c3155;
-  padding: 18px;
+  padding: 20px;
   margin: 18px;
   border-radius: 20px;
 }
 
-.alarm-panel {
-  background: #1c3155;
-  padding: 20px;
-  margin: 20px;
-  border-radius: 20px;
-}
-
-.panel select,
-.alarm-panel select {
+.panel select, .alarm-panel select {
   display: block;
   width: 100%;
   max-width: 350px;
@@ -306,15 +463,19 @@ input[type="range"] {
   font-size: 13px;
 }
 
+.section-title { color: #91e9d0; }
+
 footer {
   padding: 20px;
   color: #a9c8d8;
 }
 
-.section-title {
-  color: #91e9d0;
+@media (max-width: 480px) {
+  .scene { height: 350px; }
+  .tree { font-size: 85px; }
+  .pet { font-size: 55px; }
+  .fisherman { font-size: 65px; }
 }
-
 </style>
 </head>
 
@@ -322,21 +483,43 @@ footer {
 
 <header>
   <h1>DREAM CLOCK</h1>
-  <p>Un mundo de sueños y aventuras</p>
+  <p class="subtitle">Un mundo de sueños y aventuras</p>
   <div class="clock" id="clock">00:00:00</div>
 </header>
 
 <!-- ESCENARIO -->
 
 <div class="scene" id="scene" data-scene="lake">
+
+  <div class="sky-glow"></div>
+  <div class="stars">✨　⭐　✦　✨　✧　⭐　✦</div>
+  <div class="shooting-star"></div>
+
   <div class="moon">🌙</div>
-  <div class="stars">✨ ⭐ ✨</div>
+
+  <div class="cloud one">☁️</div>
+  <div class="cloud two">☁️</div>
+
+  <div class="mountain-back"></div>
+  <div class="mountains"></div>
+
+  <div class="ground"></div>
+  <div class="river"></div>
+  <div class="water-light"></div>
+
   <div class="tree" id="tree">🌳</div>
+  <div class="second-tree" id="secondTree">🌲</div>
+
   <div class="dream">💭</div>
   <div class="ball">⚽</div>
+
   <div class="pet" id="pet">🐕</div>
-  <div class="fisherman">🎣😴</div>
-  <div class="river"></div>
+  <div class="fisherman" id="fisherman">🎣😴</div>
+
+  <div class="scene-caption" id="sceneCaption">
+    LAGO DE LOS SUEÑOS
+  </div>
+
 </div>
 
 <h2>¡Que tengas dulces sueños!</h2>
@@ -445,7 +628,6 @@ footer {
   <br>
 
   <label>🔊 Volumen</label>
-
   <br>
 
   <input id="alarmVolume" type="range" min="0" max="100" value="50">
@@ -473,7 +655,7 @@ footer {
 <script>
 
 // ==================================
-// DREAM CLOCK - SISTEMA PRINCIPAL
+// DREAM CLOCK 3.0
 // ==================================
 
 let dreamAlarm = null;
@@ -481,7 +663,6 @@ let alarmTimer = null;
 let alarmSound = null;
 let previewSound = null;
 let alarmFired = "";
-
 let phoneSoundURL = null;
 
 const MEMORY_KEY = "dreamClockAdvanced";
@@ -491,17 +672,14 @@ const MEMORY_KEY = "dreamClockAdvanced";
 // ==================================
 
 function updateClock() {
-
   const now = new Date();
 
   document.getElementById("clock").textContent =
     now.toLocaleTimeString("es-AR");
-
 }
 
 updateClock();
 setInterval(updateClock, 1000);
-
 
 // ==================================
 // MEMORIA
@@ -510,35 +688,26 @@ setInterval(updateClock, 1000);
 function savePreferences() {
 
   const preferences = {
-
     scene: document.getElementById("sceneChoice").value,
     pet: document.getElementById("petChoice").value,
     theme: document.getElementById("themeChoice").value,
-
     tone: document.getElementById("alarmTone").value,
     volume: document.getElementById("alarmVolume").value,
     time: document.getElementById("alarmTime").value
-
   };
 
   try {
-
     localStorage.setItem(
       MEMORY_KEY,
       JSON.stringify(preferences)
     );
-
   } catch (error) {
-
     console.log("No se pudieron guardar las preferencias");
-
   }
-
 }
 
-
 // ==================================
-// APLICAR PERSONALIZACIÓN
+// ESCENARIOS
 // ==================================
 
 function applyScene() {
@@ -548,37 +717,56 @@ function applyScene() {
   document.getElementById("scene").dataset.scene = scene;
 
   const tree = document.getElementById("tree");
+  const secondTree = document.getElementById("secondTree");
+  const fisherman = document.getElementById("fisherman");
+  const caption = document.getElementById("sceneCaption");
 
   tree.style.display = scene === "space" ? "none" : "block";
+  secondTree.style.display = scene === "space" ? "none" : "block";
+  fisherman.style.display = scene === "space" ? "none" : "block";
 
-  if (scene === "beach") {
-    tree.textContent = "🌴";
-  } else if (scene === "mountain") {
-    tree.textContent = "🏔️";
-  } else if (scene === "space") {
-    tree.textContent = "🪐";
-  } else if (scene === "forest") {
-    tree.textContent = "🌲";
-  } else {
-    tree.textContent = "🌳";
-  }
+  const scenes = {
+    lake: {
+      tree: "🌳",
+      second: "🌲",
+      caption: "LAGO DE LOS SUEÑOS"
+    },
+    forest: {
+      tree: "🌲",
+      second: "🌳",
+      caption: "BOSQUE ENCANTADO"
+    },
+    beach: {
+      tree: "🌴",
+      second: "🌴",
+      caption: "PLAYA NOCTURNA"
+    },
+    mountain: {
+      tree: "🏔️",
+      second: "🌲",
+      caption: "MONTAÑAS MÁGICAS"
+    },
+    space: {
+      tree: "🪐",
+      second: "🌟",
+      caption: "AVENTURA ESPACIAL"
+    }
+  };
 
+  tree.textContent = scenes[scene].tree;
+  secondTree.textContent = scenes[scene].second;
+  caption.textContent = scenes[scene].caption;
 }
 
 function applyPet() {
-
   document.getElementById("pet").textContent =
     document.getElementById("petChoice").value;
-
 }
 
 function applyTheme() {
-
   document.body.dataset.theme =
     document.getElementById("themeChoice").value;
-
 }
-
 
 // ==================================
 // RECUPERAR PREFERENCIAS
@@ -600,12 +788,11 @@ function loadPreferences() {
 
       if (!element || value === undefined) return;
 
-      if (Array.from(element.options || []).some(
+      if (Array.from(element.options).some(
         option => option.value === value
       )) {
         element.value = value;
       }
-
     };
 
     setIfValid("sceneChoice", p.scene);
@@ -614,42 +801,33 @@ function loadPreferences() {
     setIfValid("alarmTone", p.tone);
 
     if (p.volume !== undefined) {
-
       const volume = Number(p.volume);
 
       if (Number.isFinite(volume)) {
         document.getElementById("alarmVolume").value =
           Math.max(0, Math.min(100, volume));
       }
-
     }
 
     if (
       typeof p.time === "string" &&
       /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)
     ) {
-
       document.getElementById("alarmTime").value = p.time;
-
     }
 
   } catch (error) {
-
     console.log("Error recuperando preferencias");
-
   }
-
 }
 
 loadPreferences();
-
 applyScene();
 applyPet();
 applyTheme();
 
 document.getElementById("volumeValue").textContent =
   document.getElementById("alarmVolume").value + "%";
-
 
 // ==================================
 // CAMBIOS DE PERSONALIZACIÓN
@@ -689,7 +867,6 @@ document.getElementById("alarmTime").addEventListener(
   savePreferences
 );
 
-
 // ==================================
 // MÚSICA DEL TELÉFONO
 // ==================================
@@ -703,12 +880,9 @@ document.getElementById("phoneSound").addEventListener(
     if (!file) return;
 
     if (file.type && !file.type.startsWith("audio/")) {
-
       alert("Elegí un archivo de audio válido");
-
       this.value = "";
       return;
-
     }
 
     stopPreview();
@@ -721,7 +895,6 @@ document.getElementById("phoneSound").addEventListener(
 
     document.getElementById("fileStatus").textContent =
       "✅ Sonido seleccionado: " + file.name;
-
   }
 );
 
@@ -730,30 +903,21 @@ function clearPhoneSound() {
   stopPreview();
 
   if (phoneSoundURL) {
-
     URL.revokeObjectURL(phoneSoundURL);
-
     phoneSoundURL = null;
-
   }
 
   document.getElementById("phoneSound").value = "";
 
   document.getElementById("fileStatus").textContent =
     "Usando sonidos originales de DREAM CLOCK";
-
 }
 
 function getSoundSource() {
-
-  if (phoneSoundURL) {
-    return phoneSoundURL;
-  }
+  if (phoneSoundURL) return phoneSoundURL;
 
   return "./" + document.getElementById("alarmTone").value;
-
 }
-
 
 // ==================================
 // AUDIO
@@ -762,25 +926,19 @@ function getSoundSource() {
 function stopPreview() {
 
   if (previewSound) {
-
     previewSound.pause();
     previewSound.currentTime = 0;
     previewSound = null;
-
   }
-
 }
 
 function stopAlarmPlayback() {
 
   if (alarmSound) {
-
     alarmSound.pause();
     alarmSound.currentTime = 0;
     alarmSound = null;
-
   }
-
 }
 
 function testAlarmSound() {
@@ -791,17 +949,12 @@ function testAlarmSound() {
     document.getElementById("alarmVolume").value / 100;
 
   previewSound = new Audio(getSoundSource());
-
   previewSound.volume = volume;
 
   previewSound.play().catch(() => {
-
     alert("No se pudo reproducir el sonido. Probá nuevamente.");
-
   });
-
 }
-
 
 // ==================================
 // ACTIVAR ALARMA
@@ -809,15 +962,11 @@ function testAlarmSound() {
 
 function setDreamAlarm() {
 
-  const time =
-    document.getElementById("alarmTime").value;
+  const time = document.getElementById("alarmTime").value;
 
   if (!time) {
-
     alert("Elegí una hora primero");
-
     return;
-
   }
 
   savePreferences();
@@ -835,9 +984,7 @@ function setDreamAlarm() {
     "🌙 Alarma activada para las " + time;
 
   alarmTimer = setInterval(checkDreamAlarm, 1000);
-
 }
-
 
 // ==================================
 // COMPROBAR HORA
@@ -856,15 +1003,10 @@ function checkDreamAlarm() {
   const today = now.toDateString();
 
   if (current === dreamAlarm && alarmFired !== today) {
-
     alarmFired = today;
-
     playDreamAlarm();
-
   }
-
 }
-
 
 // ==================================
 // SONAR ALARMA
@@ -882,19 +1024,14 @@ function playDreamAlarm() {
     document.getElementById("alarmVolume").value / 100;
 
   alarmSound = new Audio(getSoundSource());
-
   alarmSound.volume = volume;
   alarmSound.loop = true;
 
   alarmSound.play().catch(() => {
-
     document.getElementById("alarmStatus").textContent =
       "Tocá la pantalla para activar el sonido";
-
   });
-
 }
-
 
 // ==================================
 // APAGAR ALARMA
@@ -905,11 +1042,8 @@ function stopDreamAlarm() {
   dreamAlarm = null;
 
   if (alarmTimer) {
-
     clearInterval(alarmTimer);
-
     alarmTimer = null;
-
   }
 
   stopAlarmPlayback();
@@ -917,9 +1051,7 @@ function stopDreamAlarm() {
 
   document.getElementById("alarmStatus").textContent =
     "Alarma desactivada";
-
 }
-
 
 // ==================================
 // VOLUMEN EN TIEMPO REAL
@@ -934,16 +1066,10 @@ document.getElementById("alarmVolume").addEventListener(
     document.getElementById("volumeValue").textContent =
       this.value + "%";
 
-    if (previewSound) {
-      previewSound.volume = volume;
-    }
-
-    if (alarmSound) {
-      alarmSound.volume = volume;
-    }
+    if (previewSound) previewSound.volume = volume;
+    if (alarmSound) alarmSound.volume = volume;
 
     savePreferences();
-
   }
 );
 
