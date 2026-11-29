@@ -184,6 +184,11 @@ footer {
   font-weight: bold;
   min-height: 24px;
 }
+
+.memory-note {
+  color: #a9c8d8;
+  font-size: 13px;
+}
 </style>
 </head>
 
@@ -226,31 +231,41 @@ footer {
   <label>🔔 Sonidos de DREAM CLOCK</label>
 
   <select id="alarmTone">
+
     <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">
       Christmas Cinematic
     </option>
+
     <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">
       Retro Funky
     </option>
+
     <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">
       Urban Hip Hop
     </option>
+
     <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">
       Campanitas y pájaros 1
     </option>
+
     <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">
       Campanitas y pájaros 2
     </option>
+
     <option value="jonasblakewood-humor-intro-634991.mp3">
       Humor Intro
     </option>
+
     <option value="jonasblakewood-trap-gym-623048.mp3">
       Trap Gym
     </option>
+
   </select>
 
   <div class="phone-audio">
+
     <h3>📱 Mi música del teléfono</h3>
+
     <p>Elegí una canción o sonido de tu Android</p>
 
     <input
@@ -266,11 +281,13 @@ footer {
     <button onclick="clearPhoneSound()">
       Volver a sonidos originales
     </button>
+
   </div>
 
   <br>
 
   <label>🔊 Volumen</label>
+
   <br>
 
   <input
@@ -282,6 +299,10 @@ footer {
   >
 
   <p id="volumeValue">50%</p>
+
+  <p class="memory-note">
+    💾 DREAM CLOCK recuerda tus preferencias
+  </p>
 
   <br>
 
@@ -308,6 +329,8 @@ footer {
 
 <script>
 
+// VARIABLES PRINCIPALES
+
 let dreamAlarm = null;
 let alarmTimer = null;
 let alarmSound = null;
@@ -317,44 +340,159 @@ let alarmFired = "";
 let phoneSoundURL = null;
 let phoneSoundName = "";
 
+// MEMORIA DE PREFERENCIAS
+
+const MEMORY_KEY = "dreamClockPreferences";
+
+function savePreferences() {
+
+  const preferences = {
+    tone: document.getElementById("alarmTone").value,
+    volume: document.getElementById("alarmVolume").value,
+    time: document.getElementById("alarmTime").value
+  };
+
+  try {
+    localStorage.setItem(
+      MEMORY_KEY,
+      JSON.stringify(preferences)
+    );
+  } catch (error) {
+    console.log("No se pudieron guardar las preferencias");
+  }
+
+}
+
+
+// RECUPERAR PREFERENCIAS
+
+function loadPreferences() {
+
+  try {
+
+    const saved = localStorage.getItem(MEMORY_KEY);
+
+    if (!saved) return;
+
+    const preferences = JSON.parse(saved);
+
+    const tone = document.getElementById("alarmTone");
+    const volume = document.getElementById("alarmVolume");
+    const time = document.getElementById("alarmTime");
+
+    if (preferences.tone) {
+
+      const exists = Array.from(tone.options).some(
+        option => option.value === preferences.tone
+      );
+
+      if (exists) {
+        tone.value = preferences.tone;
+      }
+
+    }
+
+    if (
+      preferences.volume !== undefined &&
+      Number.isFinite(Number(preferences.volume))
+    ) {
+
+      const savedVolume = Math.max(
+        0,
+        Math.min(100, Number(preferences.volume))
+      );
+
+      volume.value = savedVolume;
+
+    }
+
+    if (
+      typeof preferences.time === "string" &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(preferences.time)
+    ) {
+
+      time.value = preferences.time;
+
+    }
+
+    document.getElementById("volumeValue").textContent =
+      volume.value + "%";
+
+  } catch (error) {
+
+    console.log("Error recuperando preferencias");
+
+  }
+
+}
+
+
+// RELOJ
+
 function updateClock() {
+
   const now = new Date();
 
   document.getElementById("clock").textContent =
     now.toLocaleTimeString("es-AR");
+
 }
 
 updateClock();
 setInterval(updateClock, 1000);
 
 
-// ELEGIR SONIDO DEL TELÉFONO
+// CARGAR PREFERENCIAS AL ABRIR
 
-document.getElementById("phoneSound").addEventListener("change", function() {
+loadPreferences();
 
-  const file = this.files[0];
 
-  if (!file) return;
+// GUARDAR CAMBIOS DE CONFIGURACIÓN
 
-  if (!file.type.startsWith("audio/")) {
-    alert("Elegí un archivo de audio válido");
-    this.value = "";
-    return;
+document.getElementById("alarmTone").addEventListener(
+  "change",
+  savePreferences
+);
+
+document.getElementById("alarmTime").addEventListener(
+  "change",
+  savePreferences
+);
+
+
+// SELECCIONAR MÚSICA DEL TELÉFONO
+
+document.getElementById("phoneSound").addEventListener(
+  "change",
+  function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith("audio/")) {
+
+      alert("Elegí un archivo de audio válido");
+
+      this.value = "";
+      return;
+
+    }
+
+    stopPreview();
+
+    if (phoneSoundURL) {
+      URL.revokeObjectURL(phoneSoundURL);
+    }
+
+    phoneSoundURL = URL.createObjectURL(file);
+    phoneSoundName = file.name;
+
+    document.getElementById("fileStatus").textContent =
+      "✅ Sonido seleccionado: " + file.name;
+
   }
-
-  stopPreview();
-
-  if (phoneSoundURL) {
-    URL.revokeObjectURL(phoneSoundURL);
-  }
-
-  phoneSoundURL = URL.createObjectURL(file);
-  phoneSoundName = file.name;
-
-  document.getElementById("fileStatus").textContent =
-    "✅ Sonido seleccionado: " + file.name;
-
-});
+);
 
 
 // VOLVER A SONIDOS ORIGINALES
@@ -364,8 +502,11 @@ function clearPhoneSound() {
   stopPreview();
 
   if (phoneSoundURL) {
+
     URL.revokeObjectURL(phoneSoundURL);
+
     phoneSoundURL = null;
+
   }
 
   phoneSoundName = "";
@@ -387,6 +528,7 @@ function getSoundSource() {
   }
 
   return "./" + document.getElementById("alarmTone").value;
+
 }
 
 
@@ -395,9 +537,11 @@ function getSoundSource() {
 function stopPreview() {
 
   if (previewSound) {
+
     previewSound.pause();
     previewSound.currentTime = 0;
     previewSound = null;
+
   }
 
 }
@@ -413,10 +557,13 @@ function testAlarmSound() {
     document.getElementById("alarmVolume").value / 100;
 
   previewSound = new Audio(getSoundSource());
+
   previewSound.volume = volume;
 
   previewSound.play().catch(() => {
+
     alert("No se pudo reproducir el sonido. Probá nuevamente.");
+
   });
 
 }
@@ -430,9 +577,14 @@ function setDreamAlarm() {
     document.getElementById("alarmTime").value;
 
   if (!time) {
+
     alert("Elegí una hora primero");
+
     return;
+
   }
+
+  savePreferences();
 
   dreamAlarm = time;
   alarmFired = "";
@@ -440,6 +592,8 @@ function setDreamAlarm() {
   if (alarmTimer) {
     clearInterval(alarmTimer);
   }
+
+  stopAlarmPlayback();
 
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
@@ -466,7 +620,23 @@ function checkDreamAlarm() {
   if (current === dreamAlarm && alarmFired !== today) {
 
     alarmFired = today;
+
     playDreamAlarm();
+
+  }
+
+}
+
+
+// DETENER REPRODUCCIÓN DE ALARMA
+
+function stopAlarmPlayback() {
+
+  if (alarmSound) {
+
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
+    alarmSound = null;
 
   }
 
@@ -481,22 +651,21 @@ function playDreamAlarm() {
     "☀️ ¡Buenos días! ¡Es hora de despertar!";
 
   stopPreview();
-
-  if (alarmSound) {
-    alarmSound.pause();
-    alarmSound.currentTime = 0;
-  }
+  stopAlarmPlayback();
 
   const volume =
     document.getElementById("alarmVolume").value / 100;
 
   alarmSound = new Audio(getSoundSource());
+
   alarmSound.volume = volume;
   alarmSound.loop = true;
 
   alarmSound.play().catch(() => {
+
     document.getElementById("alarmStatus").textContent =
       "Tocá la pantalla para activar el sonido";
+
   });
 
 }
@@ -509,16 +678,14 @@ function stopDreamAlarm() {
   dreamAlarm = null;
 
   if (alarmTimer) {
+
     clearInterval(alarmTimer);
+
     alarmTimer = null;
+
   }
 
-  if (alarmSound) {
-    alarmSound.pause();
-    alarmSound.currentTime = 0;
-    alarmSound = null;
-  }
-
+  stopAlarmPlayback();
   stopPreview();
 
   document.getElementById("alarmStatus").textContent =
@@ -529,22 +696,27 @@ function stopDreamAlarm() {
 
 // VOLUMEN EN TIEMPO REAL
 
-document.getElementById("alarmVolume").addEventListener("input", function() {
+document.getElementById("alarmVolume").addEventListener(
+  "input",
+  function() {
 
-  const volume = this.value / 100;
+    const volume = this.value / 100;
 
-  document.getElementById("volumeValue").textContent =
-    this.value + "%";
+    document.getElementById("volumeValue").textContent =
+      this.value + "%";
 
-  if (previewSound) {
-    previewSound.volume = volume;
+    if (previewSound) {
+      previewSound.volume = volume;
+    }
+
+    if (alarmSound) {
+      alarmSound.volume = volume;
+    }
+
+    savePreferences();
+
   }
-
-  if (alarmSound) {
-    alarmSound.volume = volume;
-  }
-
-});
+);
 
 </script>
 
