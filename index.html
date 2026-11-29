@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35">
 <title>DREAM CLOCK</title>
 
 <style>
@@ -15,34 +16,49 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
+  transition: background .4s, color .4s;
 }
 
-header { padding: 20px; }
+header { padding: 20px 10px; }
 
 h1 {
   color: #91e9d0;
   letter-spacing: 5px;
+  margin-bottom: 5px;
 }
 
 .clock {
-  font-size: 48px;
+  font-size: clamp(38px, 10vw, 58px);
   font-weight: bold;
   margin: 15px;
+  text-shadow: 0 0 18px #91e9d080;
 }
 
 .scene {
   position: relative;
   margin: 15px;
-  height: 390px;
+  height: 370px;
   border-radius: 25px;
   overflow: hidden;
   background: linear-gradient(#172c50 0%, #405e83 65%, #285e71 66%);
+  transition: background .5s;
+}
+
+.scene::after {
+  content: "✨   ·   ✨   ·   ✨";
+  position: absolute;
+  top: 95px;
+  left: 15%;
+  color: white;
+  opacity: .8;
+  font-size: 19px;
+  animation: float 4s infinite;
 }
 
 .moon {
   position: absolute;
-  top: 30px;
-  right: 45px;
+  top: 25px;
+  right: 35px;
   font-size: 55px;
 }
 
@@ -50,14 +66,14 @@ h1 {
   position: absolute;
   top: 20px;
   left: 25px;
-  font-size: 23px;
+  font-size: 24px;
 }
 
 .tree {
   position: absolute;
-  top: 35px;
+  top: 45px;
   left: 5px;
-  font-size: 105px;
+  font-size: 100px;
 }
 
 .river {
@@ -72,16 +88,18 @@ h1 {
   position: absolute;
   bottom: 105px;
   left: 42%;
-  font-size: 100px;
-  animation: sleep 3s ease-in-out infinite;
+  font-size: 85px;
+  animation: sleep 3s infinite;
+  z-index: 2;
 }
 
 .pet {
   position: absolute;
   bottom: 95px;
-  left: 17%;
+  left: 15%;
   font-size: 65px;
-  animation: dream 2s ease-in-out infinite;
+  animation: dream 2s infinite;
+  z-index: 2;
 }
 
 .dream {
@@ -112,21 +130,120 @@ h1 {
   50% { transform: translateY(-12px); }
 }
 
+/* ESCENARIOS */
+
+.scene[data-scene="forest"] {
+  background: linear-gradient(#101d38, #315d62 65%, #174532 66%);
+}
+
+.scene[data-scene="beach"] {
+  background: linear-gradient(#192e57, #927a9e 65%, #d29d69 66%);
+}
+
+.scene[data-scene="mountain"] {
+  background: linear-gradient(#172c50, #7189aa 65%, #425a70 66%);
+}
+
+.scene[data-scene="space"] {
+  background: radial-gradient(circle at 75% 25%, #654b91, #15102e 65%, #08091d);
+}
+
+.scene[data-scene="lake"] {
+  background: linear-gradient(#142849, #467d9b 65%, #164d71 66%);
+}
+
+.scene[data-scene="beach"] .tree { content: ""; }
+
+.scene[data-scene="space"] .river {
+  background: linear-gradient(#44358d,#17113c);
+}
+
+.scene[data-scene="mountain"] .river {
+  background: linear-gradient(#8bb4cc,#405c7c);
+}
+
+.scene[data-scene="forest"] .river {
+  background: linear-gradient(#367b69,#174532);
+}
+
+/* ESTILOS */
+
+body[data-theme="pink"] {
+  background: #321d39;
+}
+
+body[data-theme="pink"] .alarm-panel {
+  background: #59365d;
+}
+
+body[data-theme="pink"] h1 {
+  color: #ffb9df;
+}
+
+body[data-theme="gold"] {
+  background: #302817;
+}
+
+body[data-theme="gold"] .alarm-panel {
+  background: #514128;
+}
+
+body[data-theme="gold"] h1 {
+  color: #ffdc91;
+}
+
+body[data-theme="light"] {
+  background: #dcebf5;
+  color: #18304a;
+}
+
+body[data-theme="light"] .alarm-panel {
+  background: #b9d5e9;
+  color: #18304a;
+}
+
+body[data-theme="light"] .phone-audio {
+  background: #d1e5f4;
+}
+
+body[data-theme="light"] .phone-audio p,
+body[data-theme="light"] .memory-note {
+  color: #294f6c;
+}
+
+body[data-theme="light"] #fileStatus {
+  color: #17624f;
+}
+
+body[data-theme="light"] #alarmStatus {
+  color: #17624f;
+}
+
+body[data-theme="light"] footer {
+  color: #42627a;
+}
+
 button {
   background: #71d9b8;
   color: #102b38;
   border: 0;
   border-radius: 30px;
-  padding: 15px 25px;
-  font-size: 16px;
-  margin: 10px;
+  padding: 14px 22px;
+  font-size: 15px;
+  margin: 8px;
   font-weight: bold;
   cursor: pointer;
 }
 
-footer {
-  padding: 20px;
-  color: #a9c8d8;
+button:active {
+  transform: scale(.96);
+}
+
+.panel {
+  background: #1c3155;
+  padding: 18px;
+  margin: 18px;
+  border-radius: 20px;
 }
 
 .alarm-panel {
@@ -134,28 +251,34 @@ footer {
   padding: 20px;
   margin: 20px;
   border-radius: 20px;
-  color: white;
 }
 
+.panel select,
 .alarm-panel select {
   display: block;
   width: 100%;
   max-width: 350px;
   margin: 12px auto;
-  padding: 12px;
+  padding: 13px;
   border-radius: 10px;
   font-size: 16px;
 }
 
-.alarm-panel input[type="range"] {
+input[type="time"] {
+  font-size: 24px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+input[type="range"] {
   width: 80%;
   max-width: 300px;
 }
 
-.alarm-panel input[type="time"] {
-  font-size: 25px;
-  padding: 10px;
-  border-radius: 10px;
+#phoneSound {
+  width: 100%;
+  margin: 15px auto;
+  color: white;
 }
 
 .phone-audio {
@@ -164,13 +287,6 @@ footer {
   padding: 16px;
   border-radius: 15px;
   margin: 18px 0;
-}
-
-#phoneSound {
-  display: block;
-  width: 100%;
-  margin: 15px auto;
-  color: white;
 }
 
 #fileStatus {
@@ -189,10 +305,20 @@ footer {
   color: #a9c8d8;
   font-size: 13px;
 }
+
+footer {
+  padding: 20px;
+  color: #a9c8d8;
+}
+
+.section-title {
+  color: #91e9d0;
+}
+
 </style>
 </head>
 
-<body>
+<body data-theme="blue">
 
 <header>
   <h1>DREAM CLOCK</h1>
@@ -200,13 +326,15 @@ footer {
   <div class="clock" id="clock">00:00:00</div>
 </header>
 
-<div class="scene">
+<!-- ESCENARIO -->
+
+<div class="scene" id="scene" data-scene="lake">
   <div class="moon">🌙</div>
   <div class="stars">✨ ⭐ ✨</div>
-  <div class="tree">🌳</div>
+  <div class="tree" id="tree">🌳</div>
   <div class="dream">💭</div>
   <div class="ball">⚽</div>
-  <div class="pet">🐕</div>
+  <div class="pet" id="pet">🐕</div>
   <div class="fisherman">🎣😴</div>
   <div class="river"></div>
 </div>
@@ -214,14 +342,64 @@ footer {
 <h2>¡Que tengas dulces sueños!</h2>
 
 <button onclick="alert('¡Buenas noches! 🌙')">
-  Modo sueños
+  🌙 Modo sueños
 </button>
 
+<!-- PERSONALIZACIÓN -->
+
+<section class="panel">
+
+  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
+
+  <label>🌄 Elegí tu escenario</label>
+
+  <select id="sceneChoice">
+    <option value="lake">🌊 Lago de los sueños</option>
+    <option value="forest">🌲 Bosque encantado</option>
+    <option value="beach">🏝️ Playa nocturna</option>
+    <option value="mountain">🏔️ Montañas</option>
+    <option value="space">🚀 Espacio y planetas</option>
+  </select>
+
+  <br>
+
+  <label>🐾 Elegí tu mascota</label>
+
+  <select id="petChoice">
+    <option value="🐕">🐕 Perro</option>
+    <option value="🐈">🐈 Gato</option>
+    <option value="🐇">🐇 Conejo</option>
+    <option value="🦊">🦊 Zorro</option>
+    <option value="🐼">🐼 Panda</option>
+    <option value="🦉">🦉 Búho</option>
+    <option value="🐻">🐻 Oso</option>
+  </select>
+
+  <br>
+
+  <label>🎨 Estilo visual</label>
+
+  <select id="themeChoice">
+    <option value="blue">🌌 Azul nocturno</option>
+    <option value="pink">🌸 Rosa mágico</option>
+    <option value="gold">✨ Dorado</option>
+    <option value="light">☀️ Claro</option>
+  </select>
+
+  <p class="memory-note">
+    💾 Tus escenarios y personajes se guardan automáticamente
+  </p>
+
+</section>
+
 <footer>DREAM CLOCK © 2026</footer>
+
+<!-- ALARMA -->
 
 <section class="alarm-panel">
 
   <h2>⏰ Mi alarma</h2>
+
   <p>Elegí la hora para despertar</p>
 
   <input id="alarmTime" type="time">
@@ -232,33 +410,19 @@ footer {
 
   <select id="alarmTone">
 
-    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">
-      Christmas Cinematic
-    </option>
+    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
 
-    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">
-      Retro Funky
-    </option>
+    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
 
-    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">
-      Urban Hip Hop
-    </option>
+    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
 
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">
-      Campanitas y pájaros 1
-    </option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
 
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">
-      Campanitas y pájaros 2
-    </option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
 
-    <option value="jonasblakewood-humor-intro-634991.mp3">
-      Humor Intro
-    </option>
+    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
 
-    <option value="jonasblakewood-trap-gym-623048.mp3">
-      Trap Gym
-    </option>
+    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
 
   </select>
 
@@ -266,17 +430,11 @@ footer {
 
     <h3>📱 Mi música del teléfono</h3>
 
-    <p>Elegí una canción o sonido de tu Android</p>
+    <p>Elegí una canción o sonido de Android</p>
 
-    <input
-      type="file"
-      id="phoneSound"
-      accept="audio/*"
-    >
+    <input type="file" id="phoneSound" accept="audio/*">
 
-    <p id="fileStatus">
-      Todavía no elegiste un archivo
-    </p>
+    <p id="fileStatus">Todavía no elegiste un archivo</p>
 
     <button onclick="clearPhoneSound()">
       Volver a sonidos originales
@@ -290,32 +448,17 @@ footer {
 
   <br>
 
-  <input
-    id="alarmVolume"
-    type="range"
-    min="0"
-    max="100"
-    value="50"
-  >
+  <input id="alarmVolume" type="range" min="0" max="100" value="50">
 
   <p id="volumeValue">50%</p>
 
-  <p class="memory-note">
-    💾 DREAM CLOCK recuerda tus preferencias
-  </p>
+  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
+
+  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
 
   <br>
 
-  <button onclick="testAlarmSound()">
-    ▶️ Probar sonido
-  </button>
-
-  <br>
-
-  <button
-    onclick="setDreamAlarm()"
-    style="background:#91e9d0;"
-  >
+  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
     Activar alarma
   </button>
 
@@ -329,7 +472,9 @@ footer {
 
 <script>
 
-// VARIABLES PRINCIPALES
+// ==================================
+// DREAM CLOCK - SISTEMA PRINCIPAL
+// ==================================
 
 let dreamAlarm = null;
 let alarmTimer = null;
@@ -338,96 +483,12 @@ let previewSound = null;
 let alarmFired = "";
 
 let phoneSoundURL = null;
-let phoneSoundName = "";
 
-// MEMORIA DE PREFERENCIAS
+const MEMORY_KEY = "dreamClockAdvanced";
 
-const MEMORY_KEY = "dreamClockPreferences";
-
-function savePreferences() {
-
-  const preferences = {
-    tone: document.getElementById("alarmTone").value,
-    volume: document.getElementById("alarmVolume").value,
-    time: document.getElementById("alarmTime").value
-  };
-
-  try {
-    localStorage.setItem(
-      MEMORY_KEY,
-      JSON.stringify(preferences)
-    );
-  } catch (error) {
-    console.log("No se pudieron guardar las preferencias");
-  }
-
-}
-
-
-// RECUPERAR PREFERENCIAS
-
-function loadPreferences() {
-
-  try {
-
-    const saved = localStorage.getItem(MEMORY_KEY);
-
-    if (!saved) return;
-
-    const preferences = JSON.parse(saved);
-
-    const tone = document.getElementById("alarmTone");
-    const volume = document.getElementById("alarmVolume");
-    const time = document.getElementById("alarmTime");
-
-    if (preferences.tone) {
-
-      const exists = Array.from(tone.options).some(
-        option => option.value === preferences.tone
-      );
-
-      if (exists) {
-        tone.value = preferences.tone;
-      }
-
-    }
-
-    if (
-      preferences.volume !== undefined &&
-      Number.isFinite(Number(preferences.volume))
-    ) {
-
-      const savedVolume = Math.max(
-        0,
-        Math.min(100, Number(preferences.volume))
-      );
-
-      volume.value = savedVolume;
-
-    }
-
-    if (
-      typeof preferences.time === "string" &&
-      /^([01]\d|2[0-3]):[0-5]\d$/.test(preferences.time)
-    ) {
-
-      time.value = preferences.time;
-
-    }
-
-    document.getElementById("volumeValue").textContent =
-      volume.value + "%";
-
-  } catch (error) {
-
-    console.log("Error recuperando preferencias");
-
-  }
-
-}
-
-
+// ==================================
 // RELOJ
+// ==================================
 
 function updateClock() {
 
@@ -442,12 +503,181 @@ updateClock();
 setInterval(updateClock, 1000);
 
 
-// CARGAR PREFERENCIAS AL ABRIR
+// ==================================
+// MEMORIA
+// ==================================
+
+function savePreferences() {
+
+  const preferences = {
+
+    scene: document.getElementById("sceneChoice").value,
+    pet: document.getElementById("petChoice").value,
+    theme: document.getElementById("themeChoice").value,
+
+    tone: document.getElementById("alarmTone").value,
+    volume: document.getElementById("alarmVolume").value,
+    time: document.getElementById("alarmTime").value
+
+  };
+
+  try {
+
+    localStorage.setItem(
+      MEMORY_KEY,
+      JSON.stringify(preferences)
+    );
+
+  } catch (error) {
+
+    console.log("No se pudieron guardar las preferencias");
+
+  }
+
+}
+
+
+// ==================================
+// APLICAR PERSONALIZACIÓN
+// ==================================
+
+function applyScene() {
+
+  const scene = document.getElementById("sceneChoice").value;
+
+  document.getElementById("scene").dataset.scene = scene;
+
+  const tree = document.getElementById("tree");
+
+  tree.style.display = scene === "space" ? "none" : "block";
+
+  if (scene === "beach") {
+    tree.textContent = "🌴";
+  } else if (scene === "mountain") {
+    tree.textContent = "🏔️";
+  } else if (scene === "space") {
+    tree.textContent = "🪐";
+  } else if (scene === "forest") {
+    tree.textContent = "🌲";
+  } else {
+    tree.textContent = "🌳";
+  }
+
+}
+
+function applyPet() {
+
+  document.getElementById("pet").textContent =
+    document.getElementById("petChoice").value;
+
+}
+
+function applyTheme() {
+
+  document.body.dataset.theme =
+    document.getElementById("themeChoice").value;
+
+}
+
+
+// ==================================
+// RECUPERAR PREFERENCIAS
+// ==================================
+
+function loadPreferences() {
+
+  try {
+
+    const saved = localStorage.getItem(MEMORY_KEY);
+
+    if (!saved) return;
+
+    const p = JSON.parse(saved);
+
+    const setIfValid = (id, value) => {
+
+      const element = document.getElementById(id);
+
+      if (!element || value === undefined) return;
+
+      if (Array.from(element.options || []).some(
+        option => option.value === value
+      )) {
+        element.value = value;
+      }
+
+    };
+
+    setIfValid("sceneChoice", p.scene);
+    setIfValid("petChoice", p.pet);
+    setIfValid("themeChoice", p.theme);
+    setIfValid("alarmTone", p.tone);
+
+    if (p.volume !== undefined) {
+
+      const volume = Number(p.volume);
+
+      if (Number.isFinite(volume)) {
+        document.getElementById("alarmVolume").value =
+          Math.max(0, Math.min(100, volume));
+      }
+
+    }
+
+    if (
+      typeof p.time === "string" &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)
+    ) {
+
+      document.getElementById("alarmTime").value = p.time;
+
+    }
+
+  } catch (error) {
+
+    console.log("Error recuperando preferencias");
+
+  }
+
+}
 
 loadPreferences();
 
+applyScene();
+applyPet();
+applyTheme();
 
-// GUARDAR CAMBIOS DE CONFIGURACIÓN
+document.getElementById("volumeValue").textContent =
+  document.getElementById("alarmVolume").value + "%";
+
+
+// ==================================
+// CAMBIOS DE PERSONALIZACIÓN
+// ==================================
+
+document.getElementById("sceneChoice").addEventListener(
+  "change",
+  () => {
+    applyScene();
+    savePreferences();
+  }
+);
+
+document.getElementById("petChoice").addEventListener(
+  "change",
+  () => {
+    applyPet();
+    savePreferences();
+  }
+);
+
+document.getElementById("themeChoice").addEventListener(
+  "change",
+  () => {
+    applyTheme();
+    savePreferences();
+  }
+);
 
 document.getElementById("alarmTone").addEventListener(
   "change",
@@ -460,7 +690,9 @@ document.getElementById("alarmTime").addEventListener(
 );
 
 
-// SELECCIONAR MÚSICA DEL TELÉFONO
+// ==================================
+// MÚSICA DEL TELÉFONO
+// ==================================
 
 document.getElementById("phoneSound").addEventListener(
   "change",
@@ -486,16 +718,12 @@ document.getElementById("phoneSound").addEventListener(
     }
 
     phoneSoundURL = URL.createObjectURL(file);
-    phoneSoundName = file.name;
 
     document.getElementById("fileStatus").textContent =
       "✅ Sonido seleccionado: " + file.name;
 
   }
 );
-
-
-// VOLVER A SONIDOS ORIGINALES
 
 function clearPhoneSound() {
 
@@ -509,17 +737,12 @@ function clearPhoneSound() {
 
   }
 
-  phoneSoundName = "";
-
   document.getElementById("phoneSound").value = "";
 
   document.getElementById("fileStatus").textContent =
     "Usando sonidos originales de DREAM CLOCK";
 
 }
-
-
-// OBTENER SONIDO ELEGIDO
 
 function getSoundSource() {
 
@@ -532,7 +755,9 @@ function getSoundSource() {
 }
 
 
-// DETENER PRUEBA
+// ==================================
+// AUDIO
+// ==================================
 
 function stopPreview() {
 
@@ -546,8 +771,17 @@ function stopPreview() {
 
 }
 
+function stopAlarmPlayback() {
 
-// PROBAR SONIDO
+  if (alarmSound) {
+
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
+    alarmSound = null;
+
+  }
+
+}
 
 function testAlarmSound() {
 
@@ -569,7 +803,9 @@ function testAlarmSound() {
 }
 
 
+// ==================================
 // ACTIVAR ALARMA
+// ==================================
 
 function setDreamAlarm() {
 
@@ -603,7 +839,9 @@ function setDreamAlarm() {
 }
 
 
+// ==================================
 // COMPROBAR HORA
+// ==================================
 
 function checkDreamAlarm() {
 
@@ -628,22 +866,9 @@ function checkDreamAlarm() {
 }
 
 
-// DETENER REPRODUCCIÓN DE ALARMA
-
-function stopAlarmPlayback() {
-
-  if (alarmSound) {
-
-    alarmSound.pause();
-    alarmSound.currentTime = 0;
-    alarmSound = null;
-
-  }
-
-}
-
-
-// REPRODUCIR ALARMA
+// ==================================
+// SONAR ALARMA
+// ==================================
 
 function playDreamAlarm() {
 
@@ -671,7 +896,9 @@ function playDreamAlarm() {
 }
 
 
+// ==================================
 // APAGAR ALARMA
+// ==================================
 
 function stopDreamAlarm() {
 
@@ -694,7 +921,9 @@ function stopDreamAlarm() {
 }
 
 
+// ==================================
 // VOLUMEN EN TIEMPO REAL
+// ==================================
 
 document.getElementById("alarmVolume").addEventListener(
   "input",
