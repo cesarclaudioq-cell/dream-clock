@@ -34,8 +34,8 @@ public class AlarmActivity extends Activity {
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
             WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         );
-
-        startAlarmSound();
+        getWindow().setStatusBarColor(Color.rgb(16, 29, 53));
+        getWindow().setNavigationBarColor(Color.rgb(16, 29, 53));
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -102,6 +102,9 @@ public class AlarmActivity extends Activity {
         layout.addView(stopButton, params);
 
         setContentView(layout);
+        // La interfaz queda montada antes de iniciar el tono, para evitar
+        // que el primer plano de la alarma se retrase al encender la pantalla.
+        startAlarmSound();
     }
 
     private void startAlarmSound() {
