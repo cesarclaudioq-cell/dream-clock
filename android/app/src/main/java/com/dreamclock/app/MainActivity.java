@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void showAlarmNotification() {
+    private void showAlarmNotification(String pet, String accessory) {
 
         NotificationManager manager =
             getSystemService(NotificationManager.class);
@@ -183,6 +183,8 @@ public class MainActivity extends Activity {
             Intent.FLAG_ACTIVITY_CLEAR_TOP |
             Intent.FLAG_ACTIVITY_SINGLE_TOP
         );
+        alarmIntent.putExtra("pet", pet);
+        alarmIntent.putExtra("accessory", accessory);
 
         PendingIntent pendingIntent =
             PendingIntent.getActivity(
@@ -215,6 +217,8 @@ public class MainActivity extends Activity {
 
         manager.notify(NOTIFICATION_ID, builder.build());
 
+        // La notificación de pantalla completa abre AlarmActivity cuando
+        // el teléfono está bloqueado. Si la app está visible, la abrimos también.
         if (activityVisible) {
             startActivity(alarmIntent);
         }
@@ -253,9 +257,11 @@ public class MainActivity extends Activity {
     private class AlarmBridge {
 
         @JavascriptInterface
-        public void alarmStarted() {
+        public void alarmStarted(String pet, String accessory) {
 
-            runOnUiThread(() -> showAlarmNotification());
+            final String selectedPet = (pet == null || pet.isEmpty()) ? "🐕" : pet;
+            final String selectedAccessory = (accessory == null) ? "" : accessory;
+            runOnUiThread(() -> showAlarmNotification(selectedPet, selectedAccessory));
         }
 
         @JavascriptInterface
