@@ -1,7 +1,18 @@
 package com.dreamclock.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
@@ -9,11 +20,20 @@ import android.webkit.WebSettings;
 
 public class MainActivity extends Activity {
 
+    private static MainActivity currentActivity;
     private WebView webView;
+    private boolean activityVisible = false;
+
+    private static final String CHANNEL_ID = "dream_clock_alarm";
+    private static final int NOTIFICATION_ID = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        currentActivity = this;
+
+        createAlarmChannel();
 
         webView = new WebView(this);
 
@@ -21,6 +41,11 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+
+        webView.addJavascriptInterface(
+            new AlarmBridge(),
+            "DreamClockAndroid"
+        );
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
@@ -30,5 +55,223 @@ public class MainActivity extends Activity {
         webView.loadUrl(
             "https://cesarclaudioq-cell.github.io/dream-clock/"
         );
+
+        requestAlarmPermissions();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        activityVisible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        activityVisible = false;
+        super.onPause();
+    }
+
+    private void requestAlarmPermissions() {
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(
+                "android.permission.POST_NOTIFICATIONS"
+            ) != PackageManager.PERMISSION_GRANTED) {
+
+            requestPermissions(
+                new String[]{
+                    "android.permission.POST_NOTIFICATIONS"
+                },
+                200
+            );
+
+        } else {
+            checkFullScreenPermission();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+        int requestCode,
+        String[] permissions,
+        int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(
+            requestCode,
+            permissions,
+            grantResults
+        );
+
+        if (requestCode == 200) {
+            checkFullScreenPermission();
+        }
+    }
+
+    private void checkFullScreenPermission() {
+
+        if (Build.VERSION.SDK_INT >= 34) {
+
+            NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+            if (manager != null &&
+                !manager.canUseFullScreenIntent()) {
+
+                new AlertDialog.Builder(this)
+                    .setTitle("DREAM CLOCK")
+                    .setMessage(
+                        "Para mostrar la alarma con la pantalla bloqueada, " +
+                        "permití las notificaciones de pantalla completa."
+                    )
+                    .setPositiveButton(
+                        "Configurar",
+                        (dialog, which) -> {
+
+                            Intent intent = new Intent(
+                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                Uri.parse("package:" + getPackageName())
+                            );
+
+                            startActivity(intent);
+                        }
+                    )
+                    .setNegativeButton("Después", null)
+                    .show();
+            }
+        }
+    }
+
+    private void createAlarmChannel() {
+
+        if (Build.VERSION.SDK_INT >= 26) {
+
+            NotificationChannel channel =
+                new NotificationChannel(
+                    CHANNEL_ID,
+                    "Alarmas DREAM CLOCK",
+                    NotificationManager.IMPORTANCE_HIGH
+                );
+
+            channel.setDescription(
+                "Notificaciones de la alarma DREAM CLOCK"
+            );
+
+            channel.setLockscreenVisibility(
+                Notification.VISIBILITY_PUBLIC
+            );
+
+            channel.enableVibration(true);
+            channel.setSound(null, null);
+
+            NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+            manager.createNotificationChannel(channel);
+        }
+    }
+
+    private void showAlarmNotification() {
+
+        NotificationManager manager =
+            getSystemService(NotificationManager.class);
+
+        Intent alarmIntent =
+            new Intent(this, AlarmActivity.class);
+
+        alarmIntent.setFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK |
+            Intent.FLAG_ACTIVITY_CLEAR_TOP |
+            Intent.FLAG_ACTIVITY_SINGLE_TOP
+        );
+
+        PendingIntent pendingIntent =
+            PendingIntent.getActivity(
+                this,
+                101,
+                alarmIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT |
+                PendingIntent.FLAG_IMMUTABLE
+            );
+
+        Notification.Builder builder;
+
+        if (Build.VERSION.SDK_INT >= 26) {
+            builder = new Notification.Builder(this, CHANNEL_ID);
+        } else {
+            builder = new Notification.Builder(this);
+            builder.setPriority(Notification.PRIORITY_MAX);
+        }
+
+        builder
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("DREAM CLOCK")
+            .setContentText("¡Es hora de despertar!")
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setContentIntent(pendingIntent)
+            .setFullScreenIntent(pendingIntent, true);
+
+        manager.notify(NOTIFICATION_ID, builder.build());
+
+        if (activityVisible) {
+            startActivity(alarmIntent);
+        }
+    }
+
+    private void cancelAlarmNotification() {
+
+        NotificationManager manager =
+            getSystemService(NotificationManager.class);
+
+        manager.cancel(NOTIFICATION_ID);
+    }
+
+    public static void stopAlarmFromNative() {
+
+        MainActivity activity = currentActivity;
+
+        if (activity == null) return;
+
+        activity.runOnUiThread(() -> {
+
+            if (activity.webView != null) {
+
+                activity.webView.evaluateJavascript(
+                    "if(typeof stopDreamAlarm === 'function'){" +
+                    "stopDreamAlarm();" +
+                    "}",
+                    null
+                );
+            }
+
+            activity.cancelAlarmNotification();
+        });
+    }
+
+    private class AlarmBridge {
+
+        @JavascriptInterface
+        public void alarmStarted() {
+
+            runOnUiThread(() -> showAlarmNotification());
+        }
+
+        @JavascriptInterface
+        public void alarmStopped() {
+
+            runOnUiThread(() -> cancelAlarmNotification());
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+
+        if (currentActivity == this) {
+            currentActivity = null;
+        }
+
+        super.onDestroy();
     }
 }
