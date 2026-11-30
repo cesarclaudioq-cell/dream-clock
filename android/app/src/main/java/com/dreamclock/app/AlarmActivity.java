@@ -91,6 +91,7 @@ public class AlarmActivity extends Activity {
         stopButton.setPadding(20, 25, 20, 25);
 
         stopButton.setOnClickListener(view -> {
+            stopService(new Intent(AlarmActivity.this, AlarmSoundService.class));
             stopAlarmSound();
             MainActivity.stopAlarmFromNative();
             finish();
@@ -102,9 +103,7 @@ public class AlarmActivity extends Activity {
         layout.addView(stopButton, params);
 
         setContentView(layout);
-        // La interfaz queda montada antes de iniciar el tono, para evitar
-        // que el primer plano de la alarma se retrase al encender la pantalla.
-        startAlarmSound();
+        // El sonido lo mantiene AlarmSoundService, iniciado directamente por AlarmReceiver.
     }
 
     private void startAlarmSound() {
