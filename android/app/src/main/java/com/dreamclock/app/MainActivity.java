@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
                     .setTitle("DREAM CLOCK")
                     .setMessage(
                         "Android está bloqueando la pantalla completa de DREAM CLOCK. " +
-                        "Activá el permiso "Permitir pantalla completa" para que aparezcan la mascota y el botón APAGAR ALARMA cuando el teléfono esté bloqueado."
+                        "Activá el permiso \"Permitir pantalla completa\" para que aparezcan la mascota y el botón APAGAR ALARMA cuando el teléfono esté bloqueado."
                     )
                     .setPositiveButton(
                         "Configurar",
