@@ -42,10 +42,16 @@ public class AlarmActivity extends Activity {
         title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
 
-        TextView moon = new TextView(this);
-        moon.setText("🌙 ⭐ 💤");
-        moon.setTextSize(48);
-        moon.setGravity(Gravity.CENTER);
+        String selectedPet = getIntent().getStringExtra("pet");
+        String selectedAccessory = getIntent().getStringExtra("accessory");
+        if (selectedPet == null || selectedPet.isEmpty()) selectedPet = "🐕";
+        if (selectedAccessory == null) selectedAccessory = "";
+
+        TextView pet = new TextView(this);
+        pet.setText(selectedPet + (selectedAccessory.isEmpty() ? "" : " " + selectedAccessory));
+        pet.setTextSize(76);
+        pet.setGravity(Gravity.CENTER);
+        pet.setPadding(0, 20, 0, 20);
 
         TextView message = new TextView(this);
         message.setText("¡ES HORA DE DESPERTAR!");
@@ -82,7 +88,7 @@ public class AlarmActivity extends Activity {
         });
 
         layout.addView(title);
-        layout.addView(moon);
+        layout.addView(pet);
         layout.addView(message);
         layout.addView(stopButton, params);
 
