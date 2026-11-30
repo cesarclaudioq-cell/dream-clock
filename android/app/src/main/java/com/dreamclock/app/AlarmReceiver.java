@@ -12,7 +12,7 @@ import android.util.Log;
 
 public class AlarmReceiver extends BroadcastReceiver {
     private static final String TAG = "DreamClockAlarm";
-    private static final String CHANNEL_ID = "dream_clock_alarm_v3";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v4";
     private static final int NOTIFICATION_ID = 1001;
     private static final String ACTION_STOP = "com.dreamclock.app.ACTION_STOP_ALARM";
 
@@ -72,7 +72,9 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         try {
             manager.notify(NOTIFICATION_ID, builder.build());
-            Log.i(TAG, "Alarm notification posted; notificationsEnabled=" + manager.areNotificationsEnabled());
+            Log.i(TAG, "Alarm notification posted; notificationsEnabled=" + manager.areNotificationsEnabled() +
+                ", channelImportance=" + (Build.VERSION.SDK_INT >= 26 ? manager.getNotificationChannel(CHANNEL_ID).getImportance() : -1) +
+                ", fullScreenAllowed=" + (Build.VERSION.SDK_INT >= 34 ? manager.canUseFullScreenIntent() : true));
         } catch (SecurityException e) {
             Log.e(TAG, "Notification permission denied; attempting direct alarm screen", e);
             // Fallback para dispositivos que bloquean la notificación de pantalla completa.
