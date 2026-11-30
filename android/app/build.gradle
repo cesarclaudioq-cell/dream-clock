@@ -14,3 +14,16 @@ android {
         versionName '1.0'
     }
 }
+
+
+// Empaquetar los sonidos originales de DREAM CLOCK 4 dentro de la APK.
+// Los MP3 se conservan en la raíz del repositorio y se copian al asset folder antes de compilar.
+tasks.register('copyDreamClockSounds', Copy) {
+    from(rootProject.projectDir.parentFile) {
+        include '*.mp3'
+    }
+    into('src/main/assets')
+}
+tasks.named('preBuild').configure {
+    dependsOn('copyDreamClockSounds')
+}
