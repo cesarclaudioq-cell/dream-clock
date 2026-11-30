@@ -77,10 +77,6 @@ public class MainActivity extends Activity {
     private void requestAlarmPermissions() {
 
         // Solicitar el permiso en primer plano; sin él Android bloquea la notificación de pantalla completa.
-        if (Build.VERSION.SDK_INT >= 33 && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
-            // La solicitud runtime que sigue habilita POST_NOTIFICATIONS cuando aún no fue concedido.
-        }
-
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(
                 "android.permission.POST_NOTIFICATIONS"
