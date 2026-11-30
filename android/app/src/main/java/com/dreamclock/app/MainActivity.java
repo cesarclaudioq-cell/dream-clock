@@ -52,9 +52,9 @@ public class MainActivity extends Activity {
 
         setContentView(webView);
 
-        webView.loadUrl(
-            "https://cesarclaudioq-cell.github.io/dream-clock/"
-        );
+        // Cargar la versión incluida dentro de la APK para que funcione
+        // sin Internet y use el puente nativo de esta misma compilación.
+        webView.loadUrl("file:///android_asset/index.html");
 
         requestAlarmPermissions();
     }
