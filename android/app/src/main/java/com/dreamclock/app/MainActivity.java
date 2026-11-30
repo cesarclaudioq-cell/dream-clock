@@ -2,8 +2,6 @@ package com.dreamclock.app;
 
 import android.app.Activity;
 import android.app.AlarmManager;
-import android.app.PendingIntent;
-import android.content.ComponentName;
 import java.util.Calendar;
 import android.app.AlertDialog;
 import android.app.Notification;
@@ -295,6 +293,7 @@ public class MainActivity extends Activity {
 
     public static void stopAlarmFromNative() {
 
+        AlarmActivity.stopAlarmSound();
         MainActivity activity = currentActivity;
 
         if (activity == null) return;
