@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private boolean activityVisible = false;
 
-    private static final String CHANNEL_ID = "dream_clock_alarm";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v2";
     private static final int NOTIFICATION_ID = 1001;
     private static final int ALARM_REQUEST_CODE = 501;
 
@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
 
     private void requestAlarmPermissions() {
 
+        // Pedir el permiso de notificaciones antes de programar alarmas.
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(
                 "android.permission.POST_NOTIFICATIONS"
@@ -106,7 +107,20 @@ public class MainActivity extends Activity {
         );
 
         if (requestCode == 200) {
-            checkFullScreenPermission();
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                checkFullScreenPermission();
+            } else {
+                new AlertDialog.Builder(this)
+                    .setTitle("Activar notificaciones")
+                    .setMessage("DREAM CLOCK necesita permiso para mostrar la pantalla de alarma y el botón APAGAR ALARMA.")
+                    .setPositiveButton("Abrir ajustes", (dialog, which) -> {
+                        Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                        settings.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        startActivity(settings);
+                    })
+                    .setNegativeButton("Después", null)
+                    .show();
+            }
         }
     }
 
