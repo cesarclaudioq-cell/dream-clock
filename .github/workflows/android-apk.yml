@@ -3,6 +3,7 @@ name: DREAM CLOCK Android APK
 on:
   push:
     branches:
+      - dream-clock-5.0-prueba
       - android-app
   workflow_dispatch:
 
