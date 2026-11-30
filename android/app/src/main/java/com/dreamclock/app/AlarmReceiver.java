@@ -11,7 +11,7 @@ import android.content.Intent;
 import android.os.Build;
 
 public class AlarmReceiver extends BroadcastReceiver {
-    private static final String CHANNEL_ID = "dream_clock_alarm";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v2";
     private static final int NOTIFICATION_ID = 1001;
 
     @Override
@@ -31,6 +31,8 @@ public class AlarmReceiver extends BroadcastReceiver {
             channel.setDescription("Alarmas de DREAM CLOCK");
             channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             channel.setSound(null, null);
+            channel.enableVibration(true);
+            channel.setImportance(NotificationManager.IMPORTANCE_HIGH);
             manager.createNotificationChannel(channel);
         }
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
@@ -44,6 +46,10 @@ public class AlarmReceiver extends BroadcastReceiver {
             .setOngoing(true)
             .setFullScreenIntent(fullScreen, true)
             .setContentIntent(fullScreen);
-        manager.notify(NOTIFICATION_ID, builder.build());
+        try {
+            manager.notify(NOTIFICATION_ID, builder.build());
+        } catch (SecurityException ignored) {
+            // Android bloquea las notificaciones si POST_NOTIFICATIONS no fue concedido.
+        }
     }
 }
