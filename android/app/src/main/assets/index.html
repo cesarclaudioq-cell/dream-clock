@@ -1133,7 +1133,9 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
 
-  alarmTimer = setInterval(checkDreamAlarm, 1000);
+  if (!(window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === 'function')) {
+    alarmTimer = setInterval(checkDreamAlarm, 1000);
+  }
 
   // Programar también en Android: el temporizador web no sobrevive al bloqueo.
   if (window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === "function") {
