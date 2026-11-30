@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private boolean activityVisible = false;
 
-    private static final String CHANNEL_ID = "dream_clock_alarm_v2";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v3";
     private static final int NOTIFICATION_ID = 1001;
     private static final int ALARM_REQUEST_CODE = 501;
 
@@ -76,7 +76,11 @@ public class MainActivity extends Activity {
 
     private void requestAlarmPermissions() {
 
-        // Pedir el permiso de notificaciones antes de programar alarmas.
+        // Solicitar el permiso en primer plano; sin él Android bloquea la notificación de pantalla completa.
+        if (Build.VERSION.SDK_INT >= 33 && !getSystemService(NotificationManager.class).areNotificationsEnabled()) {
+            // La solicitud runtime que sigue habilita POST_NOTIFICATIONS cuando aún no fue concedido.
+        }
+
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(
                 "android.permission.POST_NOTIFICATIONS"
