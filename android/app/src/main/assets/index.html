@@ -1,0 +1,1244 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d35">
+<title>DREAM CLOCK 4.0</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #101d35;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  transition: background .5s, color .5s;
+}
+
+header { padding: 20px 10px 5px; }
+
+h1 {
+  color: #91e9d0;
+  letter-spacing: 5px;
+  text-shadow: 0 0 20px #91e9d080;
+}
+
+.subtitle { color: #c1d8e9; }
+
+.clock {
+  font-size: clamp(40px, 11vw, 65px);
+  font-weight: bold;
+  margin: 15px;
+  text-shadow: 0 0 22px #91e9d080;
+}
+
+/* ESCENARIO */
+
+.scene {
+  position: relative;
+  margin: 15px;
+  height: 390px;
+  border-radius: 25px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(#101d45, #536f99 70%, #285c70 71%);
+  box-shadow: 0 12px 35px #0008;
+  transition: background 1s;
+}
+
+.sky-glow {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  top: -100px;
+  left: 20%;
+  background: #91b9ff30;
+  filter: blur(35px);
+}
+
+.moon {
+  position: absolute;
+  top: 22px;
+  right: 35px;
+  font-size: 65px;
+  filter: drop-shadow(0 0 18px #fff8);
+  animation: moonGlow 4s ease-in-out infinite;
+  z-index: 3;
+}
+
+.stars {
+  position: absolute;
+  inset: 15px 10px auto;
+  height: 150px;
+  font-size: 19px;
+  letter-spacing: 17px;
+  line-height: 2.7;
+  animation: twinkle 3s infinite alternate;
+  z-index: 1;
+}
+
+.shooting-star {
+  position: absolute;
+  top: 75px;
+  left: -80px;
+  width: 65px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, white);
+  transform: rotate(-25deg);
+  animation: shooting 8s linear infinite;
+  z-index: 3;
+}
+
+.cloud {
+  position: absolute;
+  font-size: 44px;
+  opacity: .55;
+  animation: cloudMove 25s linear infinite;
+  z-index: 2;
+}
+
+.cloud.one { top: 100px; left: -70px; }
+
+.cloud.two {
+  top: 155px;
+  left: -130px;
+  animation-delay: -12s;
+  font-size: 32px;
+}
+
+.mountains {
+  position: absolute;
+  bottom: 105px;
+  left: -5%;
+  width: 110%;
+  height: 160px;
+  background: #273c60;
+  clip-path: polygon(0 100%, 0 65%, 17% 15%, 32% 65%,
+  51% 5%, 72% 70%, 88% 25%, 100% 75%, 100% 100%);
+  z-index: 2;
+}
+
+.mountain-back {
+  position: absolute;
+  bottom: 110px;
+  left: -5%;
+  width: 110%;
+  height: 140px;
+  background: #526887;
+  clip-path: polygon(0 100%, 15% 40%, 35% 75%,
+  57% 12%, 75% 75%, 91% 30%, 100% 80%, 100% 100%);
+  opacity: .65;
+  z-index: 1;
+}
+
+.ground {
+  position: absolute;
+  bottom: 0;
+  height: 120px;
+  width: 100%;
+  background: linear-gradient(#255d54, #123d37);
+  z-index: 3;
+}
+
+.river {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 115px;
+  background: linear-gradient(#4b9bb3, #174b75);
+  clip-path: polygon(0 12%, 30% 25%, 55% 8%,
+  100% 22%, 100% 100%, 0 100%);
+  z-index: 4;
+}
+
+.water-light {
+  position: absolute;
+  bottom: 45px;
+  left: 15%;
+  width: 70%;
+  height: 3px;
+  border-radius: 50%;
+  background: #b5f4ff;
+  box-shadow: 0 0 15px #b5f4ff;
+  opacity: .55;
+  animation: water 3s ease-in-out infinite;
+  z-index: 5;
+}
+
+.tree {
+  position: absolute;
+  bottom: 65px;
+  left: 5px;
+  font-size: 105px;
+  z-index: 6;
+  filter: drop-shadow(5px 5px 5px #0006);
+}
+
+.second-tree {
+  position: absolute;
+  bottom: 65px;
+  right: 5px;
+  font-size: 85px;
+  z-index: 6;
+}
+
+.dream {
+  position: absolute;
+  bottom: 175px;
+  left: 12%;
+  font-size: 32px;
+  animation: float 3s infinite;
+  z-index: 9;
+}
+
+.ball {
+  position: absolute;
+  bottom: 72px;
+  left: 35%;
+  font-size: 24px;
+  animation: ballMove 4s ease-in-out infinite;
+  z-index: 8;
+}
+
+.fisherman {
+  position: absolute;
+  bottom: 90px;
+  left: 53%;
+  font-size: 75px;
+  animation: sleep 3s ease-in-out infinite;
+  z-index: 8;
+}
+
+/* MASCOTA */
+
+.pet-area {
+  position: absolute;
+  bottom: 70px;
+  left: 17%;
+  width: 100px;
+  height: 110px;
+  z-index: 9;
+  animation: petFloat 3s ease-in-out infinite;
+}
+
+.pet-character {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  font-size: 68px;
+  filter: drop-shadow(3px 5px 4px #0008);
+  transform-origin: center bottom;
+  animation: petIdle 2.5s ease-in-out infinite;
+}
+
+.pet-accessory {
+  position: absolute;
+  top: -8px;
+  right: -2px;
+  font-size: 28px;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+
+.pet-shadow {
+  position: absolute;
+  bottom: -5px;
+  left: 15px;
+  width: 65px;
+  height: 12px;
+  background: #0005;
+  border-radius: 50%;
+  filter: blur(4px);
+  animation: shadowMove 2.5s infinite;
+}
+
+.scene-caption {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  color: white;
+  font-size: 13px;
+  letter-spacing: 2px;
+  z-index: 10;
+  text-shadow: 0 2px 5px #000;
+}
+
+/* ANIMACIONES DE MASCOTAS */
+
+.pet-area[data-pet="🐕"] .pet-character {
+  animation: dogMove 2.2s infinite;
+}
+
+.pet-area[data-pet="🐈"] .pet-character {
+  animation: catMove 3s infinite;
+}
+
+.pet-area[data-pet="🐇"] .pet-character {
+  animation: rabbitMove 1.8s infinite;
+}
+
+.pet-area[data-pet="🦊"] .pet-character {
+  animation: foxMove 2.8s infinite;
+}
+
+.pet-area[data-pet="🐼"] .pet-character {
+  animation: pandaMove 3s infinite;
+}
+
+.pet-area[data-pet="🦉"] .pet-character {
+  animation: owlMove 3.5s infinite;
+}
+
+.pet-area[data-pet="🐻"] .pet-character {
+  animation: bearMove 2.8s infinite;
+}
+
+@keyframes petFloat {
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes dogMove {
+  0%,100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg) translateY(-4px); }
+  50% { transform: rotate(5deg); }
+  75% { transform: rotate(-4deg) translateY(-2px); }
+}
+
+@keyframes catMove {
+  0%,100% { transform: rotate(0) translateY(0); }
+  35% { transform: rotate(8deg) translateY(-5px); }
+  70% { transform: rotate(-8deg); }
+}
+
+@keyframes rabbitMove {
+  0%,70%,100% { transform: translateY(0); }
+  35% { transform: translateY(-18px); }
+}
+
+@keyframes foxMove {
+  0%,100% { transform: rotate(0); }
+  50% { transform: rotate(-10deg) translateY(-6px); }
+}
+
+@keyframes pandaMove {
+  0%,100% { transform: rotate(0) translateY(0); }
+  50% { transform: rotate(8deg) translateY(-7px); }
+}
+
+@keyframes owlMove {
+  0%,100% { transform: rotate(0); }
+  40% { transform: rotate(12deg); }
+  70% { transform: rotate(-12deg); }
+}
+
+@keyframes bearMove {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-7px) rotate(-5deg); }
+}
+
+@keyframes shadowMove {
+  50% { transform: scaleX(.7); opacity: .5; }
+}
+
+@keyframes petIdle {
+  50% { transform: translateY(-5px); }
+}
+
+/* ESCENARIOS */
+
+.scene[data-scene="forest"] {
+  background: linear-gradient(#0d1930, #315e65 70%, #123e2c);
+}
+
+.scene[data-scene="forest"] .ground {
+  background: linear-gradient(#246047, #102d22);
+}
+
+.scene[data-scene="beach"] {
+  background: linear-gradient(#192b50, #a17b91 68%, #e4ad72);
+}
+
+.scene[data-scene="beach"] .ground {
+  background: linear-gradient(#d9b47d, #a87951);
+}
+
+.scene[data-scene="beach"] .river {
+  background: linear-gradient(#4bb5ca, #176b8c);
+  clip-path: none;
+  height: 105px;
+}
+
+.scene[data-scene="mountain"] {
+  background: linear-gradient(#182b50, #7793b3 70%, #344d6b);
+}
+
+.scene[data-scene="mountain"] .ground {
+  background: linear-gradient(#536b79, #263d52);
+}
+
+.scene[data-scene="space"] {
+  background: radial-gradient(circle at 75% 25%,
+  #674c9c, #17102f 65%, #08091d);
+}
+
+.scene[data-scene="space"] .ground,
+.scene[data-scene="space"] .river {
+  background: linear-gradient(#403478, #17113c);
+}
+
+.scene[data-scene="space"] .mountains {
+  background: #302653;
+}
+
+.scene[data-scene="lake"] {
+  background: linear-gradient(#142849, #467d9b 70%, #164d71);
+}
+
+.scene[data-scene="lake"] .ground {
+  background: linear-gradient(#276c58, #123c34);
+}
+
+.scene[data-scene="space"] .tree,
+.scene[data-scene="space"] .second-tree,
+.scene[data-scene="space"] .fisherman,
+.scene[data-scene="space"] .ball {
+  display: none;
+}
+
+.scene[data-scene="space"] .river {
+  clip-path: none;
+  height: 100px;
+}
+
+.scene[data-scene="beach"] .tree {
+  font-size: 110px;
+}
+
+/* ESTILOS */
+
+body[data-theme="pink"] { background: #321d39; }
+body[data-theme="pink"] h1 { color: #ffb9df; }
+body[data-theme="pink"] .panel,
+body[data-theme="pink"] .alarm-panel { background: #59365d; }
+
+body[data-theme="gold"] { background: #302817; }
+body[data-theme="gold"] h1 { color: #ffdc91; }
+body[data-theme="gold"] .panel,
+body[data-theme="gold"] .alarm-panel { background: #514128; }
+
+body[data-theme="light"] {
+  background: #dcebf5;
+  color: #18304a;
+}
+
+body[data-theme="light"] h1 { color: #287b9d; }
+
+body[data-theme="light"] .panel,
+body[data-theme="light"] .alarm-panel {
+  background: #b9d5e9;
+  color: #18304a;
+}
+
+body[data-theme="light"] .memory-note,
+body[data-theme="light"] footer,
+body[data-theme="light"] .subtitle {
+  color: #294f6c;
+}
+
+body[data-theme="light"] .phone-audio {
+  background: #d1e5f4;
+}
+
+body[data-theme="light"] #fileStatus,
+body[data-theme="light"] #alarmStatus {
+  color: #17624f;
+}
+
+/* ANIMACIONES DEL PAISAJE */
+
+@keyframes twinkle {
+  from { opacity: .5; }
+  to { opacity: 1; }
+}
+
+@keyframes moonGlow {
+  50% { filter: drop-shadow(0 0 30px #fff); }
+}
+
+@keyframes shooting {
+  0%,70% { transform: translate(0,0) rotate(-25deg); opacity: 0; }
+  72% { opacity: 1; }
+  85% { transform: translate(420px,150px) rotate(-25deg); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes cloudMove {
+  from { transform: translateX(0); }
+  to { transform: translateX(550px); }
+}
+
+@keyframes sleep {
+  50% { transform: translateY(5px) rotate(-3deg); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes water {
+  50% { transform: scaleX(.5); opacity: .2; }
+}
+
+@keyframes ballMove {
+  50% { transform: translateX(20px) rotate(180deg); }
+}
+
+/* PANELES */
+
+button {
+  background: #71d9b8;
+  color: #102b38;
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 22px;
+  font-size: 15px;
+  margin: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active { transform: scale(.96); }
+
+.panel, .alarm-panel {
+  background: #1c3155;
+  padding: 20px;
+  margin: 18px;
+  border-radius: 20px;
+}
+
+.panel select, .alarm-panel select {
+  display: block;
+  width: 100%;
+  max-width: 350px;
+  margin: 12px auto;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+input[type="time"] {
+  font-size: 24px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+input[type="range"] {
+  width: 80%;
+  max-width: 300px;
+}
+
+#phoneSound {
+  width: 100%;
+  margin: 15px auto;
+  color: white;
+}
+
+.phone-audio {
+  background: #263f67;
+  border: 1px solid #54769a;
+  padding: 16px;
+  border-radius: 15px;
+  margin: 18px 0;
+}
+
+#fileStatus {
+  color: #91e9d0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+#alarmStatus {
+  color: #91e9d0;
+  font-weight: bold;
+  min-height: 24px;
+}
+
+.memory-note {
+  color: #a9c8d8;
+  font-size: 13px;
+}
+
+.section-title { color: #91e9d0; }
+
+footer {
+  padding: 20px;
+  color: #a9c8d8;
+}
+
+@media (max-width:480px) {
+  .scene { height: 350px; }
+  .tree { font-size: 85px; }
+  .pet-area { transform: scale(.9); transform-origin: bottom left; }
+  .fisherman { font-size: 65px; }
+}
+</style>
+</head>
+
+<body data-theme="blue">
+
+<header>
+  <h1>DREAM CLOCK</h1>
+  <p class="subtitle">Un mundo de sueños y aventuras</p>
+  <div class="clock" id="clock">00:00:00</div>
+</header>
+
+<!-- PAISAJE -->
+
+<div class="scene" id="scene" data-scene="lake">
+
+  <div class="sky-glow"></div>
+  <div class="stars">✨　⭐　✦　✨　✧　⭐　✦</div>
+  <div class="shooting-star"></div>
+  <div class="moon">🌙</div>
+
+  <div class="cloud one">☁️</div>
+  <div class="cloud two">☁️</div>
+
+  <div class="mountain-back"></div>
+  <div class="mountains"></div>
+
+  <div class="ground"></div>
+  <div class="river"></div>
+  <div class="water-light"></div>
+
+  <div class="tree" id="tree">🌳</div>
+  <div class="second-tree" id="secondTree">🌲</div>
+
+  <div class="dream">💭</div>
+  <div class="ball">⚽</div>
+
+  <div class="pet-area" id="petArea" data-pet="🐕">
+    <div class="pet-shadow"></div>
+    <div class="pet-accessory" id="petAccessory">⭐</div>
+    <div class="pet-character" id="pet">🐕</div>
+  </div>
+
+  <div class="fisherman" id="fisherman">🎣😴</div>
+
+  <div class="scene-caption" id="sceneCaption">
+    LAGO DE LOS SUEÑOS
+  </div>
+
+</div>
+
+<h2>¡Que tengas dulces sueños!</h2>
+
+<button onclick="alert('¡Buenas noches! 🌙')">
+  🌙 Modo sueños
+</button>
+
+<!-- PERSONALIZACIÓN -->
+
+<section class="panel">
+
+  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
+
+  <label>🌄 Elegí tu escenario</label>
+
+  <select id="sceneChoice">
+    <option value="lake">🌊 Lago de los sueños</option>
+    <option value="forest">🌲 Bosque encantado</option>
+    <option value="beach">🏝️ Playa nocturna</option>
+    <option value="mountain">🏔️ Montañas</option>
+    <option value="space">🚀 Espacio y planetas</option>
+  </select>
+
+  <br>
+
+  <label>🐾 Elegí tu mascota</label>
+
+  <select id="petChoice">
+    <option value="🐕">🐕 Perro</option>
+    <option value="🐈">🐈 Gato</option>
+    <option value="🐇">🐇 Conejo</option>
+    <option value="🦊">🦊 Zorro</option>
+    <option value="🐼">🐼 Panda</option>
+    <option value="🦉">🦉 Búho</option>
+    <option value="🐻">🐻 Oso</option>
+  </select>
+
+  <br>
+
+  <label>🎀 Accesorio de tu mascota</label>
+
+  <select id="accessoryChoice">
+    <option value="⭐">⭐ Estrella mágica</option>
+    <option value="🎀">🎀 Moño</option>
+    <option value="👑">👑 Corona</option>
+    <option value="🧢">🧢 Gorra</option>
+    <option value="🌸">🌸 Flor</option>
+    <option value="🕶️">🕶️ Anteojos</option>
+    <option value="💫">💫 Brillo mágico</option>
+    <option value="">Sin accesorio</option>
+  </select>
+
+  <br>
+
+  <label>🎨 Estilo visual</label>
+
+  <select id="themeChoice">
+    <option value="blue">🌌 Azul nocturno</option>
+    <option value="pink">🌸 Rosa mágico</option>
+    <option value="gold">✨ Dorado</option>
+    <option value="light">☀️ Claro</option>
+  </select>
+
+  <p class="memory-note">
+    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
+  </p>
+
+</section>
+
+<footer>DREAM CLOCK © 2026</footer>
+
+<!-- ALARMA -->
+
+<section class="alarm-panel">
+
+  <h2>⏰ Mi alarma</h2>
+
+  <p>Elegí la hora para despertar</p>
+
+  <input id="alarmTime" type="time">
+
+  <br><br>
+
+  <label>🔔 Sonidos de DREAM CLOCK</label>
+
+  <select id="alarmTone">
+    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
+    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
+    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
+    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
+    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
+  </select>
+
+  <div class="phone-audio">
+
+    <h3>📱 Mi música del teléfono</h3>
+    <p>Elegí una canción o sonido de Android</p>
+
+    <input type="file" id="phoneSound" accept="audio/*">
+
+    <p id="fileStatus">Todavía no elegiste un archivo</p>
+
+    <button onclick="clearPhoneSound()">
+      Volver a sonidos originales
+    </button>
+
+  </div>
+
+  <br>
+
+  <label>🔊 Volumen</label>
+  <br>
+
+  <input id="alarmVolume" type="range" min="0" max="100" value="50">
+
+  <p id="volumeValue">50%</p>
+
+  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
+
+  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
+
+  <br>
+
+  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
+    Activar alarma
+  </button>
+
+  <button onclick="stopDreamAlarm()">
+    Apagar alarma
+  </button>
+
+  <p id="alarmStatus">Alarma desactivada</p>
+
+</section>
+
+<script>
+
+// ==================================
+// DREAM CLOCK 4.0
+// ==================================
+
+let dreamAlarm = null;
+let alarmTimer = null;
+let alarmSound = null;
+let previewSound = null;
+let alarmFired = "";
+let phoneSoundURL = null;
+
+const MEMORY_KEY = "dreamClockAdvanced";
+
+// ==================================
+// RELOJ
+// ==================================
+
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("es-AR");
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// ==================================
+// MEMORIA
+// ==================================
+
+function savePreferences() {
+
+  const preferences = {
+    scene: document.getElementById("sceneChoice").value,
+    pet: document.getElementById("petChoice").value,
+    accessory: document.getElementById("accessoryChoice").value,
+    theme: document.getElementById("themeChoice").value,
+    tone: document.getElementById("alarmTone").value,
+    volume: document.getElementById("alarmVolume").value,
+    time: document.getElementById("alarmTime").value
+  };
+
+  try {
+    localStorage.setItem(
+      MEMORY_KEY,
+      JSON.stringify(preferences)
+    );
+  } catch (error) {
+    console.log("No se pudieron guardar las preferencias");
+  }
+}
+
+// ==================================
+// ESCENARIOS
+// ==================================
+
+function applyScene() {
+
+  const scene = document.getElementById("sceneChoice").value;
+
+  document.getElementById("scene").dataset.scene = scene;
+
+  const tree = document.getElementById("tree");
+  const secondTree = document.getElementById("secondTree");
+  const fisherman = document.getElementById("fisherman");
+  const caption = document.getElementById("sceneCaption");
+
+  tree.style.display = scene === "space" ? "none" : "block";
+  secondTree.style.display = scene === "space" ? "none" : "block";
+  fisherman.style.display = scene === "space" ? "none" : "block";
+
+  const scenes = {
+    lake: {
+      tree: "🌳",
+      second: "🌲",
+      caption: "LAGO DE LOS SUEÑOS"
+    },
+    forest: {
+      tree: "🌲",
+      second: "🌳",
+      caption: "BOSQUE ENCANTADO"
+    },
+    beach: {
+      tree: "🌴",
+      second: "🌴",
+      caption: "PLAYA NOCTURNA"
+    },
+    mountain: {
+      tree: "🏔️",
+      second: "🌲",
+      caption: "MONTAÑAS MÁGICAS"
+    },
+    space: {
+      tree: "🪐",
+      second: "🌟",
+      caption: "AVENTURA ESPACIAL"
+    }
+  };
+
+  tree.textContent = scenes[scene].tree;
+  secondTree.textContent = scenes[scene].second;
+  caption.textContent = scenes[scene].caption;
+}
+
+// ==================================
+// MASCOTAS Y ACCESORIOS
+// ==================================
+
+function applyPet() {
+
+  const pet = document.getElementById("petChoice").value;
+
+  document.getElementById("pet").textContent = pet;
+  document.getElementById("petArea").dataset.pet = pet;
+}
+
+function applyAccessory() {
+
+  document.getElementById("petAccessory").textContent =
+    document.getElementById("accessoryChoice").value;
+}
+
+function applyTheme() {
+
+  document.body.dataset.theme =
+    document.getElementById("themeChoice").value;
+}
+
+// ==================================
+// RECUPERAR PREFERENCIAS
+// ==================================
+
+function loadPreferences() {
+
+  try {
+
+    const saved = localStorage.getItem(MEMORY_KEY);
+
+    if (!saved) return;
+
+    const p = JSON.parse(saved);
+
+    const setIfValid = (id, value) => {
+
+      const element = document.getElementById(id);
+
+      if (!element || value === undefined) return;
+
+      if (Array.from(element.options).some(
+        option => option.value === value
+      )) {
+        element.value = value;
+      }
+    };
+
+    setIfValid("sceneChoice", p.scene);
+    setIfValid("petChoice", p.pet);
+    setIfValid("accessoryChoice", p.accessory);
+    setIfValid("themeChoice", p.theme);
+    setIfValid("alarmTone", p.tone);
+
+    if (p.volume !== undefined) {
+
+      const volume = Number(p.volume);
+
+      if (Number.isFinite(volume)) {
+        document.getElementById("alarmVolume").value =
+          Math.max(0, Math.min(100, volume));
+      }
+    }
+
+    if (
+      typeof p.time === "string" &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)
+    ) {
+      document.getElementById("alarmTime").value = p.time;
+    }
+
+  } catch (error) {
+    console.log("Error recuperando preferencias");
+  }
+}
+
+loadPreferences();
+
+applyScene();
+applyPet();
+applyAccessory();
+applyTheme();
+
+document.getElementById("volumeValue").textContent =
+  document.getElementById("alarmVolume").value + "%";
+
+// ==================================
+// CAMBIOS DE PERSONALIZACIÓN
+// ==================================
+
+document.getElementById("sceneChoice").addEventListener(
+  "change",
+  () => {
+    applyScene();
+    savePreferences();
+  }
+);
+
+document.getElementById("petChoice").addEventListener(
+  "change",
+  () => {
+    applyPet();
+    savePreferences();
+  }
+);
+
+document.getElementById("accessoryChoice").addEventListener(
+  "change",
+  () => {
+    applyAccessory();
+    savePreferences();
+  }
+);
+
+document.getElementById("themeChoice").addEventListener(
+  "change",
+  () => {
+    applyTheme();
+    savePreferences();
+  }
+);
+
+document.getElementById("alarmTone").addEventListener(
+  "change",
+  savePreferences
+);
+
+document.getElementById("alarmTime").addEventListener(
+  "change",
+  savePreferences
+);
+
+// ==================================
+// MÚSICA DEL TELÉFONO
+// ==================================
+
+document.getElementById("phoneSound").addEventListener(
+  "change",
+  function() {
+
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (file.type && !file.type.startsWith("audio/")) {
+      alert("Elegí un archivo de audio válido");
+      this.value = "";
+      return;
+    }
+
+    stopPreview();
+
+    if (phoneSoundURL) {
+      URL.revokeObjectURL(phoneSoundURL);
+    }
+
+    phoneSoundURL = URL.createObjectURL(file);
+
+    document.getElementById("fileStatus").textContent =
+      "✅ Sonido seleccionado: " + file.name;
+  }
+);
+
+function clearPhoneSound() {
+
+  stopPreview();
+
+  if (phoneSoundURL) {
+    URL.revokeObjectURL(phoneSoundURL);
+    phoneSoundURL = null;
+  }
+
+  document.getElementById("phoneSound").value = "";
+
+  document.getElementById("fileStatus").textContent =
+    "Usando sonidos originales de DREAM CLOCK";
+}
+
+function getSoundSource() {
+
+  if (phoneSoundURL) return phoneSoundURL;
+
+  return "./" + document.getElementById("alarmTone").value;
+}
+
+// ==================================
+// AUDIO
+// ==================================
+
+function stopPreview() {
+
+  if (previewSound) {
+    previewSound.pause();
+    previewSound.currentTime = 0;
+    previewSound = null;
+  }
+}
+
+function stopAlarmPlayback() {
+
+  if (alarmSound) {
+    alarmSound.pause();
+    alarmSound.currentTime = 0;
+    alarmSound = null;
+  }
+}
+
+function testAlarmSound() {
+
+  stopPreview();
+
+  const volume =
+    document.getElementById("alarmVolume").value / 100;
+
+  previewSound = new Audio(getSoundSource());
+  previewSound.volume = volume;
+
+  previewSound.play().catch(() => {
+    alert("No se pudo reproducir el sonido. Probá nuevamente.");
+  });
+}
+
+// ==================================
+// ACTIVAR ALARMA
+// ==================================
+
+function setDreamAlarm() {
+
+  const time = document.getElementById("alarmTime").value;
+
+  if (!time) {
+    alert("Elegí una hora primero");
+    return;
+  }
+
+  savePreferences();
+
+  dreamAlarm = time;
+  alarmFired = "";
+
+  if (alarmTimer) {
+    clearInterval(alarmTimer);
+  }
+
+  stopAlarmPlayback();
+
+  document.getElementById("alarmStatus").textContent =
+    "🌙 Alarma activada para las " + time;
+
+  alarmTimer = setInterval(checkDreamAlarm, 1000);
+}
+
+// ==================================
+// COMPROBAR HORA
+// ==================================
+
+function checkDreamAlarm() {
+
+  if (!dreamAlarm) return;
+
+  const now = new Date();
+
+  const current =
+    String(now.getHours()).padStart(2, "0") + ":" +
+    String(now.getMinutes()).padStart(2, "0");
+
+  const today = now.toDateString();
+
+  if (current === dreamAlarm && alarmFired !== today) {
+    alarmFired = today;
+    playDreamAlarm();
+  }
+}
+
+// ==================================
+// SONAR ALARMA
+// ==================================
+
+function playDreamAlarm() {
+
+  document.getElementById("alarmStatus").textContent =
+    "☀️ ¡Buenos días! ¡Es hora de despertar!";
+
+  stopPreview();
+  stopAlarmPlayback();
+
+  const volume =
+    document.getElementById("alarmVolume").value / 100;
+
+  alarmSound = new Audio(getSoundSource());
+  alarmSound.volume = volume;
+  alarmSound.loop = true;
+
+  alarmSound.play().catch(() => {
+    document.getElementById("alarmStatus").textContent =
+      "Tocá la pantalla para activar el sonido";
+  });
+
+  // Avisar a Android para que muestre la pantalla nativa de alarma
+  // incluso cuando el teléfono está bloqueado.
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.alarmStarted === "function") {
+    const selectedPet = document.getElementById("pet")?.textContent || "🐕";
+    const selectedAccessory = document.getElementById("petAccessory")?.textContent || "";
+    window.DreamClockAndroid.alarmStarted(selectedPet, selectedAccessory);
+  }
+}
+
+// ==================================
+// APAGAR ALARMA
+// ==================================
+
+function stopDreamAlarm() {
+
+  dreamAlarm = null;
+
+  if (alarmTimer) {
+    clearInterval(alarmTimer);
+    alarmTimer = null;
+  }
+
+  stopAlarmPlayback();
+  stopPreview();
+
+  // Avisar a Android para cerrar la notificación y la pantalla de alarma.
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.alarmStopped === "function") {
+    window.DreamClockAndroid.alarmStopped();
+  }
+
+  document.getElementById("alarmStatus").textContent =
+    "Alarma desactivada";
+}
+
+// ==================================
+// VOLUMEN EN TIEMPO REAL
+// ==================================
+
+document.getElementById("alarmVolume").addEventListener(
+  "input",
+  function() {
+
+    const volume = this.value / 100;
+
+    document.getElementById("volumeValue").textContent =
+      this.value + "%";
+
+    if (previewSound) previewSound.volume = volume;
+    if (alarmSound) alarmSound.volume = volume;
+
+    savePreferences();
+  }
+);
+
+</script>
+
+</body>
+</html>
