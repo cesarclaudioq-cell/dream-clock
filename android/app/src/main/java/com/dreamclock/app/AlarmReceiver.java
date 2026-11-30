@@ -12,7 +12,7 @@ import android.util.Log;
 
 public class AlarmReceiver extends BroadcastReceiver {
     private static final String TAG = "DreamClockAlarm";
-    private static final String CHANNEL_ID = "dream_clock_alarm_v4";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v5";
     private static final int NOTIFICATION_ID = 1001;
     private static final String ACTION_STOP = "com.dreamclock.app.ACTION_STOP_ALARM";
 
@@ -71,8 +71,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         builder.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("DREAM CLOCK")
             .setContentText("¡Es hora de despertar!")
-            .setCategory(Notification.CATEGORY_ALARM)
+            .setTicker("¡Es hora de despertar!")
             .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(fullScreen)
