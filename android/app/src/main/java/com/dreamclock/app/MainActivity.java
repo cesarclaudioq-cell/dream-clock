@@ -406,6 +406,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void clearSelectedAudio() {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(PREF_AUDIO_URI).apply();
+        }
+
+        @JavascriptInterface
         public void cancelScheduledAlarm() {
             runOnUiThread(() -> cancelNativeAlarm());
         }
