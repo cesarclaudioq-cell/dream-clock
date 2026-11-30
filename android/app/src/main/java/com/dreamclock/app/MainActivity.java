@@ -59,7 +59,8 @@ public class MainActivity extends Activity {
         // sin Internet y use el puente nativo de esta misma compilación.
         webView.loadUrl("file:///android_asset/index.html");
 
-        requestAlarmPermissions();
+        // Pedir permisos cuando la interfaz ya está montada.
+        webView.post(this::requestAlarmPermissions);
     }
 
     @Override
@@ -75,23 +76,21 @@ public class MainActivity extends Activity {
     }
 
     private void requestAlarmPermissions() {
-
-        // Solicitar el permiso en primer plano; sin él Android bloquea la notificación de pantalla completa.
+        // Android 13+ exige autorización explícita para publicar la notificación
+        // que contiene el control alternativo APAGAR ALARMA.
         if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(
-                "android.permission.POST_NOTIFICATIONS"
-            ) != PackageManager.PERMISSION_GRANTED) {
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
 
             requestPermissions(
-                new String[]{
-                    "android.permission.POST_NOTIFICATIONS"
-                },
+                new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
                 200
             );
-
-        } else {
-            checkFullScreenPermission();
+            return;
         }
+
+        // Android 14+ administra por separado el permiso de pantalla completa.
+        checkFullScreenPermission();
     }
 
     @Override
@@ -111,14 +110,14 @@ public class MainActivity extends Activity {
                 checkFullScreenPermission();
             } else {
                 new AlertDialog.Builder(this)
-                    .setTitle("Activar notificaciones")
-                    .setMessage("DREAM CLOCK necesita permiso para mostrar la pantalla de alarma y el botón APAGAR ALARMA.")
+                    .setTitle("Falta habilitar notificaciones")
+                    .setMessage("Sin este permiso, Android puede ocultar la notificación y el control APAGAR ALARMA cuando el teléfono está bloqueado.")
                     .setPositiveButton("Abrir ajustes", (dialog, which) -> {
                         Intent settings = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
                         settings.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
                         startActivity(settings);
                     })
-                    .setNegativeButton("Después", null)
+                    .setNegativeButton("Ahora no", null)
                     .show();
             }
         }
@@ -277,6 +276,13 @@ public class MainActivity extends Activity {
             builder.setPriority(Notification.PRIORITY_MAX);
         }
 
+        Intent stopIntent = new Intent(this, AlarmReceiver.class);
+        stopIntent.setAction("com.dreamclock.app.ACTION_STOP_ALARM");
+        PendingIntent stopPendingIntent = PendingIntent.getBroadcast(
+            this, 102, stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
         builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("DREAM CLOCK")
@@ -286,7 +292,9 @@ public class MainActivity extends Activity {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(pendingIntent)
-            .setFullScreenIntent(pendingIntent, true);
+            .setFullScreenIntent(pendingIntent, true)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel,
+                "APAGAR ALARMA", stopPendingIntent);
 
         manager.notify(NOTIFICATION_ID, builder.build());
 
