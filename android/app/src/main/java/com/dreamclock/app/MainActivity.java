@@ -206,12 +206,9 @@ public class MainActivity extends Activity {
 
     private boolean scheduleNativeAlarm(String time, String pet, String accessory) {
         try {
-            if (Build.VERSION.SDK_INT >= 33 &&
-                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                    != PackageManager.PERMISSION_GRANTED) {
-                runOnUiThread(() -> showNotificationPermissionPrompt());
-                return false;
-            }
+            // La falta de permiso de notificaciones NO debe impedir programar
+            // ni reproducir el sonido de la alarma. Android controla por separado
+            // si puede mostrar la notificación o la pantalla completa.
             String[] parts = time.split(":");
             int hour = Integer.parseInt(parts[0]);
             int minute = Integer.parseInt(parts[1]);
