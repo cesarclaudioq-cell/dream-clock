@@ -1,6 +1,10 @@
 package com.dreamclock.app;
 
 import android.app.Activity;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.app.NotificationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.graphics.Color;
@@ -13,6 +17,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class AlarmActivity extends Activity {
+
+    private static Ringtone alarmRingtone;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +34,8 @@ public class AlarmActivity extends Activity {
             WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
             WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
         );
+
+        startAlarmSound();
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -83,6 +91,7 @@ public class AlarmActivity extends Activity {
         stopButton.setPadding(20, 25, 20, 25);
 
         stopButton.setOnClickListener(view -> {
+            stopAlarmSound();
             MainActivity.stopAlarmFromNative();
             finish();
         });
@@ -93,5 +102,30 @@ public class AlarmActivity extends Activity {
         layout.addView(stopButton, params);
 
         setContentView(layout);
+    }
+
+    private void startAlarmSound() {
+        try {
+            if (alarmRingtone != null && alarmRingtone.isPlaying()) return;
+            Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            alarmRingtone = RingtoneManager.getRingtone(this, uri);
+            if (Build.VERSION.SDK_INT >= 28) alarmRingtone.setLooping(true);
+            if (alarmRingtone != null) alarmRingtone.play();
+        } catch (Exception ignored) { }
+    }
+
+    public static void stopAlarmSound() {
+        try {
+            if (alarmRingtone != null) {
+                alarmRingtone.stop();
+                alarmRingtone = null;
+            }
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
     }
 }
