@@ -19,9 +19,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (ACTION_STOP.equals(intent.getAction())) {
-            Intent stopService = new Intent(context, AlarmSoundService.class);
-            stopService.setAction("STOP");
-            context.startService(stopService);
+            context.stopService(new Intent(context, AlarmSoundService.class));
             AlarmActivity.stopAlarmSound();
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(NOTIFICATION_ID);
