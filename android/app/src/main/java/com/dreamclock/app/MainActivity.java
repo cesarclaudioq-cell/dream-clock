@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private static MainActivity currentActivity;
     private WebView webView;
     private boolean activityVisible = false;
+    private boolean permissionPromptShown = false;
 
     private static final String CHANNEL_ID = "dream_clock_alarm_v4";
     private static final int NOTIFICATION_ID = 1001;
@@ -50,7 +51,15 @@ public class MainActivity extends Activity {
             "DreamClockAndroid"
         );
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Esperar a que la pantalla esté cargada y visible antes de
+                // iniciar el flujo de permisos de Android.
+                view.postDelayed(() -> showNotificationPermissionPrompt(), 600);
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
 
         setContentView(webView);
@@ -59,8 +68,8 @@ public class MainActivity extends Activity {
         // sin Internet y use el puente nativo de esta misma compilación.
         webView.loadUrl("file:///android_asset/index.html");
 
-        // Pedir permisos cuando la interfaz ya está montada.
-        webView.post(this::requestAlarmPermissions);
+        // Los permisos se solicitan después de cargar la pantalla y mediante
+        // una acción explícita del usuario para evitar que Android descarte el diálogo.
     }
 
     @Override
@@ -75,22 +84,31 @@ public class MainActivity extends Activity {
         super.onPause();
     }
 
-    private void requestAlarmPermissions() {
-        // Android 13+ exige autorización explícita para publicar la notificación
-        // que contiene el control alternativo APAGAR ALARMA.
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+    private void showNotificationPermissionPrompt() {
+        if (permissionPromptShown || isFinishing()) return;
+        permissionPromptShown = true;
 
-            requestPermissions(
-                new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
-                200
-            );
+        if (Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED) {
+            checkFullScreenPermission();
             return;
         }
 
-        // Android 14+ administra por separado el permiso de pantalla completa.
-        checkFullScreenPermission();
+        new AlertDialog.Builder(this)
+            .setTitle("Activar alarmas de DREAM CLOCK")
+            .setMessage("Para mostrar el botón APAGAR ALARMA cuando el teléfono esté bloqueado, Android necesita que autorices las notificaciones. Tocá CONTINUAR y después PERMITIR en la ventana del sistema.")
+            .setCancelable(false)
+            .setPositiveButton("CONTINUAR", (dialog, which) -> {
+                requestPermissions(
+                    new String[]{android.Manifest.permission.POST_NOTIFICATIONS},
+                    200
+                );
+            })
+            .setNegativeButton("Ahora no", (dialog, which) -> {
+                permissionPromptShown = false;
+            })
+            .show();
     }
 
     @Override
