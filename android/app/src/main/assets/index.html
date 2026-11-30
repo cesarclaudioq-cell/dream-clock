@@ -1134,6 +1134,17 @@ function setDreamAlarm() {
     "🌙 Alarma activada para las " + time;
 
   alarmTimer = setInterval(checkDreamAlarm, 1000);
+
+  // Programar también en Android: el temporizador web no sobrevive al bloqueo.
+  if (window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === "function") {
+    const pet = document.getElementById("pet")?.textContent || "🐕";
+    const accessory = document.getElementById("petAccessory")?.textContent || "";
+    const scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory);
+    if (!scheduled) {
+      document.getElementById("alarmStatus").textContent =
+        "Permití las alarmas exactas de Android y volvé a activar la alarma.";
+    }
+  }
 }
 
 // ==================================
@@ -1199,6 +1210,10 @@ function playDreamAlarm() {
 function stopDreamAlarm() {
 
   dreamAlarm = null;
+
+  if (window.DreamClockAndroid && typeof window.DreamClockAndroid.cancelScheduledAlarm === "function") {
+    window.DreamClockAndroid.cancelScheduledAlarm();
+  }
 
   if (alarmTimer) {
     clearInterval(alarmTimer);
