@@ -1133,18 +1133,27 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
 
-  if (!(window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === 'function')) {
-    alarmTimer = setInterval(checkDreamAlarm, 1000);
-  }
+  // Siempre mantener el respaldo web mientras la aplicación está abierta.
+  // Android programa la alarma nativa para que funcione con la pantalla bloqueada.
+  alarmTimer = setInterval(checkDreamAlarm, 1000);
 
-  // Programar también en Android: el temporizador web no sobrevive al bloqueo.
   if (window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === "function") {
     const pet = document.getElementById("pet")?.textContent || "🐕";
     const accessory = document.getElementById("petAccessory")?.textContent || "";
-    const scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory);
-    if (!scheduled) {
+    let scheduled = false;
+
+    try {
+      scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory);
+    } catch (error) {
+      console.error("Error al programar la alarma nativa:", error);
+    }
+
+    if (scheduled) {
       document.getElementById("alarmStatus").textContent =
-        "Permití las alarmas exactas de Android y volvé a activar la alarma.";
+        "🌙 Alarma activada para las " + time + " (Android)";
+    } else {
+      document.getElementById("alarmStatus").textContent =
+        "⚠️ Android no confirmó la alarma nativa. La alarma funcionará mientras DREAM CLOCK permanezca abierta. Revisá el permiso de alarmas exactas.";
     }
   }
 }
