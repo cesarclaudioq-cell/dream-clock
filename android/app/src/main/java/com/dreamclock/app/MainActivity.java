@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private boolean activityVisible = false;
 
-    private static final String CHANNEL_ID = "dream_clock_alarm_v3";
+    private static final String CHANNEL_ID = "dream_clock_alarm_v4";
     private static final int NOTIFICATION_ID = 1001;
     private static final int ALARM_REQUEST_CODE = 501;
 
@@ -137,8 +137,8 @@ public class MainActivity extends Activity {
                 new AlertDialog.Builder(this)
                     .setTitle("DREAM CLOCK")
                     .setMessage(
-                        "Para mostrar la alarma con la pantalla bloqueada, " +
-                        "permití las notificaciones de pantalla completa."
+                        "Android está bloqueando la pantalla completa de DREAM CLOCK. " +
+                        "Activá el permiso "Permitir pantalla completa" para que aparezcan la mascota y el botón APAGAR ALARMA cuando el teléfono esté bloqueado."
                     )
                     .setPositiveButton(
                         "Configurar",
@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
                 );
 
             channel.setDescription(
-                "Notificaciones de la alarma DREAM CLOCK"
+                "Pantalla completa y controles de las alarmas DREAM CLOCK"
             );
 
             channel.setLockscreenVisibility(
