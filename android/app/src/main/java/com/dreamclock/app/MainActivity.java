@@ -1,6 +1,10 @@
 package com.dreamclock.app;
 
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.ComponentName;
+import java.util.Calendar;
 import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -26,6 +30,7 @@ public class MainActivity extends Activity {
 
     private static final String CHANNEL_ID = "dream_clock_alarm";
     private static final int NOTIFICATION_ID = 1001;
+    private static final int ALARM_REQUEST_CODE = 501;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -170,6 +175,62 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean scheduleNativeAlarm(String time, String pet, String accessory) {
+        try {
+            String[] parts = time.split(":");
+            int hour = Integer.parseInt(parts[0]);
+            int minute = Integer.parseInt(parts[1]);
+            Calendar when = Calendar.getInstance();
+            when.set(Calendar.HOUR_OF_DAY, hour);
+            when.set(Calendar.MINUTE, minute);
+            when.set(Calendar.SECOND, 0);
+            when.set(Calendar.MILLISECOND, 0);
+            if (when.getTimeInMillis() <= System.currentTimeMillis()) {
+                when.add(Calendar.DAY_OF_YEAR, 1);
+            }
+
+            Intent intent = new Intent(this, AlarmReceiver.class);
+            intent.putExtra("pet", pet);
+            intent.putExtra("accessory", accessory);
+            PendingIntent alarmPendingIntent = PendingIntent.getBroadcast(
+                this, ALARM_REQUEST_CODE, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (alarmManager == null) return false;
+            if (Build.VERSION.SDK_INT >= 31 && !alarmManager.canScheduleExactAlarms()) {
+                Intent settingsIntent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.parse("package:" + getPackageName()));
+                startActivity(settingsIntent);
+                return false;
+            }
+            Intent showIntent = new Intent(this, MainActivity.class);
+            PendingIntent showPendingIntent = PendingIntent.getActivity(
+                this, 502, showIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+            AlarmManager.AlarmClockInfo info = new AlarmManager.AlarmClockInfo(
+                when.getTimeInMillis(), showPendingIntent
+            );
+            alarmManager.setAlarmClock(info, alarmPendingIntent);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void cancelNativeAlarm() {
+        Intent intent = new Intent(this, AlarmReceiver.class);
+        PendingIntent pending = PendingIntent.getBroadcast(
+            this, ALARM_REQUEST_CODE, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
+        if (manager != null) manager.cancel(pending);
+        pending.cancel();
+        cancelAlarmNotification();
+    }
+
     private void showAlarmNotification(String pet, String accessory) {
 
         NotificationManager manager =
@@ -255,6 +316,16 @@ public class MainActivity extends Activity {
     }
 
     private class AlarmBridge {
+
+        @JavascriptInterface
+        public boolean scheduleAlarm(String time, String pet, String accessory) {
+            return scheduleNativeAlarm(time, pet, accessory);
+        }
+
+        @JavascriptInterface
+        public void cancelScheduledAlarm() {
+            runOnUiThread(() -> cancelNativeAlarm());
+        }
 
         @JavascriptInterface
         public void alarmStarted(String pet, String accessory) {
