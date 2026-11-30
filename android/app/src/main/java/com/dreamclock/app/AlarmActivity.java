@@ -1,0 +1,91 @@
+package com.dreamclock.app;
+
+import android.app.Activity;
+import android.os.Build;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Gravity;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+public class AlarmActivity extends Activity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
+
+        getWindow().addFlags(
+            WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+            WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+            WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+        );
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setGravity(Gravity.CENTER);
+        layout.setPadding(30, 40, 30, 40);
+        layout.setBackgroundColor(Color.rgb(16, 29, 53));
+
+        TextView title = new TextView(this);
+        title.setText("DREAM CLOCK");
+        title.setTextSize(32);
+        title.setTextColor(Color.rgb(145, 233, 208));
+        title.setTypeface(null, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+
+        TextView moon = new TextView(this);
+        moon.setText("🌙 ⭐ 💤");
+        moon.setTextSize(48);
+        moon.setGravity(Gravity.CENTER);
+
+        TextView message = new TextView(this);
+        message.setText("¡ES HORA DE DESPERTAR!");
+        message.setTextSize(27);
+        message.setTextColor(Color.WHITE);
+        message.setTypeface(null, Typeface.BOLD);
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(0, 50, 0, 50);
+
+        Button stopButton = new Button(this);
+        stopButton.setText("APAGAR ALARMA");
+        stopButton.setTextSize(20);
+        stopButton.setTextColor(Color.rgb(16, 43, 56));
+        stopButton.setTypeface(null, Typeface.BOLD);
+        stopButton.setAllCaps(false);
+
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.rgb(113, 217, 184));
+        background.setCornerRadius(50);
+        stopButton.setBackground(background);
+
+        LinearLayout.LayoutParams params =
+            new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+
+        params.setMargins(0, 50, 0, 0);
+        stopButton.setPadding(20, 25, 20, 25);
+
+        stopButton.setOnClickListener(view -> {
+            MainActivity.stopAlarmFromNative();
+            finish();
+        });
+
+        layout.addView(title);
+        layout.addView(moon);
+        layout.addView(message);
+        layout.addView(stopButton, params);
+
+        setContentView(layout);
+    }
+}
