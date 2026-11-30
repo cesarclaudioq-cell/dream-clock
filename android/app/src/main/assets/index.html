@@ -1133,10 +1133,8 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
 
-  // Siempre mantener el respaldo web mientras la aplicación está abierta.
-  // Android programa la alarma nativa para que funcione con la pantalla bloqueada.
-  alarmTimer = setInterval(checkDreamAlarm, 1000);
-
+  // Android programa la alarma nativa para la pantalla bloqueada.
+  // Si falla, activar el temporizador web como respaldo mientras la app está abierta.
   if (window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === "function") {
     const pet = document.getElementById("pet")?.textContent || "🐕";
     const accessory = document.getElementById("petAccessory")?.textContent || "";
@@ -1152,9 +1150,12 @@ function setDreamAlarm() {
       document.getElementById("alarmStatus").textContent =
         "🌙 Alarma activada para las " + time + " (Android)";
     } else {
+      alarmTimer = setInterval(checkDreamAlarm, 1000);
       document.getElementById("alarmStatus").textContent =
         "⚠️ Android no confirmó la alarma nativa. La alarma funcionará mientras DREAM CLOCK permanezca abierta. Revisá el permiso de alarmas exactas.";
     }
+  } else {
+    alarmTimer = setInterval(checkDreamAlarm, 1000);
   }
 }
 
