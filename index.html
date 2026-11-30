@@ -1181,6 +1181,15 @@ function playDreamAlarm() {
     document.getElementById("alarmStatus").textContent =
       "Tocá la pantalla para activar el sonido";
   });
+
+  // Avisar a Android para que muestre la pantalla nativa de alarma
+  // incluso cuando el teléfono está bloqueado.
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.alarmStarted === "function") {
+    const selectedPet = document.getElementById("pet")?.textContent || "🐕";
+    const selectedAccessory = document.getElementById("petAccessory")?.textContent || "";
+    window.DreamClockAndroid.alarmStarted(selectedPet, selectedAccessory);
+  }
 }
 
 // ==================================
@@ -1198,6 +1207,12 @@ function stopDreamAlarm() {
 
   stopAlarmPlayback();
   stopPreview();
+
+  // Avisar a Android para cerrar la notificación y la pantalla de alarma.
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.alarmStopped === "function") {
+    window.DreamClockAndroid.alarmStopped();
+  }
 
   document.getElementById("alarmStatus").textContent =
     "Alarma desactivada";
