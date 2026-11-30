@@ -19,10 +19,21 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (ACTION_STOP.equals(intent.getAction())) {
+            Intent stopService = new Intent(context, AlarmSoundService.class);
+            stopService.setAction("STOP");
+            context.startService(stopService);
             AlarmActivity.stopAlarmSound();
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(NOTIFICATION_ID);
             return;
+        }
+
+        // Iniciar el sonido nativo inmediatamente; no depender de que Android abra la pantalla.
+        Intent soundService = new Intent(context, AlarmSoundService.class);
+        if (Build.VERSION.SDK_INT >= 26) {
+            context.startForegroundService(soundService);
+        } else {
+            context.startService(soundService);
         }
 
         String pet = intent.getStringExtra("pet");
