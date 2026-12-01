@@ -11,10 +11,19 @@ public class AlarmReceiver extends BroadcastReceiver {
         try {
             int daysMask = prefs.getInt("alarm_days_mask", 0);
             boolean nextRepeatScheduled = false;
+            String repeatScheduleError = null;
             if (daysMask != 0) {
-                // Dejar preparada la próxima ocurrencia antes de iniciar el audio.
-                nextRepeatScheduled = AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000);
-                if (!nextRepeatScheduled) {
+                // Un fallo al preparar la próxima repetición nunca debe impedir que suene la alarma actual.
+                try {
+                    nextRepeatScheduled = AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000);
+                } catch (Exception scheduleError) {
+                    repeatScheduleError = scheduleError.getClass().getSimpleName() + ": " + scheduleError.getMessage();
+                    prefs.edit().putString("alarm_debug",
+                        "La alarma sonó, pero falló la programación de la próxima repetición: " + repeatScheduleError)
+                        .apply();
+                    Log.e("DREAMCLOCK", "No se pudo programar la próxima repetición", scheduleError);
+                }
+                if (!nextRepeatScheduled && repeatScheduleError == null) {
                     prefs.edit().putString("alarm_debug",
                         "La alarma sonó, pero no se pudo programar la próxima repetición. Revisá el permiso de alarmas exactas.")
                         .apply();
