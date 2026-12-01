@@ -1,6 +1,7 @@
 package com.dreamclock.app;
 
 import android.app.*;
+import android.content.pm.PackageManager;
 import android.content.*;
 import android.net.Uri;
 import android.os.*;
@@ -40,6 +41,22 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         createChannels();
+        requestAlarmPermissions();
+    }
+
+    private void requestAlarmPermissions() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 801);
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                new AlertDialog.Builder(this).setTitle("Pantalla de alarma")
+                    .setMessage("Permití pantalla completa para que DREAM CLOCK muestre la alarma sobre la pantalla bloqueada.")
+                    .setPositiveButton("CONFIGURAR", (d,w) -> startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()))))
+                    .setNegativeButton("Después", null).show();
+            }
+        }
     }
 
     private void createChannels() {
