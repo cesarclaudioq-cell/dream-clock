@@ -1,0 +1,41 @@
+package com.dreamclock.app;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+public final class AlarmStore {
+    private static final String PREFS="dream_clock", KEY="alarms_json";
+    private AlarmStore(){}
+    private static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
+    public static synchronized JSONArray all(Context c){
+        try { String raw=prefs(c).getString(KEY,"[]"); return new JSONArray(raw); }
+        catch(Exception e){return new JSONArray();}
+    }
+    public static synchronized JSONObject get(Context c,int id){
+        JSONArray a=all(c); for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id)return o;} return null;
+    }
+    public static synchronized int add(Context c,String time,String pet,String accessory,String volume,String tone,String days){
+        try{
+            if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return 0;
+            JSONArray a=all(c); int id=prefs(c).getInt("next_alarm_id",1);
+            JSONObject o=new JSONObject();o.put("id",id);o.put("time",time);o.put("pet",pet);o.put("accessory",accessory);o.put("volume",volume);o.put("tone",tone);
+            int mask=0;if(days!=null&&!days.trim().isEmpty())for(String d:days.split(",")){int n=Integer.parseInt(d.trim());if(n>=1&&n<=7)mask|=1<<n;}
+            o.put("daysMask",mask);o.put("enabled",true);
+            String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
+            a.put(o);prefs(c).edit().putString(KEY,a.toString()).putInt("next_alarm_id",id+1).apply();return id;
+        }catch(Exception e){return 0;}
+    }
+    public static synchronized boolean setEnabled(Context c,int id,boolean enabled){
+        JSONArray a=all(c);boolean found=false;
+        for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id){o.remove("enabled");try{o.put("enabled",enabled);}catch(Exception ignored){}found=true;}}
+        if(found)prefs(c).edit().putString(KEY,a.toString()).apply();return found;
+    }
+    public static synchronized boolean delete(Context c,int id){
+        JSONArray old=all(c),next=new JSONArray();boolean found=false;
+        for(int i=0;i<old.length();i++){JSONObject o=old.optJSONObject(i);if(o!=null&&o.optInt("id")==id)found=true;else if(o!=null)next.put(o);}
+        if(found)prefs(c).edit().putString(KEY,next.toString()).apply();return found;
+    }
+    public static synchronized String json(Context c){return all(c).toString();}
+}
