@@ -156,6 +156,30 @@ public class MainActivity extends Activity {
 
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (am == null) throw new IllegalStateException("Android no entregó AlarmManager");
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("Permiso de notificaciones")
+                    .setMessage("Activá las notificaciones para que la alarma pueda mostrar la pantalla y el botón para apagarla.")
+                    .setPositiveButton("CONFIGURAR", (d, w) -> {
+                        Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                        i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        startActivity(i);
+                    }).setNegativeButton("Cancelar", null).show());
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, "Falta autorizar las notificaciones de DREAM CLOCK en Android.").apply();
+                return false;
+            }
+            if (Build.VERSION.SDK_INT >= 34) {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm != null && !nm.canUseFullScreenIntent()) {
+                    runOnUiThread(() -> new AlertDialog.Builder(this)
+                        .setTitle("Permiso de pantalla completa")
+                        .setMessage("Activá pantalla completa para que DREAM CLOCK pueda abrir la alarma sobre el teléfono bloqueado.")
+                        .setPositiveButton("CONFIGURAR", (d, w) -> startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName()))))
+                        .setNegativeButton("Cancelar", null).show());
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, "Falta autorizar pantalla completa para DREAM CLOCK.").apply();
+                    return false;
+                }
+            }
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 runOnUiThread(() -> new AlertDialog.Builder(this)
                     .setTitle("Permiso de alarmas exactas")
