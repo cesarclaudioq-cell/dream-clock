@@ -9,8 +9,28 @@ public class AlarmReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         android.content.SharedPreferences prefs = context.getSharedPreferences("dream_clock", Context.MODE_PRIVATE);
         try {
-            prefs.edit().putString("alarm_debug", "Android recibió la alarma; iniciando servicio de sonido...").apply();
-            if (prefs.getInt("alarm_days_mask", 0) != 0) AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000);
+            int daysMask = prefs.getInt("alarm_days_mask", 0);
+            if (daysMask != 0) {
+                // Dejar preparada la próxima ocurrencia antes de iniciar el audio.
+                if (!AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000)) {
+                    prefs.edit().putString("alarm_debug",
+                        "La alarma sonó, pero no se pudo programar la próxima repetición. Revisá el permiso de alarmas exactas.")
+                        .apply();
+                }
+            } else {
+                // Una alarma sin días seleccionados es de una sola vez.
+                // Desactivarla evita que vuelva a programarse tras reiniciar el teléfono.
+                prefs.edit().putBoolean("alarm_enabled", false)
+                    .remove(MainActivity.ALARM_AT)
+                    .putString("alarm_debug", "Alarma única recibida; iniciando servicio de sonido...")
+                    .apply();
+            }
+
+            if (daysMask != 0) {
+                prefs.edit().putString("alarm_debug", "Alarma repetitiva recibida; próxima fecha programada. Iniciando sonido...")
+                    .apply();
+            }
+
             Intent service = new Intent(context, AlarmSoundService.class);
             if (intent != null) service.putExtras(intent);
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(service);
