@@ -15,6 +15,11 @@ public class MainActivity extends Activity {
     private static final String PREFS = "dream_clock";
     private static final String AUDIO_URI = "selected_audio_uri";
     private static final String DEBUG_KEY = "alarm_debug";
+    public static final String ALARM_AT = "alarm_at_millis";
+    public static final String ALARM_PET = "alarm_pet";
+    public static final String ALARM_ACCESSORY = "alarm_accessory";
+    public static final String ALARM_VOLUME = "alarm_volume";
+    public static final String ALARM_TONE = "alarm_tone";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
 
@@ -139,6 +144,14 @@ public class MainActivity extends Activity {
             PendingIntent show = PendingIntent.getActivity(this, 712, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(c.getTimeInMillis(), show), pi);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putLong(ALARM_AT, c.getTimeInMillis())
+                .putString(ALARM_PET, pet)
+                .putString(ALARM_ACCESSORY, accessory)
+                .putString(ALARM_VOLUME, volume)
+                .putString(ALARM_TONE, tone)
+                .putBoolean("alarm_enabled", true)
+                .apply();
             String msg = "Alarma programada para " + time + " (" + c.getTime().toString() + ")";
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, msg).apply();
             return true;
@@ -156,6 +169,7 @@ public class MainActivity extends Activity {
         PendingIntent pi = PendingIntent.getBroadcast(this, ALARM_CODE, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         am.cancel(pi);
         pi.cancel();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("alarm_enabled", false).remove(ALARM_AT).apply();
         stopService(new Intent(this, AlarmSoundService.class));
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
     }
