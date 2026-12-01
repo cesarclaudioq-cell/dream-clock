@@ -255,6 +255,26 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
+        @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
+        @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days) {
+            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days);
+            if(id==0)return 0;
+            if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
+                AlarmStore.delete(MainActivity.this,id);
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo programar. Revisá los permisos de alarmas exactas y notificaciones.").apply();
+                return 0;
+            }
+            getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+t+" programada correctamente.").apply();
+            return id;
+        }
+        @JavascriptInterface public boolean setAlarmEnabled(int id,boolean enabled) {
+            if(!AlarmStore.setEnabled(MainActivity.this,id,enabled))return false;
+            if(enabled)return AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
+            AlarmScheduler.cancel(MainActivity.this,id);return true;
+        }
+        @JavascriptInterface public boolean deleteAlarm(int id) {
+            AlarmScheduler.cancel(MainActivity.this,id);return AlarmStore.delete(MainActivity.this,id);
+        }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
         @JavascriptInterface public void openAudioPicker() {
             runOnUiThread(() -> {
