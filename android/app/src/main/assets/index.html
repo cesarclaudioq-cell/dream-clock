@@ -752,8 +752,7 @@ footer {
     <h3>📱 Mi música del teléfono</h3>
     <p>Elegí una canción o sonido de Android</p>
 
-    <button type="button" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
-    <input type="file" id="phoneSound" accept="audio/*" hidden style="display:none !important">
+    <button type="button" id="choosePhoneAudio" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
 
     <p id="fileStatus">Todavía no elegiste un archivo</p>
 
@@ -1061,10 +1060,12 @@ document.getElementById("alarmDays").addEventListener(
 // ==================================
 
 function openPhoneAudioPicker() {
-  if (window.DreamClockAndroid && window.DreamClockAndroid.openAudioPicker) {
+  const status = document.getElementById("fileStatus");
+  if (window.DreamClockAndroid && typeof window.DreamClockAndroid.openAudioPicker === "function") {
+    status.textContent = "Abriendo los archivos de Android…";
     window.DreamClockAndroid.openAudioPicker();
   } else {
-    document.getElementById("phoneSound").click();
+    status.textContent = "No se pudo conectar con el selector nativo de Android. Cerrá y volvé a abrir DREAM CLOCK.";
   }
 }
 
@@ -1072,33 +1073,6 @@ function onNativeAudioSelected(name) {
   document.getElementById("fileStatus").textContent =
     "✅ Sonido guardado: " + name;
 }
-
-document.getElementById("phoneSound").addEventListener(
-  "change",
-  function() {
-
-    const file = this.files[0];
-
-    if (!file) return;
-
-    if (file.type && !file.type.startsWith("audio/")) {
-      alert("Elegí un archivo de audio válido");
-      this.value = "";
-      return;
-    }
-
-    stopPreview();
-
-    if (phoneSoundURL) {
-      URL.revokeObjectURL(phoneSoundURL);
-    }
-
-    phoneSoundURL = URL.createObjectURL(file);
-
-    document.getElementById("fileStatus").textContent =
-      "✅ Sonido seleccionado: " + file.name;
-  }
-);
 
 function clearPhoneSound() {
 
@@ -1109,7 +1083,7 @@ function clearPhoneSound() {
     phoneSoundURL = null;
   }
 
-  document.getElementById("phoneSound").value = "";
+  // No hay selector HTML: el audio se elige con el selector nativo de Android.
   if (window.DreamClockAndroid && window.DreamClockAndroid.clearSelectedAudio) window.DreamClockAndroid.clearSelectedAudio();
 
   document.getElementById("fileStatus").textContent =
