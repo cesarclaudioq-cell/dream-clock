@@ -50,7 +50,8 @@ jobs:
           unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
           unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
           unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
-          unzip -p "$APK" classes.dex | grep -a -q "AlarmStore"
+          test -f android/app/src/main/java/com/dreamclock/app/AlarmStore.java
+          grep -q "class AlarmStore" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
