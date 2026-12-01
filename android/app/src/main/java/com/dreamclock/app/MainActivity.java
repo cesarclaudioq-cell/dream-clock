@@ -14,6 +14,7 @@ public class MainActivity extends Activity {
     private static final int ALARM_CODE = 711;
     private static final String PREFS = "dream_clock";
     private static final String AUDIO_URI = "selected_audio_uri";
+    private static final String DEBUG_KEY = "alarm_debug";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
 
@@ -114,6 +115,7 @@ public class MainActivity extends Activity {
             if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1);
 
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (am == null) throw new IllegalStateException("Android no entregó AlarmManager");
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 runOnUiThread(() -> new AlertDialog.Builder(this)
                     .setTitle("Permiso de alarmas exactas")
@@ -122,6 +124,7 @@ public class MainActivity extends Activity {
                         Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
                         startActivity(i);
                     }).setNegativeButton("Cancelar", null).show());
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, "Falta autorizar alarmas exactas en Android.").apply();
                 return false;
             }
             Intent alarm = new Intent(this, AlarmReceiver.class);
@@ -136,8 +139,15 @@ public class MainActivity extends Activity {
             PendingIntent show = PendingIntent.getActivity(this, 712, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(c.getTimeInMillis(), show), pi);
+            String msg = "Alarma programada para " + time + " (" + c.getTime().toString() + ")";
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, msg).apply();
             return true;
-        } catch (Exception e) { return false; }
+        } catch (Exception e) {
+            String msg = "Error programando alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage();
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(DEBUG_KEY, msg).apply();
+            android.util.Log.e("DREAMCLOCK", msg, e);
+            return false;
+        }
     }
 
     private void cancel() {
@@ -154,5 +164,6 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone) { return schedule(t,p,a,v,tone); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
+        @JavascriptInterface public String getAlarmDiagnostic() { return getSharedPreferences(PREFS, MODE_PRIVATE).getString(DEBUG_KEY, "Todavía no hay diagnóstico de alarma."); }
     }
 }
