@@ -30,12 +30,29 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
                 pick.setType("audio/*");
-                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                try { startActivityForResult(pick, PICK_AUDIO); return true; }
-                catch (ActivityNotFoundException e) { fileCallback = null; return false; }
+                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                try {
+                    startActivityForResult(Intent.createChooser(pick, "Elegí una canción o sonido"), PICK_AUDIO);
+                    return true;
+                } catch (ActivityNotFoundException firstError) {
+                    try {
+                        Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallback.setType("audio/*");
+                        fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                        startActivityForResult(fallback, PICK_AUDIO);
+                        return true;
+                    } catch (ActivityNotFoundException secondError) {
+                        fileCallback = null;
+                        android.widget.Toast.makeText(MainActivity.this,
+                            "Android no encontró una aplicación para elegir archivos de audio.",
+                            android.widget.Toast.LENGTH_LONG).show();
+                        return false;
+                    }
+                }
             }
         });
         setContentView(web);
@@ -77,7 +94,7 @@ public class MainActivity extends Activity {
             Uri[] selected = null;
             if (result == RESULT_OK && data != null && data.getData() != null) {
                 Uri uri = data.getData();
-                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (SecurityException ignored) {}
+                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(AUDIO_URI, uri.toString()).apply();
                 selected = new Uri[]{uri};
             }
