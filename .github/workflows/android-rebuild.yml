@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - dream-clock-android-rebuild
+      - dream-clock-multiple-alarms
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,6 +41,15 @@ jobs:
           unzip -Z1 "$APK" | grep -E '^assets/.*\.mp3$' || true
           COUNT=$(unzip -Z1 "$APK" | grep -Ec '^assets/.*\.mp3$' || true)
           echo "MP3 count: $COUNT"
+          test "$COUNT" -ge 7
+      - name: Verify multiple alarms native implementation
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -p "$APK" classes.dex >/dev/null
+          unzip -p "$APK" assets/index.html | grep -q "+ Agregar alarma"
+          unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
+          unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
+          unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
           test "$COUNT" -ge 7
       - uses: actions/upload-artifact@v4
         with:
