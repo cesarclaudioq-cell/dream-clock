@@ -7,6 +7,8 @@ import android.media.*;
 import android.net.Uri;
 import android.os.*;
 import java.io.File;
+import java.io.InputStream;
+import java.io.FileOutputStream;
 
 public class AlarmSoundService extends Service {
     private MediaPlayer player;
@@ -29,9 +31,13 @@ public class AlarmSoundService extends Service {
             } else {
                 String tone = i.getStringExtra("tone");
                 if (tone == null || tone.contains("/") || tone.contains("..")) throw new IllegalArgumentException("Invalid asset name");
-                AssetFileDescriptor afd = getAssets().openFd(tone);
-                player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-                afd.close();
+                File cached = new File(getCacheDir(), "dream_alarm_" + tone.hashCode() + ".mp3");
+                try (InputStream in = getAssets().open(tone); FileOutputStream out = new FileOutputStream(cached)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                player.setDataSource(cached.getAbsolutePath());
             }
             float volume = 0.5f;
             try { volume = Math.max(0f, Math.min(1f, Integer.parseInt(i.getStringExtra("volume")) / 100f)); } catch (Exception ignored) {}
