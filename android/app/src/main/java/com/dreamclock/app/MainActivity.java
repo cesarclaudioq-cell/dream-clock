@@ -119,8 +119,13 @@ public class MainActivity extends Activity {
                     selected = null;
                 }
             }
-            if (fileCallback != null) fileCallback.onReceiveValue(selected);
-            fileCallback = null;
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(selected);
+                fileCallback = null;
+            } else if (selected != null && web != null) {
+                String name = data.getData().getLastPathSegment();
+                web.evaluateJavascript("onNativeAudioSelected(" + org.json.JSONObject.quote(name == null ? "Audio seleccionado" : name) + ")", null);
+            }
         }
     }
 
@@ -239,6 +244,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
+        @JavascriptInterface public void openAudioPicker() {
+            runOnUiThread(() -> {
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("audio/*");
+                    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(Intent.createChooser(pick, "Elegí una canción o sonido"), PICK_AUDIO);
+                } catch (ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(MainActivity.this, "No se encontró un selector de archivos en el teléfono.", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public String getAlarmDiagnostic() { return getSharedPreferences(PREFS, MODE_PRIVATE).getString(DEBUG_KEY, "Todavía no hay diagnóstico de alarma."); }
         @JavascriptInterface public String getAlarmDays() {
             int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
