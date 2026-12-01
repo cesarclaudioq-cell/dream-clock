@@ -10,9 +10,11 @@ public class AlarmReceiver extends BroadcastReceiver {
         android.content.SharedPreferences prefs = context.getSharedPreferences("dream_clock", Context.MODE_PRIVATE);
         try {
             int daysMask = prefs.getInt("alarm_days_mask", 0);
+            boolean nextRepeatScheduled = false;
             if (daysMask != 0) {
                 // Dejar preparada la próxima ocurrencia antes de iniciar el audio.
-                if (!AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000)) {
+                nextRepeatScheduled = AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000);
+                if (!nextRepeatScheduled) {
                     prefs.edit().putString("alarm_debug",
                         "La alarma sonó, pero no se pudo programar la próxima repetición. Revisá el permiso de alarmas exactas.")
                         .apply();
@@ -26,7 +28,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .apply();
             }
 
-            if (daysMask != 0) {
+            if (daysMask != 0 && nextRepeatScheduled) {
                 prefs.edit().putString("alarm_debug", "Alarma repetitiva recibida; próxima fecha programada. Iniciando sonido...")
                     .apply();
             }
