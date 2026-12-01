@@ -1103,6 +1103,10 @@ function getSoundSource() {
 
 function stopPreview() {
 
+  if (window.DreamClockAndroid && window.DreamClockAndroid.stopSelectedAudioPreview) {
+    window.DreamClockAndroid.stopSelectedAudioPreview();
+  }
+
   if (previewSound) {
     previewSound.pause();
     previewSound.currentTime = 0;
@@ -1123,8 +1127,15 @@ function testAlarmSound() {
 
   stopPreview();
 
-  const volume =
-    document.getElementById("alarmVolume").value / 100;
+  const volumePercent = Number(document.getElementById("alarmVolume").value);
+  const volume = volumePercent / 100;
+
+  if (window.DreamClockAndroid &&
+      window.DreamClockAndroid.hasSelectedAudio &&
+      window.DreamClockAndroid.hasSelectedAudio()) {
+    window.DreamClockAndroid.previewSelectedAudio(volumePercent);
+    return;
+  }
 
   previewSound = new Audio(getSoundSource());
   previewSound.volume = volume;
