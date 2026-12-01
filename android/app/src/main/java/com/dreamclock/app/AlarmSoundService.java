@@ -18,7 +18,10 @@ public class AlarmSoundService extends Service {
     }
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         try {
-            Notification n = new Notification.Builder(this, "dream_audio")
+            Notification.Builder notificationBuilder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, "dream_audio")
+                : new Notification.Builder(this);
+            Notification n = notificationBuilder
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("DREAM CLOCK").setContentText("Alarma en curso")
                 .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).build();
