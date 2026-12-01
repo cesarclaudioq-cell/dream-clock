@@ -830,7 +830,8 @@ function savePreferences() {
     theme: document.getElementById("themeChoice").value,
     tone: document.getElementById("alarmTone").value,
     volume: document.getElementById("alarmVolume").value,
-    time: document.getElementById("alarmTime").value
+    time: document.getElementById("alarmTime").value,
+    days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value)
   };
 
   try {
@@ -969,12 +970,30 @@ function loadPreferences() {
       document.getElementById("alarmTime").value = p.time;
     }
 
+    let savedDays = Array.isArray(p.days) ? p.days.map(String) : null;
+    if (savedDays === null && window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDays) {
+      const nativeDays = window.DreamClockAndroid.getAlarmDays();
+      savedDays = nativeDays ? nativeDays.split(",") : [];
+    }
+    if (savedDays !== null) {
+      const selectedDays = new Set(savedDays);
+      document.querySelectorAll(".alarm-day").forEach(day => {
+        day.checked = selectedDays.has(day.value);
+      });
+    }
+
   } catch (error) {
     console.log("Error recuperando preferencias");
   }
 }
 
 loadPreferences();
+
+if (window.DreamClockAndroid && window.DreamClockAndroid.hasSelectedAudio &&
+    window.DreamClockAndroid.hasSelectedAudio()) {
+  document.getElementById("fileStatus").textContent =
+    "✅ La música del teléfono sigue guardada para la alarma. Para escucharla de nuevo, volvé a seleccionarla.";
+}
 
 applyScene();
 applyPet();
@@ -1026,6 +1045,11 @@ document.getElementById("alarmTone").addEventListener(
 );
 
 document.getElementById("alarmTime").addEventListener(
+  "change",
+  savePreferences
+);
+
+document.getElementById("alarmDays").addEventListener(
   "change",
   savePreferences
 );
