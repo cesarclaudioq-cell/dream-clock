@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
                 pick.setType("audio/*");
                 pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -45,11 +45,11 @@ public class MainActivity extends Activity {
                     return true;
                 } catch (ActivityNotFoundException firstError) {
                     try {
-                        Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
                         fallback.addCategory(Intent.CATEGORY_OPENABLE);
                         fallback.setType("audio/*");
-                        fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-                        startActivityForResult(fallback, PICK_AUDIO);
+                        fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivityForResult(Intent.createChooser(fallback, "Elegí una canción o sonido"), PICK_AUDIO);
                         return true;
                     } catch (ActivityNotFoundException secondError) {
                         fileCallback = null;
@@ -100,9 +100,24 @@ public class MainActivity extends Activity {
             Uri[] selected = null;
             if (result == RESULT_OK && data != null && data.getData() != null) {
                 Uri uri = data.getData();
-                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(AUDIO_URI, uri.toString()).apply();
-                selected = new Uri[]{uri};
+                try {
+                    java.io.File audioDir = new java.io.File(getFilesDir(), "alarm-audio");
+                    if (!audioDir.exists() && !audioDir.mkdirs()) throw new java.io.IOException("No se pudo crear carpeta de audio");
+                    java.io.File saved = new java.io.File(audioDir, "selected-alarm-audio");
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(saved)) {
+                        if (in == null) throw new java.io.IOException("Android no entregó el archivo seleccionado");
+                        byte[] buffer = new byte[16384]; int count;
+                        while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    }
+                    Uri persistentAppUri = Uri.fromFile(saved);
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(AUDIO_URI, persistentAppUri.toString()).apply();
+                    selected = new Uri[]{uri};
+                } catch (Exception copyError) {
+                    android.util.Log.e("DREAMCLOCK", "No se pudo guardar audio seleccionado", copyError);
+                    android.widget.Toast.makeText(this, "No se pudo guardar ese audio: " + copyError.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                    selected = null;
+                }
             }
             if (fileCallback != null) fileCallback.onReceiveValue(selected);
             fileCallback = null;
