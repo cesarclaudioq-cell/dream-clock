@@ -124,15 +124,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean schedule(String time, String pet, String accessory, String volume, String tone) {
+    private boolean schedule(String time, String pet, String accessory, String volume, String tone, String days) {
         try {
             String[] p = time.split(":");
+            int dayMask = 0;
+            if (days != null && !days.trim().isEmpty()) {
+                for (String day : days.split(",")) {
+                    int value = Integer.parseInt(day.trim());
+                    if (value >= 1 && value <= 7) dayMask |= (1 << value);
+                }
+            }
             Calendar c = Calendar.getInstance();
             c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0]));
             c.set(Calendar.MINUTE, Integer.parseInt(p[1]));
             c.set(Calendar.SECOND, 0);
             c.set(Calendar.MILLISECOND, 0);
-            if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1);
+            if (dayMask == 0) {
+                if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1);
+            } else {
+                boolean found = false;
+                for (int offset = 0; offset <= 7; offset++) {
+                    Calendar candidate = (Calendar)c.clone();
+                    candidate.add(Calendar.DAY_OF_YEAR, offset);
+                    int bit = 1 << candidate.get(Calendar.DAY_OF_WEEK);
+                    if ((dayMask & bit) != 0 && candidate.getTimeInMillis() > System.currentTimeMillis()) {
+                        c = candidate; found = true; break;
+                    }
+                }
+                if (!found) throw new IllegalStateException("No se pudo calcular el próximo día de alarma");
+            }
 
             AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
             if (am == null) throw new IllegalStateException("Android no entregó AlarmManager");
@@ -165,6 +185,8 @@ public class MainActivity extends Activity {
                 .putString(ALARM_ACCESSORY, accessory)
                 .putString(ALARM_VOLUME, volume)
                 .putString(ALARM_TONE, tone)
+                .putString("alarm_time", time)
+                .putInt("alarm_days_mask", dayMask)
                 .putBoolean("alarm_enabled", true)
                 .apply();
             String msg = "Alarma programada para " + time + " (" + c.getTime().toString() + ")";
@@ -190,7 +212,7 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
-        @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone) { return schedule(t,p,a,v,tone); }
+        @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
         @JavascriptInterface public String getAlarmDiagnostic() { return getSharedPreferences(PREFS, MODE_PRIVATE).getString(DEBUG_KEY, "Todavía no hay diagnóstico de alarma."); }
