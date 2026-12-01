@@ -216,5 +216,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
         @JavascriptInterface public String getAlarmDiagnostic() { return getSharedPreferences(PREFS, MODE_PRIVATE).getString(DEBUG_KEY, "Todavía no hay diagnóstico de alarma."); }
+        @JavascriptInterface public String getAlarmDays() {
+            int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
+            StringBuilder days = new StringBuilder();
+            for (int day = 1; day <= 7; day++) {
+                if ((mask & (1 << day)) != 0) {
+                    if (days.length() > 0) days.append(",");
+                    days.append(day);
+                }
+            }
+            return days.toString();
+        }
+        @JavascriptInterface public boolean hasSelectedAudio() {
+            String uri = getSharedPreferences(PREFS, MODE_PRIVATE).getString(AUDIO_URI, null);
+            java.io.File saved = new java.io.File(new java.io.File(getFilesDir(), "alarm-audio"), "selected-alarm-audio");
+            return uri != null && saved.isFile() && saved.length() > 0;
+        }
     }
 }
