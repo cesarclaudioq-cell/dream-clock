@@ -1131,9 +1131,11 @@ function testAlarmSound() {
   const volume = volumePercent / 100;
 
   if (window.DreamClockAndroid &&
-      window.DreamClockAndroid.hasSelectedAudio &&
-      window.DreamClockAndroid.hasSelectedAudio()) {
-    window.DreamClockAndroid.previewSelectedAudio(volumePercent);
+      typeof window.DreamClockAndroid.previewSelectedAudio === "function") {
+    window.DreamClockAndroid.previewSelectedAudio(
+      volumePercent,
+      document.getElementById("alarmTone").value
+    );
     return;
   }
 
