@@ -1262,6 +1262,7 @@ function stopDreamAlarm() {
 
   stopAlarmPlayback();
   stopPreview();
+  if(window.DreamClockAndroid && window.DreamClockAndroid.stopCurrentAlarm) window.DreamClockAndroid.stopCurrentAlarm();
   document.getElementById("alarmStatus").textContent = "La alarma que está sonando se apagó. Tus otras alarmas siguen guardadas.";
   refreshAlarmList();
 }
