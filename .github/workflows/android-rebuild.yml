@@ -28,7 +28,10 @@ jobs:
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
-          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'display:none !important'
+          ! unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'type="file"'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'DreamClockAndroid.openAudioPicker'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Abriendo los archivos de Android'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'onNativeAudioSelected'
       - name: Verify DREAM CLOCK audio assets
         shell: bash
         run: |
