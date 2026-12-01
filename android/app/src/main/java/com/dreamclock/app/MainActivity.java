@@ -287,7 +287,11 @@ public class MainActivity extends Activity {
                 java.io.File saved = new java.io.File(new java.io.File(getFilesDir(), "alarm-audio"), "selected-alarm-audio");
                 try {
                     previewPlayer = new MediaPlayer();
-                    if (saved.isFile() && saved.length() > 0) {
+                    String selectedUri = getSharedPreferences(PREFS, MODE_PRIVATE).getString(AUDIO_URI, null);
+                    if (selectedUri != null && !selectedUri.trim().isEmpty()) {
+                        // Usar exactamente la misma URI persistida que usa AlarmSoundService.
+                        previewPlayer.setDataSource(MainActivity.this, Uri.parse(selectedUri));
+                    } else if (saved.isFile() && saved.length() > 0) {
                         previewPlayer.setDataSource(saved.getAbsolutePath());
                     } else {
                         if (fallbackTone == null || fallbackTone.contains("/") || fallbackTone.contains("..")) {
