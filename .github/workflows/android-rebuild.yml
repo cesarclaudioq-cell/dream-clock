@@ -25,6 +25,15 @@ jobs:
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Verify APK
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify DREAM CLOCK audio assets
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          echo "MP3 files packaged in APK:"
+          unzip -Z1 "$APK" | grep -E '^assets/.*\.mp3$' || true
+          COUNT=$(unzip -Z1 "$APK" | grep -Ec '^assets/.*\.mp3$' || true)
+          echo "MP3 count: $COUNT"
+          test "$COUNT" -ge 7
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
