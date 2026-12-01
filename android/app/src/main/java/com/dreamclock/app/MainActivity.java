@@ -1,0 +1,124 @@
+package com.dreamclock.app;
+
+import android.app.*;
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.webkit.*;
+import java.util.Calendar;
+
+public class MainActivity extends Activity {
+    private static final int PICK_AUDIO = 710;
+    private static final int ALARM_CODE = 711;
+    private static final String PREFS = "dream_clock";
+    private static final String AUDIO_URI = "selected_audio_uri";
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Bridge(), "DreamClockAndroid");
+        web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+                pick.setType("audio/*");
+                pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try { startActivityForResult(pick, PICK_AUDIO); return true; }
+                catch (ActivityNotFoundException e) { fileCallback = null; return false; }
+            }
+        });
+        setContentView(web);
+        web.loadUrl("file:///android_asset/index.html");
+        createChannels();
+    }
+
+    private void createChannels() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            NotificationChannel alarm = new NotificationChannel("dream_alarm", "Alarmas DREAM CLOCK", NotificationManager.IMPORTANCE_HIGH);
+            alarm.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(alarm);
+            NotificationChannel service = new NotificationChannel("dream_audio", "Audio de alarma", NotificationManager.IMPORTANCE_LOW);
+            service.setSound(null, null);
+            nm.createNotificationChannel(service);
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == PICK_AUDIO) {
+            Uri[] selected = null;
+            if (result == RESULT_OK && data != null && data.getData() != null) {
+                Uri uri = data.getData();
+                try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (SecurityException ignored) {}
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(AUDIO_URI, uri.toString()).apply();
+                selected = new Uri[]{uri};
+            }
+            if (fileCallback != null) fileCallback.onReceiveValue(selected);
+            fileCallback = null;
+        }
+    }
+
+    private boolean schedule(String time, String pet, String accessory, String volume, String tone) {
+        try {
+            String[] p = time.split(":");
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.HOUR_OF_DAY, Integer.parseInt(p[0]));
+            c.set(Calendar.MINUTE, Integer.parseInt(p[1]));
+            c.set(Calendar.SECOND, 0);
+            c.set(Calendar.MILLISECOND, 0);
+            if (c.getTimeInMillis() <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1);
+
+            AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("Permiso de alarmas exactas")
+                    .setMessage("Android necesita autorización para activar DREAM CLOCK a la hora elegida.")
+                    .setPositiveButton("CONFIGURAR", (d, w) -> {
+                        Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    }).setNegativeButton("Cancelar", null).show());
+                return false;
+            }
+            Intent alarm = new Intent(this, AlarmReceiver.class);
+            alarm.putExtra("pet", pet);
+            alarm.putExtra("accessory", accessory);
+            alarm.putExtra("volume", volume);
+            alarm.putExtra("tone", tone);
+            String audio = getSharedPreferences(PREFS, MODE_PRIVATE).getString(AUDIO_URI, null);
+            if (audio != null) alarm.putExtra("audioUri", audio);
+            PendingIntent pi = PendingIntent.getBroadcast(this, ALARM_CODE, alarm,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent show = PendingIntent.getActivity(this, 712, new Intent(this, MainActivity.class),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(c.getTimeInMillis(), show), pi);
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    private void cancel() {
+        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+        Intent i = new Intent(this, AlarmReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(this, ALARM_CODE, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.cancel(pi);
+        pi.cancel();
+        stopService(new Intent(this, AlarmSoundService.class));
+        ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
+    }
+
+    private class Bridge {
+        @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone) { return schedule(t,p,a,v,tone); }
+        @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
+        @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
+    }
+}
