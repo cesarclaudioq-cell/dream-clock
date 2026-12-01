@@ -10,6 +10,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         android.content.SharedPreferences prefs = context.getSharedPreferences("dream_clock", Context.MODE_PRIVATE);
         try {
             prefs.edit().putString("alarm_debug", "Android recibió la alarma; iniciando servicio de sonido...").apply();
+            if (prefs.getInt("alarm_days_mask", 0) != 0) AlarmScheduler.scheduleNext(context, System.currentTimeMillis() + 1000);
             Intent service = new Intent(context, AlarmSoundService.class);
             if (intent != null) service.putExtras(intent);
             if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(service);
