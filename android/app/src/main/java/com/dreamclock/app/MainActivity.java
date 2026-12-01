@@ -281,21 +281,33 @@ public class MainActivity extends Activity {
             }
             return days.toString();
         }
-        @JavascriptInterface public void previewSelectedAudio(int volumePercent) {
+        @JavascriptInterface public void previewSelectedAudio(int volumePercent, String fallbackTone) {
             runOnUiThread(() -> {
                 stopNativePreview();
                 java.io.File saved = new java.io.File(new java.io.File(getFilesDir(), "alarm-audio"), "selected-alarm-audio");
-                if (!saved.isFile() || saved.length() == 0) {
-                    android.widget.Toast.makeText(MainActivity.this, "Primero elegí una canción del teléfono.", android.widget.Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 try {
                     previewPlayer = new MediaPlayer();
-                    previewPlayer.setDataSource(saved.getAbsolutePath());
+                    if (saved.isFile() && saved.length() > 0) {
+                        previewPlayer.setDataSource(saved.getAbsolutePath());
+                    } else {
+                        if (fallbackTone == null || fallbackTone.contains("/") || fallbackTone.contains("..")) {
+                            throw new IllegalArgumentException("Nombre de sonido inválido");
+                        }
+                        java.io.File cached = new java.io.File(getCacheDir(), "dream_preview_" + fallbackTone.hashCode() + ".mp3");
+                        try (java.io.InputStream in = getAssets().open(fallbackTone);
+                             java.io.FileOutputStream out = new java.io.FileOutputStream(cached)) {
+                            byte[] buffer = new byte[8192]; int count;
+                            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                        }
+                        previewPlayer.setDataSource(cached.getAbsolutePath());
+                    }
                     float volume = Math.max(0, Math.min(100, volumePercent)) / 100f;
+                    previewPlayer.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build());
                     previewPlayer.setVolume(volume, volume);
                     previewPlayer.setOnCompletionListener(mp -> stopNativePreview());
-                    previewPlayer.setOnErrorListener((mp, what, extra) -> { stopNativePreview(); android.widget.Toast.makeText(MainActivity.this, "No se pudo reproducir la vista previa de ese audio.", android.widget.Toast.LENGTH_LONG).show(); return true; });
+                    previewPlayer.setOnErrorListener((mp, what, extra) -> { stopNativePreview(); android.widget.Toast.makeText(MainActivity.this, "No se pudo reproducir la vista previa del audio.", android.widget.Toast.LENGTH_LONG).show(); return true; });
                     previewPlayer.setOnPreparedListener(mp -> mp.start());
                     previewPlayer.prepareAsync();
                 } catch (Exception e) {
