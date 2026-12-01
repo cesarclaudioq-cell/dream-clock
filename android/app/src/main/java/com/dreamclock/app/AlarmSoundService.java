@@ -52,12 +52,13 @@ public class AlarmSoundService extends Service {
             }
             float volume = 0.5f;
             try { volume = Math.max(0f, Math.min(1f, Integer.parseInt(i.getStringExtra("volume")) / 100f)); } catch (Exception ignored) {}
+            final float playbackVolume = volume;
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             player.setVolume(volume, volume);
             player.setLooping(true);
             player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnPreparedListener(mp -> { mp.start(); status("SONIDO OK: reproducción iniciada."); });
-            player.setOnErrorListener((mp, what, extra) -> { status("MediaPlayer falló (what=" + what + ", extra=" + extra + "); probando tono Android."); playSystemAlarm(volume); return true; });
+            player.setOnErrorListener((mp, what, extra) -> { status("MediaPlayer falló (what=" + what + ", extra=" + extra + "); probando tono Android."); playSystemAlarm(playbackVolume); return true; });
             player.prepareAsync();
             return;
         } catch (Exception e) {
