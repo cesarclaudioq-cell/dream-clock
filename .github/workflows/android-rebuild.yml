@@ -50,7 +50,7 @@ jobs:
           unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
           unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
           unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
-          test "$COUNT" -ge 7
+          unzip -p "$APK" classes.dex | grep -a -q "AlarmStore"
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
