@@ -255,6 +255,7 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
+        @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days) {
             int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days);
@@ -269,7 +270,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean setAlarmEnabled(int id,boolean enabled) {
             if(!AlarmStore.setEnabled(MainActivity.this,id,enabled))return false;
-            if(enabled)return AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
+            if(enabled){ boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis()); if(!ok)AlarmStore.setEnabled(MainActivity.this,id,false); return ok; }
             AlarmScheduler.cancel(MainActivity.this,id);return true;
         }
         @JavascriptInterface public boolean deleteAlarm(int id) {
