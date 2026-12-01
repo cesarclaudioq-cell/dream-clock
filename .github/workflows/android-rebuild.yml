@@ -25,6 +25,10 @@ jobs:
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Verify APK
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify native audio picker UI
+        run: |
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'display:none !important'
       - name: Verify DREAM CLOCK audio assets
         shell: bash
         run: |
