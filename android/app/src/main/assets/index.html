@@ -778,14 +778,17 @@ footer {
   <br>
 
   <button onclick="setDreamAlarm()" style="background:#91e9d0;">
-    Activar alarma
+    + Agregar alarma
   </button>
+
+  <h3>📋 Mis alarmas</h3>
+  <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
 
   <button onclick="stopDreamAlarm()">
     Apagar alarma
   </button>
 
-  <p id="alarmStatus">Alarma desactivada</p>
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>
 
 </section>
 
@@ -1000,6 +1003,7 @@ applyScene();
 applyPet();
 applyAccessory();
 applyTheme();
+refreshAlarmList();
 
 document.getElementById("volumeValue").textContent =
   document.getElementById("alarmVolume").value + "%";
@@ -1152,46 +1156,49 @@ function testAlarmSound() {
 // ==================================
 
 function setDreamAlarm() {
-
-  const time = document.getElementById("alarmTime").value;
-
-  if (!time) {
-    alert("Elegí una hora primero");
-    return;
-  }
-
+  const time=document.getElementById("alarmTime").value;
+  if(!time){alert("Elegí una hora primero");return;}
   savePreferences();
-
-  dreamAlarm = time;
-  alarmFired = "";
-
-  if (alarmTimer) {
-    clearInterval(alarmTimer);
-  }
-
-  stopAlarmPlayback();
-
-  document.getElementById("alarmStatus").textContent =
-    "🌙 Alarma activada para las " + time;
-
-  if (window.DreamClockAndroid && window.DreamClockAndroid.scheduleAlarm) {
-    const ok = window.DreamClockAndroid.scheduleAlarm(
-      time,
+  const days=Array.from(document.querySelectorAll(".alarm-day:checked")).map(x=>x.value).join(",");
+  if(window.DreamClockAndroid && window.DreamClockAndroid.addAlarm){
+    const id=window.DreamClockAndroid.addAlarm(time,
       document.getElementById("petChoice").value,
       document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,
-      document.getElementById("alarmTone").value,
-      Array.from(document.querySelectorAll(".alarm-day:checked")).map(x => x.value).join(",")
-    );
-    if (!ok) {
-      document.getElementById("alarmStatus").textContent = "No se pudo programar: " + window.DreamClockAndroid.getAlarmDiagnostic();
-      return;
-    }
-    document.getElementById("alarmStatus").textContent = "🌙 " + window.DreamClockAndroid.getAlarmDiagnostic();
-    return;
+      document.getElementById("alarmTone").value,days);
+    if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
+    document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
+    refreshAlarmList();return;
   }
-  alarmTimer = setInterval(checkDreamAlarm, 1000);
+  dreamAlarm=time;alarmFired="";if(alarmTimer)clearInterval(alarmTimer);
+  alarmTimer=setInterval(checkDreamAlarm,1000);
+  document.getElementById("alarmStatus").textContent="Alarma activada para "+time;
 }
+
+function refreshAlarmList(){
+  const box=document.getElementById("alarmList");
+  if(!box)return;
+  if(!window.DreamClockAndroid||!window.DreamClockAndroid.getAlarmsJson){box.textContent="La lista de alarmas está disponible en la aplicación Android.";return;}
+  let alarms=[];try{alarms=JSON.parse(window.DreamClockAndroid.getAlarmsJson());}catch(e){}
+  if(!alarms.length){box.innerHTML='<p class="memory-note">No hay alarmas guardadas todavía.</p>';return;}
+  box.innerHTML="";
+  alarms.forEach(a=>{
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#263f67;padding:12px;border-radius:12px;margin:8px 0;";
+    const info=document.createElement("div");
+    info.style.flex="1";
+    const days=a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez";
+    info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
+    info.querySelector("strong").textContent=a.time;
+    info.querySelector("small").textContent=days;
+    const toggle=document.createElement("button");toggle.textContent=a.enabled?"🟢 Activada":"⚪ Pausada";
+    toggle.onclick=()=>{window.DreamClockAndroid.setAlarmEnabled(a.id,!a.enabled);refreshAlarmList();};
+    const del=document.createElement("button");del.textContent="🗑️";del.setAttribute("aria-label","Eliminar alarma");
+    del.onclick=()=>{window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();};
+    row.append(info,toggle,del);box.appendChild(row);
+  });
+}
+
 
 // ==================================
 // COMPROBAR HORA
@@ -1255,8 +1262,8 @@ function stopDreamAlarm() {
 
   stopAlarmPlayback();
   stopPreview();
-  if (window.DreamClockAndroid && window.DreamClockAndroid.cancelAlarm) window.DreamClockAndroid.cancelAlarm();
-  document.getElementById("alarmStatus").textContent = "Alarma desactivada";
+  document.getElementById("alarmStatus").textContent = "La alarma que está sonando se apagó. Tus otras alarmas siguen guardadas.";
+  refreshAlarmList();
 }
 
 // ==================================
