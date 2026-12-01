@@ -1143,10 +1143,10 @@ function setDreamAlarm() {
       document.getElementById("alarmTone").value
     );
     if (!ok) {
-      document.getElementById("alarmStatus").textContent = "No se pudo programar. Revisá el permiso de alarmas exactas de Android.";
+      document.getElementById("alarmStatus").textContent = "No se pudo programar: " + window.DreamClockAndroid.getAlarmDiagnostic();
       return;
     }
-    document.getElementById("alarmStatus").textContent = "🌙 Alarma Android activada para las " + time;
+    document.getElementById("alarmStatus").textContent = "🌙 " + window.DreamClockAndroid.getAlarmDiagnostic();
     return;
   }
   alarmTimer = setInterval(checkDreamAlarm, 1000);
