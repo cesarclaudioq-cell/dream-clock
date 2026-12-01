@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.pm.PackageManager;
 import android.content.*;
 import android.net.Uri;
+import android.media.MediaPlayer;
 import android.os.*;
 import android.provider.Settings;
 import android.webkit.*;
@@ -22,6 +23,7 @@ public class MainActivity extends Activity {
     public static final String ALARM_TONE = "alarm_tone";
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
+    private MediaPlayer previewPlayer;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -242,6 +244,14 @@ public class MainActivity extends Activity {
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
     }
 
+    private void stopNativePreview() {
+        if (previewPlayer != null) {
+            try { if (previewPlayer.isPlaying()) previewPlayer.stop(); } catch (Exception ignored) {}
+            previewPlayer.release();
+            previewPlayer = null;
+        }
+    }
+
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
@@ -270,6 +280,32 @@ public class MainActivity extends Activity {
                 }
             }
             return days.toString();
+        }
+        @JavascriptInterface public void previewSelectedAudio(int volumePercent) {
+            runOnUiThread(() -> {
+                stopNativePreview();
+                java.io.File saved = new java.io.File(new java.io.File(getFilesDir(), "alarm-audio"), "selected-alarm-audio");
+                if (!saved.isFile() || saved.length() == 0) {
+                    android.widget.Toast.makeText(MainActivity.this, "Primero elegí una canción del teléfono.", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                try {
+                    previewPlayer = new MediaPlayer();
+                    previewPlayer.setDataSource(saved.getAbsolutePath());
+                    float volume = Math.max(0, Math.min(100, volumePercent)) / 100f;
+                    previewPlayer.setVolume(volume, volume);
+                    previewPlayer.setOnCompletionListener(mp -> stopNativePreview());
+                    previewPlayer.setOnErrorListener((mp, what, extra) -> { stopNativePreview(); android.widget.Toast.makeText(MainActivity.this, "No se pudo reproducir la vista previa de ese audio.", android.widget.Toast.LENGTH_LONG).show(); return true; });
+                    previewPlayer.setOnPreparedListener(mp -> mp.start());
+                    previewPlayer.prepareAsync();
+                } catch (Exception e) {
+                    stopNativePreview();
+                    android.widget.Toast.makeText(MainActivity.this, "Error al probar el audio: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public void stopSelectedAudioPreview() {
+            runOnUiThread(() -> stopNativePreview());
         }
         @JavascriptInterface public boolean hasSelectedAudio() {
             String uri = getSharedPreferences(PREFS, MODE_PRIVATE).getString(AUDIO_URI, null);
