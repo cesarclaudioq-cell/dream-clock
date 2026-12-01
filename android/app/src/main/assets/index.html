@@ -545,6 +545,7 @@ input[type="range"] {
 }
 
 #phoneSound {
+  display: none !important;
   width: 100%;
   margin: 15px auto;
   color: white;
@@ -751,8 +752,8 @@ footer {
     <h3>📱 Mi música del teléfono</h3>
     <p>Elegí una canción o sonido de Android</p>
 
-    <button type="button" onclick="openPhoneAudioPicker()">📂 Elegir música del teléfono</button>
-    <input type="file" id="phoneSound" accept="audio/*" style="display:none">
+    <button type="button" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
+    <input type="file" id="phoneSound" accept="audio/*" hidden style="display:none !important">
 
     <p id="fileStatus">Todavía no elegiste un archivo</p>
 
