@@ -720,6 +720,20 @@ footer {
 
   <br><br>
 
+  <label>📅 Repetir alarma</label>
+  <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
+    <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
+    <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
+    <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
+    <label><input type="checkbox" class="alarm-day" value="4"> Mié</label>
+    <label><input type="checkbox" class="alarm-day" value="5"> Jue</label>
+    <label><input type="checkbox" class="alarm-day" value="6"> Vie</label>
+    <label><input type="checkbox" class="alarm-day" value="7"> Sáb</label>
+  </div>
+  <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
+
+  <br>
+
   <label>🔔 Sonidos de DREAM CLOCK</label>
 
   <select id="alarmTone">
@@ -1140,7 +1154,8 @@ function setDreamAlarm() {
       document.getElementById("petChoice").value,
       document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,
-      document.getElementById("alarmTone").value
+      document.getElementById("alarmTone").value,
+      Array.from(document.querySelectorAll(".alarm-day:checked")).map(x => x.value).join(",")
     );
     if (!ok) {
       document.getElementById("alarmStatus").textContent = "No se pudo programar: " + window.DreamClockAndroid.getAlarmDiagnostic();
