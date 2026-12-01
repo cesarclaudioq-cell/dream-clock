@@ -24,8 +24,29 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
-      - name: Verify APK
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Decode permanent signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          DREAMCLOCK_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          DREAMCLOCK_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          DREAMCLOCK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$DREAMCLOCK_KEYSTORE_PASSWORD"
+          test -n "$DREAMCLOCK_KEY_ALIAS"
+          test -n "$DREAMCLOCK_KEY_PASSWORD"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dream-clock-upload.jks"
+          echo "DREAMCLOCK_KEYSTORE_FILE=$RUNNER_TEMP/dream-clock-upload.jks" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEYSTORE_PASSWORD=$DREAMCLOCK_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEY_ALIAS=$DREAMCLOCK_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEY_PASSWORD=$DREAMCLOCK_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build signed release APK
+        run: gradle --no-daemon -p android :app:assembleRelease
+      - name: Verify signed release APK
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
@@ -55,5 +76,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
