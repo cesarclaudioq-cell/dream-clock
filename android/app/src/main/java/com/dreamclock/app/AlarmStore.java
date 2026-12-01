@@ -10,8 +10,26 @@ public final class AlarmStore {
     private AlarmStore(){}
     private static SharedPreferences prefs(Context c){return c.getSharedPreferences(PREFS,Context.MODE_PRIVATE);}
     public static synchronized JSONArray all(Context c){
-        try { String raw=prefs(c).getString(KEY,"[]"); return new JSONArray(raw); }
-        catch(Exception e){return new JSONArray();}
+        try {
+            SharedPreferences p=prefs(c);
+            String raw=p.getString(KEY,null);
+            if(raw==null){
+                JSONArray migrated=new JSONArray();
+                if(p.getBoolean("alarm_enabled",false)){
+                    JSONObject old=new JSONObject();
+                    old.put("id",1);old.put("time",p.getString("alarm_time","07:00"));
+                    old.put("pet",p.getString(MainActivity.ALARM_PET,"🐕"));
+                    old.put("accessory",p.getString(MainActivity.ALARM_ACCESSORY,""));
+                    old.put("volume",p.getString(MainActivity.ALARM_VOLUME,"50"));
+                    old.put("tone",p.getString(MainActivity.ALARM_TONE,""));
+                    old.put("daysMask",p.getInt("alarm_days_mask",0));old.put("enabled",true);
+                    String audio=p.getString("selected_audio_uri",null);if(audio!=null)old.put("audioUri",audio);
+                    migrated.put(old);p.edit().putInt("next_alarm_id",2).apply();
+                }
+                p.edit().putString(KEY,migrated.toString()).apply();return migrated;
+            }
+            return new JSONArray(raw);
+        } catch(Exception e){return new JSONArray();}
     }
     public static synchronized JSONObject get(Context c,int id){
         JSONArray a=all(c); for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id)return o;} return null;
