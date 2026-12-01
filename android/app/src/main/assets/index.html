@@ -1057,6 +1057,7 @@ function clearPhoneSound() {
   }
 
   document.getElementById("phoneSound").value = "";
+  if (window.DreamClockAndroid && window.DreamClockAndroid.clearSelectedAudio) window.DreamClockAndroid.clearSelectedAudio();
 
   document.getElementById("fileStatus").textContent =
     "Usando sonidos originales de DREAM CLOCK";
@@ -1133,6 +1134,21 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
 
+  if (window.DreamClockAndroid && window.DreamClockAndroid.scheduleAlarm) {
+    const ok = window.DreamClockAndroid.scheduleAlarm(
+      time,
+      document.getElementById("petChoice").value,
+      document.getElementById("accessoryChoice").value,
+      document.getElementById("alarmVolume").value,
+      document.getElementById("alarmTone").value
+    );
+    if (!ok) {
+      document.getElementById("alarmStatus").textContent = "No se pudo programar. Revisá el permiso de alarmas exactas de Android.";
+      return;
+    }
+    document.getElementById("alarmStatus").textContent = "🌙 Alarma Android activada para las " + time;
+    return;
+  }
   alarmTimer = setInterval(checkDreamAlarm, 1000);
 }
 
@@ -1198,9 +1214,8 @@ function stopDreamAlarm() {
 
   stopAlarmPlayback();
   stopPreview();
-
-  document.getElementById("alarmStatus").textContent =
-    "Alarma desactivada";
+  if (window.DreamClockAndroid && window.DreamClockAndroid.cancelAlarm) window.DreamClockAndroid.cancelAlarm();
+  document.getElementById("alarmStatus").textContent = "Alarma desactivada";
 }
 
 // ==================================
