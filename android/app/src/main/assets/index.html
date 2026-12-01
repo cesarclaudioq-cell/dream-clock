@@ -751,7 +751,8 @@ footer {
     <h3>📱 Mi música del teléfono</h3>
     <p>Elegí una canción o sonido de Android</p>
 
-    <input type="file" id="phoneSound" accept="audio/*">
+    <button type="button" onclick="openPhoneAudioPicker()">📂 Elegir música del teléfono</button>
+    <input type="file" id="phoneSound" accept="audio/*" style="display:none">
 
     <p id="fileStatus">Todavía no elegiste un archivo</p>
 
@@ -1057,6 +1058,19 @@ document.getElementById("alarmDays").addEventListener(
 // ==================================
 // MÚSICA DEL TELÉFONO
 // ==================================
+
+function openPhoneAudioPicker() {
+  if (window.DreamClockAndroid && window.DreamClockAndroid.openAudioPicker) {
+    window.DreamClockAndroid.openAudioPicker();
+  } else {
+    document.getElementById("phoneSound").click();
+  }
+}
+
+function onNativeAudioSelected(name) {
+  document.getElementById("fileStatus").textContent =
+    "✅ Sonido guardado: " + name;
+}
 
 document.getElementById("phoneSound").addEventListener(
   "change",
