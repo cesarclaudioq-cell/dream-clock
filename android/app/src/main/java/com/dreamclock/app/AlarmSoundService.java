@@ -21,10 +21,15 @@ public class AlarmSoundService extends Service {
             Notification.Builder notificationBuilder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, "dream_audio")
                 : new Notification.Builder(this);
+            Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
+            PendingIntent stopPending = PendingIntent.getBroadcast(this, 715, stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = notificationBuilder
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("DREAM CLOCK").setContentText("Alarma en curso")
-                .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).build();
+                .setCategory(Notification.CATEGORY_ALARM).setOngoing(true)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "APAGAR ALARMA", stopPending)
+                .build();
             startForeground(716, n);
             status("Servicio de alarma iniciado; preparando audio...");
             play(intent);
