@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d35">
-<title>DREAM CLOCK 4.0</title>
+<title>DREAM CLOCK 5.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -1058,6 +1058,11 @@ function clearPhoneSound() {
 
   document.getElementById("phoneSound").value = "";
 
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.clearSelectedAudio === "function") {
+    window.DreamClockAndroid.clearSelectedAudio();
+  }
+
   document.getElementById("fileStatus").textContent =
     "Usando sonidos originales de DREAM CLOCK";
 }
@@ -1133,7 +1138,28 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent =
     "🌙 Alarma activada para las " + time;
 
-  if (!(window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === 'function')) {
+  // Android programa la alarma nativa para la pantalla bloqueada.
+  // Si falla, activar el temporizador web como respaldo mientras la app está abierta.
+  if (window.DreamClockAndroid && typeof window.DreamClockAndroid.scheduleAlarm === "function") {
+    const pet = document.getElementById("pet")?.textContent || "🐕";
+    const accessory = document.getElementById("petAccessory")?.textContent || "";
+    let scheduled = false;
+
+    try {
+      scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory, Number(document.getElementById("alarmVolume").value) || 50);
+    } catch (error) {
+      console.error("Error al programar la alarma nativa:", error);
+    }
+
+    if (scheduled) {
+      document.getElementById("alarmStatus").textContent =
+        "🌙 Alarma activada para las " + time + " (Android)";
+    } else {
+      alarmTimer = setInterval(checkDreamAlarm, 1000);
+      document.getElementById("alarmStatus").textContent =
+        "⚠️ Android no confirmó la alarma nativa. La alarma funcionará mientras DREAM CLOCK permanezca abierta. Revisá el permiso de alarmas exactas.";
+    }
+  } else {
     alarmTimer = setInterval(checkDreamAlarm, 1000);
   }
 }
@@ -1201,6 +1227,10 @@ function playDreamAlarm() {
 function stopDreamAlarm() {
 
   dreamAlarm = null;
+
+  if (window.DreamClockAndroid && typeof window.DreamClockAndroid.cancelScheduledAlarm === "function") {
+    window.DreamClockAndroid.cancelScheduledAlarm();
+  }
 
   if (alarmTimer) {
     clearInterval(alarmTimer);
