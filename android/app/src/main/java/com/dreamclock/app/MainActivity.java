@@ -338,7 +338,7 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public String getAlarmDiagnostic() { return getSharedPreferences(PREFS, MODE_PRIVATE).getString(DEBUG_KEY, "Todavía no hay diagnóstico de alarma."); }
+        @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
         @JavascriptInterface public String getAlarmDays() {
             int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
             StringBuilder days = new StringBuilder();
