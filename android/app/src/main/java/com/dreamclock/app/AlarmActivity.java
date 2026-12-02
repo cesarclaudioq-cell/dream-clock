@@ -91,10 +91,22 @@ public class AlarmActivity extends Activity {
         if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
             if (image != null) {
+                // Fondo ampliado y tenue para cubrir el teléfono sin dejar bandas.
+                // La ilustración principal se dibuja completa encima, sin recortarla.
                 ImageView background = new ImageView(this);
                 background.setImageBitmap(image);
                 background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                background.setAlpha(0.58f);
                 root.addView(background, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+
+                ImageView fullArtwork = new ImageView(this);
+                fullArtwork.setImageBitmap(image);
+                fullArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                fullArtwork.setAdjustViewBounds(false);
+                fullArtwork.setContentDescription("Ilustración completa de DREAM CLOCK");
+                root.addView(fullArtwork, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT));
             } else {
