@@ -9,7 +9,6 @@ import android.util.Log;
 import java.io.*;
 
 public class AlarmSoundService extends Service {
-    private int lastAlarmId = -1;
     private static final String TAG = "DREAMCLOCK";
     private static final String PREFS = "dream_clock";
     private MediaPlayer player;
@@ -19,13 +18,12 @@ public class AlarmSoundService extends Service {
     private AudioFocusRequest focusRequest;
 
     private void status(String value) {
-        AlarmDiagnostics.add(this, value);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("alarm_debug", value).commit();
         Log.i(TAG, value);
     }
 
     @Override public void onCreate() {
         super.onCreate();
-        AlarmDiagnostics.add(this, "SERVICE_ON_CREATE");
         try {
             PowerManager pm = (PowerManager)getSystemService(POWER_SERVICE);
             if (pm != null) {
@@ -39,8 +37,6 @@ public class AlarmSoundService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        lastAlarmId = intent == null ? -1 : intent.getIntExtra("alarmId", -1);
-        AlarmDiagnostics.add(this, "SERVICE_ON_START alarmId=" + lastAlarmId + " startId=" + startId);
         try {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
             stopIntent.putExtra("alarmId", intent == null ? -1 : intent.getIntExtra("alarmId", -1));
@@ -61,14 +57,12 @@ public class AlarmSoundService extends Service {
 
             // Android requires the foreground notification immediately after service start.
             startForeground(716, notification);
-            AlarmDiagnostics.add(this, "FOREGROUND_STARTED");
             status("SERVICIO DE AUDIO ACTIVO. Preparando reproducción...");
             requestAlarmAudioFocus();
             play(intent);
         } catch (Exception e) {
             status("ERROR iniciando servicio de alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "No se pudo iniciar el servicio de alarma", e);
-            AlarmDiagnostics.add(this, "SERVICE_STOPSELF_START_EXCEPTION alarmId=" + lastAlarmId);
             stopSelf();
         }
         return START_STICKY;
@@ -87,8 +81,7 @@ public class AlarmSoundService extends Service {
                     .setAcceptsDelayedFocusGain(false)
                     .setWillPauseWhenDucked(false)
                     .build();
-                int focusResult = audioManager.requestAudioFocus(focusRequest);
-                AlarmDiagnostics.add(this, "AUDIO_FOCUS_RESULT=" + focusResult);
+                audioManager.requestAudioFocus(focusRequest);
             } else {
                 audioManager.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN);
             }
@@ -135,7 +128,6 @@ public class AlarmSoundService extends Service {
             player.setOnPreparedListener(mp -> {
                 try {
                     mp.start();
-                    AlarmDiagnostics.add(AlarmSoundService.this, "MEDIAPLAYER_STARTED");
                     status("SONIDO OK: audio DREAM CLOCK reproduciéndose en segundo plano.");
                 } catch (Exception e) {
                     status("No se pudo iniciar el MP3: " + e.getMessage() + ". Usando tono del teléfono.");
@@ -174,12 +166,10 @@ public class AlarmSoundService extends Service {
             if (Build.VERSION.SDK_INT >= 28) fallbackRingtone.setLooping(true);
             fallbackRingtone.setVolume(Math.max(0f, Math.min(1f, volume)));
             fallbackRingtone.play();
-            AlarmDiagnostics.add(this, "SYSTEM_RINGTONE_STARTED");
             status("TONO DEL SISTEMA ACTIVO: DREAM CLOCK está sonando.");
         } catch (Exception e) {
             status("FALLO DE AUDIO: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "Falló también el tono del sistema", e);
-            AlarmDiagnostics.add(this, "SERVICE_STOPSELF_FALLBACK_FAILURE alarmId=" + lastAlarmId);
             stopSelf();
         }
     }
@@ -199,12 +189,10 @@ public class AlarmSoundService extends Service {
 
     @Override public void onTaskRemoved(Intent rootIntent) {
         // Swiping DREAM CLOCK out of Recents must not stop an active alarm service.
-        AlarmDiagnostics.add(this, "SERVICE_ON_TASK_REMOVED alarmId=" + lastAlarmId);
         super.onTaskRemoved(rootIntent);
     }
 
     @Override public void onDestroy() {
-        AlarmDiagnostics.add(this, "SERVICE_ON_DESTROY_BEGIN alarmId=" + lastAlarmId);
         stopPlayers();
         if (audioManager != null) {
             try {
@@ -216,8 +204,7 @@ public class AlarmSoundService extends Service {
             try { audioWakeLock.release(); } catch (Exception ignored) {}
         }
         stopForeground(true);
-        status("Servicio de alarma detenido. alarmId=" + lastAlarmId);
-        AlarmDiagnostics.add(this, "SERVICE_ON_DESTROY");
+        status("Servicio de alarma detenido.");
         super.onDestroy();
     }
 
