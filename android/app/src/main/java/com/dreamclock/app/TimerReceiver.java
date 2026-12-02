@@ -34,6 +34,6 @@ public class TimerReceiver extends BroadcastReceiver {
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "APAGAR", stopPi);
         NotificationManager nm = (NotificationManager)context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(15998, b.build());
-        context.getSharedPreferences("dream_clock", Context.MODE_PRIVATE).edit().remove("timer_alarm_at").apply();
+        context.getSharedPreferences("dream_clock", Context.MODE_PRIVATE).edit().remove("timer_alarm_at").remove("timer_tone").remove("timer_volume").remove("timer_pet").remove("timer_accessory").apply();
     }
 }
