@@ -1,6 +1,7 @@
 package com.dreamclock.app;
 
 import android.app.Notification;
+import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -21,6 +22,12 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (ACTION_STOP.equals(intent.getAction())) {
             context.stopService(new Intent(context, AlarmSoundService.class));
             AlarmActivity.stopAlarmSound();
+            Intent scheduledIntent = new Intent(context, AlarmReceiver.class);
+            PendingIntent scheduled = PendingIntent.getBroadcast(context, 501, scheduledIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            if (alarms != null) alarms.cancel(scheduled);
+            scheduled.cancel();
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null) nm.cancel(NOTIFICATION_ID);
             return;
@@ -28,6 +35,9 @@ public class AlarmReceiver extends BroadcastReceiver {
 
         // Iniciar el sonido nativo inmediatamente; no depender de que Android abra la pantalla.
         Intent soundService = new Intent(context, AlarmSoundService.class);
+        String audioUri = intent.getStringExtra("audioUri");
+        soundService.putExtra("audioUri", audioUri == null ? "" : audioUri);
+        soundService.putExtra("volume", intent.getIntExtra("volume", 50));
         if (Build.VERSION.SDK_INT >= 26) {
             context.startForegroundService(soundService);
         } else {
