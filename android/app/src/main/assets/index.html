@@ -607,6 +607,21 @@ body[data-theme="light"] .tool-panel{background:#e6edf6;color:#14233b}
 body[data-theme="light"] .tool-display{color:#14233b}
 body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:#d2deed;color:#14233b}
 
+
+/* GALERÍA PERSONALIZADA 5.2 */
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.gallery-card{background:#263f67;border:2px solid transparent;border-radius:16px;padding:8px;overflow:hidden;text-align:left}
+.gallery-card.selected{border-color:#91e9d0;box-shadow:0 0 0 2px #91e9d044}
+.gallery-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#101d35}
+.gallery-card strong{display:block;font-size:13px;margin:8px 2px;overflow-wrap:anywhere}
+.gallery-card button{margin:4px 2px;padding:9px 11px;font-size:12px}
+.gallery-empty{padding:18px;border:1px dashed #6382a5;border-radius:14px;color:#c1d8e9}
+.gallery-selected-preview{display:flex;align-items:center;gap:12px;text-align:left;background:#10213d;padding:10px;border-radius:14px;margin:12px 0}
+.gallery-selected-preview img{width:76px;height:96px;object-fit:cover;border-radius:9px}
+@media(max-width:360px){.gallery-grid{grid-template-columns:1fr}}
+body[data-theme="light"] .gallery-card{background:#d2deed;color:#14233b}
+body[data-theme="light"] .gallery-empty{color:#294f6c}
+
 </style>
 </head>
 
@@ -725,6 +740,16 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
     💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
   </p>
 
+</section>
+
+
+<section class="panel" id="galleryPanel">
+  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
+  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
+  <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
+  <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
+  <div id="galleryGrid" class="gallery-grid"></div>
+  <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
 </section>
 
 <footer>DREAM CLOCK © 2026</footer>
@@ -849,6 +874,9 @@ let alarmFired = "";
 let phoneSoundURL = null;
 
 const MEMORY_KEY = "dreamClockAdvanced";
+let selectedGalleryImagePath = "";
+let selectedGalleryImageUri = "";
+let dreamGalleryImages = [];
 
 function initialize12HourAlarmPicker() {
   const hour = document.getElementById("alarmHour");
@@ -883,6 +911,68 @@ function initialize12HourAlarmPicker() {
 // Sin esta llamada, Hora y Min quedan únicamente con la opción de ejemplo.
 initialize12HourAlarmPicker();
 
+
+function openGalleryPicker(){
+  if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryImagePicker){
+    window.DreamClockAndroid.openGalleryImagePicker();
+  }else{
+    alert("Para agregar imágenes, abrí DREAM CLOCK desde la aplicación Android.");
+  }
+}
+function loadGalleryImages(){
+  if(!window.DreamClockAndroid || !window.DreamClockAndroid.getGalleryImagesJson) return [];
+  try{return JSON.parse(window.DreamClockAndroid.getGalleryImagesJson())||[];}catch(e){return [];}
+}
+function renderGallery(){
+  const grid=document.getElementById("galleryGrid");
+  const selected=document.getElementById("gallerySelected");
+  if(!grid)return;
+  dreamGalleryImages=loadGalleryImages();
+  grid.innerHTML="";
+  if(selectedGalleryImagePath){
+    const chosen=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
+    if(chosen){
+      selected.style.display="flex";
+      selected.innerHTML="";
+      const img=document.createElement("img");img.src=chosen.uri;img.alt="Imagen elegida";
+      const info=document.createElement("div");
+      const title=document.createElement("strong");title.textContent="Imagen elegida para nuevas alarmas";
+      const name=document.createElement("div");name.textContent=chosen.name;
+      const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar selección";
+      clear.onclick=()=>{selectedGalleryImagePath="";selectedGalleryImageUri="";savePreferences();renderGallery();};
+      info.append(title,name,clear);selected.append(img,info);
+    }else{selected.style.display="none";}
+  }else{selected.style.display="none";}
+  if(!dreamGalleryImages.length){
+    grid.innerHTML='<div class="gallery-empty">Todavía no agregaste imágenes. Tocá “AGREGAR IMAGEN” para elegir una de tu teléfono.</div>';
+    return;
+  }
+  dreamGalleryImages.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="gallery-card"+(item.path===selectedGalleryImagePath?" selected":"");
+    const img=document.createElement("img");img.src=item.uri;img.alt=item.name;
+    const name=document.createElement("strong");name.textContent=item.name;
+    const choose=document.createElement("button");choose.type="button";
+    choose.textContent=item.path===selectedGalleryImagePath?"✓ Seleccionada":"Usar en alarmas";
+    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;savePreferences();renderGallery();};
+    const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
+    del.onclick=()=>{
+      if(!confirm("¿Eliminar esta imagen de tu galería?"))return;
+      if(window.DreamClockAndroid && window.DreamClockAndroid.deleteGalleryImage(item.path)){
+        if(selectedGalleryImagePath===item.path){selectedGalleryImagePath="";selectedGalleryImageUri="";savePreferences();}
+        renderGallery();
+      }else alert("No se pudo eliminar la imagen.");
+    };
+    card.append(img,name,choose,del);grid.appendChild(card);
+  });
+}
+function onNativeGalleryImageAdded(name,path,uri){
+  selectedGalleryImagePath=path;selectedGalleryImageUri=uri;
+  savePreferences();renderGallery();
+  const status=document.getElementById("alarmStatus");
+  if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
+}
+
 // ==================================
 // RELOJ
 // ==================================
@@ -911,7 +1001,8 @@ function savePreferences() {
     tone: document.getElementById("alarmTone").value,
     volume: document.getElementById("alarmVolume").value,
     time: document.getElementById("alarmTime").value,
-    days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value)
+    days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value),
+    galleryImagePath: selectedGalleryImagePath
   };
 
   try {
@@ -1032,6 +1123,7 @@ function loadPreferences() {
     setIfValid("accessoryChoice", p.accessory);
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
+    if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
 
     if (p.volume !== undefined) {
 
@@ -1083,6 +1175,7 @@ applyScene();
 applyPet();
 applyAccessory();
 applyTheme();
+renderGallery();
 refreshAlarmList();
 
 // Mostrar el último resultado nativo de Android al volver a abrir la app.
@@ -1255,7 +1348,8 @@ function setDreamAlarm() {
       document.getElementById("alarmTone").value,days,
       document.getElementById("alarmReminder").value.trim(),
       document.getElementById("speakReminder").checked,
-      document.getElementById("reminderVolume").value);
+      document.getElementById("reminderVolume").value,
+      selectedGalleryImagePath);
     if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
     document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     refreshAlarmList();return;
