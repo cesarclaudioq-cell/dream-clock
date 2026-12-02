@@ -19,7 +19,7 @@ public final class AlarmDiagnostics {
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             String stamp = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
             String old = p.getString(KEY, "");
-            String next = old + (old.isEmpty() ? "" : "\\n") + stamp + "  " + message;
+            String next = old + (old.isEmpty() ? "" : "\n") + stamp + "  " + message;
             if (next.length() > MAX_CHARS) next = next.substring(next.length() - MAX_CHARS);
             p.edit().putString(KEY, next).putString("alarm_debug", message).commit();
         } catch (Exception ignored) {}
