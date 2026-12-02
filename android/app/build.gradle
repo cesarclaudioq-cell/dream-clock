@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.dreamclock.app'
+    compileSdk 35
+    signingConfigs {
+        release {
+            def ks = System.getenv('DREAMCLOCK_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('DREAMCLOCK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('DREAMCLOCK_KEY_ALIAS')
+                keyPassword System.getenv('DREAMCLOCK_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+    defaultConfig {
+        applicationId 'com.dreamclock.app'
+        minSdk 23
+        targetSdk 35
+        versionCode 10
+        versionName '5.2.6'
+    }
+}
+
+tasks.register('copyDreamClockSounds', Copy) {
+    from(rootProject.projectDir.parentFile) { include '*.mp3' }
+    into('src/main/assets')
+}
+tasks.named('preBuild').configure { dependsOn('copyDreamClockSounds') }
