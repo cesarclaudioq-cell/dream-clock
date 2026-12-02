@@ -29,7 +29,7 @@ public class MainActivity extends Activity {
     private boolean activityVisible = false;
     private boolean permissionPromptShown = false;
     private ValueCallback<Uri[]> filePathCallback;
-    private Uri selectedAudioUri;
+    private volatile Uri selectedAudioUri;
     private static Context appContext;
     private static final int FILE_CHOOSER_REQUEST = 4001;
 
@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
-            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
                 Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -121,7 +121,7 @@ public class MainActivity extends Activity {
                 getContentResolver().takePersistableUriPermission(chosen, Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 selectedAudioUri = chosen;
                 getSharedPreferences("dream_clock_audio", MODE_PRIVATE).edit().putString("audioUri", chosen.toString()).apply();
-            } catch (SecurityException ignored) { selectedAudioUri = chosen; }
+            } catch (Exception ignored) { selectedAudioUri = chosen; }
         }
         filePathCallback.onReceiveValue(chosen == null ? null : new Uri[]{chosen});
         filePathCallback = null;
