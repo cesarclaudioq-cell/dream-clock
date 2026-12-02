@@ -22,6 +22,7 @@ public class AlarmSoundService extends Service {
                 ? new Notification.Builder(this, "dream_audio")
                 : new Notification.Builder(this);
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
+            stopIntent.putExtra("alarmId", intent == null ? -1 : intent.getIntExtra("alarmId", -1));
             PendingIntent stopPending = PendingIntent.getBroadcast(this, 715, stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification n = notificationBuilder
