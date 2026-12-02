@@ -3,20 +3,24 @@ package com.dreamclock.app;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
-import android.media.Ringtone;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.util.Log;
 
 public class AlarmSoundService extends Service {
     private static final String TAG = "DreamClockAlarm";
     private static final String CHANNEL_ID = "dream_clock_sound_service_v5";
     private static final int SERVICE_NOTIFICATION_ID = 1002;
-    private Ringtone ringtone;
+    private MediaPlayer player;
+    private int volume = 50;
 
     @Override
     public void onCreate() {
@@ -26,19 +30,26 @@ public class AlarmSoundService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && "STOP".equals(intent.getAction())) {
-            stopAlarm();
-            return START_NOT_STICKY;
+        String audioUri = intent == null ? null : intent.getStringExtra("audioUri");
+        if (intent != null) volume = intent.getIntExtra("volume", 50);
+        if (audioUri == null) {
+            audioUri = getSharedPreferences("dream_clock_audio", MODE_PRIVATE)
+                .getString("audioUri", "");
         }
+        volume = Math.max(0, Math.min(100, volume));
 
         Intent stopIntent = new Intent(this, AlarmReceiver.class);
         stopIntent.setAction("com.dreamclock.app.ACTION_STOP_ALARM");
-        android.app.PendingIntent stopPending = android.app.PendingIntent.getBroadcast(
+        PendingIntent stopPending = PendingIntent.getBroadcast(
             this, 103, stopIntent,
-            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Notification notification = new Notification.Builder(this, CHANNEL_ID)
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+            ? new Notification.Builder(this, CHANNEL_ID)
+            : new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
+
+        Notification notification = builder
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("DREAM CLOCK")
             .setContentText("Alarma en curso")
@@ -50,10 +61,10 @@ public class AlarmSoundService extends Service {
 
         try {
             startForeground(SERVICE_NOTIFICATION_ID, notification);
-            startAlarm();
+            startPlayback(audioUri);
         } catch (Exception e) {
             Log.e(TAG, "No se pudo iniciar el servicio de sonido", e);
-            stopSelf();
+            stopSelf(startId);
         }
         return START_STICKY;
     }
@@ -62,7 +73,8 @@ public class AlarmSoundService extends Service {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID, "Sonido de alarma DREAM CLOCK",
-                NotificationManager.IMPORTANCE_LOW);
+                NotificationManager.IMPORTANCE_LOW
+            );
             channel.setDescription("Mantiene activo el sonido de la alarma");
             channel.setSound(null, null);
             NotificationManager manager = getSystemService(NotificationManager.class);
@@ -70,46 +82,78 @@ public class AlarmSoundService extends Service {
         }
     }
 
-    private void startAlarm() {
-        try {
-            if (ringtone != null && ringtone.isPlaying()) return;
-            Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            if (uri == null) {
-                Log.e(TAG, "El dispositivo no tiene tono de alarma predeterminado");
+    private void startPlayback(String selectedUri) {
+        releasePlayer();
+        Uri soundUri = null;
+        if (selectedUri != null && !selectedUri.trim().isEmpty()) {
+            try {
+                soundUri = Uri.parse(selectedUri);
+                player = new MediaPlayer();
+                player.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+                player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+                player.setDataSource(getApplicationContext(), soundUri);
+                preparePlayer();
+                Log.i(TAG, "Reproduciendo audio seleccionado por el usuario");
                 return;
+            } catch (Exception e) {
+                Log.e(TAG, "No se pudo abrir el audio elegido; se usará el tono de alarma del teléfono", e);
+                releasePlayer();
             }
-            ringtone = RingtoneManager.getRingtone(getApplicationContext(), uri);
-            if (ringtone != null) {
-                if (Build.VERSION.SDK_INT >= 28) ringtone.setLooping(true);
-                ringtone.play();
-                Log.i(TAG, "Sonido nativo iniciado desde el servicio en primer plano");
-            }
+        }
+
+        try {
+            soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (soundUri == null) soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            if (soundUri == null) throw new IllegalStateException("No hay tono de alarma predeterminado");
+            player = new MediaPlayer();
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build());
+            player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+            player.setDataSource(getApplicationContext(), soundUri);
+            preparePlayer();
+            Log.i(TAG, "Reproduciendo tono de alarma predeterminado de Android");
         } catch (Exception e) {
-            Log.e(TAG, "Error al reproducir el sonido nativo", e);
+            Log.e(TAG, "No se pudo iniciar la reproducción de audio", e);
+            releasePlayer();
+            stopSelf();
         }
     }
 
-    private void stopAlarm() {
-        try {
-            if (ringtone != null) {
-                ringtone.stop();
-                ringtone = null;
-            }
-        } catch (Exception e) {
-            Log.e(TAG, "Error al detener el sonido", e);
+    private void preparePlayer() {
+        player.setLooping(true);
+        float level = volume / 100f;
+        player.setVolume(level, level);
+        player.setOnPreparedListener(MediaPlayer::start);
+        player.setOnErrorListener((mp, what, extra) -> {
+            Log.e(TAG, "MediaPlayer error what=" + what + " extra=" + extra);
+            stopSelf();
+            return true;
+        });
+        player.prepareAsync();
+    }
+
+    private void releasePlayer() {
+        if (player != null) {
+            try {
+                if (player.isPlaying()) player.stop();
+            } catch (Exception ignored) { }
+            try { player.reset(); } catch (Exception ignored) { }
+            try { player.release(); } catch (Exception ignored) { }
+            player = null;
         }
-        stopForeground(true);
-        stopSelf();
     }
 
     @Override
     public void onDestroy() {
-        if (ringtone != null) {
-            try { ringtone.stop(); } catch (Exception ignored) { }
-            ringtone = null;
-        }
+        releasePlayer();
+        stopForeground(true);
         super.onDestroy();
+        Log.i(TAG, "Servicio de audio de alarma destruido");
     }
 
     @Override
