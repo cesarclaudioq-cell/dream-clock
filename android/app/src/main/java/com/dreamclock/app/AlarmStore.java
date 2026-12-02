@@ -34,13 +34,13 @@ public final class AlarmStore {
     public static synchronized JSONObject get(Context c,int id){
         JSONArray a=all(c); for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id)return o;} return null;
     }
-    public static synchronized int add(Context c,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath){
+    public static synchronized int add(Context c,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects){
         try{
             if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return 0;
             JSONArray a=all(c); int id=prefs(c).getInt("next_alarm_id",1);
             JSONObject o=new JSONObject();o.put("id",id);o.put("time",time);o.put("pet",pet);o.put("accessory",accessory);o.put("volume",volume);o.put("tone",tone);
             int mask=0;if(days!=null&&!days.trim().isEmpty())for(String d:days.split(",")){int n=Integer.parseInt(d.trim());if(n>=1&&n<=7)mask|=1<<n;}
-            o.put("daysMask",mask);o.put("enabled",true);o.put("reminder",reminder==null?"":reminder.trim());o.put("speakReminder",speakReminder);o.put("reminderVolume",reminderVolume==null?"80":reminderVolume);
+            o.put("daysMask",mask);o.put("enabled",true);o.put("reminder",reminder==null?"":reminder.trim());o.put("speakReminder",speakReminder);o.put("reminderVolume",reminderVolume==null?"80":reminderVolume);o.put("showEffects",showEffects);
             if(galleryImagePath!=null&&!galleryImagePath.trim().isEmpty()){
                 try{
                     java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
