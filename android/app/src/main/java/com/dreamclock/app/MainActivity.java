@@ -155,7 +155,7 @@ public class MainActivity extends Activity {
             PendingIntent pi = PendingIntent.getBroadcast(this, 888, fire, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             PendingIntent show = PendingIntent.getActivity(this, 889, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("timer_alarm_at", at).apply();
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("timer_alarm_at", at).putString("timer_tone", tone == null ? "" : tone).putString("timer_volume", volume == null ? "70" : volume).putString("timer_pet", pet == null ? "🐕" : pet).putString("timer_accessory", accessory == null ? "" : accessory).apply();
             return true;
         } catch (Exception e) {
             android.util.Log.e("DREAMCLOCK", "No se pudo programar temporizador nativo", e);
@@ -168,7 +168,7 @@ public class MainActivity extends Activity {
         Intent fire = new Intent(this, TimerReceiver.class);
         PendingIntent pi = PendingIntent.getBroadcast(this, 888, fire, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
         if (pi != null) { if (am != null) am.cancel(pi); pi.cancel(); }
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("timer_alarm_at").apply();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("timer_alarm_at").remove("timer_tone").remove("timer_volume").remove("timer_pet").remove("timer_accessory").apply();
     }
 
     private boolean schedule(String time, String pet, String accessory, String volume, String tone, String days) {
