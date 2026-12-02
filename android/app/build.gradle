@@ -16,6 +16,9 @@ android {
     }
     buildTypes {
         release {
+            // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
             signingConfig signingConfigs.release
             minifyEnabled false
         }
@@ -24,7 +27,7 @@ android {
         applicationId 'com.dreamclock.app'
         minSdk 23
         targetSdk 35
-        versionCode 2
+        versionCode 3
         versionName '5.1.0'
     }
 }
