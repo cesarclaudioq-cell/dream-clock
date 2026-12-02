@@ -3,33 +3,124 @@ package com.dreamclock.app;
 import android.app.*;
 import android.content.*;
 import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 import org.json.JSONObject;
 
+/**
+ * Receives exact AlarmManager alarms. Keep this receiver small and start the
+ * foreground audio service before doing any optional notification/UI work.
+ */
 public class AlarmReceiver extends BroadcastReceiver {
- @Override public void onReceive(Context c,Intent in){
-  android.content.SharedPreferences prefs=c.getSharedPreferences("dream_clock",Context.MODE_PRIVATE);
-  try{
-   int id=in==null?-1:in.getIntExtra("alarmId",-1);JSONObject alarm=AlarmStore.get(c,id);
-   if(alarm==null||!alarm.optBoolean("enabled",false))return;
-   int mask=alarm.optInt("daysMask",0);
-   if(mask==0){AlarmStore.setEnabled(c,id,false);}
-   else if(!AlarmScheduler.scheduleNext(c,id,System.currentTimeMillis()+1000))
-    prefs.edit().putString("alarm_debug","La alarma "+alarm.optString("time")+" sonó, pero no se pudo programar la próxima repetición.").apply();
-   Intent service=new Intent(c,AlarmSoundService.class);if(in!=null)service.putExtras(in);
-   if(Build.VERSION.SDK_INT>=26)c.startForegroundService(service);else c.startService(service);
-   Intent screen=new Intent(c,AlarmActivity.class);if(in!=null)screen.putExtras(in);
-   screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
-   PendingIntent full=PendingIntent.getActivity(c,14000+id,screen,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"dream_alarm"):new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX);
-   Intent stop=new Intent(c,AlarmStopReceiver.class);stop.putExtra("alarmId",id);
-   PendingIntent stopPi=PendingIntent.getBroadcast(c,15000+id,stop,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-   b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("DREAM CLOCK")
-    .setContentText("¡Es hora de despertar! "+alarm.optString("time")).setCategory(Notification.CATEGORY_ALARM)
-    .setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setFullScreenIntent(full,true).setContentIntent(full)
-    .addAction(android.R.drawable.ic_menu_close_clear_cancel,"APAGAR ALARMA",stopPi);
-   ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(16000+id,b.build());
-   prefs.edit().putString("alarm_debug","Alarma "+alarm.optString("time")+" activada.").apply();
-  }catch(Exception e){String msg="Error al recibir alarma: "+e.getClass().getSimpleName()+": "+e.getMessage();prefs.edit().putString("alarm_debug",msg).apply();Log.e("DREAMCLOCK",msg,e);}
- }
+    private static final String TAG = "DREAMCLOCK";
+    private static final String PREFS = "dream_clock";
+
+    @Override public void onReceive(Context context, Intent intent) {
+        Context c = context.getApplicationContext();
+        android.content.SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        int id = intent == null ? -1 : intent.getIntExtra("alarmId", -1);
+        PowerManager.WakeLock wakeLock = null;
+
+        try {
+            prefs.edit().putString("alarm_debug",
+                "ANDROID RECIBIÓ la alarma. ID=" + id + ". Iniciando sonido...").commit();
+
+            JSONObject alarm = AlarmStore.get(c, id);
+            if (alarm == null || !alarm.optBoolean("enabled", false)) {
+                prefs.edit().putString("alarm_debug",
+                    "La alarma llegó a Android, pero no se encontró activa en DREAM CLOCK. ID=" + id).commit();
+                return;
+            }
+
+            // Keep the CPU awake while Android starts the foreground audio service.
+            PowerManager pm = (PowerManager)c.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DREAMCLOCK:AlarmStart");
+                wakeLock.acquire(15000L);
+            }
+
+            // Reconstruct service extras from persistent storage so the alarm does
+            // not depend on transient WebView state or the Activity still existing.
+            Intent service = new Intent(c, AlarmSoundService.class);
+            service.putExtra("alarmId", id);
+            service.putExtra("pet", alarm.optString("pet", "🐕"));
+            service.putExtra("accessory", alarm.optString("accessory", ""));
+            service.putExtra("volume", alarm.optString("volume", "70"));
+            service.putExtra("tone", alarm.optString("tone", ""));
+            if (alarm.has("audioUri")) service.putExtra("audioUri", alarm.optString("audioUri"));
+
+            if (Build.VERSION.SDK_INT >= 26) {
+                c.startForegroundService(service);
+            } else {
+                c.startService(service);
+            }
+            prefs.edit().putString("alarm_debug",
+                "Android recibió la alarma " + alarm.optString("time") +
+                " e inició el servicio de sonido.").commit();
+
+            // Schedule the next occurrence only after the current alarm has been
+            // handed to the audio service. One-shot alarms are disabled here.
+            int mask = alarm.optInt("daysMask", 0);
+            if (mask == 0) {
+                AlarmStore.setEnabled(c, id, false);
+            } else if (!AlarmScheduler.scheduleNext(c, id, System.currentTimeMillis() + 1000L)) {
+                prefs.edit().putString("alarm_debug",
+                    "La alarma sonó; no se pudo calcular la próxima repetición.").apply();
+            }
+
+            try {
+                Intent screen = new Intent(c, AlarmActivity.class);
+                screen.putExtra("alarmId", id);
+                screen.putExtra("pet", alarm.optString("pet", "🐕"));
+                screen.putExtra("accessory", alarm.optString("accessory", ""));
+                screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+                PendingIntent fullScreen = PendingIntent.getActivity(
+                    c, 14000 + id, screen,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+                Intent stop = new Intent(c, AlarmStopReceiver.class);
+                stop.putExtra("alarmId", id);
+                PendingIntent stopPi = PendingIntent.getBroadcast(
+                    c, 15000 + id, stop,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+                Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                    ? new Notification.Builder(c, "dream_alarm")
+                    : new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX);
+
+                Notification notification = builder
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle("DREAM CLOCK")
+                    .setContentText("¡Es hora de despertar! " + alarm.optString("time"))
+                    .setCategory(Notification.CATEGORY_ALARM)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setOngoing(true)
+                    .setAutoCancel(false)
+                    .setFullScreenIntent(fullScreen, true)
+                    .setContentIntent(fullScreen)
+                    .addAction(android.R.drawable.ic_menu_close_clear_cancel,
+                        "APAGAR ALARMA", stopPi)
+                    .build();
+
+                NotificationManager nm =
+                    (NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(16000 + id, notification);
+            } catch (Exception notificationError) {
+                Log.e(TAG, "No se pudo mostrar la pantalla/notificación de alarma", notificationError);
+                prefs.edit().putString("alarm_debug",
+                    "El sonido fue iniciado, pero falló la notificación: " +
+                    notificationError.getClass().getSimpleName()).apply();
+            }
+        } catch (Exception e) {
+            String message = "ERROR al ejecutar alarma ID=" + id + ": " +
+                e.getClass().getSimpleName() + ": " + e.getMessage();
+            prefs.edit().putString("alarm_debug", message).commit();
+            Log.e(TAG, message, e);
+        } finally {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                try { wakeLock.release(); } catch (Exception ignored) {}
+            }
+        }
+    }
 }
