@@ -19,17 +19,27 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (ACTION_STOP.equals(intent.getAction())) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            Log.i(TAG, "ALARM_STOP_REQUEST_RECEIVED");
+            // Detener el reproductor una sola vez desde este receptor central.
             context.stopService(new Intent(context, AlarmSoundService.class));
             AlarmActivity.stopAlarmSound();
+
+            // Cancelar la programación nativa vigente (esta versión aún maneja
+            // una alarma activa; la gestión multi-alarma requiere IDs por alarma).
             Intent scheduledIntent = new Intent(context, AlarmReceiver.class);
             PendingIntent scheduled = PendingIntent.getBroadcast(context, 501, scheduledIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
             AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            if (alarms != null) alarms.cancel(scheduled);
-            scheduled.cancel();
+            if (alarms != null && scheduled != null) alarms.cancel(scheduled);
+            if (scheduled != null) scheduled.cancel();
+
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) nm.cancel(NOTIFICATION_ID);
+            if (nm != null) {
+                nm.cancel(NOTIFICATION_ID);
+                nm.cancel(1002);
+            }
+            Log.i(TAG, "ALARM_STOP_COMPLETED");
             return;
         }
 
