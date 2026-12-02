@@ -17,6 +17,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
+import android.view.animation.Animation;
+import android.view.animation.TranslateAnimation;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -111,6 +113,21 @@ public class AlarmActivity extends Activity {
         root.addView(shade, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT));
+
+        if (showEffects) {
+            TextView shootingStar = text("🌠", 30, Color.WHITE, true);
+            FrameLayout.LayoutParams starParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP | Gravity.START);
+            root.addView(shootingStar, starParams);
+            TranslateAnimation flight = new TranslateAnimation(
+                -180, getResources().getDisplayMetrics().widthPixels + 180,
+                30, getResources().getDisplayMetrics().heightPixels * 0.30f);
+            flight.setDuration(4200);
+            flight.setRepeatCount(Animation.INFINITE);
+            flight.setRepeatMode(Animation.RESTART);
+            shootingStar.startAnimation(flight);
+        }
 
         LinearLayout overlay = new LinearLayout(this);
         overlay.setOrientation(LinearLayout.VERTICAL);
