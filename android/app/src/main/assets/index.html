@@ -701,6 +701,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <label>🐾 Elegí tu mascota</label>
 
   <select id="petChoice">
+    <option value="">Ninguna mascota</option>
     <option value="🐕">🐕 Perro</option>
     <option value="🐈">🐈 Gato</option>
     <option value="🐇">🐇 Conejo</option>
@@ -728,6 +729,12 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <br>
 
   <label>🎨 Estilo visual</label>
+
+  <label>✨ Efectos decorativos en la pantalla de alarma</label>
+  <select id="alarmEffectsChoice">
+    <option value="none">Ninguno — dejar la ilustración limpia</option>
+    <option value="on">Activar estrellas y efectos</option>
+  </select>
 
   <select id="themeChoice">
     <option value="blue">🌌 Azul nocturno</option>
@@ -997,6 +1004,7 @@ function savePreferences() {
     scene: document.getElementById("sceneChoice").value,
     pet: document.getElementById("petChoice").value,
     accessory: document.getElementById("accessoryChoice").value,
+    alarmEffects: document.getElementById("alarmEffectsChoice").value,
     theme: document.getElementById("themeChoice").value,
     tone: document.getElementById("alarmTone").value,
     volume: document.getElementById("alarmVolume").value,
@@ -1121,6 +1129,7 @@ function loadPreferences() {
     setIfValid("sceneChoice", p.scene);
     setIfValid("petChoice", p.pet);
     setIfValid("accessoryChoice", p.accessory);
+    setIfValid("alarmEffectsChoice", p.alarmEffects);
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
@@ -1215,6 +1224,7 @@ document.getElementById("accessoryChoice").addEventListener(
     savePreferences();
   }
 );
+document.getElementById("alarmEffectsChoice").addEventListener("change", savePreferences);
 
 document.getElementById("themeChoice").addEventListener(
   "change",
@@ -1349,7 +1359,8 @@ function setDreamAlarm() {
       document.getElementById("alarmReminder").value.trim(),
       document.getElementById("speakReminder").checked,
       document.getElementById("reminderVolume").value,
-      selectedGalleryImagePath);
+      selectedGalleryImagePath,
+      document.getElementById("alarmEffectsChoice").value === "on");
     if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
     document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     refreshAlarmList();return;
