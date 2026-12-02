@@ -81,6 +81,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 screen.putExtra("reminder", alarm.optString("reminder", ""));
                 screen.putExtra("speakReminder", alarm.optBoolean("speakReminder", true));
                 screen.putExtra("reminderVolume", alarm.optInt("reminderVolume", 80));
+                screen.putExtra("galleryImagePath", alarm.optString("galleryImagePath", ""));
                 screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
                 PendingIntent fullScreen = PendingIntent.getActivity(
