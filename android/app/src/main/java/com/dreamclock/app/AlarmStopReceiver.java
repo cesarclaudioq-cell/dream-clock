@@ -9,5 +9,6 @@ public class AlarmStopReceiver extends BroadcastReceiver {
   if(nm!=null&&id>=0)nm.cancel(16000+id);
   if(nm!=null&&id==-2)nm.cancel(15998);
   if(nm!=null){nm.cancel(713);nm.cancel(716);}
+  Intent close=new Intent(c,AlarmActivity.class);close.setAction("com.dreamclock.app.CLOSE_ALARM");close.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);c.startActivity(close);
  }
 }
