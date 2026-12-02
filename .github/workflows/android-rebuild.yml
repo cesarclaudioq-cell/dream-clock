@@ -83,7 +83,9 @@ jobs:
           grep -q "scheduleTimer" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "ANDROID RECIBIÓ" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
           grep -q "requestAlarmAudioFocus" android/app/src/main/java/com/dreamclock/app/AlarmSoundService.java
-          grep -q "Estado Android:" android/app/src/main/assets/index.html
+          grep -q "DIAGNÓSTICO ANDROID" android/app/src/main/assets/index.html
+          grep -q "alarm_debug_log" android/app/src/main/java/com/dreamclock/app/AlarmDiagnostics.java
+          grep -q "FOREGROUND_SERVICE_START_REQUESTED" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
           grep -q "TimerReceiver" android/app/src/main/AndroidManifest.xml
       - uses: actions/upload-artifact@v4
         with:
