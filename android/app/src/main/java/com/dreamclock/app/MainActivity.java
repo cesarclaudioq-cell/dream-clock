@@ -314,17 +314,11 @@ public class MainActivity extends Activity {
 
     private static void stopNativeAlarm(Context context) {
         if (context == null) return;
-        context.stopService(new Intent(context, AlarmSoundService.class));
-        Intent intent = new Intent(context, AlarmReceiver.class);
-        PendingIntent pending = PendingIntent.getBroadcast(
-            context, ALARM_REQUEST_CODE, intent,
-            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-        AlarmManager manager = (AlarmManager) context.getSystemService(ALARM_SERVICE);
-        if (manager != null) manager.cancel(pending);
-        pending.cancel();
-        NotificationManager notifications = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (notifications != null) notifications.cancel(NOTIFICATION_ID);
+        // Un único camino de apagado evita que la Activity, el WebView y el
+        // botón de notificación detengan el servicio varias veces en cascada.
+        Intent stopIntent = new Intent(context, AlarmReceiver.class);
+        stopIntent.setAction("com.dreamclock.app.ACTION_STOP_ALARM");
+        context.sendBroadcast(stopIntent);
     }
 
     private void showAlarmNotification(String pet, String accessory) {
@@ -408,9 +402,8 @@ public class MainActivity extends Activity {
             if (activity.webView != null) {
 
                 activity.webView.evaluateJavascript(
-                    "if(typeof stopDreamAlarm === 'function'){" +
-                    "stopDreamAlarm();" +
-                    "}",
+                    "var s=document.getElementById('alarmStatus');" +
+                    "if(s){s.textContent='Alarma desactivada';}",
                     null
                 );
             }
