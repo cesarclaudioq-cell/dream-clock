@@ -226,8 +226,9 @@ public class AlarmActivity extends Activity {
         int navBarHeight = 0;
         int navBarId = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
         if (navBarId > 0) navBarHeight = getResources().getDimensionPixelSize(navBarId);
-        int bottomSafeGap = (int) (12 * getResources().getDisplayMetrics().density);
-        bottomParams.setMargins(14, 0, 14, navBarHeight + bottomSafeGap);
+        final int navBarHeightPx = navBarHeight;
+        final int bottomSafeGapPx = (int) (12 * getResources().getDisplayMetrics().density);
+        bottomParams.setMargins(14, 0, 14, navBarHeightPx + bottomSafeGapPx);
         root.addView(bottomPanel, bottomParams);
 
         setContentView(root);
@@ -241,7 +242,7 @@ public class AlarmActivity extends Activity {
                 (FrameLayout.LayoutParams) artworkToFit.getLayoutParams();
             int gap = (int) (5 * getResources().getDisplayMetrics().density);
             artworkParams.topMargin = topPanel.getHeight() + gap;
-            artworkParams.bottomMargin = bottomPanel.getHeight() + navBarHeight + bottomSafeGap + gap;
+            artworkParams.bottomMargin = bottomPanel.getHeight() + navBarHeightPx + bottomSafeGapPx + gap;
             artworkToFit.setLayoutParams(artworkParams);
         });
 
