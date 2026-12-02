@@ -1034,10 +1034,8 @@ refreshAlarmList();
 // Mostrar el último resultado nativo de Android al volver a abrir la app.
 if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
   const nativeAlarmDiagnostic = window.DreamClockAndroid.getAlarmDiagnostic();
-  if (nativeAlarmDiagnostic && nativeAlarmDiagnostic !== "Todavía no hay diagnóstico de alarma.") {
-    const alarmStatusElement = document.getElementById("alarmStatus");
-    if (alarmStatusElement) alarmStatusElement.textContent = "Estado Android: " + nativeAlarmDiagnostic;
-  }
+  const diagnosticElement = document.getElementById("nativeAlarmDiagnostic");
+  if (diagnosticElement) diagnosticElement.textContent = "DIAGNÓSTICO ANDROID\\n" + (nativeAlarmDiagnostic || "Todavía no hay eventos.");
 }
 
 document.getElementById("volumeValue").textContent =
