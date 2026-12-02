@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d35">
-<title>DREAM CLOCK 4.0</title>
+<title>DREAM CLOCK 5.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -1058,6 +1058,11 @@ function clearPhoneSound() {
 
   document.getElementById("phoneSound").value = "";
 
+  if (window.DreamClockAndroid &&
+      typeof window.DreamClockAndroid.clearSelectedAudio === "function") {
+    window.DreamClockAndroid.clearSelectedAudio();
+  }
+
   document.getElementById("fileStatus").textContent =
     "Usando sonidos originales de DREAM CLOCK";
 }
@@ -1141,7 +1146,7 @@ function setDreamAlarm() {
     let scheduled = false;
 
     try {
-      scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory);
+      scheduled = window.DreamClockAndroid.scheduleAlarm(time, pet, accessory, Number(document.getElementById("alarmVolume").value) || 50);
     } catch (error) {
       console.error("Error al programar la alarma nativa:", error);
     }
