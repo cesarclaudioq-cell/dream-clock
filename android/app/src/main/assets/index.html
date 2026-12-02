@@ -710,6 +710,10 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     <option value="🦉">🦉 Búho</option>
     <option value="🐻">🐻 Oso</option>
   </select>
+  <label style="display:block;margin:10px auto;max-width:360px;">
+    <input id="showAlarmPet" type="checkbox">
+    Mostrar esta mascota sobre la ilustración cuando suene la alarma
+  </label>
 
   <br>
 
@@ -1003,6 +1007,7 @@ function savePreferences() {
   const preferences = {
     scene: document.getElementById("sceneChoice").value,
     pet: document.getElementById("petChoice").value,
+    showAlarmPet: document.getElementById("showAlarmPet").checked,
     accessory: document.getElementById("accessoryChoice").value,
     alarmEffects: document.getElementById("alarmEffectsChoice").value,
     theme: document.getElementById("themeChoice").value,
@@ -1128,6 +1133,7 @@ function loadPreferences() {
 
     setIfValid("sceneChoice", p.scene);
     setIfValid("petChoice", p.pet);
+    document.getElementById("showAlarmPet").checked = p.showAlarmPet === true;
     setIfValid("accessoryChoice", p.accessory);
     setIfValid("alarmEffectsChoice", p.alarmEffects);
     setIfValid("themeChoice", p.theme);
@@ -1351,8 +1357,10 @@ function setDreamAlarm() {
   savePreferences();
   const days=Array.from(document.querySelectorAll(".alarm-day:checked")).map(x=>x.value).join(",");
   if(window.DreamClockAndroid && window.DreamClockAndroid.addAlarm){
+    const selectedPet = document.getElementById("showAlarmPet").checked
+      ? document.getElementById("petChoice").value : "";
     const id=window.DreamClockAndroid.addAlarm(time,
-      document.getElementById("petChoice").value,
+      selectedPet,
       document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,
       document.getElementById("alarmTone").value,days,
