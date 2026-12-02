@@ -5,6 +5,7 @@ on:
       - dream-clock-android-rebuild
       - dream-clock-multiple-alarms
       - dream-clock-5.1-integracion
+      - dream-clock-5.2-galeria
   workflow_dispatch:
 permissions:
   contents: read
@@ -64,6 +65,16 @@ jobs:
           COUNT=$(unzip -Z1 "$APK" | grep -Ec '^assets/.*\.mp3$' || true)
           echo "MP3 count: $COUNT"
           test "$COUNT" -ge 7
+      - name: Verify DREAM CLOCK image gallery
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          unzip -p "$APK" assets/index.html | grep -q "Mi galería DREAM CLOCK"
+          unzip -p "$APK" assets/index.html | grep -q "AGREGAR IMAGEN"
+          unzip -p "$APK" assets/index.html | grep -q "onNativeGalleryImageAdded"
+          grep -q "openGalleryImagePicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getGalleryImagesJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
+          grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
       - name: Verify multiple alarms native implementation
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
