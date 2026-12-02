@@ -17,6 +17,9 @@ public class AlarmSoundService extends Service {
     private PowerManager.WakeLock audioWakeLock;
     private AudioManager audioManager;
     private AudioFocusRequest focusRequest;
+    // A single foreground service owns the looping alarm audio. Repeated AlarmManager
+    // deliveries must not reset the MediaPlayer that is already ringing.
+    private boolean audioStartingOrActive = false;
 
     private void status(String value) {
         AlarmDiagnostics.add(this, value);
@@ -67,7 +70,11 @@ public class AlarmSoundService extends Service {
             AlarmDiagnostics.add(this, "FOREGROUND_STARTED type=mediaPlayback");
             status("SERVICIO DE AUDIO ACTIVO. Preparando reproducción...");
             requestAlarmAudioFocus();
-            play(intent);
+            if (audioStartingOrActive || (player != null && safeIsPlaying(player)) || (fallbackRingtone != null && fallbackRingtone.isPlaying())) {
+                AlarmDiagnostics.add(this, "ALARM_DELIVERY_JOINED_EXISTING_AUDIO id=" + (intent == null ? -1 : intent.getIntExtra("alarmId", -1)) + " audio_kept=true");
+            } else {
+                play(intent);
+            }
         } catch (Exception e) {
             status("ERROR iniciando servicio de alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "No se pudo iniciar el servicio de alarma", e);
@@ -100,8 +107,13 @@ public class AlarmSoundService extends Service {
         }
     }
 
+    private boolean safeIsPlaying(MediaPlayer mp) {
+        try { return mp.isPlaying(); } catch (Exception ignored) { return false; }
+    }
+
     private void play(Intent intent) {
         stopPlayers();
+        audioStartingOrActive = true;
         String sourceError = "";
         try {
             String uri = intent == null ? null : intent.getStringExtra("audioUri");
@@ -176,6 +188,7 @@ public class AlarmSoundService extends Service {
             }
             if (Build.VERSION.SDK_INT >= 28) fallbackRingtone.setLooping(true);
             fallbackRingtone.setVolume(Math.max(0f, Math.min(1f, volume)));
+            audioStartingOrActive = true;
             fallbackRingtone.play();
             status("TONO DEL SISTEMA ACTIVO: DREAM CLOCK está sonando.");
         } catch (Exception e) {
@@ -186,6 +199,7 @@ public class AlarmSoundService extends Service {
     }
 
     private void stopPlayers() {
+        audioStartingOrActive = false;
         if (player != null) {
             try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
             try { player.reset(); } catch (Exception ignored) {}
