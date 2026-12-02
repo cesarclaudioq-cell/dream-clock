@@ -19,6 +19,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         Context c = context.getApplicationContext();
         android.content.SharedPreferences prefs = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         int id = intent == null ? -1 : intent.getIntExtra("alarmId", -1);
+        AlarmDiagnostics.add(c, "RECEIVER_ENTERED id=" + id);
         PowerManager.WakeLock wakeLock = null;
 
         try {
@@ -27,6 +28,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
             JSONObject alarm = AlarmStore.get(c, id);
             if (alarm == null || !alarm.optBoolean("enabled", false)) {
+                AlarmDiagnostics.add(c, "RECEIVER_STOP: alarma inexistente o desactivada. id=" + id);
                 prefs.edit().putString("alarm_debug",
                     "La alarma llegó a Android, pero no se encontró activa en DREAM CLOCK. ID=" + id).commit();
                 return;
@@ -51,12 +53,15 @@ public class AlarmReceiver extends BroadcastReceiver {
 
             if (Build.VERSION.SDK_INT >= 26) {
                 c.startForegroundService(service);
+                AlarmDiagnostics.add(c, "FOREGROUND_SERVICE_START_REQUESTED id=" + id);
             } else {
                 c.startService(service);
+                AlarmDiagnostics.add(c, "SERVICE_START_REQUESTED_LEGACY id=" + id);
             }
             prefs.edit().putString("alarm_debug",
                 "Android recibió la alarma " + alarm.optString("time") +
                 " e inició el servicio de sonido.").commit();
+            AlarmDiagnostics.add(c, "RECEIVER_STARTED_SERVICE id=" + id + " hora=" + alarm.optString("time"));
 
             // Schedule the next occurrence only after the current alarm has been
             // handed to the audio service. One-shot alarms are disabled here.
@@ -113,6 +118,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                     notificationError.getClass().getSimpleName()).apply();
             }
         } catch (Exception e) {
+            AlarmDiagnostics.add(c, "RECEIVER_EXCEPTION id=" + id + " " + e.getClass().getSimpleName() + ": " + e.getMessage());
             String message = "ERROR al ejecutar alarma ID=" + id + ": " +
                 e.getClass().getSimpleName() + ": " + e.getMessage();
             prefs.edit().putString("alarm_debug", message).commit();
