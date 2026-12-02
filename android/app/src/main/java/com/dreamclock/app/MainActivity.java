@@ -133,6 +133,44 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) {
+        try {
+            if (delayMs <= 0) return false;
+            AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
+            if (am == null) return false;
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+                runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("Permiso de temporizador")
+                    .setMessage("Permití las alarmas exactas para que el temporizador funcione aunque cierres DREAM CLOCK.")
+                    .setPositiveButton("CONFIGURAR", (d,w) -> startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()))))
+                    .setNegativeButton("Después", null).show());
+                return false;
+            }
+            long at = System.currentTimeMillis() + delayMs;
+            Intent fire = new Intent(this, TimerReceiver.class);
+            fire.putExtra("alarmId", -2);
+            fire.putExtra("tone", tone == null ? "" : tone);
+            fire.putExtra("volume", volume == null ? "70" : volume);
+            fire.putExtra("pet", pet == null ? "🐕" : pet);
+            fire.putExtra("accessory", accessory == null ? "" : accessory);
+            PendingIntent pi = PendingIntent.getBroadcast(this, 888, fire, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            PendingIntent show = PendingIntent.getActivity(this, 889, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("timer_alarm_at", at).apply();
+            return true;
+        } catch (Exception e) {
+            android.util.Log.e("DREAMCLOCK", "No se pudo programar temporizador nativo", e);
+            return false;
+        }
+    }
+
+    private void cancelTimerNative() {
+        AlarmManager am = (AlarmManager)getSystemService(ALARM_SERVICE);
+        Intent fire = new Intent(this, TimerReceiver.class);
+        PendingIntent pi = PendingIntent.getBroadcast(this, 888, fire, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+        if (pi != null) { if (am != null) am.cancel(pi); pi.cancel(); }
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("timer_alarm_at").apply();
+    }
+
     private boolean schedule(String time, String pet, String accessory, String volume, String tone, String days) {
         try {
             String[] p = time.split(":");
@@ -254,6 +292,8 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
+        @JavascriptInterface public boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) { return scheduleTimer(delayMs,tone,volume,pet,accessory); }
+        @JavascriptInterface public void cancelTimer() { runOnUiThread(() -> cancelTimerNative()); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
