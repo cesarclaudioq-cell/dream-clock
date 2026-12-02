@@ -238,7 +238,7 @@ public class AlarmActivity extends Activity {
         // Ajusta la ilustración al espacio REAL entre el reloj superior y los
         // controles inferiores. FIT_CENTER conserva toda la composición:
         // personaje, mascota y elementos del paisaje nunca quedan debajo de los paneles.
-        root.post(() -> {
+        if (fullArtwork != null) root.post(() -> {
             FrameLayout.LayoutParams artworkParams =
                 (FrameLayout.LayoutParams) fullArtwork.getLayoutParams();
             int gap = (int) (8 * getResources().getDisplayMetrics().density);
