@@ -92,8 +92,8 @@ public class AlarmActivity extends Activity {
         stopButton.setPadding(20, 25, 20, 25);
 
         stopButton.setOnClickListener(view -> {
-            stopService(new Intent(AlarmActivity.this, AlarmSoundService.class));
-            stopAlarmSound();
+            // MainActivity envía una única orden al AlarmReceiver; no detener
+            // el servicio directamente desde la Activity para evitar dobles paradas.
             MainActivity.stopAlarmFromNative();
             finish();
         });
