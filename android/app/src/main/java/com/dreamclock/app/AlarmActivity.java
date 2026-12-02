@@ -129,75 +129,81 @@ public class AlarmActivity extends Activity {
             shootingStar.startAnimation(flight);
         }
 
-        LinearLayout overlay = new LinearLayout(this);
-        overlay.setOrientation(LinearLayout.VERTICAL);
-        overlay.setPadding(20, 24, 20, 18);
+        // Encabezado arriba: no invade la ilustración ni el panel inferior.
+        LinearLayout topPanel = new LinearLayout(this);
+        topPanel.setOrientation(LinearLayout.VERTICAL);
+        topPanel.setPadding(20, 24, 20, 0);
 
         TextView title = text("DREAM CLOCK", 19, 0xfffff0d6, true);
         title.setPadding(12, 8, 12, 8);
         title.setBackground(plaque(new int[]{0xaa633719, 0xaabd7b37, 0xaa74401d}));
-        overlay.addView(title, new LinearLayout.LayoutParams(
+        topPanel.addView(title, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView clock = text(alarmTime, 54, Color.WHITE, true);
+        TextView clock = text(alarmTime, 50, Color.WHITE, true);
         clock.setPadding(0, 6, 0, 4);
-        overlay.addView(clock, new LinearLayout.LayoutParams(
+        topPanel.addView(clock, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        Space spacer = new Space(this);
-        overlay.addView(spacer, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(topPanel, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP));
 
+        // La mascota es opcional. Si se eligió "Ninguna", la ilustración queda limpia.
         String petValue = getIntent().getStringExtra("pet");
         String accessory = getIntent().getStringExtra("accessory");
         if (petValue != null && !petValue.trim().isEmpty()
                 && !"ninguno".equalsIgnoreCase(petValue.trim())) {
             String petText = petValue + (accessory == null || accessory.isEmpty() ? "" : "  " + accessory);
-            TextView pet = text(petText, 46, Color.WHITE, false);
-            pet.setPadding(0, 4, 0, 10);
-            overlay.addView(pet, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            TextView pet = text(petText, 42, Color.WHITE, false);
+            FrameLayout.LayoutParams petParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER);
+            petParams.bottomMargin = (int)(105 * getResources().getDisplayMetrics().density);
+            root.addView(pet, petParams);
         }
 
+        // Panel inferior fijo: mensaje, recordatorio y botón siempre quedan abajo.
         LinearLayout bottomPanel = new LinearLayout(this);
         bottomPanel.setOrientation(LinearLayout.VERTICAL);
         bottomPanel.setGravity(Gravity.CENTER_HORIZONTAL);
-        bottomPanel.setPadding(14, 14, 14, 12);
+        bottomPanel.setPadding(14, 12, 14, 12);
         GradientDrawable panelBg = new GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{0xdd10243a, 0xee071421});
+            new int[]{0xd910243a, 0xf2071421});
         panelBg.setCornerRadius(24f);
         panelBg.setStroke(2, 0x99ffe0a5);
         bottomPanel.setBackground(panelBg);
+        bottomPanel.setElevation(12f);
 
         if (showEffects) {
-            TextView effects = text("✨  ⭐  ✦  🌙  ✦  ⭐  ✨", 23, Color.WHITE, true);
-            effects.setPadding(0, 0, 0, 4);
+            TextView effects = text("✨  ⭐  ✦  🌙  ✦  ⭐  ✨", 20, Color.WHITE, true);
+            effects.setPadding(0, 0, 0, 2);
             bottomPanel.addView(effects);
         }
 
-        TextView wake = text("¡ES HORA DE DESPERTAR!", 21, 0xfffff4df, true);
-        wake.setPadding(0, 5, 0, 10);
+        TextView wake = text("¡ES HORA DE DESPERTAR!", 20, 0xfffff4df, true);
+        wake.setPadding(0, 4, 0, 8);
         bottomPanel.addView(wake, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         if (!reminder.trim().isEmpty()) {
             TextView reminderView = text("📝  " + reminderIcon(reminder) + "  " + reminder,
-                19, Color.WHITE, true);
-            reminderView.setPadding(12, 10, 12, 12);
+                17, Color.WHITE, true);
+            reminderView.setPadding(10, 8, 10, 8);
             reminderView.setBackground(plaque(new int[]{0xaa633719, 0xaab87532, 0xaa633719}));
             LinearLayout.LayoutParams reminderParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            reminderParams.setMargins(0, 0, 0, 8);
+            reminderParams.setMargins(0, 0, 0, 7);
             bottomPanel.addView(reminderView, reminderParams);
         }
 
         Button stop = new Button(this);
         stop.setText("⏰  APAGAR ALARMA");
-        stop.setTextSize(21);
+        stop.setTextSize(20);
         stop.setTextColor(Color.WHITE);
         stop.setAllCaps(false);
-        stop.setPadding(16, 13, 16, 13);
+        stop.setPadding(16, 11, 16, 11);
         stop.setBackground(plaque(new int[]{0xff176c37, 0xff24b84b, 0xff176c37}));
         stop.setOnClickListener(v -> {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
@@ -208,12 +214,12 @@ public class AlarmActivity extends Activity {
         bottomPanel.addView(stop, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        overlay.addView(bottomPanel, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        FrameLayout.LayoutParams bottomParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM);
+        bottomParams.setMargins(14, 0, 14, 14);
+        root.addView(bottomPanel, bottomParams);
 
-        root.addView(overlay, new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
         if (speakReminder && !reminder.trim().isEmpty()) {
