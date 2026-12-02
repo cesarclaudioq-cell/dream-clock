@@ -9,6 +9,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -19,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.ValueCallback;
 
 public class MainActivity extends Activity {
 
@@ -26,6 +28,10 @@ public class MainActivity extends Activity {
     private WebView webView;
     private boolean activityVisible = false;
     private boolean permissionPromptShown = false;
+    private ValueCallback<Uri[]> filePathCallback;
+    private Uri selectedAudioUri;
+    private static Context appContext;
+    private static final int FILE_CHOOSER_REQUEST = 4001;
 
     private static final String CHANNEL_ID = "dream_clock_alarm_v5";
     private static final int NOTIFICATION_ID = 1001;
@@ -36,6 +42,9 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         currentActivity = this;
+        appContext = getApplicationContext();
+        String savedAudio = getSharedPreferences("dream_clock_audio", MODE_PRIVATE).getString("audioUri", null);
+        if (savedAudio != null) selectedAudioUri = Uri.parse(savedAudio);
 
         createAlarmChannel();
 
@@ -60,7 +69,25 @@ public class MainActivity extends Activity {
                 view.postDelayed(() -> showNotificationPermissionPrompt(), 600);
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = callback;
+                Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                picker.addCategory(Intent.CATEGORY_OPENABLE);
+                picker.setType("audio/*");
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try {
+                    startActivityForResult(picker, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception error) {
+                    filePathCallback = null;
+                    callback.onReceiveValue(null);
+                    return false;
+                }
+            }
+        });
 
         setContentView(webView);
 
@@ -82,6 +109,22 @@ public class MainActivity extends Activity {
     protected void onPause() {
         activityVisible = false;
         super.onPause();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_CHOOSER_REQUEST || filePathCallback == null) return;
+        Uri chosen = (resultCode == RESULT_OK && data != null) ? data.getData() : null;
+        if (chosen != null) {
+            try {
+                getContentResolver().takePersistableUriPermission(chosen, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                selectedAudioUri = chosen;
+                getSharedPreferences("dream_clock_audio", MODE_PRIVATE).edit().putString("audioUri", chosen.toString()).apply();
+            } catch (SecurityException ignored) { selectedAudioUri = chosen; }
+        }
+        filePathCallback.onReceiveValue(chosen == null ? null : new Uri[]{chosen});
+        filePathCallback = null;
     }
 
     private void showNotificationPermissionPrompt() {
@@ -204,7 +247,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private boolean scheduleNativeAlarm(String time, String pet, String accessory) {
+    private boolean scheduleNativeAlarm(String time, String pet, String accessory, int volume) {
         try {
             // La falta de permiso de notificaciones NO debe impedir programar
             // ni reproducir el sonido de la alarma. Android controla por separado
@@ -224,8 +267,12 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(this, AlarmReceiver.class);
             intent.putExtra("pet", pet);
             intent.putExtra("accessory", accessory);
+            String audioUri = selectedAudioUri == null ? "" : selectedAudioUri.toString();
+            intent.putExtra("audioUri", audioUri);
+            intent.putExtra("volume", Math.max(0, Math.min(100, volume)));
+            getSharedPreferences("dream_clock_audio", MODE_PRIVATE).edit().putString("audioUri", audioUri).apply();
             PendingIntent alarmPendingIntent = PendingIntent.getBroadcast(
-                this, ALARM_REQUEST_CODE, intent,
+                context, ALARM_REQUEST_CODE, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
             AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
@@ -262,15 +309,22 @@ public class MainActivity extends Activity {
     }
 
     private void cancelNativeAlarm() {
-        Intent intent = new Intent(this, AlarmReceiver.class);
+        stopNativeAlarm(getApplicationContext());
+    }
+
+    private static void stopNativeAlarm(Context context) {
+        if (context == null) return;
+        context.stopService(new Intent(context, AlarmSoundService.class));
+        Intent intent = new Intent(context, AlarmReceiver.class);
         PendingIntent pending = PendingIntent.getBroadcast(
             this, ALARM_REQUEST_CODE, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
-        AlarmManager manager = (AlarmManager) getSystemService(ALARM_SERVICE);
+        AlarmManager manager = (AlarmManager) context.getSystemService(ALARM_SERVICE);
         if (manager != null) manager.cancel(pending);
         pending.cancel();
-        cancelAlarmNotification();
+        NotificationManager notifications = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notifications != null) notifications.cancel(NOTIFICATION_ID);
     }
 
     private void showAlarmNotification(String pet, String accessory) {
@@ -345,12 +399,10 @@ public class MainActivity extends Activity {
     }
 
     public static void stopAlarmFromNative() {
-
+        stopNativeAlarm(appContext);
         AlarmActivity.stopAlarmSound();
         MainActivity activity = currentActivity;
-
         if (activity == null) return;
-
         activity.runOnUiThread(() -> {
 
             if (activity.webView != null) {
@@ -370,8 +422,16 @@ public class MainActivity extends Activity {
     private class AlarmBridge {
 
         @JavascriptInterface
-        public boolean scheduleAlarm(String time, String pet, String accessory) {
-            return scheduleNativeAlarm(time, pet, accessory);
+        public boolean scheduleAlarm(String time, String pet, String accessory, int volume) {
+            return scheduleNativeAlarm(time, pet, accessory, volume);
+        }
+
+        @JavascriptInterface
+        public void clearSelectedAudio() {
+            runOnUiThread(() -> {
+                selectedAudioUri = null;
+                getSharedPreferences("dream_clock_audio", MODE_PRIVATE).edit().remove("audioUri").apply();
+            });
         }
 
         @JavascriptInterface
@@ -389,18 +449,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void alarmStopped() {
-
-            runOnUiThread(() -> cancelAlarmNotification());
+            runOnUiThread(() -> cancelNativeAlarm());
         }
     }
 
     @Override
     protected void onDestroy() {
 
-        if (currentActivity == this) {
-            currentActivity = null;
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
         }
-
+        if (currentActivity == this) currentActivity = null;
         super.onDestroy();
     }
 }
