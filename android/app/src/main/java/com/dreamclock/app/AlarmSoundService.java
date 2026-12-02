@@ -39,6 +39,8 @@ public class AlarmSoundService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        lastAlarmId = intent == null ? -1 : intent.getIntExtra("alarmId", -1);
+        AlarmDiagnostics.add(this, "SERVICE_ON_START alarmId=" + lastAlarmId + " startId=" + startId);
         try {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
             stopIntent.putExtra("alarmId", intent == null ? -1 : intent.getIntExtra("alarmId", -1));
@@ -66,6 +68,7 @@ public class AlarmSoundService extends Service {
         } catch (Exception e) {
             status("ERROR iniciando servicio de alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "No se pudo iniciar el servicio de alarma", e);
+            AlarmDiagnostics.add(this, "SERVICE_STOPSELF_START_EXCEPTION alarmId=" + lastAlarmId);
             stopSelf();
         }
         return START_STICKY;
@@ -176,6 +179,7 @@ public class AlarmSoundService extends Service {
         } catch (Exception e) {
             status("FALLO DE AUDIO: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "Falló también el tono del sistema", e);
+            AlarmDiagnostics.add(this, "SERVICE_STOPSELF_FALLBACK_FAILURE alarmId=" + lastAlarmId);
             stopSelf();
         }
     }
@@ -200,6 +204,7 @@ public class AlarmSoundService extends Service {
     }
 
     @Override public void onDestroy() {
+        AlarmDiagnostics.add(this, "SERVICE_ON_DESTROY_BEGIN alarmId=" + lastAlarmId);
         stopPlayers();
         if (audioManager != null) {
             try {
