@@ -8,7 +8,8 @@ import android.os.*;
 import android.util.Log;
 import java.io.*;
 
-public class AlarmSoundService extends Service {\n    private int lastAlarmId = -1;
+public class AlarmSoundService extends Service {
+    private int lastAlarmId = -1;
     private static final String TAG = "DREAMCLOCK";
     private static final String PREFS = "dream_clock";
     private MediaPlayer player;
@@ -194,7 +195,8 @@ public class AlarmSoundService extends Service {\n    private int lastAlarmId = 
 
     @Override public void onTaskRemoved(Intent rootIntent) {
         // Swiping DREAM CLOCK out of Recents must not stop an active alarm service.
-        AlarmDiagnostics.add(this, "SERVICE_ON_TASK_REMOVED alarmId=" + lastAlarmId);\n        super.onTaskRemoved(rootIntent);
+        AlarmDiagnostics.add(this, "SERVICE_ON_TASK_REMOVED alarmId=" + lastAlarmId);
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override public void onDestroy() {
