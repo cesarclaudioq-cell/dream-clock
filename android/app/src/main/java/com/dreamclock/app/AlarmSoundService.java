@@ -9,94 +9,204 @@ import android.util.Log;
 import java.io.*;
 
 public class AlarmSoundService extends Service {
+    private static final String TAG = "DREAMCLOCK";
+    private static final String PREFS = "dream_clock";
     private MediaPlayer player;
     private Ringtone fallbackRingtone;
-    private static final String PREFS = "dream_clock";
+    private PowerManager.WakeLock audioWakeLock;
+    private AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+
     private void status(String value) {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("alarm_debug", value).apply();
-        Log.i("DREAMCLOCK", value);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("alarm_debug", value).commit();
+        Log.i(TAG, value);
     }
-    @Override public int onStartCommand(Intent intent, int flags, int id) {
+
+    @Override public void onCreate() {
+        super.onCreate();
         try {
-            Notification.Builder notificationBuilder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(this, "dream_audio")
-                : new Notification.Builder(this);
+            PowerManager pm = (PowerManager)getSystemService(POWER_SERVICE);
+            if (pm != null) {
+                audioWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DREAMCLOCK:AlarmAudio");
+                audioWakeLock.acquire(4 * 60 * 60 * 1000L);
+            }
+            audioManager = (AudioManager)getSystemService(AUDIO_SERVICE);
+        } catch (Exception e) {
+            Log.e(TAG, "No se pudo preparar el bloqueo de CPU/audio", e);
+        }
+    }
+
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        try {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
             stopIntent.putExtra("alarmId", intent == null ? -1 : intent.getIntExtra("alarmId", -1));
             PendingIntent stopPending = PendingIntent.getBroadcast(this, 715, stopIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Notification n = notificationBuilder
+
+            Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, "dream_audio")
+                : new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
+            Notification notification = builder
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("DREAM CLOCK").setContentText("Alarma en curso")
-                .setCategory(Notification.CATEGORY_ALARM).setOngoing(true)
+                .setContentTitle("DREAM CLOCK")
+                .setContentText("Alarma en curso")
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setOngoing(true)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "APAGAR ALARMA", stopPending)
                 .build();
-            startForeground(716, n);
-            status("Servicio de alarma iniciado; preparando audio...");
+
+            // Android requires the foreground notification immediately after service start.
+            startForeground(716, notification);
+            status("SERVICIO DE AUDIO ACTIVO. Preparando reproducción...");
+            requestAlarmAudioFocus();
             play(intent);
         } catch (Exception e) {
-            status("No se pudo iniciar servicio: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            status("ERROR iniciando servicio de alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            Log.e(TAG, "No se pudo iniciar el servicio de alarma", e);
             stopSelf();
         }
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
-    private void play(Intent i) {
+
+    private void requestAlarmAudioFocus() {
+        try {
+            if (audioManager == null) return;
+            AudioAttributes attributes = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build();
+            if (Build.VERSION.SDK_INT >= 26) {
+                focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(attributes)
+                    .setAcceptsDelayedFocusGain(false)
+                    .setWillPauseWhenDucked(false)
+                    .build();
+                audioManager.requestAudioFocus(focusRequest);
+            } else {
+                audioManager.requestAudioFocus(null, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "No se pudo solicitar foco de audio; se intentará reproducir igualmente", e);
+        }
+    }
+
+    private void play(Intent intent) {
         stopPlayers();
         String sourceError = "";
         try {
-            String uri = i == null ? null : i.getStringExtra("audioUri");
-            if (uri != null && !uri.isEmpty()) {
+            String uri = intent == null ? null : intent.getStringExtra("audioUri");
+            if (uri != null && !uri.trim().isEmpty()) {
                 player = new MediaPlayer();
                 player.setDataSource(this, Uri.parse(uri));
             } else {
-                String tone = i == null ? null : i.getStringExtra("tone");
-                if (tone == null || tone.contains("/") || tone.contains("..")) throw new IllegalArgumentException("Nombre de sonido inválido");
+                String tone = intent == null ? null : intent.getStringExtra("tone");
+                if (tone == null || tone.trim().isEmpty() || tone.contains("/") || tone.contains("..")) {
+                    throw new IllegalArgumentException("No hay un archivo MP3 interno válido seleccionado");
+                }
                 File cached = new File(getCacheDir(), "dream_alarm_" + tone.hashCode() + ".mp3");
-                try (InputStream in = getAssets().open(tone); FileOutputStream out = new FileOutputStream(cached)) {
-                    byte[] buffer = new byte[8192]; int count;
-                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                try (InputStream input = getAssets().open(tone);
+                     FileOutputStream output = new FileOutputStream(cached)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
                 }
                 player = new MediaPlayer();
                 player.setDataSource(cached.getAbsolutePath());
             }
-            float volume = 0.5f;
-            try { volume = Math.max(0f, Math.min(1f, Integer.parseInt(i.getStringExtra("volume")) / 100f)); } catch (Exception ignored) {}
-            final float playbackVolume = volume;
-            player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+
+            int percent = 70;
+            try { percent = Integer.parseInt(intent.getStringExtra("volume")); } catch (Exception ignored) {}
+            final float volume = Math.max(0, Math.min(100, percent)) / 100f;
+
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build());
             player.setVolume(volume, volume);
             player.setLooping(true);
             player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
-            player.setOnPreparedListener(mp -> { mp.start(); status("SONIDO OK: reproducción iniciada."); });
-            player.setOnErrorListener((mp, what, extra) -> { status("MediaPlayer falló (what=" + what + ", extra=" + extra + "); probando tono Android."); playSystemAlarm(playbackVolume); return true; });
+            player.setOnPreparedListener(mp -> {
+                try {
+                    mp.start();
+                    status("SONIDO OK: audio DREAM CLOCK reproduciéndose en segundo plano.");
+                } catch (Exception e) {
+                    status("No se pudo iniciar el MP3: " + e.getMessage() + ". Usando tono del teléfono.");
+                    playSystemAlarm(volume);
+                }
+            });
+            player.setOnErrorListener((mp, what, extra) -> {
+                status("Error MP3 (" + what + "/" + extra + "). Usando tono de alarma Android.");
+                playSystemAlarm(volume);
+                return true;
+            });
             player.prepareAsync();
             return;
         } catch (Exception e) {
             sourceError = e.getClass().getSimpleName() + ": " + e.getMessage();
-            Log.e("DREAMCLOCK", "Fallo de archivo de audio", e);
+            Log.e(TAG, "No se pudo abrir el audio seleccionado", e);
         }
-        status("No se pudo abrir el audio elegido (" + sourceError + "); probando tono Android.");
+        status("Audio personalizado no disponible (" + sourceError + "). Activando tono del sistema.");
         playSystemAlarm(0.8f);
     }
+
     private void playSystemAlarm(float volume) {
         try {
             stopPlayers();
             Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            if (uri == null) throw new IllegalStateException("Android no tiene un tono de alarma predeterminado");
             fallbackRingtone = RingtoneManager.getRingtone(this, uri);
-            if (fallbackRingtone == null) throw new IllegalStateException("No hay tono de alarma configurado en Android");
+            if (fallbackRingtone == null) throw new IllegalStateException("No se pudo cargar el tono de alarma del sistema");
+            if (Build.VERSION.SDK_INT >= 21) {
+                fallbackRingtone.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            }
             if (Build.VERSION.SDK_INT >= 28) fallbackRingtone.setLooping(true);
-            fallbackRingtone.setVolume(volume);
+            fallbackRingtone.setVolume(Math.max(0f, Math.min(1f, volume)));
             fallbackRingtone.play();
-            status("TONO ANDROID OK: alarma sonando con tono del sistema.");
+            status("TONO DEL SISTEMA ACTIVO: DREAM CLOCK está sonando.");
         } catch (Exception e) {
             status("FALLO DE AUDIO: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            Log.e(TAG, "Falló también el tono del sistema", e);
             stopSelf();
         }
     }
+
     private void stopPlayers() {
-        if (player != null) { try { player.stop(); } catch (Exception ignored) {} player.release(); player = null; }
-        if (fallbackRingtone != null) { try { fallbackRingtone.stop(); } catch (Exception ignored) {} fallbackRingtone = null; }
+        if (player != null) {
+            try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
+            try { player.reset(); } catch (Exception ignored) {}
+            player.release();
+            player = null;
+        }
+        if (fallbackRingtone != null) {
+            try { fallbackRingtone.stop(); } catch (Exception ignored) {}
+            fallbackRingtone = null;
+        }
     }
-    @Override public void onDestroy() { stopPlayers(); stopForeground(true); status("Servicio de alarma detenido."); super.onDestroy(); }
-    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public void onTaskRemoved(Intent rootIntent) {
+        // Swiping DREAM CLOCK out of Recents must not stop an active alarm service.
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override public void onDestroy() {
+        stopPlayers();
+        if (audioManager != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= 26 && focusRequest != null) audioManager.abandonAudioFocusRequest(focusRequest);
+                else audioManager.abandonAudioFocus(null);
+            } catch (Exception ignored) {}
+        }
+        if (audioWakeLock != null && audioWakeLock.isHeld()) {
+            try { audioWakeLock.release(); } catch (Exception ignored) {}
+        }
+        stopForeground(true);
+        status("Servicio de alarma detenido.");
+        super.onDestroy();
+    }
+
+    @Override public IBinder onBind(Intent intent) { return null; }
 }
