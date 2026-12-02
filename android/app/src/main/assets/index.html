@@ -1252,7 +1252,10 @@ function setDreamAlarm() {
       document.getElementById("petChoice").value,
       document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,
-      document.getElementById("alarmTone").value,days,\n      document.getElementById("alarmReminder").value.trim(),\n      document.getElementById("speakReminder").checked,\n      document.getElementById("reminderVolume").value);
+      document.getElementById("alarmTone").value,days,
+      document.getElementById("alarmReminder").value.trim(),
+      document.getElementById("speakReminder").checked,
+      document.getElementById("reminderVolume").value);
     if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
     document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     refreshAlarmList();return;
