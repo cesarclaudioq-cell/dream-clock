@@ -1035,7 +1035,7 @@ refreshAlarmList();
 if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
   const nativeAlarmDiagnostic = window.DreamClockAndroid.getAlarmDiagnostic();
   const diagnosticElement = document.getElementById("nativeAlarmDiagnostic");
-  if (diagnosticElement) diagnosticElement.textContent = "DIAGNÓSTICO ANDROID\\n" + (nativeAlarmDiagnostic || "Todavía no hay eventos.");
+  if (diagnosticElement) diagnosticElement.textContent = "DIAGNÓSTICO ANDROID\n" + (nativeAlarmDiagnostic || "Todavía no hay eventos.");
 }
 
 document.getElementById("volumeValue").textContent =
