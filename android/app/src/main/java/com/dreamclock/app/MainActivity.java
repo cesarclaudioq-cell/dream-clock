@@ -442,7 +442,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void alarmStopped() {
-            runOnUiThread(() -> cancelNativeAlarm());
+            // La cancelación ya se envía mediante cancelScheduledAlarm().
+            // Mantener este callback sin efectos evita enviar dos STOP seguidos.
+            android.util.Log.i("DreamClockAlarm", "WEB_ALARM_STOPPED_CALLBACK");
         }
     }
 
