@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        copyBundledGalleryImages();
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -70,6 +71,27 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html?build=picker-native-3");
         createChannels();
         requestAlarmPermissions();
+    }
+
+    private void copyBundledGalleryImages() {
+        java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
+        if (!dir.exists() && !dir.mkdirs()) {
+            android.util.Log.e("DREAMCLOCK", "No se pudo crear la galería incluida");
+            return;
+        }
+        String[] bundled = {"dream-clock-pescador.jpg", "dream-clock-perrito.jpg"};
+        for (String name : bundled) {
+            java.io.File target = new java.io.File(dir, name);
+            if (target.exists() && target.length() > 0) continue;
+            try (java.io.InputStream in = getAssets().open("dream-gallery/" + name);
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                byte[] buffer = new byte[16384];
+                int count;
+                while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            } catch (Exception e) {
+                android.util.Log.w("DREAMCLOCK", "Imagen incluida pendiente de agregar: " + name, e);
+            }
+        }
     }
 
     private void requestAlarmPermissions() {
