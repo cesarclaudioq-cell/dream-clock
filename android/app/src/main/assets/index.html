@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101d35">
-<title>DREAM CLOCK 4.0</title>
+<title>DREAM CLOCK 5.1</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -589,10 +589,30 @@ footer {
   .pet-area { transform: scale(.9); transform-origin: bottom left; }
   .fisherman { font-size: 65px; }
 }
+
+/* DREAM CLOCK 5.1 — navegación y herramientas del reloj */
+.app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 8px;position:sticky;top:0;z-index:20;background:#101d35ee;backdrop-filter:blur(10px)}
+.app-nav button{padding:11px 4px;border-radius:14px;font-size:clamp(11px,2.8vw,14px);background:#263f67;color:#d9f4ed}
+.app-nav button[aria-selected="true"]{background:#75d9bd;color:#10253d;font-weight:bold}
+.app-tab{display:none}.app-tab.active{display:block}
+.tool-panel{margin:16px auto;padding:20px 14px;max-width:620px;background:#1d3458;border-radius:22px;color:white}
+.tool-panel h2{color:#91e9d0}.tool-display{font-size:clamp(42px,12vw,70px);font-weight:300;letter-spacing:2px;margin:26px 0;color:#f4fff9;font-variant-numeric:tabular-nums}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.tool-grid button{min-height:58px;background:#263f67;color:white;font-size:22px}
+.tool-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:16px 0}
+.tool-actions button{min-width:110px}.tool-input{width:min(100%,220px);padding:13px;border-radius:12px;border:0;font-size:20px;text-align:center}
+.city-row,.lap-row{display:flex;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;background:#263f67;border-radius:12px}
+.muted-note{color:#bcd3e6;font-size:14px}
+body[data-theme="light"] .tool-panel{background:#e6edf6;color:#14233b}
+body[data-theme="light"] .tool-display{color:#14233b}
+body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:#d2deed;color:#14233b}
+
 </style>
 </head>
 
 <body data-theme="blue">
+<nav class="app-nav" aria-label="Secciones del reloj">
+<button type="button" data-tab="alarm" aria-selected="true">⏰<br>Alarmas</button><button type="button" data-tab="world" aria-selected="false">🌎<br>Reloj</button><button type="button" data-tab="timer" aria-selected="false">⏳<br>Tempor.</button><button type="button" data-tab="chrono" aria-selected="false">⏱️<br>Crono.</button><button type="button" data-tab="sleep" aria-selected="false">🌙<br>Descanso</button></nav><main id="tab-alarm" class="app-tab active">
 
 <header>
   <h1>DREAM CLOCK</h1>
@@ -791,6 +811,12 @@ footer {
   <p id="alarmStatus">Todavía no agregaste alarmas</p>
 
 </section>
+
+</main>
+<section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
+<section id="tab-timer" class="app-tab tool-panel"><h2>⏳ Temporizador</h2><div class="tool-display" id="timerDisplay">00:00:00</div><div class="tool-actions"><button type="button" onclick="setTimerPreset(60)">1 min</button><button type="button" onclick="setTimerPreset(300)">5 min</button><button type="button" onclick="setTimerPreset(600)">10 min</button><button type="button" onclick="setTimerPreset(900)">15 min</button></div><div class="tool-actions"><input id="timerMinutes" class="tool-input" type="number" min="0" max="999" placeholder="Minutos"><input id="timerSeconds" class="tool-input" type="number" min="0" max="59" placeholder="Segundos"></div><div class="tool-actions"><button type="button" onclick="startTimer()">Iniciar</button><button type="button" onclick="pauseTimer()">Pausar</button><button type="button" onclick="resetTimer()">Reiniciar</button></div><p id="timerStatus" class="muted-note">Prepará una cuenta regresiva.</p></section>
+<section id="tab-chrono" class="app-tab tool-panel"><h2>⏱️ Cronómetro</h2><div class="tool-display" id="chronoDisplay">00:00.00</div><div class="tool-actions"><button type="button" onclick="startChrono()">Iniciar</button><button type="button" onclick="pauseChrono()">Pausar</button><button type="button" onclick="lapChrono()">Vuelta</button><button type="button" onclick="resetChrono()">Reiniciar</button></div><div id="chronoLaps"></div></section>
+<section id="tab-sleep" class="app-tab tool-panel"><h2>🌙 Hora de dormir</h2><p>Organizá tu horario de descanso.</p><label for="sleepBed">Hora de acostarte</label><br><input id="sleepBed" class="tool-input" type="time" value="23:00"><br><br><label for="sleepWake">Hora de levantarte</label><br><input id="sleepWake" class="tool-input" type="time" value="07:00"><div class="tool-actions"><button type="button" onclick="saveSleepSchedule()">Guardar horario</button></div><p id="sleepStatus" class="muted-note">El horario se guarda en este dispositivo.</p></section>
 
 <script>
 
@@ -1286,6 +1312,29 @@ document.getElementById("alarmVolume").addEventListener(
     savePreferences();
   }
 );
+
+
+/* DREAM CLOCK 5.1 — herramientas */
+const dcIntervals={timer:null,chrono:null};let dcTimerRemaining=0,dcTimerEnd=0,dcChronoStart=0,dcChronoElapsed=0,dcLaps=[],dcWorldCities=["America/Argentina/Buenos_Aires"];
+function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();}
+document.querySelectorAll(".app-nav button").forEach(b=>b.addEventListener("click",()=>switchClockTab(b.dataset.tab)));
+function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
+function setTimerPreset(s){dcTimerRemaining=s;document.getElementById("timerMinutes").value=Math.floor(s/60);document.getElementById("timerSeconds").value=s%60;renderTimer();}
+function renderTimer(){document.getElementById("timerDisplay").textContent=formatHMS(dcTimerRemaining);}
+function startTimer(){if(dcIntervals.timer)return;if(dcTimerRemaining<=0)dcTimerRemaining=Math.max(0,Number(document.getElementById("timerMinutes").value||0)*60+Number(document.getElementById("timerSeconds").value||0));if(dcTimerRemaining<=0){document.getElementById("timerStatus").textContent="Ingresá una duración mayor que cero.";return;}dcTimerEnd=Date.now()+dcTimerRemaining*1000;dcIntervals.timer=setInterval(()=>{dcTimerRemaining=Math.max(0,Math.ceil((dcTimerEnd-Date.now())/1000));renderTimer();if(dcTimerRemaining<=0){clearInterval(dcIntervals.timer);dcIntervals.timer=null;document.getElementById("timerStatus").textContent="⏰ ¡Tiempo cumplido!";try{if(navigator.vibrate)navigator.vibrate([500,250,500]);}catch(e){}alert("¡Tiempo cumplido!");}},250);document.getElementById("timerStatus").textContent="Temporizador en marcha.";}
+function pauseTimer(){if(!dcIntervals.timer)return;clearInterval(dcIntervals.timer);dcIntervals.timer=null;dcTimerRemaining=Math.max(0,Math.ceil((dcTimerEnd-Date.now())/1000));renderTimer();document.getElementById("timerStatus").textContent="Temporizador pausado.";}
+function resetTimer(){if(dcIntervals.timer)clearInterval(dcIntervals.timer);dcIntervals.timer=null;dcTimerRemaining=0;document.getElementById("timerMinutes").value="";document.getElementById("timerSeconds").value="";renderTimer();document.getElementById("timerStatus").textContent="Temporizador reiniciado.";}
+function chronoValue(){return dcChronoElapsed+(dcIntervals.chrono?Date.now()-dcChronoStart:0);}
+function renderChrono(){let t=Math.floor(chronoValue()),m=Math.floor(t/60000),s=Math.floor(t%60000/1000),cs=Math.floor(t%1000/10);document.getElementById("chronoDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(cs).padStart(2,"0");}
+function startChrono(){if(dcIntervals.chrono)return;dcChronoStart=Date.now();dcIntervals.chrono=setInterval(renderChrono,30);}
+function pauseChrono(){if(!dcIntervals.chrono)return;dcChronoElapsed+=Date.now()-dcChronoStart;clearInterval(dcIntervals.chrono);dcIntervals.chrono=null;renderChrono();}
+function lapChrono(){if(chronoValue()<=0)return;dcLaps.unshift(chronoValue());document.getElementById("chronoLaps").innerHTML=dcLaps.map((v,i)=>'<div class="lap-row"><span>Vuelta '+(dcLaps.length-i)+'</span><strong>'+(v/1000).toFixed(2)+' s</strong></div>').join("");}
+function resetChrono(){pauseChrono();dcChronoElapsed=0;dcLaps=[];document.getElementById("chronoLaps").innerHTML="";renderChrono();}
+function renderWorldCities(){const box=document.getElementById("worldCityList");if(!box)return;box.innerHTML=dcWorldCities.map((zone,i)=>{let label=zone.split("/").pop().replace(/_/g," "),time=new Intl.DateTimeFormat("es-AR",{timeZone:zone,hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date());return '<div class="city-row"><span>'+label+'</span><strong>'+time+'</strong><button type="button" aria-label="Quitar ciudad" onclick="removeWorldCity('+i+')">×</button></div>';}).join("");}
+function addWorldCity(){let z=document.getElementById("worldCity").value;if(!dcWorldCities.includes(z))dcWorldCities.push(z);renderWorldCities();}
+function removeWorldCity(i){if(dcWorldCities.length>1)dcWorldCities.splice(i,1);renderWorldCities();}
+function saveSleepSchedule(){let bed=document.getElementById("sleepBed").value,wake=document.getElementById("sleepWake").value;if(!bed||!wake){document.getElementById("sleepStatus").textContent="Completá los dos horarios.";return;}localStorage.setItem("dreamClockSleep",JSON.stringify({bed,wake}));document.getElementById("sleepStatus").textContent="✅ Horario guardado: descanso "+bed+" · despertar "+wake+".";}
+(function initClockTools(){const saved=localStorage.getItem("dreamClockSleep");if(saved){try{let v=JSON.parse(saved);document.getElementById("sleepBed").value=v.bed||"23:00";document.getElementById("sleepWake").value=v.wake||"07:00";}catch(e){}}renderTimer();renderChrono();renderWorldCities();setInterval(()=>{if(document.getElementById("tab-world").classList.contains("active"))renderWorldCities();},1000);})();
 
 </script>
 
