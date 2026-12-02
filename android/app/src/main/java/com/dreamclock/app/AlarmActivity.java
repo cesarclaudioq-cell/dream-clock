@@ -87,6 +87,7 @@ public class AlarmActivity extends Activity {
         boolean showEffects = getIntent().getBooleanExtra("showEffects", false);
 
         FrameLayout root = new FrameLayout(this);
+        ImageView fullArtwork = null;
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
         if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
@@ -101,7 +102,7 @@ public class AlarmActivity extends Activity {
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT));
 
-                ImageView fullArtwork = new ImageView(this);
+                fullArtwork = new ImageView(this);
                 fullArtwork.setImageBitmap(image);
                 fullArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 fullArtwork.setAdjustViewBounds(false);
@@ -233,6 +234,18 @@ public class AlarmActivity extends Activity {
         root.addView(bottomPanel, bottomParams);
 
         setContentView(root);
+
+        // Ajusta la ilustración al espacio REAL entre el reloj superior y los
+        // controles inferiores. FIT_CENTER conserva toda la composición:
+        // personaje, mascota y elementos del paisaje nunca quedan debajo de los paneles.
+        root.post(() -> {
+            FrameLayout.LayoutParams artworkParams =
+                (FrameLayout.LayoutParams) fullArtwork.getLayoutParams();
+            int gap = (int) (8 * getResources().getDisplayMetrics().density);
+            artworkParams.topMargin = topPanel.getHeight() + gap;
+            artworkParams.bottomMargin = bottomPanel.getHeight() + gap;
+            fullArtwork.setLayoutParams(artworkParams);
+        });
 
         if (speakReminder && !reminder.trim().isEmpty()) {
             textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
