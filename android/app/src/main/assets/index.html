@@ -760,6 +760,17 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
   <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
 
   <br>
+  <label for="alarmReminder">📝 Recordatorio para esta alarma</label>
+  <input id="alarmReminder" type="text" maxlength="140" placeholder="Ej.: Ir a buscar el auto"
+    style="display:block;width:100%;max-width:420px;margin:12px auto;padding:13px;border-radius:10px;font-size:16px;">
+  <label style="display:block;margin:12px auto;">
+    <input id="speakReminder" type="checkbox" checked> 🔊 Leer el recordatorio en voz alta
+  </label>
+  <label for="reminderVolume">Volumen de la voz</label>
+  <input id="reminderVolume" type="range" min="0" max="100" value="80">
+  <p id="reminderVolumeValue">80%</p>
+
+  <br>
 
   <label>🔔 Sonidos de DREAM CLOCK</label>
 
@@ -1058,6 +1069,9 @@ function loadPreferences() {
 }
 
 loadPreferences();
+document.getElementById("reminderVolume").addEventListener("input", e => {
+  document.getElementById("reminderVolumeValue").textContent = e.target.value + "%";
+});
 
 if (window.DreamClockAndroid && window.DreamClockAndroid.hasSelectedAudio &&
     window.DreamClockAndroid.hasSelectedAudio()) {
@@ -1238,7 +1252,7 @@ function setDreamAlarm() {
       document.getElementById("petChoice").value,
       document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,
-      document.getElementById("alarmTone").value,days);
+      document.getElementById("alarmTone").value,days,\n      document.getElementById("alarmReminder").value.trim(),\n      document.getElementById("speakReminder").checked,\n      document.getElementById("reminderVolume").value);
     if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
     document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     refreshAlarmList();return;
@@ -1263,7 +1277,7 @@ function refreshAlarmList(){
     const days=a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez";
     info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
     info.querySelector("strong").textContent=a.time;
-    info.querySelector("small").textContent=days;
+    info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
     const toggle=document.createElement("button");toggle.textContent=a.enabled?"🟢 Activada":"⚪ Pausada";
     toggle.onclick=()=>{window.DreamClockAndroid.setAlarmEnabled(a.id,!a.enabled);refreshAlarmList();};
     const del=document.createElement("button");del.textContent="🗑️";del.setAttribute("aria-label","Eliminar alarma");
