@@ -81,6 +81,9 @@ jobs:
           test -f android/app/src/main/java/com/dreamclock/app/TimerReceiver.java
           grep -q "class TimerReceiver" android/app/src/main/java/com/dreamclock/app/TimerReceiver.java
           grep -q "scheduleTimer" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "ANDROID RECIBIÓ" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
+          grep -q "requestAlarmAudioFocus" android/app/src/main/java/com/dreamclock/app/AlarmSoundService.java
+          grep -q "Estado Android:" android/app/src/main/assets/index.html
           grep -q "TimerReceiver" android/app/src/main/AndroidManifest.xml
       - uses: actions/upload-artifact@v4
         with:
