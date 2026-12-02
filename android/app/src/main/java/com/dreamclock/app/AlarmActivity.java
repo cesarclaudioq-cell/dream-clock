@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.WindowManager;
@@ -12,6 +13,8 @@ import android.graphics.drawable.BitmapDrawable;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class AlarmActivity extends Activity {
@@ -19,6 +22,16 @@ public class AlarmActivity extends Activity {
     private String reminder = "";
     private boolean speakReminder = true;
     private float reminderVolume = 0.8f;
+    private final Handler clockHandler = new Handler();
+    private TextView clockView;
+    private final Runnable clockUpdater = new Runnable() {
+        @Override public void run() {
+            if (clockView != null) {
+                clockView.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
+                clockHandler.postDelayed(this, 1000);
+            }
+        }
+    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,6 +67,14 @@ public class AlarmActivity extends Activity {
         title.setTextSize(30);
         title.setGravity(Gravity.CENTER);
 
+        clockView = new TextView(this);
+        clockView.setTextColor(0xffffffff);
+        clockView.setTextSize(64);
+        clockView.setGravity(Gravity.CENTER);
+        clockView.setShadowLayer(12, 0, 3, 0xff000000);
+        clockView.setPadding(0, 8, 0, 8);
+        clockUpdater.run();
+
         String petValue = getIntent().getStringExtra("pet");
         String accessory = getIntent().getStringExtra("accessory");
         TextView pet = new TextView(this);
@@ -87,6 +108,7 @@ public class AlarmActivity extends Activity {
         });
 
         layout.addView(title);
+        layout.addView(clockView);
         layout.addView(pet);
         layout.addView(message);
         if (!reminder.isEmpty()) layout.addView(reminderView);
@@ -109,6 +131,8 @@ public class AlarmActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        clockHandler.removeCallbacks(clockUpdater);
+        clockView = null;
         if (textToSpeech != null) {
             try { textToSpeech.stop(); textToSpeech.shutdown(); } catch (Exception ignored) {}
             textToSpeech = null;
