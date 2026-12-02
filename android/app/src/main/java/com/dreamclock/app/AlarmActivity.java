@@ -92,16 +92,9 @@ public class AlarmActivity extends Activity {
         if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
             if (image != null) {
-                // Fondo ampliado y tenue para cubrir el teléfono sin dejar bandas.
-                // La ilustración principal se dibuja completa encima, sin recortarla.
-                ImageView background = new ImageView(this);
-                background.setImageBitmap(image);
-                background.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                background.setAlpha(0.58f);
-                root.addView(background, new FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT));
-
+                // Mostrar una sola ilustración completa, sin duplicado ampliado
+                // ni franjas desenfocadas que alteren la composición.
+                root.setBackgroundColor(0xff07152e);
                 fullArtwork = new ImageView(this);
                 fullArtwork.setImageBitmap(image);
                 fullArtwork.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -145,16 +138,16 @@ public class AlarmActivity extends Activity {
         // Encabezado arriba: no invade la ilustración ni el panel inferior.
         LinearLayout topPanel = new LinearLayout(this);
         topPanel.setOrientation(LinearLayout.VERTICAL);
-        topPanel.setPadding(20, 24, 20, 0);
+        topPanel.setPadding(16, 8, 16, 0);
 
-        TextView title = text("DREAM CLOCK", 19, 0xfffff0d6, true);
-        title.setPadding(12, 8, 12, 8);
+        TextView title = text("DREAM CLOCK", 17, 0xfffff0d6, true);
+        title.setPadding(10, 3, 10, 3);
         title.setBackground(plaque(new int[]{0xaa633719, 0xaabd7b37, 0xaa74401d}));
         topPanel.addView(title, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView clock = text(alarmTime, 50, Color.WHITE, true);
-        clock.setPadding(0, 6, 0, 4);
+        TextView clock = text(alarmTime, 42, Color.WHITE, true);
+        clock.setPadding(0, 0, 0, 0);
         topPanel.addView(clock, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -180,7 +173,7 @@ public class AlarmActivity extends Activity {
         LinearLayout bottomPanel = new LinearLayout(this);
         bottomPanel.setOrientation(LinearLayout.VERTICAL);
         bottomPanel.setGravity(Gravity.CENTER_HORIZONTAL);
-        bottomPanel.setPadding(14, 12, 14, 12);
+        bottomPanel.setPadding(12, 7, 12, 7);
         GradientDrawable panelBg = new GradientDrawable(
             GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{0xd910243a, 0xf2071421});
@@ -195,28 +188,28 @@ public class AlarmActivity extends Activity {
             bottomPanel.addView(effects);
         }
 
-        TextView wake = text("¡ES HORA DE DESPERTAR!", 20, 0xfffff4df, true);
-        wake.setPadding(0, 4, 0, 8);
+        TextView wake = text("¡ES HORA DE DESPERTAR!", 18, 0xfffff4df, true);
+        wake.setPadding(0, 1, 0, 4);
         bottomPanel.addView(wake, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         if (!reminder.trim().isEmpty()) {
             TextView reminderView = text("📝  " + reminderIcon(reminder) + "  " + reminder,
-                17, Color.WHITE, true);
-            reminderView.setPadding(10, 8, 10, 8);
+                16, Color.WHITE, true);
+            reminderView.setPadding(8, 5, 8, 5);
             reminderView.setBackground(plaque(new int[]{0xaa633719, 0xaab87532, 0xaa633719}));
             LinearLayout.LayoutParams reminderParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            reminderParams.setMargins(0, 0, 0, 7);
+            reminderParams.setMargins(0, 0, 0, 4);
             bottomPanel.addView(reminderView, reminderParams);
         }
 
         Button stop = new Button(this);
         stop.setText("⏰  APAGAR ALARMA");
-        stop.setTextSize(20);
+        stop.setTextSize(18);
         stop.setTextColor(Color.WHITE);
         stop.setAllCaps(false);
-        stop.setPadding(16, 11, 16, 11);
+        stop.setPadding(14, 7, 14, 7);
         stop.setBackground(plaque(new int[]{0xff176c37, 0xff24b84b, 0xff176c37}));
         stop.setOnClickListener(v -> {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
@@ -230,7 +223,11 @@ public class AlarmActivity extends Activity {
         FrameLayout.LayoutParams bottomParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM);
-        bottomParams.setMargins(14, 0, 14, 14);
+        int navBarHeight = 0;
+        int navBarId = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+        if (navBarId > 0) navBarHeight = getResources().getDimensionPixelSize(navBarId);
+        int bottomSafeGap = (int) (12 * getResources().getDisplayMetrics().density);
+        bottomParams.setMargins(14, 0, 14, navBarHeight + bottomSafeGap);
         root.addView(bottomPanel, bottomParams);
 
         setContentView(root);
@@ -242,9 +239,9 @@ public class AlarmActivity extends Activity {
         if (artworkToFit != null) root.post(() -> {
             FrameLayout.LayoutParams artworkParams =
                 (FrameLayout.LayoutParams) artworkToFit.getLayoutParams();
-            int gap = (int) (8 * getResources().getDisplayMetrics().density);
+            int gap = (int) (5 * getResources().getDisplayMetrics().density);
             artworkParams.topMargin = topPanel.getHeight() + gap;
-            artworkParams.bottomMargin = bottomPanel.getHeight() + gap;
+            artworkParams.bottomMargin = bottomPanel.getHeight() + navBarHeight + bottomSafeGap + gap;
             artworkToFit.setLayoutParams(artworkParams);
         });
 
