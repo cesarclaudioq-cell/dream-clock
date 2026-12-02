@@ -79,6 +79,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 screen.putExtra("pet", alarm.optString("pet", "🐕"));
                 screen.putExtra("accessory", alarm.optString("accessory", ""));
                 screen.putExtra("reminder", alarm.optString("reminder", ""));
+                screen.putExtra("alarmTime", alarm.optString("time", ""));
                 screen.putExtra("speakReminder", alarm.optBoolean("speakReminder", true));
                 screen.putExtra("reminderVolume", alarm.optInt("reminderVolume", 80));
                 screen.putExtra("galleryImagePath", alarm.optString("galleryImagePath", ""));

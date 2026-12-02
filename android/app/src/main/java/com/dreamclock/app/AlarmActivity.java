@@ -8,10 +8,15 @@ import android.os.Handler;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.WindowManager;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.drawable.BitmapDrawable;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -24,96 +29,187 @@ public class AlarmActivity extends Activity {
     private float reminderVolume = 0.8f;
     private final Handler clockHandler = new Handler();
     private TextView clockView;
-    private final Runnable clockUpdater = new Runnable() {
-        @Override public void run() {
-            if (clockView != null) {
-                clockView.setText(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
-                clockHandler.postDelayed(this, 1000);
-            }
-        }
-    };
+    private String alarmTime = "";
+
+    private GradientDrawable plaque(int[] colors) {
+        GradientDrawable d = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT, colors);
+        d.setCornerRadius(22f);
+        d.setStroke(3, 0xffffd18a);
+        return d;
+    }
+
+    private TextView text(String value, int size, int color, boolean bold) {
+        TextView v = new TextView(this);
+        v.setText(value);
+        v.setTextColor(color);
+        v.setTextSize(size);
+        v.setGravity(Gravity.CENTER);
+        if (bold) v.setTypeface(null, android.graphics.Typeface.BOLD);
+        v.setShadowLayer(5, 0, 2, 0xff241306);
+        return v;
+    }
+
+    private String reminderDecoration(String value) {
+        String s = value == null ? "" : value.toLowerCase(Locale.ROOT);
+        if (s.contains("pesc") || s.contains("pesca") || s.contains("pez"))
+            return "🐟       🎣       🐟";
+        if (s.contains("escuel") || s.contains("coleg") || s.contains("clase") || s.contains("estudi"))
+            return "🎒       📚       ✏️";
+        if (s.contains("trabaj") || s.contains("oficina"))
+            return "💼       🧰       📋";
+        if (s.contains("futbol") || s.contains("fútbol") || s.contains("entren") || s.contains("deport"))
+            return "⚽       🏆       👟";
+        if (s.contains("medic") || s.contains("doctor") || s.contains("turno"))
+            return "🩺       📅       💊";
+        if (s.contains("viaj") || s.contains("salir") || s.contains("viaje"))
+            return "🧳       🚗       🗺️";
+        return "⭐       🌙       ✨";
+    }
+
+    private String reminderIcon(String value) {
+        String s = value == null ? "" : value.toLowerCase(Locale.ROOT);
+        if (s.contains("pesc") || s.contains("pez")) return "🎣";
+        if (s.contains("escuel") || s.contains("coleg") || s.contains("clase") || s.contains("estudi")) return "🎒";
+        if (s.contains("trabaj") || s.contains("oficina")) return "💼";
+        if (s.contains("futbol") || s.contains("fútbol") || s.contains("entren") || s.contains("deport")) return "⚽";
+        if (s.contains("medic") || s.contains("doctor") || s.contains("turno")) return "🩺";
+        if (s.contains("viaj") || s.contains("viaje")) return "🧳";
+        return "📝";
+    }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
             | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
-        if ("com.dreamclock.app.CLOSE_ALARM".equals(getIntent().getAction())) { finish(); return; }
+
+        if ("com.dreamclock.app.CLOSE_ALARM".equals(getIntent().getAction())) {
+            finish();
+            return;
+        }
 
         reminder = getIntent().getStringExtra("reminder");
         if (reminder == null) reminder = "";
         speakReminder = getIntent().getBooleanExtra("speakReminder", true);
-        reminderVolume = Math.max(0, Math.min(100, getIntent().getIntExtra("reminderVolume", 80))) / 100f;
-
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setGravity(Gravity.CENTER);
-        layout.setPadding(32, 32, 32, 32);
-        layout.setBackgroundColor(0xff101d35);
-        String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
-        if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
-            android.graphics.Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
-            if (image != null) {
-                BitmapDrawable background = new BitmapDrawable(getResources(), image);
-                background.setGravity(android.view.Gravity.FILL);
-                layout.setBackground(background);
-            }
+        reminderVolume = Math.max(0, Math.min(100,
+            getIntent().getIntExtra("reminderVolume", 80))) / 100f;
+        alarmTime = getIntent().getStringExtra("alarmTime");
+        if (alarmTime == null || !alarmTime.matches("(?:[01]\\d|2[0-3]):[0-5]\\d")) {
+            alarmTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
         }
 
-        TextView title = new TextView(this);
-        title.setText("DREAM CLOCK");
-        title.setTextColor(0xff91e9d0);
-        title.setTextSize(30);
-        title.setGravity(Gravity.CENTER);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xff101d35);
 
-        clockView = new TextView(this);
-        clockView.setTextColor(0xffffffff);
-        clockView.setTextSize(64);
-        clockView.setGravity(Gravity.CENTER);
-        clockView.setShadowLayer(12, 0, 3, 0xff000000);
-        clockView.setPadding(0, 8, 0, 8);
-        clockUpdater.run();
+        String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
+            Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
+            if (image != null) {
+                ImageView background = new ImageView(this);
+                background.setImageBitmap(image);
+                background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                root.addView(background, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+            }
+        } else {
+            android.graphics.drawable.GradientDrawable sky =
+                new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
+            root.setBackground(sky);
+        }
+
+        android.view.View shade = new android.view.View(this);
+        shade.setBackgroundColor(0x66000000);
+        root.addView(shade, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setGravity(Gravity.CENTER_HORIZONTAL);
+        content.setPadding(22, 26, 22, 28);
+
+        TextView topDecoration = text(reminderDecoration(reminder), 27,
+            Color.WHITE, true);
+        topDecoration.setPadding(0, 2, 0, 10);
+        content.addView(topDecoration, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView title = text("⏰  DREAM CLOCK  ⏰", 25, 0xfffff0d6, true);
+        title.setPadding(12, 16, 12, 16);
+        title.setBackground(plaque(new int[]{0xff633719, 0xffbd7b37, 0xff74401d}));
+        content.addView(title, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        clockView = text(alarmTime, 76, Color.WHITE, true);
+        clockView.setPadding(0, 18, 0, 0);
+        content.addView(clockView, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView wake = text("¡ES HORA DE DESPERTAR!", 23, 0xfffff4df, true);
+        wake.setPadding(0, 0, 0, 12);
+        content.addView(wake);
 
         String petValue = getIntent().getStringExtra("pet");
         String accessory = getIntent().getStringExtra("accessory");
-        TextView pet = new TextView(this);
-        pet.setText((petValue == null ? "🐕" : petValue) + " " + (accessory == null ? "" : accessory));
-        pet.setTextSize(72);
-        pet.setGravity(Gravity.CENTER);
-        pet.setPadding(0, 18, 0, 18);
+        if (petValue == null || petValue.trim().isEmpty()) petValue = "🐕";
+        TextView pet = text(petValue + (accessory == null || accessory.isEmpty() ? "" : "  " + accessory),
+            62, Color.WHITE, false);
+        pet.setPadding(0, 4, 0, 8);
+        content.addView(pet);
 
-        TextView message = new TextView(this);
-        message.setText("¡ES HORA DE DESPERTAR!");
-        message.setTextColor(0xffffffff);
-        message.setTextSize(24);
-        message.setGravity(Gravity.CENTER);
-        message.setPadding(0, 18, 0, 18);
+        if (!reminder.trim().isEmpty()) {
+            TextView reminderTitle = text("📝  RECORDATORIO", 19, 0xffffe8b8, true);
+            reminderTitle.setPadding(10, 12, 10, 4);
+            reminderTitle.setBackground(plaque(new int[]{0xff75401e, 0xffb87532, 0xff75401e}));
+            content.addView(reminderTitle, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView reminderView = new TextView(this);
-        reminderView.setText(reminder.isEmpty() ? "" : "📝 " + reminder);
-        reminderView.setTextColor(0xffb8f5df);
-        reminderView.setTextSize(22);
-        reminderView.setGravity(Gravity.CENTER);
-        reminderView.setPadding(8, 20, 8, 20);
+            TextView reminderView = text(reminderIcon(reminder) + "  " + reminder, 25,
+                Color.WHITE, true);
+            reminderView.setPadding(12, 12, 12, 16);
+            reminderView.setBackground(plaque(new int[]{0xff633719, 0xffa9652e, 0xff633719}));
+            LinearLayout.LayoutParams reminderParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            reminderParams.setMargins(0, 0, 0, 18);
+            content.addView(reminderView, reminderParams);
+        }
 
         Button stop = new Button(this);
-        stop.setText("APAGAR ALARMA");
-        stop.setTextSize(19);
+        stop.setText("⏰  APAGAR ALARMA");
+        stop.setTextSize(22);
+        stop.setTextColor(Color.WHITE);
+        stop.setAllCaps(false);
+        stop.setPadding(18, 18, 18, 18);
+        stop.setBackground(plaque(new int[]{0xff6b351b, 0xffc07a36, 0xff6b351b}));
         stop.setOnClickListener(v -> {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
             stopIntent.putExtra("alarmId", getIntent().getIntExtra("alarmId", -1));
             sendBroadcast(stopIntent);
             finish();
         });
+        LinearLayout.LayoutParams stopParams = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        stopParams.setMargins(0, 12, 0, 10);
+        content.addView(stop, stopParams);
 
-        layout.addView(title);
-        layout.addView(clockView);
-        layout.addView(pet);
-        layout.addView(message);
-        if (!reminder.isEmpty()) layout.addView(reminderView);
-        layout.addView(stop);
-        setContentView(layout);
+        TextView footer = text("DREAM CLOCK  •  DULCES SUEÑOS", 12, 0xffffe8d0, true);
+        footer.setPadding(0, 10, 0, 0);
+        content.addView(footer);
+
+        scroll.addView(content);
+        root.addView(scroll, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         if (speakReminder && !reminder.trim().isEmpty()) {
             textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
@@ -131,10 +227,13 @@ public class AlarmActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        clockHandler.removeCallbacks(clockUpdater);
+        clockHandler.removeCallbacksAndMessages(null);
         clockView = null;
         if (textToSpeech != null) {
-            try { textToSpeech.stop(); textToSpeech.shutdown(); } catch (Exception ignored) {}
+            try {
+                textToSpeech.stop();
+                textToSpeech.shutdown();
+            } catch (Exception ignored) {}
             textToSpeech = null;
         }
         super.onDestroy();
