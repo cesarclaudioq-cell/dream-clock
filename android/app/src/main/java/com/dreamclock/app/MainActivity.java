@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
             intent.putExtra("volume", Math.max(0, Math.min(100, volume)));
             getSharedPreferences("dream_clock_audio", MODE_PRIVATE).edit().putString("audioUri", audioUri).apply();
             PendingIntent alarmPendingIntent = PendingIntent.getBroadcast(
-                context, ALARM_REQUEST_CODE, intent,
+                this, ALARM_REQUEST_CODE, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
             );
             AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
@@ -317,7 +317,7 @@ public class MainActivity extends Activity {
         context.stopService(new Intent(context, AlarmSoundService.class));
         Intent intent = new Intent(context, AlarmReceiver.class);
         PendingIntent pending = PendingIntent.getBroadcast(
-            this, ALARM_REQUEST_CODE, intent,
+            context, ALARM_REQUEST_CODE, intent,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
         AlarmManager manager = (AlarmManager) context.getSystemService(ALARM_SERVICE);
