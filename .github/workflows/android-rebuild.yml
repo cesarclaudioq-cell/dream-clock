@@ -4,6 +4,7 @@ on:
     branches:
       - dream-clock-android-rebuild
       - dream-clock-multiple-alarms
+      - dream-clock-5.1-integracion
   workflow_dispatch:
 permissions:
   contents: read
@@ -71,6 +72,10 @@ jobs:
           unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
           unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
           unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
+          unzip -p "$APK" assets/index.html | grep -q "Reloj mundial"
+          unzip -p "$APK" assets/index.html | grep -q "Temporizador"
+          unzip -p "$APK" assets/index.html | grep -q "Cronómetro"
+          unzip -p "$APK" assets/index.html | grep -q "Hora de dormir"
           test -f android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "class AlarmStore" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
       - uses: actions/upload-artifact@v4
