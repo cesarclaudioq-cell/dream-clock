@@ -12,6 +12,7 @@ import java.util.Calendar;
 
 public class MainActivity extends Activity {
     private static final int PICK_AUDIO = 710;
+    private static final int PICK_GALLERY_IMAGE = 712;
     private static final int ALARM_CODE = 711;
     private static final String PREFS = "dream_clock";
     private static final String AUDIO_URI = "selected_audio_uri";
@@ -100,6 +101,36 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == PICK_GALLERY_IMAGE) {
+            if (result == RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    Uri source = data.getData();
+                    java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
+                    if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("No se pudo crear la galería");
+                    String mime = getContentResolver().getType(source);
+                    String ext = "jpg";
+                    if (mime != null && mime.contains("png")) ext = "png";
+                    else if (mime != null && mime.contains("webp")) ext = "webp";
+                    else if (mime != null && mime.contains("gif")) ext = "gif";
+                    java.io.File target = new java.io.File(dir, "dream_" + System.currentTimeMillis() + "." + ext);
+                    try (java.io.InputStream in = getContentResolver().openInputStream(source);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                        if (in == null) throw new java.io.IOException("No se pudo leer la imagen");
+                        byte[] buffer = new byte[16384]; int count;
+                        while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    }
+                    String name = target.getName();
+                    if (web != null) web.evaluateJavascript("onNativeGalleryImageAdded(" +
+                        org.json.JSONObject.quote(name) + "," +
+                        org.json.JSONObject.quote(target.getAbsolutePath()) + "," +
+                        org.json.JSONObject.quote(Uri.fromFile(target).toString()) + ")", null);
+                } catch (Exception e) {
+                    android.util.Log.e("DREAMCLOCK", "No se pudo guardar imagen", e);
+                    android.widget.Toast.makeText(this, "No se pudo guardar la imagen: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+            return;
+        }
         if (request == PICK_AUDIO) {
             Uri[] selected = null;
             if (result == RESULT_OK && data != null && data.getData() != null) {
@@ -297,7 +328,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
-        @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume) {
+        @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath) {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms()){
                 runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this).setTitle("Permiso de alarmas exactas")
@@ -306,7 +337,7 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Después",null).show());
                 getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Falta autorizar alarmas exactas en Android.").apply();return 0;
             }
-            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume);
+            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath);
             if(id==0)return 0;
             if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
                 AlarmStore.delete(MainActivity.this,id);
@@ -323,6 +354,46 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public boolean deleteAlarm(int id) {
             AlarmScheduler.cancel(MainActivity.this,id);return AlarmStore.delete(MainActivity.this,id);
+        }
+        @JavascriptInterface public void openGalleryImagePicker() {
+            runOnUiThread(() -> {
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("image/*");
+                    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(Intent.createChooser(pick, "Elegí una imagen para DREAM CLOCK"), PICK_GALLERY_IMAGE);
+                } catch (ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(MainActivity.this, "No se encontró un selector de imágenes.", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public String getGalleryImagesJson() {
+            org.json.JSONArray result = new org.json.JSONArray();
+            java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
+            java.io.File[] files = dir.listFiles();
+            if (files != null) {
+                java.util.Arrays.sort(files, (a,b) -> Long.compare(b.lastModified(), a.lastModified()));
+                for (java.io.File file : files) {
+                    if (!file.isFile()) continue;
+                    try {
+                        org.json.JSONObject item = new org.json.JSONObject();
+                        item.put("name", file.getName());
+                        item.put("path", file.getAbsolutePath());
+                        item.put("uri", Uri.fromFile(file).toString());
+                        result.put(item);
+                    } catch (Exception ignored) {}
+                }
+            }
+            return result.toString();
+        }
+        @JavascriptInterface public boolean deleteGalleryImage(String path) {
+            try {
+                java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+                java.io.File target = new java.io.File(path).getCanonicalFile();
+                if (!target.getParentFile().equals(dir)) return false;
+                return !target.exists() || target.delete();
+            } catch (Exception e) { return false; }
         }
         @JavascriptInterface public void clearSelectedAudio() { getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(AUDIO_URI).apply(); }
         @JavascriptInterface public void openAudioPicker() {
