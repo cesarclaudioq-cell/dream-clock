@@ -7,6 +7,8 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.WindowManager;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -36,6 +38,15 @@ public class AlarmActivity extends Activity {
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(32, 32, 32, 32);
         layout.setBackgroundColor(0xff101d35);
+        String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
+            android.graphics.Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
+            if (image != null) {
+                BitmapDrawable background = new BitmapDrawable(getResources(), image);
+                background.setGravity(android.view.Gravity.FILL);
+                layout.setBackground(background);
+            }
+        }
 
         TextView title = new TextView(this);
         title.setText("DREAM CLOCK");
