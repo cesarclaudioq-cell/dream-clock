@@ -68,17 +68,31 @@ public class AlarmSoundService extends Service {
                 startForeground(716, notification);
             }
             AlarmDiagnostics.add(this, "FOREGROUND_STARTED type=mediaPlayback");
-            status("SERVICIO DE AUDIO ACTIVO. Preparando reproducción...");
-            requestAlarmAudioFocus();
             if (audioStartingOrActive || (player != null && safeIsPlaying(player)) || (fallbackRingtone != null && fallbackRingtone.isPlaying())) {
+                // A later alarm delivery must not reset the player or request audio focus again.
                 AlarmDiagnostics.add(this, "ALARM_DELIVERY_JOINED_EXISTING_AUDIO id=" + (intent == null ? -1 : intent.getIntExtra("alarmId", -1)) + " audio_kept=true");
             } else {
+                status("SERVICIO DE AUDIO ACTIVO. Preparando reproducción...");
+                requestAlarmAudioFocus();
                 play(intent);
             }
         } catch (Exception e) {
             status("ERROR iniciando servicio de alarma: " + e.getClass().getSimpleName() + ": " + e.getMessage());
             Log.e(TAG, "No se pudo iniciar el servicio de alarma", e);
-            stopSelf();
+            // Keep the foreground service available so a transient delivery error
+            // cannot prevent a later exact alarm from starting.
+            try {
+                startForeground(716, new Notification.Builder(this, "dream_audio")
+                    .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                    .setContentTitle("DREAM CLOCK")
+                    .setContentText("Preparando alarma")
+                    .setOngoing(true)
+                    .build());
+                requestAlarmAudioFocus();
+                playSystemAlarm(0.8f);
+            } catch (Exception fallbackError) {
+                status("SERVICE_RECOVERY_FAILED: " + fallbackError.getClass().getSimpleName() + ": " + fallbackError.getMessage());
+            }
         }
         return START_STICKY;
     }
