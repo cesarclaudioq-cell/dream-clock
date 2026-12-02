@@ -737,7 +737,13 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
 
   <p>Elegí la hora para despertar</p>
 
-  <input id="alarmTime" type="time">
+  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
+    <select id="alarmHour" aria-label="Hora" style="width:90px;"><option value="">Hora</option></select>
+    <span style="font-size:24px;font-weight:bold;">:</span>
+    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
+    <select id="alarmPeriod" aria-label="AM o PM" style="width:90px;"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+  </div>
+  <input id="alarmTime" type="hidden" value="">
 
   <br><br>
 
@@ -832,6 +838,36 @@ let alarmFired = "";
 let phoneSoundURL = null;
 
 const MEMORY_KEY = "dreamClockAdvanced";
+
+function initialize12HourAlarmPicker() {
+  const hour = document.getElementById("alarmHour");
+  const minute = document.getElementById("alarmMinute");
+  const period = document.getElementById("alarmPeriod");
+  const hidden = document.getElementById("alarmTime");
+  if (!hour || !minute || !period || !hidden) return;
+  for (let h = 1; h <= 12; h++) hour.add(new Option(String(h).padStart(2, "0"), String(h)));
+  for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, "0"), String(m).padStart(2, "0")));
+  function update24HourValue() {
+    if (!hour.value || !minute.value || !period.value) { hidden.value = ""; return; }
+    let h = Number(hour.value) % 12;
+    if (period.value === "PM") h += 12;
+    hidden.value = String(h).padStart(2, "0") + ":" + minute.value;
+    hidden.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  hour.addEventListener("change", update24HourValue);
+  minute.addEventListener("change", update24HourValue);
+  period.addEventListener("change", update24HourValue);
+  window.setDreamClockPickerFrom24 = function(value) {
+    const match = /^(\\d{2}):(\\d{2})$/.exec(value || "");
+    if (!match) { hour.value = ""; minute.value = ""; period.value = ""; hidden.value = ""; return; }
+    const h24 = Number(match[1]);
+    hour.value = String((h24 % 12) || 12);
+    minute.value = match[2];
+    period.value = h24 >= 12 ? "PM" : "AM";
+    hidden.value = value;
+  };
+}
+
 
 // ==================================
 // RELOJ
@@ -998,6 +1034,7 @@ function loadPreferences() {
       /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time)
     ) {
       document.getElementById("alarmTime").value = p.time;
+      if (window.setDreamClockPickerFrom24) window.setDreamClockPickerFrom24(p.time);
     }
 
     let savedDays = Array.isArray(p.days) ? p.days.map(String) : null;
