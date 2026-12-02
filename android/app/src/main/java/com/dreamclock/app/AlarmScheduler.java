@@ -30,7 +30,8 @@ public final class AlarmScheduler {
         }
         if(chosen==null)return false;
         AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);
-        if(am==null||(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()))return false;
+        if(am==null){AlarmDiagnostics.add(c,"SCHEDULE_FAILED: AlarmManager nulo id="+id);return false;}
+        if(Build.VERSION.SDK_INT>=31&&!am.canScheduleExactAlarms()){AlarmDiagnostics.add(c,"SCHEDULE_FAILED: falta permiso exact alarms id="+id);return false;}
         Intent alarm=new Intent(c,AlarmReceiver.class);alarm.putExtra("alarmId",id);
         alarm.putExtra("pet",o.optString("pet","🐕"));alarm.putExtra("accessory",o.optString("accessory",""));
         alarm.putExtra("volume",o.optString("volume","50"));alarm.putExtra("tone",o.optString("tone",""));
@@ -38,6 +39,7 @@ public final class AlarmScheduler {
         PendingIntent pi=PendingIntent.getBroadcast(c,request(id),alarm,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         PendingIntent show=PendingIntent.getActivity(c,12000+id,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         am.setAlarmClock(new AlarmManager.AlarmClockInfo(chosen.getTimeInMillis(),show),pi);
+        AlarmDiagnostics.add(c,"ALARM_SCHEDULED id="+id+" at="+chosen.getTime()+" exact=true");
         return true;
     }
     public static void scheduleAll(Context c){
