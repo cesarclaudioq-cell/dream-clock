@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
             android.util.Log.e("DREAMCLOCK", "No se pudo crear la galería incluida");
             return;
         }
-        String[] bundled = {"dream-clock-pescador.jpg", "dream-clock-perrito.jpg"};
+        String[] bundled = {"dream-clock-pescador-q32.jpg", "dream-clock-perrito-q32(1).jpg"};
         for (String name : bundled) {
             java.io.File target = new java.io.File(dir, name);
             if (target.exists() && target.length() > 0) continue;
