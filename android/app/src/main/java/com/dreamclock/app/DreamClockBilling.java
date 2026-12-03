@@ -164,8 +164,11 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             .setProductType(BillingClient.ProductType.INAPP).build();
         client.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                for (Purchase purchase : purchases) process(purchase);
-                prefs().edit().putString("billing_status", "Compras revisadas y restauradas.").apply();
+                if (purchases == null || purchases.isEmpty()) {
+                    prefs().edit().putString("billing_status", "No hay compras anteriores para restaurar.").apply();
+                } else {
+                    for (Purchase purchase : purchases) process(purchase);
+                }
             }
             callback.onChanged();
         });
