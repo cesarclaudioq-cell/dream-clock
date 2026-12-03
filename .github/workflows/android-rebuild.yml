@@ -51,6 +51,13 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+      - name: Guardar identidad de paquete de prueba y API objetivo
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -q "package: name='com.dreamclock.app.preview'"
+          echo "$BADGING" | grep -q "targetSdkVersion:'36'"
+          echo "OK: el APK sigue siendo de prueba y apunta a API 36."
       - name: Build signed Android App Bundle (preview)
         run: gradle --no-daemon -p android :app:bundleRelease
       - name: Verify Android App Bundle (preview)
