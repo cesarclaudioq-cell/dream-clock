@@ -125,26 +125,37 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         callback.onChanged();
     }
 
-    private void process(Purchase purchase) {
-        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
-            prefs().edit().putString("billing_status", "Compra pendiente: todavía no se habilitó el contenido.").apply();
-            return;
-        }
+    private void grantPurchase(Purchase purchase) {
         SharedPreferences.Editor editor = prefs().edit();
         for (String id : purchase.getProducts()) {
             if (Arrays.asList(IDS).contains(id)) editor.putBoolean("owned_" + id, true);
         }
         editor.putString("billing_status", "Compra confirmada por Google Play.").apply();
-        if (!purchase.isAcknowledged()) {
-            AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
-                .setPurchaseToken(purchase.getPurchaseToken()).build();
-            client.acknowledgePurchase(params, result -> {
-                if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                    prefs().edit().putString("billing_status", "Compra recibida; falta confirmar el registro con Google Play.").apply();
-                }
-                callback.onChanged();
-            });
+        callback.onChanged();
+    }
+
+    private void process(Purchase purchase) {
+        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
+            prefs().edit().putString("billing_status", "Compra pendiente: todavía no se habilitó el contenido.").apply();
+            callback.onChanged();
+            return;
         }
+        // No conceder el producto hasta que Google Play confirme el acknowledgement.
+        if (purchase.isAcknowledged()) {
+            grantPurchase(purchase);
+            return;
+        }
+        AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.getPurchaseToken()).build();
+        client.acknowledgePurchase(params, result -> {
+            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                grantPurchase(purchase);
+            } else {
+                prefs().edit().putString("billing_status",
+                    "Compra recibida; Google Play todavía no confirmó el registro. El contenido no se habilitó.").apply();
+                callback.onChanged();
+            }
+        });
     }
 
     public void restore() {
