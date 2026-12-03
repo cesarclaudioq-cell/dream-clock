@@ -12,22 +12,19 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     public interface Callback { void onChanged(); }
     private static final String PREFS = "dream_clock_store";
     private static final String[] IDS = {
-        "dreamclock_pets_pack",
-        "dreamclock_themes_pack",
-        "dreamclock_accessories_pack",
-        "dreamclock_remove_ads"
+        "dreamclock_pets_pack", "dreamclock_themes_pack",
+        "dreamclock_accessories_pack", "dreamclock_remove_ads"
     };
     private final Activity activity;
     private final Callback callback;
     private final BillingClient client;
     private final Map<String, ProductDetails> products = new HashMap<>();
-    private boolean connecting = false;
+    private boolean connecting;
 
     public DreamClockBilling(Activity activity, Callback callback) {
         this.activity = activity;
         this.callback = callback;
-        client = BillingClient.newBuilder(activity)
-            .setListener(this)
+        client = BillingClient.newBuilder(activity).setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build();
         connect();
@@ -69,7 +66,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && response != null) {
                 for (ProductDetails detail : response.getProductDetailsList()) products.put(detail.getProductId(), detail);
                 prefs().edit().putString("billing_status", products.isEmpty()
-                    ? "La tienda está preparada; faltan activar los productos en Google Play Console."
+                    ? "Tienda preparada; faltan publicar los productos en Google Play Console."
                     : "Productos de Google Play cargados.").apply();
             } else {
                 prefs().edit().putString("billing_status", "No se pudieron cargar los productos: " + result.getDebugMessage()).apply();
@@ -78,21 +75,28 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         });
     }
 
-    private ProductDetails.OneTimePurchaseOfferDetails getOffer(ProductDetails detail) {\n        if (detail == null) return null;\n        List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();\n        if (offers != null && !offers.isEmpty()) return offers.get(0);\n        return detail.getOneTimePurchaseOfferDetails();\n    }\n\n    public String productsJson() {
+    private ProductDetails.OneTimePurchaseOfferDetails getOffer(ProductDetails detail) {
+        if (detail == null) return null;
+        List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
+        if (offers != null && !offers.isEmpty()) return offers.get(0);
+        return detail.getOneTimePurchaseOfferDetails();
+    }
+
+    public String productsJson() {
         JSONArray array = new JSONArray();
         String[] labels = {"Paquete de mascotas", "Paquete de escenarios", "Paquete de accesorios", "Eliminar publicidad"};
         for (int i = 0; i < IDS.length; i++) {
-            ProductDetails d = products.get(IDS[i]);
+            ProductDetails detail = products.get(IDS[i]);
             JSONObject item = new JSONObject();
             try {
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
-                item.put("available", d != null);
-                if (d != null) {
-                    item.put("name", d.getName());
-                    item.put("description", d.getDescription());
-                    List<ProductDetails.OneTimePurchaseOfferDetails> offers = d.getOneTimePurchaseOfferDetailsList();
-                    if (offers != null && !offers.isEmpty()) item.put("price", offers.get(0).getFormattedPrice());
+                item.put("available", detail != null && getOffer(detail) != null);
+                if (detail != null) {
+                    item.put("name", detail.getName());
+                    item.put("description", detail.getDescription());
+                    ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
+                    if (offer != null) item.put("price", offer.getFormattedPrice());
                 }
                 array.put(item);
             } catch (Exception ignored) {}
@@ -103,15 +107,14 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     public boolean buy(String id) {
         if (!client.isReady()) { connect(); return false; }
         ProductDetails detail = products.get(id);
-        if (detail == null) return false;
-        List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();
-        if (offers == null || offers.isEmpty()) return false;
-        BillingFlowParams.ProductDetailsParams productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
-            .setProductDetails(detail)
-            .setOfferToken(offers.get(0).getOfferToken())
-            .build();
+        ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
+        if (offer == null) return false;
+        BillingFlowParams.ProductDetailsParams.Builder productBuilder =
+            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(detail);
+        String token = offer.getOfferToken();
+        if (token != null && !token.isEmpty()) productBuilder.setOfferToken(token);
         BillingFlowParams flow = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(Collections.singletonList(productParams)).build();
+            .setProductDetailsParamsList(Collections.singletonList(productBuilder.build())).build();
         BillingResult result = client.launchBillingFlow(activity, flow);
         prefs().edit().putString("billing_status", result.getResponseCode() == BillingClient.BillingResponseCode.OK
             ? "Compra iniciada en Google Play." : "No se pudo iniciar la compra: " + result.getDebugMessage()).apply();
@@ -121,7 +124,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     @Override public void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
         if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
-            for (Purchase p : purchases) process(p);
+            for (Purchase purchase : purchases) process(purchase);
         } else if (result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
             prefs().edit().putString("billing_status", "Compra cancelada. No se realizó ningún cobro.").apply();
         } else {
@@ -132,15 +135,14 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     private void process(Purchase purchase) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
-            prefs().edit().putString("billing_status", "La compra está pendiente. El contenido se habilitará cuando Google confirme el pago.").apply();
+            prefs().edit().putString("billing_status", "Compra pendiente: todavía no se habilitó el contenido.").apply();
             return;
         }
-        // Grant only known non-consumable product IDs and only for PURCHASED transactions.
         SharedPreferences.Editor editor = prefs().edit();
         for (String id : purchase.getProducts()) {
             if (Arrays.asList(IDS).contains(id)) editor.putBoolean("owned_" + id, true);
         }
-        editor.putString("billing_status", "Compra confirmada por Google Play. ¡Gracias por apoyar DREAM CLOCK!").apply();
+        editor.putString("billing_status", "Compra confirmada por Google Play.").apply();
         if (!purchase.isAcknowledged()) {
             AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
                 .setPurchaseToken(purchase.getPurchaseToken()).build();
@@ -159,7 +161,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             .setProductType(BillingClient.ProductType.INAPP).build();
         client.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                for (Purchase p : purchases) process(p);
+                for (Purchase purchase : purchases) process(purchase);
                 prefs().edit().putString("billing_status", "Compras revisadas y restauradas.").apply();
             }
             callback.onChanged();
@@ -175,7 +177,5 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         return result.toString();
     }
 
-    public void close() {
-        if (client != null) client.endConnection();
-    }
+    public void close() { client.endConnection(); }
 }
