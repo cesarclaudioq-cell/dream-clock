@@ -691,9 +691,9 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <select id="sceneChoice">
     <option value="lake">🌊 Lago de los sueños</option>
     <option value="forest">🌲 Bosque encantado</option>
-    <option value="beach">🏝️ Playa nocturna</option>
-    <option value="mountain">🏔️ Montañas</option>
-    <option value="space">🚀 Espacio y planetas</option>
+    <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
+    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
+    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
   </select>
 
   <br>
@@ -704,11 +704,11 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     <option value="">Ninguna mascota</option>
     <option value="🐕">🐕 Perro</option>
     <option value="🐈">🐈 Gato</option>
-    <option value="🐇">🐇 Conejo</option>
-    <option value="🦊">🦊 Zorro</option>
-    <option value="🐼">🐼 Panda</option>
-    <option value="🦉">🦉 Búho</option>
-    <option value="🐻">🐻 Oso</option>
+    <option value="🐇" data-premium="dreamclock_pets_pack">🐇 Conejo 🔒</option>
+    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
+    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
+    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
+    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
   </select>
   <label style="display:block;margin:10px auto;max-width:360px;">
     <input id="showAlarmPet" type="checkbox">
@@ -721,12 +721,12 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 
   <select id="accessoryChoice">
     <option value="⭐">⭐ Estrella mágica</option>
-    <option value="🎀">🎀 Moño</option>
-    <option value="👑">👑 Corona</option>
-    <option value="🧢">🧢 Gorra</option>
-    <option value="🌸">🌸 Flor</option>
-    <option value="🕶️">🕶️ Anteojos</option>
-    <option value="💫">💫 Brillo mágico</option>
+    <option value="🎀" data-premium="dreamclock_accessories_pack">🎀 Moño 🔒</option>
+    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
+    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
+    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
+    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
+    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
     <option value="">Sin accesorio</option>
   </select>
 
@@ -1187,6 +1187,47 @@ function loadPreferences() {
 }
 
 loadPreferences();
+
+// Catálogo gratuito + contenido premium. Los desbloqueos solo vienen de Google Play.
+const DREAM_PREMIUM_DEFAULTS = {
+  dreamclock_pets_pack: false,
+  dreamclock_themes_pack: false,
+  dreamclock_accessories_pack: false,
+  dreamclock_remove_ads: false
+};
+function getDreamEntitlements() {
+  try {
+    if (window.DreamClockAndroid && window.DreamClockAndroid.getStoreEntitlementsJson) {
+      return Object.assign({}, DREAM_PREMIUM_DEFAULTS,
+        JSON.parse(window.DreamClockAndroid.getStoreEntitlementsJson() || "{}"));
+    }
+  } catch (e) {}
+  return DREAM_PREMIUM_DEFAULTS;
+}
+function applyPremiumLocks() {
+  const owned = getDreamEntitlements();
+  document.querySelectorAll("select option[data-premium]").forEach(option => {
+    const unlocked = owned[option.dataset.premium] === true;
+    option.disabled = !unlocked;
+    option.textContent = option.textContent.replace(/ 🔒$/, "");
+    if (!unlocked) option.textContent += " 🔒";
+  });
+  [["sceneChoice","dreamclock_themes_pack","lake"],
+   ["petChoice","dreamclock_pets_pack","🐕"],
+   ["accessoryChoice","dreamclock_accessories_pack","⭐"]].forEach(([id, product, fallback]) => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    const selected = select.options[select.selectedIndex];
+    if (selected && selected.dataset.premium && owned[product] !== true) {
+      select.value = fallback;
+      if (id === "sceneChoice") applyScene();
+      if (id === "petChoice") applyPet();
+      if (id === "accessoryChoice") applyAccessory();
+      savePreferences();
+    }
+  });
+}
+applyPremiumLocks();
 document.getElementById("reminderVolume").addEventListener("input", e => {
   document.getElementById("reminderVolumeValue").textContent = e.target.value + "%";
 });
