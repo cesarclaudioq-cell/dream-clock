@@ -4,6 +4,13 @@ dependencies {
     implementation 'com.android.billingclient:billing:9.1.0'
 }
 
+// Kotlin 1.8+ ya integra las extensiones JDK7/JDK8 en kotlin-stdlib.
+// Evita clases duplicadas transitivas de dependencias antiguas de Billing.
+configurations.configureEach {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 android {
     namespace 'com.dreamclock.app'
     compileSdk 36
