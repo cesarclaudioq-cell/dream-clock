@@ -50,6 +50,14 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+      - name: Build signed Android App Bundle (preview)
+        run: gradle --no-daemon -p android :app:bundleRelease
+      - name: Verify Android App Bundle (preview)
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -t "$AAB"
+          unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
@@ -103,4 +111,9 @@ jobs:
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
           path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR
+          path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
