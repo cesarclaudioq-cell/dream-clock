@@ -339,6 +339,15 @@ public class MainActivity extends Activity {
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (billing != null) {
+            billing.restore();
+            if (web != null) web.postDelayed(() ->
+                web.evaluateJavascript("if(window.refreshDreamStore){refreshDreamStore();}", null), 350);
+        }
+    }
+
     @Override protected void onDestroy() {
         if (billing != null) { billing.close(); billing = null; }
         stopNativePreview();
