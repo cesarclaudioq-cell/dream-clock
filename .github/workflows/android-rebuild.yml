@@ -66,6 +66,16 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
+      - name: Verify Google Play Billing integration
+        run: |
+          grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
+          grep -q "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml
+          grep -q "class DreamClockBilling" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "enableOneTimeProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "acknowledgePurchase" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
