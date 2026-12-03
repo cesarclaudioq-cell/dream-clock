@@ -73,7 +73,7 @@ jobs:
           grep -q "class DreamClockBilling" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableOneTimeProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableAutoServiceReconnection" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
-          grep -q \"item.put(\\\"canPurchase\\\", false)\" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq 'item.put("canPurchase", false)' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "En preparación" android/app/src/main/assets/index.html
           grep -q "acknowledgePurchase" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
