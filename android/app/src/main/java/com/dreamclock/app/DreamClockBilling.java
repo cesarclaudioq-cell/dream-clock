@@ -26,6 +26,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         this.callback = callback;
         client = BillingClient.newBuilder(activity).setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection()
             .build();
         connect();
     }
@@ -91,7 +92,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             try {
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
-                item.put("available", detail != null && getOffer(detail) != null);
+                item.put("available", detail != null && getOffer(detail) != null);\n                item.put("canPurchase", false); // Bloqueado hasta habilitar contenido premium real y validarlo en pruebas.
                 if (detail != null) {
                     item.put("name", detail.getName());
                     item.put("description", detail.getDescription());
