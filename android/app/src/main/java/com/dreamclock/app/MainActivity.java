@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html?build=picker-native-3");
         billing = new DreamClockBilling(this, () -> runOnUiThread(() -> {
-            if (web != null) web.evaluateJavascript("if(window.refreshDreamStore){refreshDreamStore();}", null);
+            if (web != null) web.evaluateJavascript("if(window.applyPremiumLocks){applyPremiumLocks();}if(window.refreshDreamStore){refreshDreamStore();}", null);
         }));
         createChannels();
         requestAlarmPermissions();
@@ -344,7 +344,7 @@ public class MainActivity extends Activity {
         if (billing != null) {
             billing.restore();
             if (web != null) web.postDelayed(() ->
-                web.evaluateJavascript("if(window.refreshDreamStore){refreshDreamStore();}", null), 350);
+                web.evaluateJavascript("if(window.applyPremiumLocks){applyPremiumLocks();}if(window.refreshDreamStore){refreshDreamStore();}", null), 350);
         }
     }
 
