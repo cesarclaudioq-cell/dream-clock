@@ -1522,8 +1522,8 @@ function refreshDreamStore(){
    const owned=!!entitlements[p.id];
    const title=labels[p.id]||p.title||"Contenido premium";
    const price=p.price||"Precio próximamente";
-   const disabled=!p.available||owned;
-   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.available?'Comprar':'Próximamente')+'</button></div>';
+   const disabled=!p.available||!p.canPurchase||owned;
+   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
  }).join("")||"<p>Los productos aparecerán cuando estén configurados en Google Play Console.</p>";
  status.textContent=entitlements.status||"La tienda se está conectando.";
 }
