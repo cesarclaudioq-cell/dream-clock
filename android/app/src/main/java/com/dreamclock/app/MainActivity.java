@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private MediaPlayer previewPlayer;
+    private DreamClockBilling billing;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -69,6 +70,9 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html?build=picker-native-3");
+        billing = new DreamClockBilling(this, () -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("if(window.refreshDreamStore){refreshDreamStore();}", null);
+        }));
         createChannels();
         requestAlarmPermissions();
     }
@@ -335,6 +339,12 @@ public class MainActivity extends Activity {
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
     }
 
+    @Override protected void onDestroy() {
+        if (billing != null) { billing.close(); billing = null; }
+        stopNativePreview();
+        super.onDestroy();
+    }
+
     private void stopNativePreview() {
         if (previewPlayer != null) {
             try { if (previewPlayer.isPlaying()) previewPlayer.stop(); } catch (Exception ignored) {}
@@ -432,6 +442,10 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
+        @JavascriptInterface public String getStoreProductsJson() { return billing == null ? "[]" : billing.productsJson(); }
+        @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
+        @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
+        @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
         @JavascriptInterface public String getAlarmDays() {
             int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
             StringBuilder days = new StringBuilder();
