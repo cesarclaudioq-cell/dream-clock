@@ -106,21 +106,11 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        if (!client.isReady()) { connect(); return false; }
-        ProductDetails detail = products.get(id);
-        ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
-        if (offer == null) return false;
-        BillingFlowParams.ProductDetailsParams.Builder productBuilder =
-            BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(detail);
-        String token = offer.getOfferToken();
-        if (token != null && !token.isEmpty()) productBuilder.setOfferToken(token);
-        BillingFlowParams flow = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(Collections.singletonList(productBuilder.build())).build();
-        BillingResult result = client.launchBillingFlow(activity, flow);
-        prefs().edit().putString("billing_status", result.getResponseCode() == BillingClient.BillingResponseCode.OK
-            ? "Compra iniciada en Google Play." : "No se pudo iniciar la compra: " + result.getDebugMessage()).apply();
+        // Bloqueo temporal: no se habilitan cobros hasta conectar y validar el contenido premium.
+        prefs().edit().putString("billing_status",
+            "Las compras estarán disponibles cuando terminemos de validar los productos premium.").apply();
         callback.onChanged();
-        return result.getResponseCode() == BillingClient.BillingResponseCode.OK;
+        return false;
     }
 
     @Override public void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
