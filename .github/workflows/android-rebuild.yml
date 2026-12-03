@@ -25,7 +25,7 @@ jobs:
           gradle-version: '8.7'
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Decode permanent signing key
@@ -50,7 +50,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
       - name: Build signed Android App Bundle (preview)
         run: gradle --no-daemon -p android :app:bundleRelease
       - name: Verify Android App Bundle (preview)
