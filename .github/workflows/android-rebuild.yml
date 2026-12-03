@@ -6,6 +6,7 @@ on:
       - dream-clock-multiple-alarms
       - dream-clock-5.1-integracion
       - dream-clock-5.2-galeria
+      - dream-clock-finalizacion
   workflow_dispatch:
 permissions:
   contents: read
