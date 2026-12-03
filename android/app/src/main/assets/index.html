@@ -591,7 +591,7 @@ footer {
 }
 
 /* DREAM CLOCK 5.1 — navegación y herramientas del reloj */
-.app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:10px 8px;position:sticky;top:0;z-index:20;background:#101d35ee;backdrop-filter:blur(10px)}
+.app-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px 8px;position:sticky;top:0;z-index:20;background:#101d35ee;backdrop-filter:blur(10px)}
 .app-nav button{padding:11px 4px;border-radius:14px;font-size:clamp(11px,2.8vw,14px);background:#263f67;color:#d9f4ed}
 .app-nav button[aria-selected="true"]{background:#75d9bd;color:#10253d;font-weight:bold}
 .app-tab{display:none}.app-tab.active{display:block}
@@ -627,7 +627,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 
 <body data-theme="blue">
 <nav class="app-nav" aria-label="Secciones del reloj">
-<button type="button" data-tab="alarm" aria-selected="true">⏰<br>Alarmas</button><button type="button" data-tab="world" aria-selected="false">🌎<br>Reloj</button><button type="button" data-tab="timer" aria-selected="false">⏳<br>Tempor.</button><button type="button" data-tab="chrono" aria-selected="false">⏱️<br>Crono.</button><button type="button" data-tab="sleep" aria-selected="false">🌙<br>Descanso</button></nav><main id="tab-alarm" class="app-tab active">
+<button type="button" data-tab="alarm" aria-selected="true">⏰<br>Alarmas</button><button type="button" data-tab="world" aria-selected="false">🌎<br>Reloj</button><button type="button" data-tab="timer" aria-selected="false">⏳<br>Tempor.</button><button type="button" data-tab="chrono" aria-selected="false">⏱️<br>Crono.</button><button type="button" data-tab="sleep" aria-selected="false">🌙<br>Descanso</button><button type="button" data-tab="store" aria-selected="false">🛍️<br>Tienda</button></nav><main id="tab-alarm" class="app-tab active">
 
 <header>
   <h1>DREAM CLOCK</h1>
@@ -871,7 +871,17 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 <section id="tab-chrono" class="app-tab tool-panel"><h2>⏱️ Cronómetro</h2><div class="tool-display" id="chronoDisplay">00:00.00</div><div class="tool-actions"><button type="button" onclick="startChrono()">Iniciar</button><button type="button" onclick="pauseChrono()">Pausar</button><button type="button" onclick="lapChrono()">Vuelta</button><button type="button" onclick="resetChrono()">Reiniciar</button></div><div id="chronoLaps"></div></section>
 <section id="tab-sleep" class="app-tab tool-panel"><h2>🌙 Hora de dormir</h2><p>Organizá tu horario de descanso.</p><label for="sleepBed">Hora de acostarte</label><br><input id="sleepBed" class="tool-input" type="time" value="23:00"><br><br><label for="sleepWake">Hora de levantarte</label><br><input id="sleepWake" class="tool-input" type="time" value="07:00"><div class="tool-actions"><button type="button" onclick="saveSleepSchedule()">Guardar horario</button></div><p id="sleepStatus" class="muted-note">El horario se guarda en este dispositivo.</p></section>
 
-<script>
+<section id="tab-store" class="app-tab tool-panel">
+<h2>🛍️ Tienda DREAM CLOCK</h2>
+<p class="muted-note">Personalizá tu experiencia con compras únicas. No hay suscripciones.</p>
+<div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
+<p>Conectando con Google Play...</p>
+</div>
+<p id="dreamStoreStatus" class="muted-note" role="status" aria-live="polite">Consultando disponibilidad de la tienda.</p>
+<div class="tool-actions"><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
+<p class="muted-note">Las compras estarán disponibles cuando DREAM CLOCK esté publicada en una versión de prueba de Google Play y los productos estén configurados.</p>
+</section>
+\n<script>
 
 // ==================================
 // DREAM CLOCK 4.0
@@ -1493,7 +1503,41 @@ document.getElementById("alarmVolume").addEventListener(
 
 /* DREAM CLOCK 5.1 — herramientas */
 const dcIntervals={timer:null,chrono:null};let dcTimerRemaining=0,dcTimerEnd=0,dcChronoStart=0,dcChronoElapsed=0,dcLaps=[],dcWorldCities=["America/Argentina/Buenos_Aires"];
-function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();}
+
+function refreshDreamStore(){
+ const host=document.getElementById("dreamStoreProducts");
+ const status=document.getElementById("dreamStoreStatus");
+ if(!host||!status)return;
+ if(!window.DreamClockAndroid||!window.DreamClockAndroid.getStoreProductsJson){
+   host.innerHTML="<p>La tienda está disponible únicamente en la aplicación Android.</p>";
+   status.textContent="Abrí DREAM CLOCK desde la app Android para consultar Google Play.";
+   return;
+ }
+ let products=[],entitlements={};
+ try{products=JSON.parse(DreamClockAndroid.getStoreProductsJson()||"[]");}catch(e){}
+ try{entitlements=JSON.parse(DreamClockAndroid.getStoreEntitlementsJson()||"{}");}catch(e){}
+ const labels={dreamclock_pets_pack:"🐾 Paquete de mascotas",dreamclock_themes_pack:"🌄 Paquete de escenarios",dreamclock_accessories_pack:"🎀 Paquete de accesorios",dreamclock_remove_ads:"✨ Eliminar publicidad"};
+ host.innerHTML=products.map(p=>{
+   const owned=!!entitlements[p.id];
+   const title=labels[p.id]||p.title||"Contenido premium";
+   const price=p.price||"Precio próximamente";
+   const disabled=!p.available||owned;
+   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.available?'Comprar':'Próximamente')+'</button></div>';
+ }).join("")||"<p>Los productos aparecerán cuando estén configurados en Google Play Console.</p>";
+ status.textContent=entitlements.status||"La tienda se está conectando.";
+}
+function buyDreamStoreProduct(id){
+ if(!window.DreamClockAndroid||!DreamClockAndroid.buyStoreProduct)return;
+ const ok=DreamClockAndroid.buyStoreProduct(id);
+ document.getElementById("dreamStoreStatus").textContent=ok?"Abriendo Google Play para completar la compra.":"El producto todavía no está disponible para comprar.";
+}
+function restoreDreamStorePurchases(){
+ if(window.DreamClockAndroid&&DreamClockAndroid.restoreStorePurchases){
+   DreamClockAndroid.restoreStorePurchases();
+   document.getElementById("dreamStoreStatus").textContent="Revisando tus compras con Google Play...";
+ }
+}
+\nfunction switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
 document.querySelectorAll(".app-nav button").forEach(b=>b.addEventListener("click",()=>switchClockTab(b.dataset.tab)));
 function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
 function setTimerPreset(s){dcTimerRemaining=s;document.getElementById("timerMinutes").value=Math.floor(s/60);document.getElementById("timerSeconds").value=s%60;renderTimer();}
