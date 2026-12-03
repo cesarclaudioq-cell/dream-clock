@@ -881,7 +881,8 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 <div class="tool-actions"><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
 <p class="muted-note">Las compras estarán disponibles cuando DREAM CLOCK esté publicada en una versión de prueba de Google Play y los productos estén configurados.</p>
 </section>
-\n<script>
+
+<script>
 
 // ==================================
 // DREAM CLOCK 4.0
@@ -1537,7 +1538,8 @@ function restoreDreamStorePurchases(){
    document.getElementById("dreamStoreStatus").textContent="Revisando tus compras con Google Play...";
  }
 }
-\nfunction switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
+
+function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
 document.querySelectorAll(".app-nav button").forEach(b=>b.addEventListener("click",()=>switchClockTab(b.dataset.tab)));
 function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
 function setTimerPreset(s){dcTimerRemaining=s;document.getElementById("timerMinutes").value=Math.floor(s/60);document.getElementById("timerSeconds").value=s%60;renderTimer();}
