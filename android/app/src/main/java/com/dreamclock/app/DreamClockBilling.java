@@ -78,7 +78,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         });
     }
 
-    public String productsJson() {
+    private ProductDetails.OneTimePurchaseOfferDetails getOffer(ProductDetails detail) {\n        if (detail == null) return null;\n        List<ProductDetails.OneTimePurchaseOfferDetails> offers = detail.getOneTimePurchaseOfferDetailsList();\n        if (offers != null && !offers.isEmpty()) return offers.get(0);\n        return detail.getOneTimePurchaseOfferDetails();\n    }\n\n    public String productsJson() {
         JSONArray array = new JSONArray();
         String[] labels = {"Paquete de mascotas", "Paquete de escenarios", "Paquete de accesorios", "Eliminar publicidad"};
         for (int i = 0; i < IDS.length; i++) {
