@@ -34,11 +34,20 @@ android {
             minifyEnabled false
         }
     }
+        production {
+            // Variante destinada al canal de prueba de Google Play.
+            // Usa el identificador definitivo, sin sufijo preview.
+            initWith release
+            applicationIdSuffix ''
+            versionNameSuffix ''
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
     defaultConfig {
         applicationId 'com.cesarclaudioq.dreamclock'
         minSdk 23
         targetSdk 36
-        versionCode 9
+        versionCode 10
         versionName '5.2.5'
     }
 }
