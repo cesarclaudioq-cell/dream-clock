@@ -66,6 +66,23 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
+      - name: Build production APK and Google Play App Bundle
+        run: |
+          gradle --no-daemon -p android :app:assembleProduction
+          gradle --no-daemon -p android :app:bundleProduction
+      - name: Verify production package identity
+        run: |
+          APK=android/app/build/outputs/apk/production/app-production.apk
+          AAB=android/app/build/outputs/bundle/production/app-production.aab
+          test -s "$APK"
+          test -s "$AAB"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
+          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
+          ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
+          unzip -t "$AAB"
+          unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
+          echo "OK: AAB de Play con el identificador definitivo."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -137,4 +154,9 @@ jobs:
         with:
           name: DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR
           path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA
+          path: android/app/build/outputs/bundle/production/app-production.aab
           retention-days: 14
