@@ -33,7 +33,6 @@ android {
             signingConfig signingConfigs.release
             minifyEnabled false
         }
-    }
         production {
             // Variante destinada al canal de prueba de Google Play.
             // Usa el identificador definitivo, sin sufijo preview.
@@ -43,6 +42,7 @@ android {
             signingConfig signingConfigs.release
             minifyEnabled false
         }
+    }
     defaultConfig {
         applicationId 'com.cesarclaudioq.dreamclock'
         minSdk 23
