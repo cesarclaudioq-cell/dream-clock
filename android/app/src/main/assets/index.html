@@ -854,6 +854,8 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     + Agregar alarma
   </button>
 
+  <h3>⏳ Próxima alarma</h3>
+  <div id="nextAlarmCountdown" class="memory-note" style="max-width:520px;margin:10px auto;padding:14px;font-size:18px;">Todavía no hay alarmas activas.</div>
   <h3>📋 Mis alarmas</h3>
   <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
 
@@ -1237,6 +1239,7 @@ applyAccessory();
 applyTheme();
 renderGallery();
 refreshAlarmList();
+setInterval(updateNextAlarmCountdown,1000);
 
 // Mostrar el último resultado nativo de Android al volver a abrir la app.
 if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
@@ -1423,6 +1426,37 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent="Alarma activada para "+time;
 }
 
+function updateNextAlarmCountdown(){
+  const box=document.getElementById("nextAlarmCountdown");
+  if(!box)return;
+  if(!window.DreamClockAndroid||!window.DreamClockAndroid.getAlarmsJson){
+    box.textContent="La próxima alarma se mostrará en Android.";return;
+  }
+  let alarms=[];
+  try{alarms=JSON.parse(window.DreamClockAndroid.getAlarmsJson())||[];}catch(e){}
+  const now=new Date();
+  let next=null;
+  alarms.filter(a=>a.enabled).forEach(a=>{
+    if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(a.time||""))return;
+    const parts=a.time.split(":").map(Number);
+    const mask=Number(a.daysMask)||0;
+    for(let offset=0;offset<=7;offset++){
+      const candidate=new Date(now);
+      candidate.setDate(now.getDate()+offset);
+      candidate.setHours(parts[0],parts[1],0,0);
+      const day=candidate.getDay();
+      const matches=mask===0 ? offset===0&&candidate>now : (mask&(1<<((day===0)?1:day+1)))!==0;
+      if(matches&&candidate>now&&(!next||candidate<next)){next=candidate;break;}
+    }
+  });
+  if(!next){box.textContent="No hay alarmas activas.";return;}
+  const diff=Math.max(0,Math.floor((next-now)/1000));
+  const hours=Math.floor(diff/3600),mins=Math.floor((diff%3600)/60),secs=diff%60;
+  const pad=n=>String(n).padStart(2,"0");
+  const dateLabel=next.toLocaleDateString("es-AR",{weekday:"long",day:"2-digit",month:"2-digit"});
+  box.textContent="Faltan "+pad(hours)+":"+pad(mins)+":"+pad(secs)+" · "+dateLabel+" a las "+pad(next.getHours())+":"+pad(next.getMinutes());
+}
+
 function refreshAlarmList(){
   const box=document.getElementById("alarmList");
   if(!box)return;
@@ -1445,6 +1479,7 @@ function refreshAlarmList(){
     del.onclick=()=>{window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();};
     row.append(info,toggle,del);box.appendChild(row);
   });
+  updateNextAlarmCountdown();
 }
 
 
