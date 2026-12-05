@@ -701,6 +701,14 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 #scene[data-scene="lake"] .pet-area{display:block!important;left:auto;right:12%;bottom:62px}
 #scene[data-scene="lake"] .pet-area[data-pet="🐕"],#scene[data-scene="lake"] .pet-area[data-pet=""]{display:none!important}
 
+
+.all-days-option{flex-basis:100%;display:flex;justify-content:center;align-items:center;padding:9px 12px;border:1px solid #70d8bc;border-radius:12px;background:#123d57;color:#fff}
+.all-days-option input{width:20px;height:20px;accent-color:#08c85b}
+.save-alarm-top{display:block;width:min(100%,340px);margin:12px auto 18px!important;background:linear-gradient(120deg,#00d65b,#00a83f)!important;color:#fff!important;font-size:17px!important}
+.alarm-setup{scroll-margin-top:86px}
+.alarm-setup[open]{max-height:none}
+.alarm-setup summary{position:sticky;top:0;background:#0b2442;z-index:2}
+
 </style>
 </head>
 
@@ -775,11 +783,13 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">FORMATO 24 H</span>
   </div>
   <input id="alarmTime" type="hidden" value="">
+  <button type="button" class="save-alarm-top" onclick="setDreamAlarm()">＋ Guardar esta alarma</button>
 
   <br><br>
 
   <label>📅 Repetir alarma</label>
   <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
+    <label class="all-days-option"><input type="checkbox" id="allAlarmDays"> <strong>Todos los días</strong></label>
     <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
     <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
     <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
@@ -844,10 +854,6 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <button onclick="testAlarmSound()">▶️ Probar sonido</button>
 
   <br>
-
-  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
-    + Agregar alarma
-  </button>
 
   </details>
   <button onclick="stopDreamAlarm()">
@@ -1490,6 +1496,19 @@ function testAlarmSound() {
 // ACTIVAR ALARMA
 // ==================================
 
+const allDaysBox=document.getElementById("allAlarmDays");
+if(allDaysBox){
+  allDaysBox.addEventListener("change",()=>{
+    document.querySelectorAll(".alarm-day").forEach(day=>{day.checked=allDaysBox.checked;});
+    savePreferences();
+  });
+  document.querySelectorAll(".alarm-day").forEach(day=>day.addEventListener("change",()=>{
+    const all=document.querySelectorAll(".alarm-day").length;
+    const checked=document.querySelectorAll(".alarm-day:checked").length;
+    allDaysBox.checked=checked===all;
+    savePreferences();
+  }));
+}
 function setDreamAlarm() {
   const time=document.getElementById("alarmTime").value;
   if(!time){alert("Elegí una hora primero");return;}
@@ -1566,7 +1585,7 @@ function refreshAlarmList(){
     row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;background:#263f67;padding:12px;border-radius:18px;margin:8px 0;";
     const info=document.createElement("div");
     info.style.flex="1";
-    const days=a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez";
+    const days=a.daysMask===254?"Todos los días":(a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez");
     info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
     info.querySelector("strong").textContent=a.time;
     info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
