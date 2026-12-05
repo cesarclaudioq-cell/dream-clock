@@ -362,6 +362,49 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String getSystemAlarmStatus() {
+        StringBuilder out = new StringBuilder();
+        try {
+            AlarmManager manager = (AlarmManager)getSystemService(ALARM_SERVICE);
+            boolean exactAllowed = Build.VERSION.SDK_INT < 31 || (manager != null && manager.canScheduleExactAlarms());
+            out.append("\\nESTADO DEL SISTEMA ANDROID")
+                .append("\\nAlarmas exactas: ").append(exactAllowed ? "PERMITIDAS" : "NO PERMITIDAS");
+            if (Build.VERSION.SDK_INT >= 33) {
+                boolean notifications = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                out.append("\\nNotificaciones: ").append(notifications ? "PERMITIDAS" : "NO PERMITIDAS");
+            }
+            if (Build.VERSION.SDK_INT >= 34) {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                boolean fullScreen = nm != null && nm.canUseFullScreenIntent();
+                out.append("\\nPantalla completa: ").append(fullScreen ? "PERMITIDA" : "NO PERMITIDA");
+            }
+            org.json.JSONArray alarms = AlarmStore.all(MainActivity.this);
+            out.append("\\nAlarmas guardadas: ").append(alarms.length());
+            for (int n = 0; n < alarms.length(); n++) {
+                org.json.JSONObject alarm = alarms.optJSONObject(n);
+                if (alarm == null) continue;
+                int id = alarm.optInt("id", -1);
+                Intent fire = new Intent(MainActivity.this, AlarmReceiver.class);
+                PendingIntent pending = PendingIntent.getBroadcast(MainActivity.this, 1000 + id, fire,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+                out.append("\\nID ").append(id).append(" (").append(alarm.optString("time"))
+                    .append(") ").append(alarm.optBoolean("enabled") ? "ACTIVA" : "PAUSADA")
+                    .append(" · PendingIntent: ").append(pending != null ? "EXISTE" : "NO EXISTE");
+            }
+            if (manager != null) {
+                AlarmManager.AlarmClockInfo next = manager.getNextAlarmClock();
+                out.append("\\nPróxima alarma registrada en Android: ");
+                out.append(next == null ? "NINGUNA" :
+                    new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.getDefault())
+                        .format(new java.util.Date(next.getTriggerTime())));
+            }
+        } catch (Exception e) {
+            out.append("\\nNo se pudo consultar el estado del sistema: ")
+                .append(e.getClass().getSimpleName()).append(" ").append(e.getMessage());
+        }
+        return out.toString();
+    }
+
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) { return scheduleTimer(delayMs,tone,volume,pet,accessory); }
@@ -450,7 +493,7 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
+        @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this) + getSystemAlarmStatus(); }
         @JavascriptInterface public String getStoreProductsJson() { return billing == null ? "[]" : billing.productsJson(); }
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
