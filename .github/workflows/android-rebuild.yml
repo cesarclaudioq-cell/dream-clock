@@ -1,4 +1,5 @@
 name: DREAM CLOCK Android APK
+run-name: DREAM CLOCK V2 catalogo y alarma · ${{ github.sha }}
 on:
   push:
     branches:
