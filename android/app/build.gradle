@@ -28,14 +28,14 @@ android {
     buildTypes {
         debug {
             // La APK de desarrollo se instala en paralelo y no reemplaza Play Store.
-            applicationIdSuffix '.preview'
-            versionNameSuffix '-preview'
+            applicationIdSuffix '.catalogtest'
+            versionNameSuffix '-catalogtest'
             minifyEnabled false
         }
         release {
             // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
-            applicationIdSuffix '.preview'
-            versionNameSuffix '-preview'
+            applicationIdSuffix '.catalogtest'
+            versionNameSuffix '-catalogtest'
             signingConfig signingConfigs.release
             minifyEnabled false
         }
