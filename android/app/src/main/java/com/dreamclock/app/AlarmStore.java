@@ -52,6 +52,23 @@ public final class AlarmStore {
             a.put(o);prefs(c).edit().putString(KEY,a.toString()).putInt("next_alarm_id",id+1).apply();return id;
         }catch(Exception e){return 0;}
     }
+    public static synchronized boolean update(Context c,int id,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects){
+        try{
+            if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return false;
+            JSONArray a=all(c); boolean found=false;
+            for(int i=0;i<a.length();i++){
+                JSONObject o=a.optJSONObject(i); if(o==null||o.optInt("id")!=id)continue;
+                o.put("time",time);o.put("pet",pet==null?"":pet);o.put("accessory",accessory==null?"":accessory);
+                o.put("volume",volume);o.put("tone",tone);
+                int mask=0;if(days!=null&&!days.trim().isEmpty())for(String d:days.split(",")){int n=Integer.parseInt(d.trim());if(n>=1&&n<=7)mask|=1<<n;}
+                o.put("daysMask",mask);o.put("reminder",reminder==null?"":reminder.trim());o.put("speakReminder",speakReminder);
+                o.put("reminderVolume",reminderVolume==null?"80":reminderVolume);o.put("showEffects",showEffects);
+                if(galleryImagePath!=null&&!galleryImagePath.trim().isEmpty()){
+                    try{java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
+                        java.io.File image=new java.io.File(galleryImagePath).getCanonicalFile();
+                        if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
+                    }catch(Exception ignored){}
+                }
     public static synchronized boolean setEnabled(Context c,int id,boolean enabled){
         JSONArray a=all(c);boolean found=false;
         for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id){o.remove("enabled");try{o.put("enabled",enabled);}catch(Exception ignored){}found=true;}}
