@@ -397,6 +397,30 @@ h1 {
   background: #302653;
 }
 
+.scene[data-scene="meadow"] {
+  background: linear-gradient(#344c7a, #f4c58c 58%, #4c8b5a);
+}
+.scene[data-scene="meadow"] .ground { background: linear-gradient(#76b95d, #285b37); }
+.scene[data-scene="waterfall"] {
+  background: linear-gradient(#173d58, #75b8c1 68%, #164b57);
+}
+.scene[data-scene="waterfall"] .ground { background: linear-gradient(#367c62, #123e36); }
+.scene[data-scene="waterfall"] .river { background: linear-gradient(#a4f0ed, #2587a0); }
+.scene[data-scene="snow"] {
+  background: linear-gradient(#243d65, #b9d8ec 68%, #617d98);
+}
+.scene[data-scene="snow"] .ground { background: linear-gradient(#edf7ff, #9bbbd0); }
+.scene[data-scene="desert"] {
+  background: linear-gradient(#27385e, #f3b66d 65%, #9d623d);
+}
+.scene[data-scene="desert"] .ground { background: linear-gradient(#e7bd79, #a86d3e); }
+.scene[data-scene="desert"] .river { background: linear-gradient(#d6a65f, #b77c45); }
+.scene[data-scene="island"] {
+  background: linear-gradient(#174b70, #65c7d0 65%, #e8c18b);
+}
+.scene[data-scene="island"] .ground { background: linear-gradient(#54a66b, #23664f); }
+.scene[data-scene="island"] .river { background: linear-gradient(#53d1d7, #167f9d); }
+
 .scene[data-scene="lake"] {
   background: linear-gradient(#142849, #467d9b 70%, #164d71);
 }
@@ -793,6 +817,11 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <select id="sceneChoice">
     <option value="lake">🌊 Lago de los sueños</option>
     <option value="forest">🌲 Bosque encantado</option>
+    <option value="meadow">🌼 Pradera florida</option>
+    <option value="waterfall">💧 Cascada serena</option>
+    <option value="snow">❄️ Valle nevado</option>
+    <option value="desert">🏜️ Desierto dorado</option>
+    <option value="island">🌺 Isla tropical</option>
     <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
     <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
     <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
@@ -1072,6 +1101,31 @@ function applyScene() {
       tree: "🌲",
       second: "🌳",
       caption: "BOSQUE ENCANTADO"
+    },
+    meadow: {
+      tree: "🌳",
+      second: "🌼",
+      caption: "PRADERA FLORIDA"
+    },
+    waterfall: {
+      tree: "🌴",
+      second: "💧",
+      caption: "CASCADA SERENA"
+    },
+    snow: {
+      tree: "❄️",
+      second: "🌲",
+      caption: "VALLE NEVADO"
+    },
+    desert: {
+      tree: "🌵",
+      second: "🏜️",
+      caption: "DESIERTO DORADO"
+    },
+    island: {
+      tree: "🌴",
+      second: "🌺",
+      caption: "ISLA TROPICAL"
     },
     beach: {
       tree: "🌴",
