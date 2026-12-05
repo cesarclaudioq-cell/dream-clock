@@ -9,6 +9,7 @@ on:
       - dream-clock-finalizacion
       - dream-clock-produccion-preparacion
       - dream-clock-correcciones-24h-imagen
+      - dream-clock-menu-principal-final-test
   workflow_dispatch:
 permissions:
   contents: read
