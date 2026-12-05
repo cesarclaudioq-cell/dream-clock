@@ -410,7 +410,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) { return scheduleTimer(delayMs,tone,volume,pet,accessory); }
         @JavascriptInterface public void cancelTimer() { runOnUiThread(() -> cancelTimerNative()); }
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
-        @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
+        @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { AlarmDiagnostics.add(MainActivity.this, "STOP_REQUESTED_FROM_WEBVIEW: stopCurrentAlarm()"); stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects) {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
