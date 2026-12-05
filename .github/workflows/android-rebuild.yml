@@ -127,14 +127,14 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           unzip -p "$APK" classes.dex >/dev/null
-          unzip -p "$APK" assets/index.html | grep -q "+ Agregar alarma"
+          unzip -p "$APK" assets/index.html | grep -q "Nueva alarma"
           unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
           unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
           unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
           unzip -p "$APK" assets/index.html | grep -q "Reloj mundial"
           unzip -p "$APK" assets/index.html | grep -q "Temporizador"
           unzip -p "$APK" assets/index.html | grep -q "Cronómetro"
-          unzip -p "$APK" assets/index.html | grep -q "Hora de dormir"
+          unzip -p "$APK" assets/index.html | grep -q "Descanso"
           test -f android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "class AlarmStore" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           test -f android/app/src/main/java/com/dreamclock/app/TimerReceiver.java
