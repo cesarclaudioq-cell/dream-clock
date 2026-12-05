@@ -204,6 +204,36 @@ public class AlarmActivity extends Activity {
             bottomPanel.addView(reminderView, reminderParams);
         }
 
+        // Posponer mantiene disponible el apagado y ofrece los tres intervalos pedidos.
+        TextView snoozeLabel = text("⏰  POSPONER ALARMA", 15, 0xfffff0d6, true);
+        snoozeLabel.setPadding(0, 4, 0, 2);
+        bottomPanel.addView(snoozeLabel);
+        LinearLayout snoozeButtons = new LinearLayout(this);
+        snoozeButtons.setOrientation(LinearLayout.HORIZONTAL);
+        snoozeButtons.setGravity(Gravity.CENTER);
+        int[] snoozeMinutes = new int[]{5, 10, 15};
+        for (int minutes : snoozeMinutes) {
+            Button snooze = new Button(this);
+            snooze.setText("+" + minutes + " min");
+            snooze.setTextSize(14);
+            snooze.setAllCaps(false);
+            snooze.setTextColor(Color.WHITE);
+            snooze.setPadding(4, 4, 4, 4);
+            snooze.setBackground(plaque(new int[]{0xff315b83, 0xff397eaa, 0xff315b83}));
+            LinearLayout.LayoutParams snoozeParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            snoozeParams.setMargins(3, 0, 3, 4);
+            snoozeButtons.addView(snooze, snoozeParams);
+            snooze.setOnClickListener(v -> {
+                Intent snoozeIntent = new Intent(this, SnoozeReceiver.class);
+                snoozeIntent.putExtra("alarmId", getIntent().getIntExtra("alarmId", -1));
+                snoozeIntent.putExtra("minutes", minutes);
+                sendBroadcast(snoozeIntent);
+                finish();
+            });
+        }
+        bottomPanel.addView(snoozeButtons);
+
         Button stop = new Button(this);
         stop.setText("⏰  APAGAR ALARMA");
         stop.setTextSize(18);
