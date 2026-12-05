@@ -127,7 +127,10 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
           unzip -p "$APK" classes.dex >/dev/null
-          unzip -p "$APK" assets/index.html | grep -q "+ Agregar alarma"
+          unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
+          unzip -p "$APK" assets/index.html | grep -q "alarm-add-quick"
+          unzip -p "$APK" assets/index.html | grep -q "FORMATO 24 H"
+          unzip -p "$APK" assets/index.html | grep -q "hour12: false"
           unzip -p "$APK" assets/index.html | grep -q "Mis alarmas"
           unzip -p "$APK" assets/index.html | grep -q "getAlarmsJson"
           unzip -p "$APK" assets/index.html | grep -q "setAlarmEnabled"
