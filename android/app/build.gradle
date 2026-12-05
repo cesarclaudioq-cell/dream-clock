@@ -26,6 +26,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // APK de testers instalable en paralelo con la versión de Google Play.
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+        }
         release {
             // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
             applicationIdSuffix '.preview'
