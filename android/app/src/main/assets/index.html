@@ -915,7 +915,7 @@ function initialize24HourAlarmPicker() {
   hour.addEventListener("change", update24HourValue);
   minute.addEventListener("change", update24HourValue);
   window.setDreamClockPickerFrom24 = function(value) {
-    const match = /^([01]\\d|2[0-3]):[0-5]\\d$/.exec(value || "");
+    const match = /^([01]\d|2[0-3]):[0-5]\d$/.exec(value || "");
     if (!match) { hour.value = ""; minute.value = ""; hidden.value = ""; return; }
     hour.value = match[1];
     minute.value = value.slice(3, 5);
