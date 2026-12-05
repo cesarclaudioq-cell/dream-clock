@@ -69,6 +69,13 @@ public final class AlarmStore {
                         if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
                     }catch(Exception ignored){}
                 }
+                String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
+                found=true;break;
+            }
+            if(found)prefs(c).edit().putString(KEY,a.toString()).apply();
+            return found;
+        }catch(Exception e){return false;}
+    }
     public static synchronized boolean setEnabled(Context c,int id,boolean enabled){
         JSONArray a=all(c);boolean found=false;
         for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id){o.remove("enabled");try{o.put("enabled",enabled);}catch(Exception ignored){}found=true;}}
