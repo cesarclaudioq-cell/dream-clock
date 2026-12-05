@@ -1462,7 +1462,7 @@ function refreshAlarmList(){
   if(!box)return;
   if(!window.DreamClockAndroid||!window.DreamClockAndroid.getAlarmsJson){box.textContent="La lista de alarmas está disponible en la aplicación Android.";return;}
   let alarms=[];try{alarms=JSON.parse(window.DreamClockAndroid.getAlarmsJson());}catch(e){}
-  if(!alarms.length){box.innerHTML='<p class="memory-note">No hay alarmas guardadas todavía.</p>';return;}
+  if(!alarms.length){box.innerHTML='<p class="memory-note">No hay alarmas guardadas todavía.</p>';updateNextAlarmCountdown();return;}
   box.innerHTML="";
   alarms.forEach(a=>{
     const row=document.createElement("div");
