@@ -683,6 +683,20 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 .alarm-toggle.active:before{transform:translateX(30px)}
 .alarm-options{background:transparent!important;color:#fff!important;font-size:26px!important;min-width:32px!important;padding:0!important}
 
+
+/* Personalización compacta, inspirada en el menú de referencia. */
+.customize-card{margin:10px 0;text-align:left;border:1px solid #527ca7;border-radius:18px;background:linear-gradient(120deg,#102b4d,#1a365b);overflow:hidden}
+.customize-card summary{display:flex;flex-direction:column;gap:3px;padding:15px 16px;cursor:pointer;font-size:19px;font-weight:800;list-style:none}
+.customize-card summary::-webkit-details-marker{display:none}
+.customize-card summary span{font-size:12px;font-weight:500;color:#c2d7ef}
+.customize-card>label:not(.customize-check){display:block;margin:10px 16px 0;color:#dcecff;font-weight:700}
+.customize-card select{width:calc(100% - 32px)!important;max-width:none!important;margin:8px 16px 14px!important;background:#f3f7ff;color:#14253d;border:0}
+.customize-card .memory-note{padding:0 16px 12px;margin:0;font-size:12px}
+.customize-check{display:flex;align-items:center;gap:8px;padding:8px 16px 14px;font-size:14px}
+.customize-check input{width:20px;height:20px}
+#personalizationPanel{scroll-margin-top:85px}
+@media(max-width:390px){.customize-card summary{font-size:17px;padding:13px}.dream-header .clock{font-size:30px}}
+
 </style>
 </head>
 
@@ -850,74 +864,76 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 <!-- PERSONALIZACIÓN -->
 
 <section class="panel" id="personalizationPanel">
-
   <h2 class="section-title">🎨 Personalizá tu mundo</h2>
-
-  <label id="landscape">🌄 Elegí tu escenario</label>
-
-  <select id="sceneChoice">
-    <option value="lake">🌊 Lago de los sueños</option>
-    <option value="forest">🌲 Bosque encantado</option>
-    <option value="beach">🏝️ Playa nocturna</option>
-    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
-    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
-  </select>
-
-  <br>
-
-  <label id="pets">🐾 Elegí tu mascota</label>
-
-  <select id="petChoice">
-    <option value="">Ninguna mascota</option>
-    <option value="🐕">🐕 Perro</option>
-    <option value="🐈">🐈 Gato</option>
-    <option value="🐇">🐇 Conejo</option>
-    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
-    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
-    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
-    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
-  </select>
-  <label style="display:block;margin:10px auto;max-width:360px;">
-    <input id="showAlarmPet" type="checkbox">
-    Mostrar esta mascota sobre la ilustración cuando suene la alarma
-  </label>
-
-  <br>
-
-  <label id="accessories">🎀 Accesorio de tu mascota</label>
-
-  <select id="accessoryChoice">
-    <option value="⭐">⭐ Estrella mágica</option>
-    <option value="🎀">🎀 Moño</option>
-    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
-    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
-    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
-    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
-    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
-    <option value="">Sin accesorio</option>
-  </select>
-
-  <br>
-
-  <label id="style">🎨 Estilo visual</label>
-
-  <label>✨ Efectos decorativos en la pantalla de alarma</label>
-  <select id="alarmEffectsChoice">
-    <option value="none">Ninguno — dejar la ilustración limpia</option>
-    <option value="on">Activar estrellas y efectos</option>
-  </select>
-
-  <select id="themeChoice">
-    <option value="blue">🌌 Azul nocturno</option>
-    <option value="pink">🌸 Rosa mágico</option>
-    <option value="gold">✨ Dorado</option>
-    <option value="light">☀️ Claro</option>
-  </select>
-
-  <p class="memory-note">
-    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
-  </p>
-
+  <p class="memory-note">Elegí una categoría y cambiá tu DREAM CLOCK cuando quieras.</p>
+  <details class="customize-card" id="landscapeCard">
+    <summary id="landscape">🌄 Paisajes <span>Elegí dónde descansar</span></summary>
+    <label for="sceneChoice">Tu escenario</label>
+    <select id="sceneChoice">
+      <option value="lake">🌊 Lago de los sueños · Gratis</option>
+      <option value="forest">🌲 Bosque encantado · Gratis</option>
+      <option value="beach">🏝️ Playa nocturna · Gratis</option>
+      <option value="garden">🌷 Jardín mágico · Gratis</option>
+      <option value="sunrise">🌅 Amanecer tranquilo · Gratis</option>
+      <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒 Premium</option>
+      <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒 Premium</option>
+      <option value="aurora" data-premium="dreamclock_themes_pack">🌌 Aurora boreal 🔒 Premium</option>
+      <option value="underwater" data-premium="dreamclock_themes_pack">🐠 Mundo submarino 🔒 Premium</option>
+    </select>
+    <p class="memory-note">5 paisajes gratis para empezar; Premium suma escenarios especiales.</p>
+  </details>
+  <details class="customize-card" id="petsCard">
+    <summary id="pets">🐾 Mascotas <span>Elegí tu compañero</span></summary>
+    <label for="petChoice">Tu mascota</label>
+    <select id="petChoice">
+      <option value="">Sin mascota</option>
+      <option value="🐕">🐕 Perro · Gratis</option>
+      <option value="🐈">🐈 Gato · Gratis</option>
+      <option value="🐇">🐇 Conejo · Gratis</option>
+      <option value="🐦">🐦 Pajarito · Gratis</option>
+      <option value="🐢">🐢 Tortuga · Gratis</option>
+      <option value="🐹">🐹 Hámster · Gratis</option>
+      <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒 Premium</option>
+      <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒 Premium</option>
+      <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒 Premium</option>
+      <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒 Premium</option>
+      <option value="🦄" data-premium="dreamclock_pets_pack">🦄 Unicornio 🔒 Premium</option>
+      <option value="🐉" data-premium="dreamclock_pets_pack">🐉 Dragón 🔒 Premium</option>
+    </select>
+    <label class="customize-check"><input id="showAlarmPet" type="checkbox"> Mostrar esta mascota cuando suene la alarma</label>
+    <p class="memory-note">6 compañeros gratis y una colección Premium ampliada.</p>
+  </details>
+  <details class="customize-card" id="accessoriesCard">
+    <summary id="accessories">🎀 Accesorios <span>Un detalle para tu mascota</span></summary>
+    <label for="accessoryChoice">Tu accesorio</label>
+    <select id="accessoryChoice">
+      <option value="⭐">⭐ Estrella mágica · Gratis</option>
+      <option value="🎀">🎀 Moño · Gratis</option>
+      <option value="🧢">🧢 Gorra · Gratis</option>
+      <option value="🌸">🌸 Flor · Gratis</option>
+      <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒 Premium</option>
+      <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒 Premium</option>
+      <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒 Premium</option>
+      <option value="🪽" data-premium="dreamclock_accessories_pack">🪽 Alas mágicas 🔒 Premium</option>
+      <option value="">Sin accesorio</option>
+    </select>
+  </details>
+  <details class="customize-card" id="styleCard">
+    <summary id="style">🎨 Estilo <span>Colores y efectos</span></summary>
+    <label for="themeChoice">Tema visual</label>
+    <select id="themeChoice">
+      <option value="blue">🌌 Azul nocturno</option>
+      <option value="pink">🌸 Rosa mágico</option>
+      <option value="gold">✨ Dorado</option>
+      <option value="light">☀️ Claro</option>
+    </select>
+    <label for="alarmEffectsChoice">✨ Efectos decorativos</label>
+    <select id="alarmEffectsChoice">
+      <option value="none">Ninguno — ilustración limpia</option>
+      <option value="on">Activar estrellas y efectos</option>
+    </select>
+  </details>
+  <p class="memory-note">💾 Tus elecciones se guardan automáticamente en este dispositivo.</p>
 </section>
 
 
@@ -1136,6 +1152,10 @@ function applyScene() {
       second: "🌴",
       caption: "PLAYA NOCTURNA"
     },
+    garden: { tree: "🌳", second: "🌷", caption: "JARDÍN MÁGICO" },
+    sunrise: { tree: "🌅", second: "🌾", caption: "AMANECER TRANQUILO" },
+    aurora: { tree: "🌌", second: "✨", caption: "AURORA BOREAL" },
+    underwater: { tree: "🪸", second: "🐠", caption: "MUNDO SUBMARINO" },
     mountain: {
       tree: "🏔️",
       second: "🌲",
@@ -1538,7 +1558,7 @@ function refreshAlarmList(){
   }
   alarms.forEach(a=>{
     const row=document.createElement("div");
-    row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#263f67;padding:12px;border-radius:12px;margin:8px 0;";
+    row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;background:#263f67;padding:12px;border-radius:18px;margin:8px 0;";
     const info=document.createElement("div");
     info.style.flex="1";
     const days=a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez";
@@ -1681,7 +1701,7 @@ function restoreDreamStorePurchases(){
 }
 
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
-document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.jump==="alarms"?document.getElementById("alarmDashboard"):document.getElementById(b.dataset.jump);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}));
+document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
 function openAlarmSetup(){const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
 function toggleToolsMenu(){const d=document.getElementById("toolsMenu");if(d)d.open=!d.open;}
 document.querySelectorAll("[data-tool-tab]").forEach(b=>b.addEventListener("click",()=>{switchClockTab(b.dataset.toolTab);document.getElementById("toolsMenu").open=false;window.scrollTo({top:0,behavior:"smooth"});}));
