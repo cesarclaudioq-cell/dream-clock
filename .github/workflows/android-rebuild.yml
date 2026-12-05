@@ -8,6 +8,7 @@ on:
       - dream-clock-5.2-galeria
       - dream-clock-finalizacion
       - dream-clock-produccion-preparacion
+      - dream-clock-mejoras-v2-base-5.2.5
   workflow_dispatch:
 permissions:
   contents: read
