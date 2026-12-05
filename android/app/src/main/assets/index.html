@@ -665,12 +665,36 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
 body[data-theme="light"] .gallery-card{background:#d2deed;color:#14233b}
 body[data-theme="light"] .gallery-empty{color:#294f6c}
 
+
+.alarm-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 18px}
+.alarm-mode-switch .mode-button{min-height:58px;border-radius:16px;background:#263f67;color:#eafff7;font-size:15px}
+.quick-alarm-panel{display:none;background:#1c3155;padding:24px 18px;margin:18px;border-radius:20px}
+.quick-alarm-panel h2{color:#91e9d0}
+body.quick-mode #tab-alarm>.quick-alarm-panel{display:block}
+body.quick-mode #tab-alarm>:not(.alarm-mode-switch):not(.quick-alarm-panel){display:none!important}
+body.quick-mode #modeManage{background:#263f67;color:#eafff7}
+body.quick-mode #modeQuick{background:#71d9b8;color:#102b38}
+body:not(.quick-mode) #quickAlarmPanel{display:none}
+body:not(.quick-mode) #modeManage{background:#71d9b8;color:#102b38}
+body:not(.quick-mode) #modeQuick{background:#263f67;color:#eafff7}
 </style>
 </head>
 
 <body data-theme="blue">
 <nav class="app-nav" aria-label="Secciones del reloj">
 <button type="button" data-tab="alarm" aria-selected="true">⏰<br>Alarmas</button><button type="button" data-tab="world" aria-selected="false">🌎<br>Reloj</button><button type="button" data-tab="timer" aria-selected="false">⏳<br>Tempor.</button><button type="button" data-tab="chrono" aria-selected="false">⏱️<br>Crono.</button><button type="button" data-tab="sleep" aria-selected="false">🌙<br>Descanso</button><button type="button" data-tab="store" aria-selected="false">🛍️<br>Tienda</button></nav><main id="tab-alarm" class="app-tab active">
+<div class="alarm-mode-switch" role="group" aria-label="Modo de uso">
+  <button type="button" class="mode-button selected" id="modeManage" onclick="switchAlarmMode('manage')">⏰ ALARMAS</button>
+  <button type="button" class="mode-button" id="modeQuick" onclick="switchAlarmMode('quick')">⚡ SOLO ALARMA</button>
+</div>
+<section class="quick-alarm-panel" id="quickAlarmPanel" aria-label="Alarma rápida">
+  <h2>⚡ Alarma rápida</h2>
+  <p>Elegí la hora y activala sin configurar imágenes ni mascotas.</p>
+  <input id="quickAlarmTime" type="time" step="60" aria-label="Hora de alarma rápida" style="font-size:32px;text-align:center;padding:12px;border-radius:12px;">
+  <p class="memory-note">Formato de 24 horas · Alarma única</p>
+  <button type="button" onclick="setQuickAlarm()">ACTIVAR ALARMA</button>
+  <p id="quickAlarmStatus" role="status"></p>
+</section>
 
 <header>
   <h1>DREAM CLOCK</h1>
@@ -687,12 +711,9 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <p>Elegí la hora para despertar</p>
 
   <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-    <select id="alarmHour" aria-label="Hora" style="width:90px;"><option value="">Hora</option></select>
-    <span style="font-size:24px;font-weight:bold;">:</span>
-    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
-    <select id="alarmPeriod" aria-label="AM o PM" style="width:90px;"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+    <input id="alarmTime" type="time" aria-label="Hora de la alarma" step="60" style="width:190px;font-size:30px;text-align:center;">
   </div>
-  <input id="alarmTime" type="hidden" value="">
+  <p class="memory-note">Formato de 24 horas</p>
 
   <br><br>
 
@@ -774,7 +795,8 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     Apagar alarma
   </button>
 
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>
+  <p id="alarmCountdown" class="memory-note" aria-live="polite">⏳ Programá una alarma para ver cuánto falta para despertar.</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
 
 </section>
 
@@ -967,38 +989,46 @@ let selectedGalleryImagePath = "";
 let selectedGalleryImageUri = "";
 let dreamGalleryImages = [];
 
-function initialize12HourAlarmPicker() {
-  const hour = document.getElementById("alarmHour");
-  const minute = document.getElementById("alarmMinute");
-  const period = document.getElementById("alarmPeriod");
-  const hidden = document.getElementById("alarmTime");
-  if (!hour || !minute || !period || !hidden) return;
-  for (let h = 1; h <= 12; h++) hour.add(new Option(String(h).padStart(2, "0"), String(h)));
-  for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, "0"), String(m).padStart(2, "0")));
-  function update24HourValue() {
-    if (!hour.value || !minute.value || !period.value) { hidden.value = ""; return; }
-    let h = Number(hour.value) % 12;
-    if (period.value === "PM") h += 12;
-    hidden.value = String(h).padStart(2, "0") + ":" + minute.value;
-    hidden.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  hour.addEventListener("change", update24HourValue);
-  minute.addEventListener("change", update24HourValue);
-  period.addEventListener("change", update24HourValue);
+function initialize24HourAlarmPicker() {
+  const input = document.getElementById("alarmTime");
+  if (!input) return;
+  input.addEventListener("change", () => {
+    savePreferences();
+    updateAlarmCountdown();
+  });
   window.setDreamClockPickerFrom24 = function(value) {
-    const match = /^(\\d{2}):(\\d{2})$/.exec(value || "");
-    if (!match) { hour.value = ""; minute.value = ""; period.value = ""; hidden.value = ""; return; }
-    const h24 = Number(match[1]);
-    hour.value = String((h24 % 12) || 12);
-    minute.value = match[2];
-    period.value = h24 >= 12 ? "PM" : "AM";
-    hidden.value = value;
+    input.value = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || "") ? value : "";
   };
 }
+initialize24HourAlarmPicker();
 
-// Inicializar los selectores cuando el HTML ya está disponible.
-// Sin esta llamada, Hora y Min quedan únicamente con la opción de ejemplo.
-initialize12HourAlarmPicker();
+function switchAlarmMode(mode) {
+  const quick = mode === "quick";
+  document.body.classList.toggle("quick-mode", quick);
+  document.getElementById("modeManage").classList.toggle("selected", !quick);
+  document.getElementById("modeQuick").classList.toggle("selected", quick);
+  if (quick) document.getElementById("quickAlarmTime").focus();
+}
+
+function setQuickAlarm() {
+  const time = document.getElementById("quickAlarmTime").value;
+  const status = document.getElementById("quickAlarmStatus");
+  if (!time) { status.textContent = "Elegí una hora para continuar."; return; }
+  if (!window.DreamClockAndroid || !window.DreamClockAndroid.addAlarm) {
+    status.textContent = "La alarma rápida requiere la aplicación Android.";
+    return;
+  }
+  const tone = document.getElementById("alarmTone").value;
+  const volume = document.getElementById("alarmVolume").value || "70";
+  const id = window.DreamClockAndroid.addAlarm(time, "", "", volume, tone, "", "", false, "0", "", false);
+  if (!id) {
+    status.textContent = "No se pudo programar. Revisá los permisos de alarmas de Android.";
+    return;
+  }
+  status.textContent = "Alarma activada para las " + time + ".";
+  refreshAlarmList();
+  updateAlarmCountdown();
+}
 
 
 function openGalleryPicker(){
@@ -1070,7 +1100,7 @@ function updateClock() {
   const now = new Date();
 
   document.getElementById("clock").textContent =
-    now.toLocaleTimeString("es-AR");
+    now.toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false});
 }
 
 updateClock();
@@ -1356,6 +1386,7 @@ applyAccessory();
 applyTheme();
 renderGallery();
 refreshAlarmList();
+setInterval(updateAlarmCountdown, 30000);
 
 // Mostrar el último resultado nativo de Android al volver a abrir la app.
 if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
@@ -1564,6 +1595,45 @@ function refreshAlarmList(){
     del.onclick=()=>{window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();};
     row.append(info,toggle,del);box.appendChild(row);
   });
+}
+
+function updateAlarmCountdown() {
+  const output = document.getElementById("alarmCountdown");
+  if (!output) return;
+  if (!window.DreamClockAndroid || !window.DreamClockAndroid.getAlarmsJson) {
+    output.textContent = "⏳ La cuenta regresiva aparecerá al programar una alarma.";
+    return;
+  }
+  let alarms = [];
+  try { alarms = JSON.parse(window.DreamClockAndroid.getAlarmsJson()) || []; } catch (e) {}
+  const now = new Date();
+  let next = null;
+  alarms.filter(a => a.enabled && /^([01]\d|2[0-3]):[0-5]\d$/.test(a.time || "")).forEach(a => {
+    const [hh, mm] = a.time.split(":").map(Number);
+    const mask = Number(a.daysMask || 0);
+    for (let offset = 0; offset <= 7; offset++) {
+      const candidate = new Date(now);
+      candidate.setDate(now.getDate() + offset);
+      candidate.setHours(hh, mm, 0, 0);
+      const dayBit = 1 << (candidate.getDay() + 1);
+      const dayMatches = mask === 0 ? offset === 0 : (mask & dayBit) !== 0;
+      if (dayMatches && candidate.getTime() > now.getTime()) {
+        if (!next || candidate < next) next = candidate;
+        break;
+      }
+    }
+  });
+  if (!next) { output.textContent = "⏳ No hay alarmas activas programadas."; return; }
+  const minutes = Math.max(0, Math.ceil((next.getTime() - now.getTime()) / 60000));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const days = Math.floor(hours / 24);
+  const remainHours = hours % 24;
+  const parts = [];
+  if (days) parts.push(days + (days === 1 ? " día" : " días"));
+  if (remainHours) parts.push(remainHours + (remainHours === 1 ? " hora" : " horas"));
+  if (rest || !parts.length) parts.push(rest + " minutos");
+  output.textContent = "⏳ Te quedan " + parts.join(" y ") + " para soñar · Próxima alarma " + String(next.getHours()).padStart(2,"0") + ":" + String(next.getMinutes()).padStart(2,"0");
 }
 
 
