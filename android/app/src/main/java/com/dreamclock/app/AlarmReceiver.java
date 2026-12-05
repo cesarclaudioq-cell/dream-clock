@@ -27,7 +27,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 "ANDROID RECIBIÓ la alarma. ID=" + id + ". Iniciando sonido...").commit();
 
             JSONObject alarm = AlarmStore.get(c, id);
-            if (alarm == null || !alarm.optBoolean("enabled", false)) {
+            boolean isSnooze = intent != null && intent.getBooleanExtra("snooze", false);
+            if (alarm == null || (!isSnooze && !alarm.optBoolean("enabled", false))) {
                 AlarmDiagnostics.add(c, "RECEIVER_STOP: alarma inexistente o desactivada. id=" + id);
                 prefs.edit().putString("alarm_debug",
                     "La alarma llegó a Android, pero no se encontró activa en DREAM CLOCK. ID=" + id).commit();
@@ -66,7 +67,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             // Schedule the next occurrence only after the current alarm has been
             // handed to the audio service. One-shot alarms are disabled here.
             int mask = alarm.optInt("daysMask", 0);
-            if (mask == 0) {
+            if (isSnooze) {
+                AlarmDiagnostics.add(c, "SNOOZE_DELIVERED id=" + id + " original_schedule_untouched=true");
+            } else if (mask == 0) {
                 AlarmStore.setEnabled(c, id, false);
             } else if (!AlarmScheduler.scheduleNext(c, id, System.currentTimeMillis() + 1000L)) {
                 prefs.edit().putString("alarm_debug",
