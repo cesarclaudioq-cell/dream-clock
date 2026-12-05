@@ -622,6 +622,28 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
 body[data-theme="light"] .gallery-card{background:#d2deed;color:#14233b}
 body[data-theme="light"] .gallery-empty{color:#294f6c}
 
+
+/* Panel de alarmas rápidas: primero la gestión, después la personalización */
+.alarm-panel{border:1px solid #385779;box-shadow:0 10px 28px #0005}
+.alarm-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin-bottom:12px}
+.alarm-overview-head h2{margin:4px 0}
+.alarm-overview-head p{margin:4px 0}
+.alarm-add-quick{width:58px;height:58px;min-width:58px;border-radius:18px;padding:0;font-size:38px;line-height:1;background:#205e59;color:#c8fff0}
+.alarm-list-cards{display:grid;gap:10px}
+.alarm-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:22px;background:#263b12;color:#e5f4b2;min-height:112px}
+.alarm-card.paused{background:#20231a;color:#c5c7b8}
+.alarm-card-main{min-width:0;text-align:left;flex:1}
+.alarm-card-days{font-size:14px;display:block;margin-bottom:14px;opacity:.9}
+.alarm-card-time{font-size:clamp(34px,9vw,48px);font-weight:500;letter-spacing:-1px;line-height:1.05}
+.alarm-card-reminder{display:block;font-size:12px;margin-top:7px;opacity:.85;overflow-wrap:anywhere}
+.alarm-toggle{width:62px;height:34px;min-width:62px;padding:0;border-radius:22px;background:#666e60;position:relative;box-shadow:inset 0 0 0 2px #a0a596}
+.alarm-toggle::after{content:"";position:absolute;left:5px;top:5px;width:24px;height:24px;border-radius:50%;background:#d0d2c8;transition:transform .18s}
+.alarm-toggle.active{background:#e1f3a4;box-shadow:none}
+.alarm-toggle.active::after{transform:translateX(28px);background:#40520b}
+body[data-theme="light"] .alarm-card{background:#d9e8b6;color:#26370d}
+body[data-theme="light"] .alarm-card.paused{background:#d8dfd0;color:#3d4438}
+@media(max-width:380px){.alarm-card{padding:13px}.alarm-card-time{font-size:34px}}
+
 </style>
 </head>
 
@@ -634,6 +656,110 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <p class="subtitle">Un mundo de sueños y aventuras</p>
   <div class="clock" id="clock">00:00:00</div>
 </header>
+
+<section class="alarm-panel">
+
+
+  <div class="alarm-overview-head">
+    <div><h2>⏰ Mis alarmas</h2><p class="memory-note">Activá o pausá cada alarma desde el interruptor.</p></div>
+    <button type="button" class="alarm-add-quick" aria-label="Agregar alarma" onclick="document.getElementById('alarmHour').focus();document.getElementById('alarmHour').scrollIntoView({behavior:'smooth',block:'center'});">+</button>
+  </div>
+  <div id="alarmList" class="alarm-list-cards" style="text-align:left;max-width:520px;margin:12px auto;"></div>
+  <h3>⏳ Próxima alarma</h3>
+  <div id="nextAlarmCountdown" class="memory-note" style="max-width:520px;margin:10px auto;padding:14px;font-size:18px;">Todavía no hay alarmas activas.</div>
+  <h3>➕ Programar alarma</h3>
+
+  <p>Elegí la hora para despertar</p>
+
+  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
+    <select id="alarmHour" aria-label="Hora en formato 24 horas" style="width:90px;"><option value="">Hora</option></select>
+    <span style="font-size:24px;font-weight:bold;">:</span>
+    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
+    <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">FORMATO 24 H</span>
+  </div>
+  <input id="alarmTime" type="hidden" value="">
+
+  <br><br>
+
+  <label>📅 Repetir alarma</label>
+  <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
+    <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
+    <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
+    <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
+    <label><input type="checkbox" class="alarm-day" value="4"> Mié</label>
+    <label><input type="checkbox" class="alarm-day" value="5"> Jue</label>
+    <label><input type="checkbox" class="alarm-day" value="6"> Vie</label>
+    <label><input type="checkbox" class="alarm-day" value="7"> Sáb</label>
+  </div>
+  <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
+
+  <br>
+  <label for="alarmReminder">📝 Recordatorio para esta alarma</label>
+  <input id="alarmReminder" type="text" maxlength="140" placeholder="Ej.: Ir a buscar el auto"
+    style="display:block;width:100%;max-width:420px;margin:12px auto;padding:13px;border-radius:10px;font-size:16px;">
+  <label style="display:block;margin:12px auto;">
+    <input id="speakReminder" type="checkbox" checked> 🔊 Leer el recordatorio en voz alta
+  </label>
+  <label for="reminderVolume">Volumen de la voz</label>
+  <input id="reminderVolume" type="range" min="0" max="100" value="80">
+  <p id="reminderVolumeValue">80%</p>
+
+  <br>
+
+  <label>🔔 Sonidos de DREAM CLOCK</label>
+
+  <select id="alarmTone">
+    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
+    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
+    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
+    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
+    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
+  </select>
+
+  <div class="phone-audio">
+
+    <h3>📱 Mi música del teléfono</h3>
+    <p>Elegí una canción o sonido de Android</p>
+
+    <button type="button" id="choosePhoneAudio" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
+
+    <p id="fileStatus">Todavía no elegiste un archivo</p>
+
+    <button onclick="clearPhoneSound()">
+      Volver a sonidos originales
+    </button>
+
+  </div>
+
+  <br>
+
+  <label>🔊 Volumen</label>
+  <br>
+
+  <input id="alarmVolume" type="range" min="0" max="100" value="50">
+
+  <p id="volumeValue">50%</p>
+
+  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
+
+  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
+
+  <br>
+
+  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
+    Guardar y activar alarma
+  </button>
+
+  <button onclick="stopDreamAlarm()">
+    Apagar alarma
+  </button>
+
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+
+</section>
+
 
 <!-- PAISAJE -->
 
@@ -767,105 +893,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 
 <!-- ALARMA -->
 
-<section class="alarm-panel">
 
-  <h2>⏰ Mi alarma</h2>
-
-  <p>Elegí la hora para despertar</p>
-
-  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-    <select id="alarmHour" aria-label="Hora en formato 24 horas" style="width:90px;"><option value="">Hora</option></select>
-    <span style="font-size:24px;font-weight:bold;">:</span>
-    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
-    <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">FORMATO 24 H</span>
-  </div>
-  <input id="alarmTime" type="hidden" value="">
-
-  <br><br>
-
-  <label>📅 Repetir alarma</label>
-  <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
-    <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
-    <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
-    <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
-    <label><input type="checkbox" class="alarm-day" value="4"> Mié</label>
-    <label><input type="checkbox" class="alarm-day" value="5"> Jue</label>
-    <label><input type="checkbox" class="alarm-day" value="6"> Vie</label>
-    <label><input type="checkbox" class="alarm-day" value="7"> Sáb</label>
-  </div>
-  <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
-
-  <br>
-  <label for="alarmReminder">📝 Recordatorio para esta alarma</label>
-  <input id="alarmReminder" type="text" maxlength="140" placeholder="Ej.: Ir a buscar el auto"
-    style="display:block;width:100%;max-width:420px;margin:12px auto;padding:13px;border-radius:10px;font-size:16px;">
-  <label style="display:block;margin:12px auto;">
-    <input id="speakReminder" type="checkbox" checked> 🔊 Leer el recordatorio en voz alta
-  </label>
-  <label for="reminderVolume">Volumen de la voz</label>
-  <input id="reminderVolume" type="range" min="0" max="100" value="80">
-  <p id="reminderVolumeValue">80%</p>
-
-  <br>
-
-  <label>🔔 Sonidos de DREAM CLOCK</label>
-
-  <select id="alarmTone">
-    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
-    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
-    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
-    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
-    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
-  </select>
-
-  <div class="phone-audio">
-
-    <h3>📱 Mi música del teléfono</h3>
-    <p>Elegí una canción o sonido de Android</p>
-
-    <button type="button" id="choosePhoneAudio" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
-
-    <p id="fileStatus">Todavía no elegiste un archivo</p>
-
-    <button onclick="clearPhoneSound()">
-      Volver a sonidos originales
-    </button>
-
-  </div>
-
-  <br>
-
-  <label>🔊 Volumen</label>
-  <br>
-
-  <input id="alarmVolume" type="range" min="0" max="100" value="50">
-
-  <p id="volumeValue">50%</p>
-
-  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
-
-  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
-
-  <br>
-
-  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
-    + Agregar alarma
-  </button>
-
-  <h3>⏳ Próxima alarma</h3>
-  <div id="nextAlarmCountdown" class="memory-note" style="max-width:520px;margin:10px auto;padding:14px;font-size:18px;">Todavía no hay alarmas activas.</div>
-  <h3>📋 Mis alarmas</h3>
-  <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
-
-  <button onclick="stopDreamAlarm()">
-    Apagar alarma
-  </button>
-
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
-
-</section>
 
 </main>
 <section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
@@ -1471,14 +1499,19 @@ function refreshAlarmList(){
   }
   alarms.forEach(a=>{
     const row=document.createElement("div");
-    row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#263f67;padding:12px;border-radius:12px;margin:8px 0;";
+    row.className="alarm-card"+(a.enabled?"":" paused");
     const info=document.createElement("div");
     info.style.flex="1";
     const days=a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez";
-    info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
-    info.querySelector("strong").textContent=a.time;
-    info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
-    const toggle=document.createElement("button");toggle.textContent=a.enabled?"🟢 Activada":"⚪ Pausada";
+    info.className="alarm-card-main";
+    info.innerHTML='<span class="alarm-card-days"></span><strong class="alarm-card-time"></strong><small class="alarm-card-reminder"></small>';
+    info.querySelector(".alarm-card-days").textContent=days;
+    info.querySelector(".alarm-card-time").textContent=a.time;
+    info.querySelector(".alarm-card-reminder").textContent=a.reminder ? "📝 "+a.reminder : "";
+    const toggle=document.createElement("button");
+    toggle.type="button";toggle.className="alarm-toggle"+(a.enabled?" active":"");
+    toggle.setAttribute("role","switch");toggle.setAttribute("aria-checked",String(!!a.enabled));
+    toggle.setAttribute("aria-label",a.enabled?"Pausar alarma":"Activar alarma");
     toggle.onclick=()=>{window.DreamClockAndroid.setAlarmEnabled(a.id,!a.enabled);refreshAlarmList();};
     const del=document.createElement("button");del.textContent="🗑️";del.setAttribute("aria-label","Eliminar alarma");
     del.onclick=()=>{window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();};
