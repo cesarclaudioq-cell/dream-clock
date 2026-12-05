@@ -56,9 +56,9 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview'"
+          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.qa'"
           echo "$BADGING" | grep -q "targetSdkVersion:'36'"
-          echo "OK: el APK sigue siendo de prueba y apunta a API 36."
+          echo "OK: el APK QA usa ID aislado y apunta a API 36."
       - name: Build signed Android App Bundle (preview)
         run: gradle --no-daemon -p android :app:bundleRelease
       - name: Verify Android App Bundle (preview)
@@ -148,16 +148,16 @@ jobs:
           grep -q "TimerReceiver" android/app/src/main/AndroidManifest.xml
       - uses: actions/upload-artifact@v4
         with:
-          name: DREAM-CLOCK-ANDROID-REBUILD
+          name: DREAM-CLOCK-QA-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR
+          name: DREAM-CLOCK-AAB-QA-NO-PUBLICAR
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA
+          name: DREAM-CLOCK-AAB-PRODUCCION-NO-PUBLICAR
           path: android/app/build/outputs/bundle/production/app-production.aab
           retention-days: 14
