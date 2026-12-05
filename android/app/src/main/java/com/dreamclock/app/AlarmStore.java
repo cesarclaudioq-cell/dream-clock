@@ -54,7 +54,7 @@ public final class AlarmStore {
     }
     public static synchronized boolean update(Context c,int id,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects){
         try{
-            if(time==null||!time.matches("(?:[01]\\\\d|2[0-3]):[0-5]\\\\d"))return false;
+            if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return false;
             JSONArray a=all(c); boolean found=false;
             for(int i=0;i<a.length();i++){
                 JSONObject o=a.optJSONObject(i); if(o==null||o.optInt("id")!=id)continue;
