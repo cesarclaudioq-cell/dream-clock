@@ -644,6 +644,23 @@ body[data-theme="light"] .alarm-card{background:#d9e8b6;color:#26370d}
 body[data-theme="light"] .alarm-card.paused{background:#d8dfd0;color:#3d4438}
 @media(max-width:380px){.alarm-card{padding:13px}.alarm-card-time{font-size:34px}}
 
+
+/* DREAM CLOCK — pantalla principal compacta y clara */
+header{padding:10px 10px 0}header h1{margin:8px 0 2px;font-size:clamp(28px,7vw,42px);letter-spacing:2px}.subtitle{margin:2px 0}.clock{font-size:clamp(26px,7vw,38px);margin:6px 0 10px}
+.alarm-panel{max-width:760px;margin:10px auto;padding:14px;background:linear-gradient(145deg,#102b50,#081a35);border:1px solid #3b79b8;border-radius:24px}
+.alarm-overview-head h2{font-size:clamp(22px,5vw,30px)}.alarm-overview-head .memory-note{display:none}
+.alarm-add-quick{background:linear-gradient(145deg,#19df65,#07963c);color:white;box-shadow:0 4px 14px #00d45a55}
+.alarm-card{background:linear-gradient(115deg,#123d70,#0c2850);color:#fff;border:1px solid #3299ed;box-shadow:0 5px 14px #0004;min-height:106px}
+.alarm-card.paused{background:linear-gradient(115deg,#27364d,#1b2940);color:#e0e8f3;border-color:#687d99}
+.alarm-card-time{font-size:clamp(38px,10vw,54px);font-weight:750;letter-spacing:0;font-variant-numeric:tabular-nums}
+.alarm-toggle{background:#59677a;box-shadow:inset 0 0 0 2px #91a4bb}.alarm-toggle.active{background:#18d94d;box-shadow:0 0 12px #16df5a55}.alarm-toggle.active::after{background:white}
+.alarm-setup{margin:14px auto 4px;max-width:560px;text-align:left;background:#10294a;border:1px solid #42688f;border-radius:16px;overflow:hidden}
+.alarm-setup>summary,.alarm-diagnostic>summary{cursor:pointer;list-style:none;padding:15px 18px;font-weight:700;color:#d9f3ff}.alarm-setup>summary::-webkit-details-marker,.alarm-diagnostic>summary::-webkit-details-marker{display:none}.alarm-setup>summary:after{content:'＋';float:right;font-size:20px}.alarm-setup[open]>summary:after{content:'−'}
+.alarm-setup-content{padding:4px 12px 14px;text-align:center}.alarm-setup-content h3{margin-top:10px}.alarm-setup-content .phone-audio{margin:12px 0;padding:12px}.alarm-setup-content button{max-width:100%}
+.alarm-diagnostic{margin:10px auto 0;max-width:520px;background:#0b1d34;border-radius:12px;text-align:left}.alarm-diagnostic>summary{font-size:13px;padding:10px 12px;color:#9dbbd6}
+#nextAlarmCountdown{background:#0b2442;border:1px solid #2d5c88;border-radius:14px;color:#d8f4ff}
+.scene{margin:10px auto;max-width:760px;height:260px}
+@media(max-width:480px){.alarm-panel{margin:8px;padding:11px;border-radius:18px}.alarm-card{padding:12px;min-height:96px}.alarm-card-days{margin-bottom:9px}.scene{height:230px}}
 </style>
 </head>
 
@@ -662,12 +679,12 @@ body[data-theme="light"] .alarm-card.paused{background:#d8dfd0;color:#3d4438}
 
   <div class="alarm-overview-head">
     <div><h2>⏰ Mis alarmas</h2><p class="memory-note">Activá o pausá cada alarma desde el interruptor.</p></div>
-    <button type="button" class="alarm-add-quick" aria-label="Agregar alarma" onclick="document.getElementById('alarmHour').focus();document.getElementById('alarmHour').scrollIntoView({behavior:'smooth',block:'center'});">+</button>
+    <button type="button" class="alarm-add-quick" aria-label="Agregar alarma" onclick="document.getElementById('alarmSetup').open=true;document.getElementById('alarmSetup').querySelector('summary').scrollIntoView({behavior:'smooth',block:'center'});">+</button>
   </div>
   <div id="alarmList" class="alarm-list-cards" style="text-align:left;max-width:520px;margin:12px auto;"></div>
   <h3>⏳ Próxima alarma</h3>
   <div id="nextAlarmCountdown" class="memory-note" style="max-width:520px;margin:10px auto;padding:14px;font-size:18px;">Todavía no hay alarmas activas.</div>
-  <h3>➕ Programar alarma</h3>
+  <details id="alarmSetup" class="alarm-setup"><summary>➕ Nueva alarma</summary><div class="alarm-setup-content">
 
   <p>Elegí la hora para despertar</p>
 
@@ -756,7 +773,7 @@ body[data-theme="light"] .alarm-card.paused{background:#d8dfd0;color:#3d4438}
     Apagar alarma
   </button>
 
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <details class="alarm-diagnostic"><summary>Diagnóstico técnico</summary><div id="nativeAlarmDiagnostic" style="margin:10px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div></details>\n  </div></details>
 
 </section>
 
