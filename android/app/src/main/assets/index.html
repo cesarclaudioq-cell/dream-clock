@@ -774,10 +774,10 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <p>Elegí la hora para despertar</p>
 
   <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-    <select id="alarmHour" aria-label="Hora" style="width:90px;"><option value="">Hora</option></select>
+    <select id="alarmHour" aria-label="Hora en formato 24 horas" style="width:90px;"><option value="">Hora</option></select>
     <span style="font-size:24px;font-weight:bold;">:</span>
     <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
-    <select id="alarmPeriod" aria-label="AM o PM" style="width:90px;"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+    <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">FORMATO 24 H</span>
   </div>
   <input id="alarmTime" type="hidden" value="">
 
@@ -900,38 +900,31 @@ let selectedGalleryImagePath = "";
 let selectedGalleryImageUri = "";
 let dreamGalleryImages = [];
 
-function initialize12HourAlarmPicker() {
+function initialize24HourAlarmPicker() {
   const hour = document.getElementById("alarmHour");
   const minute = document.getElementById("alarmMinute");
-  const period = document.getElementById("alarmPeriod");
   const hidden = document.getElementById("alarmTime");
-  if (!hour || !minute || !period || !hidden) return;
-  for (let h = 1; h <= 12; h++) hour.add(new Option(String(h).padStart(2, "0"), String(h)));
+  if (!hour || !minute || !hidden) return;
+  for (let h = 0; h < 24; h++) hour.add(new Option(String(h).padStart(2, "0"), String(h).padStart(2, "0")));
   for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, "0"), String(m).padStart(2, "0")));
   function update24HourValue() {
-    if (!hour.value || !minute.value || !period.value) { hidden.value = ""; return; }
-    let h = Number(hour.value) % 12;
-    if (period.value === "PM") h += 12;
-    hidden.value = String(h).padStart(2, "0") + ":" + minute.value;
+    if (hour.value === "" || minute.value === "") { hidden.value = ""; return; }
+    hidden.value = hour.value + ":" + minute.value;
     hidden.dispatchEvent(new Event("change", { bubbles: true }));
   }
   hour.addEventListener("change", update24HourValue);
   minute.addEventListener("change", update24HourValue);
-  period.addEventListener("change", update24HourValue);
   window.setDreamClockPickerFrom24 = function(value) {
-    const match = /^(\\d{2}):(\\d{2})$/.exec(value || "");
-    if (!match) { hour.value = ""; minute.value = ""; period.value = ""; hidden.value = ""; return; }
-    const h24 = Number(match[1]);
-    hour.value = String((h24 % 12) || 12);
-    minute.value = match[2];
-    period.value = h24 >= 12 ? "PM" : "AM";
+    const match = /^([01]\\d|2[0-3]):[0-5]\\d$/.exec(value || "");
+    if (!match) { hour.value = ""; minute.value = ""; hidden.value = ""; return; }
+    hour.value = match[1];
+    minute.value = value.slice(3, 5);
     hidden.value = value;
   };
 }
 
-// Inicializar los selectores cuando el HTML ya está disponible.
-// Sin esta llamada, Hora y Min quedan únicamente con la opción de ejemplo.
-initialize12HourAlarmPicker();
+// El selector usa siempre formato 24 horas para evitar confusiones AM/PM.
+initialize24HourAlarmPicker();
 
 
 function openGalleryPicker(){
