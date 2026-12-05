@@ -697,6 +697,10 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 #personalizationPanel{scroll-margin-top:85px}
 @media(max-width:390px){.customize-card summary{font-size:17px;padding:13px}.dream-header .clock{font-size:30px}}
 
+
+#scene[data-scene="lake"] .pet-area{display:block!important;left:auto;right:12%;bottom:62px}
+#scene[data-scene="lake"] .pet-area[data-pet="🐕"],#scene[data-scene="lake"] .pet-area[data-pet=""]{display:none!important}
+
 </style>
 </head>
 
@@ -1541,7 +1545,8 @@ function updateNextAlarmCountdown(){
   const hours=Math.floor(diff/3600),mins=Math.floor((diff%3600)/60),secs=diff%60;
   const pad=n=>String(n).padStart(2,"0");
   const dateLabel=next.toLocaleDateString("es-AR",{weekday:"long",day:"2-digit",month:"2-digit"});
-  box.textContent="Faltan "+pad(hours)+":"+pad(mins)+":"+pad(secs)+" · "+dateLabel+" a las "+pad(next.getHours())+":"+pad(next.getMinutes());
+  const remaining=hours>0 ? hours+" h "+mins+" min" : mins+" min";
+  box.textContent="Suena en "+remaining+" · "+dateLabel+" a las "+pad(next.getHours())+":"+pad(next.getMinutes());
 }
 
 function refreshAlarmList(){
