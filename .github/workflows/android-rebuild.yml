@@ -32,7 +32,7 @@ jobs:
       - name: Verify debug QA package is isolated
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          BADGING="$(\"$ANDROID_HOME/build-tools/36.0.0/aapt\" dump badging "$APK")"
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.qa.debug'"
       - name: Decode permanent signing key
         env:
