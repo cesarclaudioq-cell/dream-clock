@@ -740,7 +740,11 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     Apagar alarma
   </button>
 
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>
+  <details id="nativeAlarmDiagnosticDetails" style="margin:18px auto 0;max-width:520px;text-align:left;background:#10213d;color:#b8f5df;border-radius:12px;overflow:hidden;">
+    <summary style="cursor:pointer;padding:13px 16px;font-weight:bold;list-style-position:inside;">🛠️ Diagnóstico Android <span style="font-weight:normal;font-size:12px;">(tocar para ver u ocultar)</span></summary>
+    <div id="nativeAlarmDiagnostic" style="padding:0 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;max-height:220px;overflow-y:auto;">Todavía no hay eventos registrados.</div>
+  </details>
 
 </section>
 
