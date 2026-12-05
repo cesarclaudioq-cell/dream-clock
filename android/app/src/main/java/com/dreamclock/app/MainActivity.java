@@ -75,6 +75,7 @@ public class MainActivity extends Activity {
         }));
         createChannels();
         requestAlarmPermissions();
+        requestBatteryExemption();
     }
 
     private void copyBundledGalleryImages() {
@@ -111,6 +112,34 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Después", null).show();
             }
         }
+    }
+
+    private void requestBatteryExemption() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        PowerManager power = (PowerManager)getSystemService(POWER_SERVICE);
+        if (power == null || power.isIgnoringBatteryOptimizations(getPackageName())) {
+            AlarmDiagnostics.add(this, "BATTERY_OPTIMIZATION_EXEMPT=true");
+            return;
+        }
+        android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (prefs.getBoolean("battery_exemption_prompt_shown", false)) return;
+        prefs.edit().putBoolean("battery_exemption_prompt_shown", true).apply();
+        new AlertDialog.Builder(this)
+            .setTitle("Permitir alarmas con el teléfono bloqueado")
+            .setMessage("Algunos teléfonos detienen los servicios en segundo plano para ahorrar batería. Para que DREAM CLOCK pueda sonar con la pantalla apagada, permití que Android no optimice la batería de esta aplicación. Esto no desactiva el ahorro para otras aplicaciones.")
+            .setPositiveButton("CONFIGURAR", (d, w) -> {
+                try {
+                    Intent request = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + getPackageName()));
+                    startActivity(request);
+                } catch (Exception e) {
+                    AlarmDiagnostics.add(this, "BATTERY_SETTINGS_OPEN_FAILED " + e.getClass().getSimpleName());
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                    catch (Exception ignored) {}
+                }
+            })
+            .setNegativeButton("AHORA NO", null)
+            .show();
     }
 
     private void createChannels() {
