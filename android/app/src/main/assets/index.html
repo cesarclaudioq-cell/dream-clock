@@ -644,17 +644,41 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 #personalizationPanel,#landscape,#pets,#accessories,#style{scroll-margin-top:100px}
 @media(max-width:390px){.dream-main-nav{margin:8px 5px;padding:5px;gap:3px}.dream-main-nav button span{font-size:10px}.alarm-dashboard-head{align-items:flex-start}.new-alarm-button{font-size:14px!important;padding:11px 12px!important}#alarmDashboard{padding:12px!important}.alarm-list>div{padding:10px!important}}
 
+
+.dream-header{position:relative;padding:18px 66px 6px!important}
+.dream-header h1{margin:4px 0!important;font-size:clamp(34px,8vw,48px);letter-spacing:2px}
+.dream-header .subtitle{font-size:18px;font-weight:700;font-style:italic;margin:3px 0}
+.dream-header .clock{font-size:clamp(30px,8vw,44px);margin:8px 0}
+.dream-menu-button,.dream-premium-button{position:absolute;top:12px;border:1px solid #91bfff66;border-radius:16px;background:#07172feF;color:white}
+.dream-menu-button{left:10px;padding:7px 10px;font-size:25px}
+.dream-premium-button{right:10px;padding:7px 10px;display:flex;flex-direction:column;align-items:center;font-size:20px}
+.dream-premium-button span{font-size:11px}
+.tools-menu{margin:0 12px 10px;text-align:left;border:1px solid #6889bd;border-radius:16px;background:#091a32;color:#fff}
+.tools-menu summary{padding:10px 14px;cursor:pointer;font-weight:700}
+.tools-menu>div{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
+.tools-menu button{width:auto!important;margin:0!important;padding:9px 12px!important}
+.alarm-toggle{width:64px!important;min-width:64px!important;height:34px;padding:0!important;border-radius:22px!important;background:#526078!important;position:relative}
+.alarm-toggle:before{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.alarm-toggle.active{background:#0bc64b!important}
+.alarm-toggle.active:before{transform:translateX(30px)}
+.alarm-options{background:transparent!important;color:#fff!important;font-size:26px!important;min-width:32px!important;padding:0!important}
+
 </style>
 </head>
 
 <body data-theme="blue">
 <main id="tab-alarm" class="app-tab active">
 
-<header>
+<header class="dream-header">
+  <button type="button" class="dream-menu-button" onclick="toggleToolsMenu()" aria-label="Abrir herramientas">☰</button>
+  <button type="button" class="dream-premium-button" onclick="switchClockTab('store')">👑<span>Premium</span></button>
   <h1>DREAM CLOCK</h1>
-  <p class="subtitle">Un mundo de sueños y aventuras</p>
+  <p class="subtitle">Tu mañana, tu manera</p>
   <div class="clock" id="clock">00:00:00</div>
 </header>
+<details id="toolsMenu" class="tools-menu"><summary>Herramientas y más funciones</summary><div>
+<button type="button" data-tool-tab="world">🌎 Reloj mundial</button><button type="button" data-tool-tab="timer">⏳ Temporizador</button><button type="button" data-tool-tab="chrono">⏱️ Cronómetro</button><button type="button" data-tool-tab="sleep">🌙 Descanso</button><button type="button" data-tool-tab="store">🛍️ Tienda Premium</button><button type="button" data-tool-tab="alarm">⏰ Volver a Alarmas</button>
+</div></details>
 
 <!-- PAISAJE -->
 
@@ -1500,10 +1524,10 @@ function refreshAlarmList(){
     info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
     info.querySelector("strong").textContent=a.time;
     info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
-    const toggle=document.createElement("button");toggle.textContent=a.enabled?"🟢 Activada":"⚪ Pausada";
+    const toggle=document.createElement("button");toggle.className="alarm-toggle "+(a.enabled?"active":"inactive");toggle.setAttribute("aria-label",a.enabled?"Desactivar alarma":"Activar alarma");toggle.title=a.enabled?"Activada":"Pausada";
     toggle.onclick=()=>{window.DreamClockAndroid.setAlarmEnabled(a.id,!a.enabled);refreshAlarmList();};
-    const del=document.createElement("button");del.textContent="🗑️";del.setAttribute("aria-label","Eliminar alarma");
-    del.onclick=()=>{window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();};
+    const del=document.createElement("button");del.className="alarm-options";del.textContent="⋮";del.setAttribute("aria-label","Opciones de alarma");
+    del.onclick=()=>{if(confirm("¿Querés eliminar esta alarma?")){window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();}};
     row.append(info,toggle,del);box.appendChild(row);
   });
   updateNextAlarmCountdown();
@@ -1638,6 +1662,8 @@ function restoreDreamStorePurchases(){
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.jump==="alarms"?document.getElementById("alarmDashboard"):document.getElementById(b.dataset.jump);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}));
 function openAlarmSetup(){const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
+function toggleToolsMenu(){const d=document.getElementById("toolsMenu");if(d)d.open=!d.open;}
+document.querySelectorAll("[data-tool-tab]").forEach(b=>b.addEventListener("click",()=>{switchClockTab(b.dataset.toolTab);document.getElementById("toolsMenu").open=false;window.scrollTo({top:0,behavior:"smooth"});}));
 function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
 function setTimerPreset(s){dcTimerRemaining=s;document.getElementById("timerMinutes").value=Math.floor(s/60);document.getElementById("timerSeconds").value=s%60;renderTimer();}
 function renderTimer(){document.getElementById("timerDisplay").textContent=formatHMS(dcTimerRemaining);}
