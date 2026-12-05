@@ -7,6 +7,7 @@ on:
       - dream-clock-5.1-integracion
       - dream-clock-5.2-galeria
       - dream-clock-finalizacion
+      - dream-clock-actualizacion-menu-desde-tester
       - dream-clock-produccion-preparacion
   workflow_dispatch:
 permissions:
