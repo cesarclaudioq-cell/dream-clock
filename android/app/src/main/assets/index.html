@@ -420,6 +420,25 @@ h1 {
 }
 .scene[data-scene="island"] .ground { background: linear-gradient(#54a66b, #23664f); }
 .scene[data-scene="island"] .river { background: linear-gradient(#53d1d7, #167f9d); }
+.scene[data-scene="aurora"] {
+  background: linear-gradient(#08172f, #246b75 48%, #263b5d 78%, #10273a);
+}
+.scene[data-scene="aurora"] .sky-glow { background: radial-gradient(ellipse, #4be0b0aa, transparent 68%); }
+.scene[data-scene="underwater"] {
+  background: linear-gradient(#062c52, #087e9b 65%, #0b526c);
+}
+.scene[data-scene="underwater"] .ground { background: linear-gradient(#176f72, #063f55); }
+.scene[data-scene="underwater"] .river { background: linear-gradient(#2ed1d1, #08718d); }
+.scene[data-scene="volcano"] {
+  background: linear-gradient(#211b35, #75414c 60%, #bd653d);
+}
+.scene[data-scene="volcano"] .ground { background: linear-gradient(#663d3c, #2c252d); }
+.scene[data-scene="volcano"] .river { background: linear-gradient(#ff9b45, #b83c31); }
+.scene[data-scene="canyon"] {
+  background: linear-gradient(#243b61, #d89b6a 62%, #a65f3e);
+}
+.scene[data-scene="canyon"] .ground { background: linear-gradient(#c78351, #713d32); }
+.scene[data-scene="canyon"] .river { background: linear-gradient(#d5a46b, #9b6345); }
 
 .scene[data-scene="lake"] {
   background: linear-gradient(#142849, #467d9b 70%, #164d71);
@@ -825,6 +844,10 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
     <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
     <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
+    <option value="aurora" data-premium="dreamclock_themes_pack">🌌 Aurora boreal 🔒</option>
+    <option value="underwater" data-premium="dreamclock_themes_pack">🐠 Mundo submarino 🔒</option>
+    <option value="volcano" data-premium="dreamclock_themes_pack">🌋 Valle volcánico 🔒</option>
+    <option value="canyon" data-premium="dreamclock_themes_pack">🏜️ Gran cañón 🔒</option>
   </select>
 
   <br>
@@ -1152,6 +1175,26 @@ function applyScene() {
       tree: "🪐",
       second: "🌟",
       caption: "AVENTURA ESPACIAL"
+    },
+    aurora: {
+      tree: "🌲",
+      second: "🌌",
+      caption: "AURORA BOREAL"
+    },
+    underwater: {
+      tree: "🪸",
+      second: "🐠",
+      caption: "MUNDO SUBMARINO"
+    },
+    volcano: {
+      tree: "🌋",
+      second: "🔥",
+      caption: "VALLE VOLCÁNICO"
+    },
+    canyon: {
+      tree: "🏜️",
+      second: "🌵",
+      caption: "GRAN CAÑÓN"
     }
   };
 
