@@ -635,6 +635,108 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <div class="clock" id="clock">00:00:00</div>
 </header>
 
+<!-- ALARMA -->
+
+<section class="alarm-panel">
+
+  <h2>⏰ Mi alarma</h2>
+
+  <p>Elegí la hora para despertar</p>
+
+  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
+    <select id="alarmHour" aria-label="Hora" style="width:90px;"><option value="">Hora</option></select>
+    <span style="font-size:24px;font-weight:bold;">:</span>
+    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
+    <select id="alarmPeriod" aria-label="AM o PM" style="width:90px;"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
+  </div>
+  <input id="alarmTime" type="hidden" value="">
+
+  <br><br>
+
+  <label>📅 Repetir alarma</label>
+  <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
+    <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
+    <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
+    <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
+    <label><input type="checkbox" class="alarm-day" value="4"> Mié</label>
+    <label><input type="checkbox" class="alarm-day" value="5"> Jue</label>
+    <label><input type="checkbox" class="alarm-day" value="6"> Vie</label>
+    <label><input type="checkbox" class="alarm-day" value="7"> Sáb</label>
+  </div>
+  <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
+
+  <br>
+  <label for="alarmReminder">📝 Recordatorio para esta alarma</label>
+  <input id="alarmReminder" type="text" maxlength="140" placeholder="Ej.: Ir a buscar el auto"
+    style="display:block;width:100%;max-width:420px;margin:12px auto;padding:13px;border-radius:10px;font-size:16px;">
+  <label style="display:block;margin:12px auto;">
+    <input id="speakReminder" type="checkbox" checked> 🔊 Leer el recordatorio en voz alta
+  </label>
+  <label for="reminderVolume">Volumen de la voz</label>
+  <input id="reminderVolume" type="range" min="0" max="100" value="80">
+  <p id="reminderVolumeValue">80%</p>
+
+  <br>
+
+  <label>🔔 Sonidos de DREAM CLOCK</label>
+
+  <select id="alarmTone">
+    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
+    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
+    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
+    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
+    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
+    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
+  </select>
+
+  <div class="phone-audio">
+
+    <h3>📱 Mi música del teléfono</h3>
+    <p>Elegí una canción o sonido de Android</p>
+
+    <button type="button" id="choosePhoneAudio" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
+
+    <p id="fileStatus">Todavía no elegiste un archivo</p>
+
+    <button onclick="clearPhoneSound()">
+      Volver a sonidos originales
+    </button>
+
+  </div>
+
+  <br>
+
+  <label>🔊 Volumen</label>
+  <br>
+
+  <input id="alarmVolume" type="range" min="0" max="100" value="50">
+
+  <p id="volumeValue">50%</p>
+
+  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
+
+  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
+
+  <br>
+
+  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
+    + Agregar alarma
+  </button>
+
+  <h3>📋 Mis alarmas</h3>
+  <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
+
+  <button onclick="stopDreamAlarm()">
+    Apagar alarma
+  </button>
+
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+
+</section>
+
+
+
 <!-- PAISAJE -->
 
 <div class="scene" id="scene" data-scene="lake">
@@ -765,105 +867,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 
 <footer>DREAM CLOCK © 2026</footer>
 
-<!-- ALARMA -->
 
-<section class="alarm-panel">
-
-  <h2>⏰ Mi alarma</h2>
-
-  <p>Elegí la hora para despertar</p>
-
-  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-    <select id="alarmHour" aria-label="Hora" style="width:90px;"><option value="">Hora</option></select>
-    <span style="font-size:24px;font-weight:bold;">:</span>
-    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
-    <select id="alarmPeriod" aria-label="AM o PM" style="width:90px;"><option value="">AM/PM</option><option value="AM">AM</option><option value="PM">PM</option></select>
-  </div>
-  <input id="alarmTime" type="hidden" value="">
-
-  <br><br>
-
-  <label>📅 Repetir alarma</label>
-  <div id="alarmDays" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0;">
-    <label><input type="checkbox" class="alarm-day" value="1"> Dom</label>
-    <label><input type="checkbox" class="alarm-day" value="2"> Lun</label>
-    <label><input type="checkbox" class="alarm-day" value="3"> Mar</label>
-    <label><input type="checkbox" class="alarm-day" value="4"> Mié</label>
-    <label><input type="checkbox" class="alarm-day" value="5"> Jue</label>
-    <label><input type="checkbox" class="alarm-day" value="6"> Vie</label>
-    <label><input type="checkbox" class="alarm-day" value="7"> Sáb</label>
-  </div>
-  <p style="font-size:0.9em;">Si no elegís días, la alarma suena una sola vez.</p>
-
-  <br>
-  <label for="alarmReminder">📝 Recordatorio para esta alarma</label>
-  <input id="alarmReminder" type="text" maxlength="140" placeholder="Ej.: Ir a buscar el auto"
-    style="display:block;width:100%;max-width:420px;margin:12px auto;padding:13px;border-radius:10px;font-size:16px;">
-  <label style="display:block;margin:12px auto;">
-    <input id="speakReminder" type="checkbox" checked> 🔊 Leer el recordatorio en voz alta
-  </label>
-  <label for="reminderVolume">Volumen de la voz</label>
-  <input id="reminderVolume" type="range" min="0" max="100" value="80">
-  <p id="reminderVolumeValue">80%</p>
-
-  <br>
-
-  <label>🔔 Sonidos de DREAM CLOCK</label>
-
-  <select id="alarmTone">
-    <option value="bombinsound-christmas-cinematic-adventure-version-7-christmas-invitation-641325.mp3">Christmas Cinematic</option>
-    <option value="bombinsound-retro-funky-groove-version-7-lightwight-funk-622856.mp3">Retro Funky</option>
-    <option value="bombinsound-urban-hip-hop-beat-version-7-hip-hop-story-623443.mp3">Urban Hip Hop</option>
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093 (1).mp3">Campanitas y pájaros 1</option>
-    <option value="freesound_community-030944_wind-chimes-birds-squirrelwav-65093.mp3">Campanitas y pájaros 2</option>
-    <option value="jonasblakewood-humor-intro-634991.mp3">Humor Intro</option>
-    <option value="jonasblakewood-trap-gym-623048.mp3">Trap Gym</option>
-  </select>
-
-  <div class="phone-audio">
-
-    <h3>📱 Mi música del teléfono</h3>
-    <p>Elegí una canción o sonido de Android</p>
-
-    <button type="button" id="choosePhoneAudio" onclick="openPhoneAudioPicker()">📂 ELEGIR MÚSICA DEL TELÉFONO</button>
-
-    <p id="fileStatus">Todavía no elegiste un archivo</p>
-
-    <button onclick="clearPhoneSound()">
-      Volver a sonidos originales
-    </button>
-
-  </div>
-
-  <br>
-
-  <label>🔊 Volumen</label>
-  <br>
-
-  <input id="alarmVolume" type="range" min="0" max="100" value="50">
-
-  <p id="volumeValue">50%</p>
-
-  <p class="memory-note">💾 Preferencias guardadas automáticamente</p>
-
-  <button onclick="testAlarmSound()">▶️ Probar sonido</button>
-
-  <br>
-
-  <button onclick="setDreamAlarm()" style="background:#91e9d0;">
-    + Agregar alarma
-  </button>
-
-  <h3>📋 Mis alarmas</h3>
-  <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
-
-  <button onclick="stopDreamAlarm()">
-    Apagar alarma
-  </button>
-
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
-
-</section>
 
 </main>
 <section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
