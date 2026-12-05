@@ -27,14 +27,14 @@ android {
     }
     buildTypes {
         debug {
-            // APK de testers instalable en paralelo con la versión de Google Play.
-            applicationIdSuffix '.preview'
-            versionNameSuffix '-preview'
+            // APK QA instalable en paralelo con la versión de Google Play.
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
         }
         release {
-            // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
-            applicationIdSuffix '.preview'
-            versionNameSuffix '-preview'
+            // QA aislado: no comparte paquete con la app de Google Play.
+            applicationIdSuffix '.qa'
+            versionNameSuffix '-qa'
             signingConfig signingConfigs.release
             minifyEnabled false
         }
@@ -53,8 +53,8 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 10
-        versionName '5.2.5'
+        versionCode 11
+        versionName '5.2.6'
     }
 }
 
