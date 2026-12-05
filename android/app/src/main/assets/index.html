@@ -1437,7 +1437,7 @@ function updateNextAlarmCountdown(){
   const now=new Date();
   let next=null;
   alarms.filter(a=>a.enabled).forEach(a=>{
-    if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(a.time||""))return;
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time||""))return;
     const parts=a.time.split(":").map(Number);
     const mask=Number(a.daysMask)||0;
     for(let offset=0;offset<=7;offset++){
@@ -1445,7 +1445,7 @@ function updateNextAlarmCountdown(){
       candidate.setDate(now.getDate()+offset);
       candidate.setHours(parts[0],parts[1],0,0);
       const day=candidate.getDay();
-      const matches=mask===0 ? offset===0&&candidate>now : (mask&(1<<((day===0)?1:day+1)))!==0;
+      const matches=mask===0 ? ((offset===0&&candidate>now)||offset===1) : (mask&(1<<((day===0)?1:day+1)))!==0;
       if(matches&&candidate>now&&(!next||candidate<next)){next=candidate;break;}
     }
   });
