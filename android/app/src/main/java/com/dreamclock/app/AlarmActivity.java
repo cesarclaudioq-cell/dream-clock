@@ -1,6 +1,7 @@
 package com.dreamclock.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -203,6 +204,28 @@ public class AlarmActivity extends Activity {
             reminderParams.setMargins(0, 0, 0, 4);
             bottomPanel.addView(reminderView, reminderParams);
         }
+
+        Button snooze = new Button(this);
+        snooze.setText("POSPONER");
+        snooze.setTextSize(16);
+        snooze.setTextColor(Color.WHITE);
+        snooze.setAllCaps(false);
+        snooze.setPadding(14, 5, 14, 5);
+        snooze.setBackground(plaque(new int[]{0xff315a86, 0xff477fb5, 0xff315a86}));
+        snooze.setOnClickListener(v -> {
+            final String[] choices = {"5 minutos", "10 minutos", "15 minutos"};
+            new AlertDialog.Builder(this).setTitle("Posponer alarma")
+                .setItems(choices, (dialog, which) -> {
+                    int minutes = which == 0 ? 5 : (which == 1 ? 10 : 15);
+                    Intent snoozeIntent = new Intent(this, SnoozeReceiver.class);
+                    snoozeIntent.putExtra("alarmId", getIntent().getIntExtra("alarmId", -1));
+                    snoozeIntent.putExtra("minutes", minutes);
+                    sendBroadcast(snoozeIntent);
+                    finish();
+                }).setNegativeButton("Cancelar", null).show();
+        });
+        bottomPanel.addView(snooze, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         Button stop = new Button(this);
         stop.setText("⏰  APAGAR ALARMA");
