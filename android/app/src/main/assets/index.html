@@ -1509,6 +1509,13 @@ if(allDaysBox){
     savePreferences();
   }));
 }
+function syncAllAlarmDays(){
+  const all=document.getElementById("allAlarmDays");
+  if(!all)return;
+  const total=document.querySelectorAll(".alarm-day").length;
+  const checked=document.querySelectorAll(".alarm-day:checked").length;
+  all.checked=total>0&&checked===total;
+}
 function setDreamAlarm() {
   const time=document.getElementById("alarmTime").value;
   if(!time){alert("Elegí una hora primero");return;}
@@ -1725,6 +1732,7 @@ function restoreDreamStorePurchases(){
 }
 
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
+syncAllAlarmDays();
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
 function openAlarmSetup(){const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
 function toggleToolsMenu(){const d=document.getElementById("toolsMenu");if(d)d.open=!d.open;}
