@@ -1464,6 +1464,11 @@ function refreshAlarmList(){
   let alarms=[];try{alarms=JSON.parse(window.DreamClockAndroid.getAlarmsJson());}catch(e){}
   if(!alarms.length){box.innerHTML='<p class="memory-note">No hay alarmas guardadas todavía.</p>';updateNextAlarmCountdown();return;}
   box.innerHTML="";
+  const status=document.getElementById("alarmStatus");
+  if(status){
+    const active=alarms.filter(a=>a.enabled).length;
+    status.textContent=alarms.length+" alarma(s) guardada(s) · "+active+" activa(s).";
+  }
   alarms.forEach(a=>{
     const row=document.createElement("div");
     row.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#263f67;padding:12px;border-radius:12px;margin:8px 0;";
