@@ -57,7 +57,7 @@ jobs:
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview'"
+          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview.v2'"
           echo "$BADGING" | grep -q "targetSdkVersion:'36'"
           echo "OK: el APK sigue siendo de prueba y apunta a API 36."
       - name: Build signed Android App Bundle (preview)
@@ -81,7 +81,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
+          ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview.v2"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
           echo "OK: AAB de Play con el identificador definitivo."
