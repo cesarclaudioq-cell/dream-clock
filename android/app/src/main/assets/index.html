@@ -500,6 +500,16 @@ body[data-theme="light"] #alarmStatus {
   50% { transform: translateX(20px) rotate(180deg); }
 }
 
+.scene[data-scene="meadow"]{background:linear-gradient(#8cc8ec,#f6d68b 68%,#438b56)}.scene[data-scene="meadow"] .ground{background:linear-gradient(#76b85b,#28603d)}
+.scene[data-scene="waterfall"]{background:linear-gradient(#9ed5e8,#397e9a 65%,#1d586d)}.scene[data-scene="waterfall"] .river{background:linear-gradient(#c5f4ff,#278bb4);height:130px;clip-path:none}
+.scene[data-scene="snow"]{background:linear-gradient(#647f9f,#d5e6f4 70%,#829db0)}.scene[data-scene="snow"] .ground{background:linear-gradient(#f5fbff,#9eb9cc)}
+.scene[data-scene="desert"]{background:linear-gradient(#405b82,#f3bd72 68%,#bd7947)}.scene[data-scene="desert"] .ground{background:linear-gradient(#e5b36f,#a8663d)}
+.scene[data-scene="island"]{background:linear-gradient(#5eb8d5,#ffe0a0 68%,#2a997d)}.scene[data-scene="island"] .ground{background:linear-gradient(#f2d39a,#b98a5c)}
+.scene[data-scene="aurora"]{background:radial-gradient(ellipse at 50% 35%,#367b80,#142747 65%,#091327)}.scene[data-scene="aurora"] .ground{background:linear-gradient(#345c50,#142b2b)}
+.scene[data-scene="underwater"]{background:linear-gradient(#40bdd0,#12618b 70%,#073c62)}.scene[data-scene="underwater"] .ground{background:linear-gradient(#277e83,#124d5c)}
+.scene[data-scene="volcano"]{background:linear-gradient(#4b3447,#a44c3b 70%,#372a31)}.scene[data-scene="volcano"] .ground{background:linear-gradient(#6c4841,#241f2a)}
+.scene[data-scene="canyon"]{background:linear-gradient(#78a3bd,#e7b77e 70%,#a45f3d)}.scene[data-scene="canyon"] .ground{background:linear-gradient(#bd7950,#78452f)}
+
 /* PANELES */
 
 button {
@@ -635,136 +645,6 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <div class="clock" id="clock">00:00:00</div>
 </header>
 
-<!-- PAISAJE -->
-
-<div class="scene" id="scene" data-scene="lake">
-
-  <div class="sky-glow"></div>
-  <div class="stars">✨　⭐　✦　✨　✧　⭐　✦</div>
-  <div class="shooting-star"></div>
-  <div class="moon">🌙</div>
-
-  <div class="cloud one">☁️</div>
-  <div class="cloud two">☁️</div>
-
-  <div class="mountain-back"></div>
-  <div class="mountains"></div>
-
-  <div class="ground"></div>
-  <div class="river"></div>
-  <div class="water-light"></div>
-
-  <div class="tree" id="tree">🌳</div>
-  <div class="second-tree" id="secondTree">🌲</div>
-
-  <div class="dream">💭</div>
-  <div class="ball">⚽</div>
-
-  <div class="pet-area" id="petArea" data-pet="🐕">
-    <div class="pet-shadow"></div>
-    <div class="pet-accessory" id="petAccessory">⭐</div>
-    <div class="pet-character" id="pet">🐕</div>
-  </div>
-
-  <div class="fisherman" id="fisherman">🎣😴</div>
-
-  <div class="scene-caption" id="sceneCaption">
-    LAGO DE LOS SUEÑOS
-  </div>
-
-</div>
-
-<h2>¡Que tengas dulces sueños!</h2>
-
-<button onclick="alert('¡Buenas noches! 🌙')">
-  🌙 Modo sueños
-</button>
-
-<!-- PERSONALIZACIÓN -->
-
-<section class="panel">
-
-  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
-
-  <label>🌄 Elegí tu escenario</label>
-
-  <select id="sceneChoice">
-    <option value="lake">🌊 Lago de los sueños</option>
-    <option value="forest">🌲 Bosque encantado</option>
-    <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
-    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
-    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
-  </select>
-
-  <br>
-
-  <label>🐾 Elegí tu mascota</label>
-
-  <select id="petChoice">
-    <option value="">Ninguna mascota</option>
-    <option value="🐕">🐕 Perro</option>
-    <option value="🐈">🐈 Gato</option>
-    <option value="🐇" data-premium="dreamclock_pets_pack">🐇 Conejo 🔒</option>
-    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
-    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
-    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
-    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
-  </select>
-  <label style="display:block;margin:10px auto;max-width:360px;">
-    <input id="showAlarmPet" type="checkbox">
-    Mostrar esta mascota sobre la ilustración cuando suene la alarma
-  </label>
-
-  <br>
-
-  <label>🎀 Accesorio de tu mascota</label>
-
-  <select id="accessoryChoice">
-    <option value="⭐">⭐ Estrella mágica</option>
-    <option value="🎀" data-premium="dreamclock_accessories_pack">🎀 Moño 🔒</option>
-    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
-    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
-    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
-    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
-    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
-    <option value="">Sin accesorio</option>
-  </select>
-
-  <br>
-
-  <label>🎨 Estilo visual</label>
-
-  <label>✨ Efectos decorativos en la pantalla de alarma</label>
-  <select id="alarmEffectsChoice">
-    <option value="none">Ninguno — dejar la ilustración limpia</option>
-    <option value="on">Activar estrellas y efectos</option>
-  </select>
-
-  <select id="themeChoice">
-    <option value="blue">🌌 Azul nocturno</option>
-    <option value="pink">🌸 Rosa mágico</option>
-    <option value="gold">✨ Dorado</option>
-    <option value="light">☀️ Claro</option>
-  </select>
-
-  <p class="memory-note">
-    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
-  </p>
-
-</section>
-
-
-<section class="panel" id="galleryPanel">
-  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
-  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
-  <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
-  <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
-  <div id="galleryGrid" class="gallery-grid"></div>
-  <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
-</section>
-
-<footer>DREAM CLOCK © 2026</footer>
-
 <!-- ALARMA -->
 
 <section class="alarm-panel">
@@ -864,6 +744,161 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
 
 </section>
+
+
+<!-- PAISAJE -->
+
+<div class="scene" id="scene" data-scene="lake">
+
+  <div class="sky-glow"></div>
+  <div class="stars">✨　⭐　✦　✨　✧　⭐　✦</div>
+  <div class="shooting-star"></div>
+  <div class="moon">🌙</div>
+
+  <div class="cloud one">☁️</div>
+  <div class="cloud two">☁️</div>
+
+  <div class="mountain-back"></div>
+  <div class="mountains"></div>
+
+  <div class="ground"></div>
+  <div class="river"></div>
+  <div class="water-light"></div>
+
+  <div class="tree" id="tree">🌳</div>
+  <div class="second-tree" id="secondTree">🌲</div>
+
+  <div class="dream">💭</div>
+  <div class="ball">⚽</div>
+
+  <div class="pet-area" id="petArea" data-pet="🐕">
+    <div class="pet-shadow"></div>
+    <div class="pet-accessory" id="petAccessory">⭐</div>
+    <div class="pet-character" id="pet">🐕</div>
+  </div>
+
+  <div class="fisherman" id="fisherman">🎣😴</div>
+
+  <div class="scene-caption" id="sceneCaption">
+    LAGO DE LOS SUEÑOS
+  </div>
+
+</div>
+
+<h2>¡Que tengas dulces sueños!</h2>
+
+<button onclick="alert('¡Buenas noches! 🌙')">
+  🌙 Modo sueños
+</button>
+
+<!-- PERSONALIZACIÓN -->
+
+<section class="panel">
+
+  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
+
+  <label>🌄 Elegí tu escenario</label>
+
+  <select id="sceneChoice">
+    <option value="lake">🌊 Lago de los sueños</option>
+    <option value="forest">🌲 Bosque encantado</option>
+    <option value="meadow">🌼 Pradera florida</option>
+    <option value="waterfall">💧 Cascada serena</option>
+    <option value="snow">❄️ Valle nevado</option>
+    <option value="desert">🏜️ Desierto dorado</option>
+    <option value="island">🏝️ Isla tropical</option>
+    <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
+    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
+    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
+    <option value="aurora" data-premium="dreamclock_themes_pack">🌌 Aurora boreal 🔒</option>
+    <option value="underwater" data-premium="dreamclock_themes_pack">🐠 Mundo submarino 🔒</option>
+    <option value="volcano" data-premium="dreamclock_themes_pack">🌋 Valle volcánico 🔒</option>
+    <option value="canyon" data-premium="dreamclock_themes_pack">🏜️ Gran cañón 🔒</option>
+  </select>
+
+  <br>
+
+  <label>🐾 Elegí tu mascota</label>
+
+  <select id="petChoice">
+    <option value="">Ninguna mascota</option>
+    <option value="🐕">🐕 Perro</option>
+    <option value="🐈">🐈 Gato</option>
+    <option value="🐇">🐇 Conejo</option>
+    <option value="🦉">🦉 Búho</option>
+    <option value="🐢">🐢 Tortuga</option>
+    <option value="🐇" data-premium="dreamclock_pets_pack">🐇 Conejo 🔒</option>
+    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
+    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
+    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
+    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
+    <option value="🦁" data-premium="dreamclock_pets_pack">🦁 León 🔒</option>
+    <option value="🐯" data-premium="dreamclock_pets_pack">🐯 Tigre 🔒</option>
+    <option value="🐨" data-premium="dreamclock_pets_pack">🐨 Koala 🔒</option>
+    <option value="🐧" data-premium="dreamclock_pets_pack">🐧 Pingüino 🔒</option>
+    <option value="🐬" data-premium="dreamclock_pets_pack">🐬 Delfín 🔒</option>
+    <option value="🦄" data-premium="dreamclock_pets_pack">🦄 Unicornio 🔒</option>
+    <option value="🦋" data-premium="dreamclock_pets_pack">🦋 Mariposa 🔒</option>
+    <option value="🦔" data-premium="dreamclock_pets_pack">🦔 Erizo 🔒</option>
+    <option value="🐿️" data-premium="dreamclock_pets_pack">🐿️ Ardilla 🔒</option>
+    <option value="🦒" data-premium="dreamclock_pets_pack">🦒 Jirafa 🔒</option>
+  </select>
+  <label style="display:block;margin:10px auto;max-width:360px;">
+    <input id="showAlarmPet" type="checkbox">
+    Mostrar esta mascota sobre la ilustración cuando suene la alarma
+  </label>
+
+  <br>
+
+  <label>🎀 Accesorio de tu mascota</label>
+
+  <select id="accessoryChoice">
+    <option value="⭐">⭐ Estrella mágica</option>
+    <option value="🎀" data-premium="dreamclock_accessories_pack">🎀 Moño 🔒</option>
+    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
+    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
+    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
+    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
+    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
+    <option value="">Sin accesorio</option>
+  </select>
+
+  <br>
+
+  <label>🎨 Estilo visual</label>
+
+  <label>✨ Efectos decorativos en la pantalla de alarma</label>
+  <select id="alarmEffectsChoice">
+    <option value="none">Ninguno — dejar la ilustración limpia</option>
+    <option value="on">Activar estrellas y efectos</option>
+  </select>
+
+  <select id="themeChoice">
+    <option value="blue">🌌 Azul nocturno</option>
+    <option value="pink">🌸 Rosa mágico</option>
+    <option value="gold">✨ Dorado</option>
+    <option value="light">☀️ Claro</option>
+  </select>
+
+  <p class="memory-note">
+    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
+  </p>
+
+</section>
+
+
+<section class="panel" id="galleryPanel">
+  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
+  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
+  <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
+  <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
+  <div id="galleryGrid" class="gallery-grid"></div>
+  <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
+</section>
+
+<footer>DREAM CLOCK © 2026</footer>
+
+
 
 </main>
 <section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
@@ -1069,6 +1104,15 @@ function applyScene() {
       second: "🌳",
       caption: "BOSQUE ENCANTADO"
     },
+    meadow: { tree: "🌳", second: "🌼", caption: "PRADERA FLORIDA" },
+    waterfall: { tree: "🌲", second: "💧", caption: "CASCADA SERENA" },
+    snow: { tree: "🌲", second: "❄️", caption: "VALLE NEVADO" },
+    desert: { tree: "🌵", second: "🌴", caption: "DESIERTO DORADO" },
+    island: { tree: "🌴", second: "🌴", caption: "ISLA TROPICAL" },
+    aurora: { tree: "🌲", second: "🌌", caption: "AURORA BOREAL" },
+    underwater: { tree: "🪸", second: "🐠", caption: "MUNDO SUBMARINO" },
+    volcano: { tree: "🌋", second: "🌴", caption: "VALLE VOLCÁNICO" },
+    canyon: { tree: "🏜️", second: "🌵", caption: "GRAN CAÑÓN" },
     beach: {
       tree: "🌴",
       second: "🌴",
