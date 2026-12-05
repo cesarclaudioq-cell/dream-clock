@@ -204,6 +204,34 @@ public class AlarmActivity extends Activity {
             bottomPanel.addView(reminderView, reminderParams);
         }
 
+        TextView snoozeTitle = text("⏰  POSPONER ALARMA", 14, 0xfffff0d6, true);
+        snoozeTitle.setPadding(0, 3, 0, 2);
+        bottomPanel.addView(snoozeTitle);
+        LinearLayout snoozeRow = new LinearLayout(this);
+        snoozeRow.setOrientation(LinearLayout.HORIZONTAL);
+        snoozeRow.setGravity(Gravity.CENTER);
+        for (int minutes : new int[]{5, 10, 15}) {
+            Button snooze = new Button(this);
+            snooze.setText("+" + minutes + " min");
+            snooze.setTextSize(13);
+            snooze.setAllCaps(false);
+            snooze.setTextColor(Color.WHITE);
+            snooze.setPadding(3, 2, 3, 2);
+            snooze.setBackground(plaque(new int[]{0xff315b83, 0xff397eaa, 0xff315b83}));
+            LinearLayout.LayoutParams snoozeParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            snoozeParams.setMargins(3, 0, 3, 3);
+            snoozeRow.addView(snooze, snoozeParams);
+            snooze.setOnClickListener(v -> {
+                Intent snoozeIntent = new Intent(this, SnoozeReceiver.class);
+                snoozeIntent.putExtra("alarmId", getIntent().getIntExtra("alarmId", -1));
+                snoozeIntent.putExtra("minutes", minutes);
+                sendBroadcast(snoozeIntent);
+                finish();
+            });
+        }
+        bottomPanel.addView(snoozeRow);
+
         Button stop = new Button(this);
         stop.setText("⏰  APAGAR ALARMA");
         stop.setTextSize(18);
