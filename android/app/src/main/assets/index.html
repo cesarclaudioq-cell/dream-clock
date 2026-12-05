@@ -677,7 +677,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 .tools-menu summary{padding:10px 14px;cursor:pointer;font-weight:700}
 .tools-menu>div{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
 .tools-menu button{width:auto!important;margin:0!important;padding:9px 12px!important}
-.alarm-toggle{width:64px!important;min-width:64px!important;height:34px;padding:0!important;border-radius:22px!important;background:#526078!important;position:relative}
+.alarm-edit{min-width:38px!important;padding:8px!important;background:#294e78!important;color:#fff!important;border:1px solid #82b8ee!important;border-radius:12px!important;font-size:18px!important}\n.alarm-toggle{width:64px!important;min-width:64px!important;height:34px;padding:0!important;border-radius:22px!important;background:#526078!important;position:relative}
 .alarm-toggle:before{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
 .alarm-toggle.active{background:#0bc64b!important}
 .alarm-toggle.active:before{transform:translateX(30px)}
@@ -984,6 +984,7 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 // ==================================
 
 let dreamAlarm = null;
+let editingAlarmId = null;
 let alarmTimer = null;
 let alarmSound = null;
 let previewSound = null;
@@ -1525,18 +1526,23 @@ function setDreamAlarm() {
   if(window.DreamClockAndroid && window.DreamClockAndroid.addAlarm){
     const selectedPet = document.getElementById("showAlarmPet").checked
       ? document.getElementById("petChoice").value : "";
-    const id=window.DreamClockAndroid.addAlarm(time,
-      selectedPet,
-      document.getElementById("accessoryChoice").value,
-      document.getElementById("alarmVolume").value,
-      document.getElementById("alarmTone").value,days,
-      document.getElementById("alarmReminder").value.trim(),
-      document.getElementById("speakReminder").checked,
-      document.getElementById("reminderVolume").value,
-      selectedGalleryImagePath,
-      document.getElementById("alarmEffectsChoice").value === "on");
-    if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
-    document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
+    const args=[time,selectedPet,document.getElementById("accessoryChoice").value,
+      document.getElementById("alarmVolume").value,document.getElementById("alarmTone").value,days,
+      document.getElementById("alarmReminder").value.trim(),document.getElementById("speakReminder").checked,
+      document.getElementById("reminderVolume").value,selectedGalleryImagePath,
+      document.getElementById("alarmEffectsChoice").value === "on"];
+    if(editingAlarmId!==null){
+      const id=editingAlarmId;
+      const ok=window.DreamClockAndroid.updateAlarm(id,...args);
+      if(!ok){document.getElementById("alarmStatus").textContent="No se pudieron guardar los cambios. Revisá el permiso de alarmas exactas.";return;}
+      editingAlarmId=null;
+      document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";
+      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" modificada.";
+    }else{
+      const id=window.DreamClockAndroid.addAlarm(...args);
+      if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
+      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
+    }
     refreshAlarmList();return;
   }
   dreamAlarm=time;alarmFired="";if(alarmTimer)clearInterval(alarmTimer);
@@ -1590,18 +1596,20 @@ function refreshAlarmList(){
   }
   alarms.forEach(a=>{
     const row=document.createElement("div");
-    row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;background:#263f67;padding:12px;border-radius:18px;margin:8px 0;";
+    row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;background:#263f67;padding:12px;border-radius:18px;margin:8px 0;";
     const info=document.createElement("div");
     info.style.flex="1";
     const days=a.daysMask===254?"Todos los días":(a.daysMask?["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].filter((d,i)=>(a.daysMask&(1<<(i+1)))!==0).join(" · "):"Una sola vez");
     info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
     info.querySelector("strong").textContent=a.time;
     info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
+    info.style.cursor="pointer";info.title="Tocá para modificar esta alarma";info.onclick=()=>editSavedAlarm(a);
+    const edit=document.createElement("button");edit.className="alarm-edit";edit.textContent="✎";edit.title="Modificar alarma";edit.setAttribute("aria-label","Modificar alarma");edit.onclick=()=>editSavedAlarm(a);
     const toggle=document.createElement("button");toggle.className="alarm-toggle "+(a.enabled?"active":"inactive");toggle.setAttribute("aria-label",a.enabled?"Desactivar alarma":"Activar alarma");toggle.title=a.enabled?"Activada":"Pausada";
     toggle.onclick=()=>{window.DreamClockAndroid.setAlarmEnabled(a.id,!a.enabled);refreshAlarmList();};
     const del=document.createElement("button");del.className="alarm-options";del.textContent="⋮";del.setAttribute("aria-label","Opciones de alarma");
     del.onclick=()=>{if(confirm("¿Querés eliminar esta alarma?")){window.DreamClockAndroid.deleteAlarm(a.id);refreshAlarmList();}};
-    row.append(info,toggle,del);box.appendChild(row);
+    row.append(info,edit,toggle,del);box.appendChild(row);
   });
   updateNextAlarmCountdown();
 }
@@ -1735,7 +1743,30 @@ function restoreDreamStorePurchases(){
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
 syncAllAlarmDays();
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
-function openAlarmSetup(){const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
+function editSavedAlarm(a){
+  editingAlarmId=Number(a.id);
+  const time=String(a.time||"").split(":");
+  if(window.setDreamClockPickerFrom24)window.setDreamClockPickerFrom24(a.time||"");
+  document.getElementById("alarmTime").value=a.time||"";
+  const mask=Number(a.daysMask)||0;
+  document.querySelectorAll(".alarm-day").forEach(day=>{day.checked=(mask&(1<<Number(day.value)))!==0;});
+  syncAllAlarmDays();
+  document.getElementById("alarmReminder").value=a.reminder||"";
+  document.getElementById("speakReminder").checked=a.speakReminder!==false;
+  document.getElementById("reminderVolume").value=a.reminderVolume||"80";
+  document.getElementById("alarmVolume").value=a.volume||"50";
+  document.getElementById("alarmTone").value=a.tone||document.getElementById("alarmTone").value;
+  document.getElementById("petChoice").value=a.pet||"";
+  document.getElementById("showAlarmPet").checked=!!a.pet;
+  document.getElementById("accessoryChoice").value=a.accessory||"";
+  document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
+  selectedGalleryImagePath=a.galleryImagePath||"";
+  document.querySelector(".save-alarm-top").textContent="✓ Guardar cambios";
+  const d=document.getElementById("alarmSetup");if(d)d.open=true;
+  d?.scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("alarmStatus").textContent="Editando alarma "+a.time+". Cambiá la hora o los datos y guardá los cambios.";
+}
+function openAlarmSetup(){editingAlarmId=null;document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
 function toggleToolsMenu(){const d=document.getElementById("toolsMenu");if(d)d.open=!d.open;}
 document.querySelectorAll("[data-tool-tab]").forEach(b=>b.addEventListener("click",()=>{switchClockTab(b.dataset.toolTab);document.getElementById("toolsMenu").open=false;window.scrollTo({top:0,behavior:"smooth"});}));
 function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
