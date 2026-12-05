@@ -159,6 +159,9 @@ jobs:
           grep -q "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" android/app/src/main/AndroidManifest.xml
           grep -q "SNOOZE_SCHEDULED" android/app/src/main/java/com/dreamclock/app/SnoozeReceiver.java
           grep -q "SnoozeReceiver" android/app/src/main/AndroidManifest.xml
+          unzip -p "$APK" assets/index.html | grep -q "initialize24HourAlarmPicker"
+          unzip -p "$APK" assets/index.html | grep -q "getNextAlarmCountdown"
+          ! unzip -p "$APK" assets/index.html | grep -q "AM/PM"
           echo "OK: catálogo V2, exclusión de batería y posponer están incluidos."
       - uses: actions/upload-artifact@v4
         with:
