@@ -622,12 +622,33 @@ body[data-theme="light"] .city-row,body[data-theme="light"] .lap-row{background:
 body[data-theme="light"] .gallery-card{background:#d2deed;color:#14233b}
 body[data-theme="light"] .gallery-empty{color:#294f6c}
 
+/* Rediseño de menú y alarmas basado en la versión estable */
+.dream-main-nav{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 12px;padding:8px;border:1px solid #6889bd;border-radius:22px;background:#07172fef;box-shadow:0 8px 24px #0008}
+.dream-main-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px 2px;border:0;border-radius:15px;background:transparent;color:#eef5ff;font-size:clamp(19px,5vw,27px)}
+.dream-main-nav button span{font-size:clamp(10px,2.8vw,14px);font-weight:700;white-space:nowrap}
+.dream-main-nav button.active{background:linear-gradient(145deg,#087ce8,#073c82);box-shadow:0 0 0 2px #55caff,0 0 16px #28aaff88}
+#alarmDashboard{margin:12px!important;padding:18px!important;border:1px solid #4389cb!important;border-radius:28px!important;background:linear-gradient(145deg,#071b37,#102e55)!important;scroll-margin-top:90px}
+.alarm-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.alarm-dashboard-head h2{margin:0;color:#fff;font-size:clamp(23px,6vw,34px)}
+.new-alarm-button{width:auto!important;min-width:0!important;margin:0!important;padding:12px 18px!important;border-radius:28px!important;background:linear-gradient(120deg,#00d65b,#00a83f)!important;color:#fff!important;font-size:16px!important;font-weight:800}
+.alarm-list{display:flex;flex-direction:column;gap:12px;text-align:left}
+.alarm-list>div{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px!important;min-height:112px;padding:14px!important;border:1px solid #6289bd;background:linear-gradient(120deg,#123d6d,#1d3e68)!important;border-radius:24px!important;box-shadow:inset 0 0 18px #2f9fff22}
+.alarm-list>div strong{font-size:clamp(42px,11vw,60px)!important;color:#fff}
+.alarm-list>div small{font-size:14px;color:#e2edff}
+.alarm-list>div button{min-width:42px;padding:10px!important;border-radius:18px!important}
+.next-alarm-title{text-align:center;margin:18px 0 8px}
+.next-alarm-countdown{padding:14px;border:1px solid #527ca7;border-radius:18px;background:#0a2442;color:#e4f3ff;font-size:18px}
+.alarm-setup{margin-top:14px;border:1px solid #527ca7;border-radius:18px;padding:12px;background:#0b2442}
+.alarm-setup summary,.alarm-diagnostic summary{cursor:pointer;font-weight:800;text-align:left;padding:8px}
+.alarm-setup[open] summary{margin-bottom:12px}
+#personalizationPanel,#landscape,#pets,#accessories,#style{scroll-margin-top:100px}
+@media(max-width:390px){.dream-main-nav{margin:8px 5px;padding:5px;gap:3px}.dream-main-nav button span{font-size:10px}.alarm-dashboard-head{align-items:flex-start}.new-alarm-button{font-size:14px!important;padding:11px 12px!important}#alarmDashboard{padding:12px!important}.alarm-list>div{padding:10px!important}}
+
 </style>
 </head>
 
 <body data-theme="blue">
-<nav class="app-nav" aria-label="Secciones del reloj">
-<button type="button" data-tab="alarm" aria-selected="true">⏰<br>Alarmas</button><button type="button" data-tab="world" aria-selected="false">🌎<br>Reloj</button><button type="button" data-tab="timer" aria-selected="false">⏳<br>Tempor.</button><button type="button" data-tab="chrono" aria-selected="false">⏱️<br>Crono.</button><button type="button" data-tab="sleep" aria-selected="false">🌙<br>Descanso</button><button type="button" data-tab="store" aria-selected="false">🛍️<br>Tienda</button></nav><main id="tab-alarm" class="app-tab active">
+<main id="tab-alarm" class="app-tab active">
 
 <header>
   <h1>DREAM CLOCK</h1>
@@ -674,104 +695,15 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 
 </div>
 
-<h2>¡Que tengas dulces sueños!</h2>
-
-<button onclick="alert('¡Buenas noches! 🌙')">
-  🌙 Modo sueños
-</button>
-
-<!-- PERSONALIZACIÓN -->
-
-<section class="panel">
-
-  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
-
-  <label>🌄 Elegí tu escenario</label>
-
-  <select id="sceneChoice">
-    <option value="lake">🌊 Lago de los sueños</option>
-    <option value="forest">🌲 Bosque encantado</option>
-    <option value="beach" data-premium="dreamclock_themes_pack">🏝️ Playa nocturna</option>
-    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
-    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
-  </select>
-
-  <br>
-
-  <label>🐾 Elegí tu mascota</label>
-
-  <select id="petChoice">
-    <option value="">Ninguna mascota</option>
-    <option value="🐕">🐕 Perro</option>
-    <option value="🐈">🐈 Gato</option>
-    <option value="🐇" data-premium="dreamclock_pets_pack">🐇 Conejo 🔒</option>
-    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
-    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
-    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
-    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
-  </select>
-  <label style="display:block;margin:10px auto;max-width:360px;">
-    <input id="showAlarmPet" type="checkbox">
-    Mostrar esta mascota sobre la ilustración cuando suene la alarma
-  </label>
-
-  <br>
-
-  <label>🎀 Accesorio de tu mascota</label>
-
-  <select id="accessoryChoice">
-    <option value="⭐">⭐ Estrella mágica</option>
-    <option value="🎀" data-premium="dreamclock_accessories_pack">🎀 Moño 🔒</option>
-    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
-    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
-    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
-    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
-    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
-    <option value="">Sin accesorio</option>
-  </select>
-
-  <br>
-
-  <label>🎨 Estilo visual</label>
-
-  <label>✨ Efectos decorativos en la pantalla de alarma</label>
-  <select id="alarmEffectsChoice">
-    <option value="none">Ninguno — dejar la ilustración limpia</option>
-    <option value="on">Activar estrellas y efectos</option>
-  </select>
-
-  <select id="themeChoice">
-    <option value="blue">🌌 Azul nocturno</option>
-    <option value="pink">🌸 Rosa mágico</option>
-    <option value="gold">✨ Dorado</option>
-    <option value="light">☀️ Claro</option>
-  </select>
-
-  <p class="memory-note">
-    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
-  </p>
-
-</section>
-
-
-<section class="panel" id="galleryPanel">
-  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
-  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
-  <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
-  <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
-  <div id="galleryGrid" class="gallery-grid"></div>
-  <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
-</section>
-
-<footer>DREAM CLOCK © 2026</footer>
+<nav class="dream-main-nav" aria-label="Menú principal DREAM CLOCK"><button class="active" type="button" data-jump="alarms">⏰<span>Alarmas</span></button><button type="button" data-jump="landscape">🏔️<span>Paisajes</span></button><button type="button" data-jump="pets">🐾<span>Mascotas</span></button><button type="button" data-jump="accessories">🎩<span>Accesorios</span></button><button type="button" data-jump="style">🎨<span>Estilo</span></button></nav>
 
 <!-- ALARMA -->
 
-<section class="alarm-panel">
-
-  <h2>⏰ Mi alarma</h2>
-
-  <p>Elegí la hora para despertar</p>
+<section class="alarm-panel" id="alarmDashboard">
+<div class="alarm-dashboard-head"><h2>⏰ Mis alarmas</h2><button type="button" class="new-alarm-button" onclick="openAlarmSetup()">＋ Nueva alarma</button></div>
+<div id="alarmList" class="alarm-list"></div><h3 class="next-alarm-title">⏳ Próxima alarma</h3><div id="nextAlarmCountdown" class="next-alarm-countdown">No hay alarmas activas.</div>
+<details id="alarmSetup" class="alarm-setup"><summary>＋ Configurar una alarma</summary>
+<p>Elegí la hora para despertar</p>
 
   <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
     <select id="alarmHour" aria-label="Hora en formato 24 horas" style="width:90px;"><option value="">Hora</option></select>
@@ -854,18 +786,108 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
     + Agregar alarma
   </button>
 
-  <h3>⏳ Próxima alarma</h3>
-  <div id="nextAlarmCountdown" class="memory-note" style="max-width:520px;margin:10px auto;padding:14px;font-size:18px;">Todavía no hay alarmas activas.</div>
-  <h3>📋 Mis alarmas</h3>
-  <div id="alarmList" style="text-align:left;max-width:520px;margin:12px auto;"></div>
-
+  </details>
   <button onclick="stopDreamAlarm()">
     Apagar alarma
   </button>
 
-  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div>
+  <p id="alarmStatus">Todavía no agregaste alarmas</p>\n  <details class="alarm-diagnostic"><summary>Diagnóstico técnico</summary>
+  <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div></details>
 
 </section>
+
+<h2>¡Que tengas dulces sueños!</h2>
+
+<button onclick="alert('¡Buenas noches! 🌙')">
+  🌙 Modo sueños
+</button>
+
+<!-- PERSONALIZACIÓN -->
+
+<section class="panel" id="personalizationPanel">
+
+  <h2 class="section-title">🎨 Personalizá tu mundo</h2>
+
+  <label id="landscape">🌄 Elegí tu escenario</label>
+
+  <select id="sceneChoice">
+    <option value="lake">🌊 Lago de los sueños</option>
+    <option value="forest">🌲 Bosque encantado</option>
+    <option value="beach">🏝️ Playa nocturna</option>
+    <option value="mountain" data-premium="dreamclock_themes_pack">🏔️ Montañas 🔒</option>
+    <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒</option>
+  </select>
+
+  <br>
+
+  <label id="pets">🐾 Elegí tu mascota</label>
+
+  <select id="petChoice">
+    <option value="">Ninguna mascota</option>
+    <option value="🐕">🐕 Perro</option>
+    <option value="🐈">🐈 Gato</option>
+    <option value="🐇">🐇 Conejo</option>
+    <option value="🦊" data-premium="dreamclock_pets_pack">🦊 Zorro 🔒</option>
+    <option value="🐼" data-premium="dreamclock_pets_pack">🐼 Panda 🔒</option>
+    <option value="🦉" data-premium="dreamclock_pets_pack">🦉 Búho 🔒</option>
+    <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒</option>
+  </select>
+  <label style="display:block;margin:10px auto;max-width:360px;">
+    <input id="showAlarmPet" type="checkbox">
+    Mostrar esta mascota sobre la ilustración cuando suene la alarma
+  </label>
+
+  <br>
+
+  <label id="accessories">🎀 Accesorio de tu mascota</label>
+
+  <select id="accessoryChoice">
+    <option value="⭐">⭐ Estrella mágica</option>
+    <option value="🎀">🎀 Moño</option>
+    <option value="👑" data-premium="dreamclock_accessories_pack">👑 Corona 🔒</option>
+    <option value="🧢" data-premium="dreamclock_accessories_pack">🧢 Gorra 🔒</option>
+    <option value="🌸" data-premium="dreamclock_accessories_pack">🌸 Flor 🔒</option>
+    <option value="🕶️" data-premium="dreamclock_accessories_pack">🕶️ Anteojos 🔒</option>
+    <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒</option>
+    <option value="">Sin accesorio</option>
+  </select>
+
+  <br>
+
+  <label id="style">🎨 Estilo visual</label>
+
+  <label>✨ Efectos decorativos en la pantalla de alarma</label>
+  <select id="alarmEffectsChoice">
+    <option value="none">Ninguno — dejar la ilustración limpia</option>
+    <option value="on">Activar estrellas y efectos</option>
+  </select>
+
+  <select id="themeChoice">
+    <option value="blue">🌌 Azul nocturno</option>
+    <option value="pink">🌸 Rosa mágico</option>
+    <option value="gold">✨ Dorado</option>
+    <option value="light">☀️ Claro</option>
+  </select>
+
+  <p class="memory-note">
+    💾 Tus escenarios, mascotas y accesorios se guardan automáticamente
+  </p>
+
+</section>
+
+
+<section class="panel" id="galleryPanel">
+  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
+  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
+  <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
+  <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
+  <div id="galleryGrid" class="gallery-grid"></div>
+  <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
+</section>
+
+<footer>DREAM CLOCK © 2026</footer>
+
+
 
 </main>
 <section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
@@ -1614,7 +1636,8 @@ function restoreDreamStorePurchases(){
 }
 
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
-document.querySelectorAll(".app-nav button").forEach(b=>b.addEventListener("click",()=>switchClockTab(b.dataset.tab)));
+document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const target=b.dataset.jump==="alarms"?document.getElementById("alarmDashboard"):document.getElementById(b.dataset.jump);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});}));
+function openAlarmSetup(){const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
 function formatHMS(s){s=Math.max(0,Math.floor(s));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");}
 function setTimerPreset(s){dcTimerRemaining=s;document.getElementById("timerMinutes").value=Math.floor(s/60);document.getElementById("timerSeconds").value=s%60;renderTimer();}
 function renderTimer(){document.getElementById("timerDisplay").textContent=formatHMS(dcTimerRemaining);}
