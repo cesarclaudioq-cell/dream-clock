@@ -13,7 +13,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     private static final String PREFS = "dream_clock_store";
     private static final String[] IDS = {
         "dreamclock_pets_pack", "dreamclock_themes_pack",
-        "dreamclock_accessories_pack", "dreamclock_remove_ads"
+        "dreamclock_accessories_pack", "dreamclock_remove_ads", "dreamclock_alarm_video"
     };
     private final Activity activity;
     private final Callback callback;
@@ -85,7 +85,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     public String productsJson() {
         JSONArray array = new JSONArray();
-        String[] labels = {"Paquete de mascotas", "Paquete de escenarios", "Paquete de accesorios", "Eliminar publicidad"};
+        String[] labels = {"Paquete de mascotas", "Paquete de escenarios", "Paquete de accesorios", "Eliminar publicidad", "Videos personalizados de alarma"};
         for (int i = 0; i < IDS.length; i++) {
             ProductDetails detail = products.get(IDS[i]);
             JSONObject item = new JSONObject();
