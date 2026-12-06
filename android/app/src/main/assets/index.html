@@ -1023,7 +1023,9 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <main id="tab-alarm" class="app-tab active">
 
 <!-- PAISAJE PRINCIPAL DREAM CLOCK -->
-<div class="scene" id="scene" data-scene="lake">\n  <img id="sceneMediaImage" class="scene-media-image" alt="Fondo personalizado" />\n  <video id="sceneMediaVideo" class="scene-media-video" muted loop autoplay playsinline preload="metadata"></video>
+<div class="scene" id="scene" data-scene="lake">
+  <img id="sceneMediaImage" class="scene-media-image" alt="Fondo personalizado" />
+  <video id="sceneMediaVideo" class="scene-media-video" muted loop autoplay playsinline preload="metadata"></video>
   <img class="scene-art" src="dream-clock-pescador-q32.jpg" alt="Pescador descansando junto a su perro al lado del lago" />
 <header class="dream-header">
   <button type="button" class="dream-menu-button" onclick="toggleToolsMenu()" aria-label="Abrir herramientas">☰</button>
@@ -1275,7 +1277,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   </div>
   <div class="media-studio-intro"><strong>📱 Tus propios archivos</strong><small>Agregá fotos y videos de tu galería sin modificar las alarmas.</small></div>
   <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR IMAGEN DE FONDO</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR VIDEO DE FONDO</button></div>
-  <button type="button" onclick="openGalleryVideoPicker()" style="margin-top:10px;background:linear-gradient(90deg,#d4a63a,#f3cc70);color:#17233d">🎬 VIDEO MP4 GUARDADO</button>
+  
   <p class="memory-note">Elegí una imagen o un video MP4 para usarlo como fondo animado. Tu personaje y tus alarmas se mantienen independientes.</p>
   <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
   <div id="galleryGrid" class="gallery-grid"></div>
@@ -1409,7 +1411,7 @@ function renderGallery(){
       const title=document.createElement("strong");title.textContent="Video elegido como fondo de la pantalla principal";
       const name=document.createElement("div");name.textContent=chosenVideo.name;
       const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar video";
-      clear.onclick=()=>{selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();renderGallery();};
+      clear.onclick=()=>{selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();applyHeroImage();renderGallery();};
       info.append(title,name,clear);videoSelected.append(info);
     }else videoSelected.style.display="none";
   }
@@ -1757,6 +1759,8 @@ function applyPremiumLocks() {
     if (selected && selected.dataset.premium && owned[product] !== true) {
       select.value = fallback;
       if (id === "sceneChoice") applyScene();
+applyHeroImage();
+renderGallery();
       if (id === "petChoice") applyPet();
       if (id === "accessoryChoice") applyAccessory();
       savePreferences();
