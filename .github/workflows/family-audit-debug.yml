@@ -26,6 +26,8 @@ jobs:
           mkdir -p audit-output
           gradle --no-daemon -p android :app:dependencies --configuration debugRuntimeClasspath > audit-output/debug-runtime-dependencies.txt
           gradle --no-daemon -p android :app:dependencies --configuration productionRuntimeClasspath > audit-output/production-runtime-dependencies.txt
+          gradle --no-daemon -p android :app:dependencyInsight --dependency play-services-location --configuration debugRuntimeClasspath > audit-output/location-dependency-insight.txt
+          gradle --no-daemon -p android :app:dependencyInsight --dependency transport-backend-cct --configuration debugRuntimeClasspath > audit-output/datatransport-dependency-insight.txt
           echo "Dependency resolution completed." >> "$GITHUB_STEP_SUMMARY"
           echo "Direct app dependency: com.android.billingclient:billing:9.1.0" >> "$GITHUB_STEP_SUMMARY"
           echo "Full resolved dependency trees are attached as an artifact for review." >> "$GITHUB_STEP_SUMMARY"
@@ -43,11 +45,14 @@ jobs:
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
           echo "OK: APK de auditoría, solo debug, paquete de prueba."
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK" > audit-output/apk-permissions.txt
+          find android/app/build/intermediates -path '*merged_manifests*' -name AndroidManifest.xml -type f -print -quit | while read f; do cp "$f" audit-output/merged-AndroidManifest.xml; done
+          test -s audit-output/merged-AndroidManifest.xml
       - name: Upload dependency audit reports
         uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT
-          path: audit-output/*.txt
+          path: audit-output/*
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
