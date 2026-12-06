@@ -48,8 +48,8 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 17
-        versionName '5.2.12'
+        versionCode 18
+        versionName '5.2.13'
     }
 }
 
