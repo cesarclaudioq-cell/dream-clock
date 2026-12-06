@@ -13,6 +13,7 @@ on:
       - dream-clock-diseno-imagen-flujo-video
       - dream-clock-menu-final-diseno
       - dream-clock-home-reference-v2
+      - dream-clock-home-clock-final
   workflow_dispatch:
 permissions:
   contents: read
