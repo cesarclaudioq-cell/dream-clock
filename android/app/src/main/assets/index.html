@@ -1364,7 +1364,7 @@ applyAccessory();
 applyTheme();
 renderGallery();
 refreshAlarmList();
-setInterval(updateNextAlarmCountdown,1000);
+setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000);
 
 // Mostrar el último resultado nativo de Android al volver a abrir la app.
 if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
@@ -1576,6 +1576,30 @@ function setDreamAlarm() {
   document.getElementById("alarmStatus").textContent="Alarma activada para "+time;
 }
 
+function nextDateForAlarm(a, now){
+  if(!a || !a.enabled || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(a.time||""))return null;
+  const parts=a.time.split(":").map(Number), mask=Number(a.daysMask)||0;
+  for(let offset=0;offset<=7;offset++){
+    const candidate=new Date(now);
+    candidate.setDate(now.getDate()+offset);
+    candidate.setHours(parts[0],parts[1],0,0);
+    const day=candidate.getDay();
+    const matches=mask===0 ? ((offset===0&&candidate>now)||offset===1) : (mask&(1<<((day===0)?1:day+1)))!==0;
+    if(matches&&candidate>now)return candidate;
+  }
+  return null;
+}
+function updateAlarmRowCountdowns(){
+  const now=new Date();
+  document.querySelectorAll(".alarm-row-countdown").forEach(el=>{
+    if(el.dataset.enabled!=="true"){el.textContent="Pausada";return;}
+    const next=nextDateForAlarm({enabled:true,time:el.dataset.time,daysMask:Number(el.dataset.daysMask)},now);
+    if(!next){el.textContent="Próxima hora no disponible";return;}
+    const mins=Math.max(0,Math.floor((next-now)/60000));
+    const hours=Math.floor(mins/60), rest=mins%60;
+    el.textContent="⏱ Suena en "+(hours>0?hours+" h ":"")+rest+" min";
+  });
+}
 function updateNextAlarmCountdown(){
   const box=document.getElementById("nextAlarmCountdown");
   if(!box)return;
@@ -1629,6 +1653,13 @@ function refreshAlarmList(){
     info.innerHTML='<strong style="font-size:24px"></strong><br><small></small>';
     info.querySelector("strong").textContent=a.time;
     info.querySelector("small").textContent=days + (a.reminder ? " · 📝 " + a.reminder : "");
+    const rowCountdown=document.createElement("small");
+    rowCountdown.className="alarm-row-countdown";
+    rowCountdown.dataset.time=a.time;
+    rowCountdown.dataset.daysMask=String(a.daysMask||0);
+    rowCountdown.dataset.enabled=a.enabled?"true":"false";
+    rowCountdown.style.cssText="display:block;margin-top:4px;font-size:12px;color:#bfe9ff;";
+    info.appendChild(rowCountdown);
     info.style.cursor="pointer";info.title="Tocá para modificar esta alarma";info.onclick=()=>editSavedAlarm(a);
     const edit=document.createElement("button");edit.className="alarm-edit";edit.textContent="✎";edit.title="Modificar alarma";edit.setAttribute("aria-label","Modificar alarma");edit.onclick=()=>editSavedAlarm(a);
     const toggle=document.createElement("button");toggle.className="alarm-toggle "+(a.enabled?"active":"inactive");toggle.setAttribute("aria-label",a.enabled?"Desactivar alarma":"Activar alarma");toggle.title=a.enabled?"Activada":"Pausada";
@@ -1638,6 +1669,7 @@ function refreshAlarmList(){
     row.append(info,edit,toggle,del);box.appendChild(row);
   });
   updateNextAlarmCountdown();
+  updateAlarmRowCountdowns();
 }
 
 
