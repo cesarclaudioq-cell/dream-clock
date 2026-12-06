@@ -370,6 +370,16 @@ public class MainActivity extends Activity {
         ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(713);
     }
 
+    @Override public void onBackPressed() {
+        if (web != null) {
+            web.evaluateJavascript("(function(){return window.handleDreamClockBack ? window.handleDreamClockBack() : false;})()", value -> {
+                if (!"true".equals(value)) MainActivity.super.onBackPressed();
+            });
+        } else {
+            super.onBackPressed();
+        }
+    }
+
     @Override protected void onResume() {
         super.onResume();
         if (billing != null) {
