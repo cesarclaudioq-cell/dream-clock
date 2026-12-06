@@ -1378,7 +1378,6 @@ function renderGallery(){
   }else{selected.style.display="none";}
   if(!dreamGalleryImages.length){
     grid.innerHTML='<div class="gallery-empty">Todavía no agregaste imágenes. Tocá “AGREGAR IMAGEN” para elegir una de tu teléfono.</div>';
-    return;
   }
   dreamGalleryImages.forEach(item=>{
     const card=document.createElement("div");
