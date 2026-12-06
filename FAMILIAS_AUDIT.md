@@ -222,3 +222,36 @@ No se puede completar la captura de tráfico únicamente desde el repositorio. P
 ## Corrección de notas anteriores del propio informe
 
 Algunas secciones previas del archivo quedaron desactualizadas por el avance posterior: el logo sí está ahora configurado en el manifiesto y empaquetado en el APK de la ejecución 17; por tanto, las notas anteriores que decían que aún no estaba integrado deben leerse como hallazgos históricos, no como estado actual. La integración del logo está verificada a nivel de empaquetado; falta la comprobación visual en un launcher real. La versión estable y el código de alarma no se modificaron en estos commits documentales.
+
+
+## Actualización de política de privacidad: Billing e historial de compras
+
+Se revisó la guía oficial de Google para Data safety y la guía Android de declaración de uso de datos. La guía de Android enumera el uso de Google Play Billing Library como un indicador que requiere revisar la categoría de información financiera, incluida la categoría “historial de compras”. La ayuda de Play aclara que deben considerarse los datos transmitidos por SDKs y bibliotecas, incluso cuando se envían a servidores de terceros.
+
+Por ello se actualizó el borrador `privacy.html` en esta rama para explicar con más precisión:
+- Billing se conecta al iniciar la app.
+- Consulta el catálogo y comprueba compras anteriores.
+- Las compras nuevas siguen bloqueadas.
+- La app puede recibir identificador y estado de una compra para restaurar el acceso.
+- El código utiliza el token para el acknowledgement cuando corresponde, pero no lo guarda en las preferencias locales.
+- Google Play procesa los datos de pago; el código propio no accede al número completo de tarjeta ni a credenciales de pago.
+- La declaración final de Data safety sigue pendiente de revisión del SDK, documentación específica y prueba dinámica.
+
+Fuentes oficiales consultadas:
+- Data safety, alcance de SDKs y bibliotecas: https://support.google.com/googleplay/android-developer/answer/10787469
+- Guía Android de indicadores de uso de datos, incluida Billing Library bajo información financiera: https://developer.android.com/privacy-and-security/declare-data-use
+- Integración y conexión de BillingClient: https://developer.android.com/google/play/billing/integrate
+
+Esta modificación solo actualiza el borrador de privacidad en la rama de auditoría. No se publicó en la URL pública, no se modificó la rama estable y no se habilitaron compras ni anuncios.
+
+## Estado vigente al 6 de diciembre de 2026
+
+- Logo oficial: configurado en el manifiesto y presente dentro del APK de auditoría 17; falta inspección visual en un launcher real.
+- Compilación: APK debug de auditoría 17 verificado; ejecución 18 también terminó correctamente con el workflow de comprobación.
+- Compras nuevas: bloqueadas en el método `buy()`.
+- Billing: conexión, consulta de catálogo y restauración de compras anteriores activas.
+- Privacidad: borrador actualizado con mayor claridad sobre Billing e historial de compras; todavía no es política final pública.
+- Data safety: no completar como definitiva hasta validar las prácticas de todos los SDKs y el tráfico real.
+- Tráfico de red: no capturado; requiere dispositivo de prueba.
+- AAB de producción: no generado ni verificado.
+- Rama estable: sin cambios en este trabajo.
