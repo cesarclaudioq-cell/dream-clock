@@ -948,6 +948,54 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
  #personalizeHome{width:calc(100% - 36px)!important}
 }
 
+
+/* Reloj principal visible en portada: hora local del teléfono, formato 24 h */
+#scene .dream-header .clock{
+ display:block!important;
+ position:absolute!important;
+ top:17%!important;
+ left:0!important;
+ right:0!important;
+ width:100%!important;
+ margin:0!important;
+ padding:0 8px!important;
+ text-align:center!important;
+ color:#fff!important;
+ font-size:clamp(62px,17vw,112px)!important;
+ line-height:1!important;
+ font-weight:800!important;
+ letter-spacing:1px!important;
+ text-shadow:0 4px 18px #00142f,0 0 24px #0009!important;
+ z-index:7!important;
+ font-variant-numeric:tabular-nums;
+}
+#scene .dream-header h1{
+ position:absolute!important;
+ top:57%!important;
+ left:0!important;
+ right:0!important;
+ width:100%!important;
+ margin:0!important;
+ padding:0 8px!important;
+ text-align:center!important;
+ font-size:clamp(30px,8vw,48px)!important;
+ line-height:1.04!important;
+}
+#scene .dream-header .subtitle{
+ position:absolute!important;
+ top:68%!important;
+ left:0!important;
+ right:0!important;
+ margin:0!important;
+ text-align:center!important;
+ font-size:clamp(14px,4vw,19px)!important;
+}
+@media(max-width:390px){
+ #scene .dream-header .clock{top:18%!important;font-size:clamp(58px,16vw,88px)!important}
+ #scene .dream-header h1{top:57%!important;font-size:clamp(28px,7.7vw,38px)!important}
+ #scene .dream-header .subtitle{top:68%!important}
+}
+
 </style>
 </head>
 
@@ -1349,9 +1397,13 @@ function onNativeGalleryImageAdded(name,path,uri){
 
 function updateClock() {
   const now = new Date();
-
-  document.getElementById("clock").textContent =
-    now.toLocaleTimeString("es-AR");
+  const clock = document.getElementById("clock");
+  if (!clock) return;
+  clock.textContent = now.toLocaleTimeString("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
 }
 
 updateClock();
