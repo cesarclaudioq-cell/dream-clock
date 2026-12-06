@@ -129,6 +129,17 @@ jobs:
           grep -q "getGalleryImagesJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+      - name: Verify native MP4 alarm gallery and lock-screen playback
+        run: |
+          grep -q "PICK_GALLERY_VIDEO" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getGalleryVideosJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
+          grep -q 'screen.putExtra("galleryVideoPath"' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
+          grep -q "new VideoView(this)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "setOnCompletionListener" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)"
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
       - name: Verify multiple alarms native implementation
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
