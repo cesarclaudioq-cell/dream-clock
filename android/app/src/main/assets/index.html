@@ -1580,7 +1580,12 @@ function loadPreferences() {
 
     const saved = localStorage.getItem(MEMORY_KEY);
 
-    if (!saved) return;
+    if (!saved) {
+      if (window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
+        selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
+      }
+      return;
+    }
 
     const p = JSON.parse(saved);
 
@@ -1606,6 +1611,9 @@ function loadPreferences() {
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
     if (typeof p.galleryVideoPath === "string") selectedGalleryVideoPath = p.galleryVideoPath;
+    if (!selectedGalleryVideoPath && window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
+      selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
+    }
     selectedGalleryImageUri = "";
 
     if (p.volume !== undefined) {
