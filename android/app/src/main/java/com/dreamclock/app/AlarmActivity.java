@@ -204,12 +204,35 @@ public class AlarmActivity extends Activity {
             bottomPanel.addView(reminderView, reminderParams);
         }
 
+        LinearLayout alarmActions = new LinearLayout(this);
+        alarmActions.setOrientation(LinearLayout.HORIZONTAL);
+        alarmActions.setGravity(Gravity.CENTER);
+        alarmActions.setWeightSum(2f);
+
+        Button snooze = new Button(this);
+        snooze.setText("⏰  APLAZAR 10 MIN");
+        snooze.setTextSize(14);
+        snooze.setTextColor(Color.WHITE);
+        snooze.setAllCaps(false);
+        snooze.setPadding(6, 8, 6, 8);
+        snooze.setBackground(plaque(new int[]{0xff174c83, 0xff168bd0, 0xff174c83}));
+        snooze.setOnClickListener(v -> {
+            Intent snoozeIntent = new Intent(this, AlarmSnoozeReceiver.class);
+            snoozeIntent.putExtra("alarmId", getIntent().getIntExtra("alarmId", -1));
+            sendBroadcast(snoozeIntent);
+            finish();
+        });
+        LinearLayout.LayoutParams actionParams = new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        actionParams.setMargins(3, 0, 3, 0);
+        alarmActions.addView(snooze, actionParams);
+
         Button stop = new Button(this);
-        stop.setText("⏰  APAGAR ALARMA");
-        stop.setTextSize(18);
+        stop.setText("✓  APAGAR");
+        stop.setTextSize(14);
         stop.setTextColor(Color.WHITE);
         stop.setAllCaps(false);
-        stop.setPadding(14, 7, 14, 7);
+        stop.setPadding(6, 8, 6, 8);
         stop.setBackground(plaque(new int[]{0xff176c37, 0xff24b84b, 0xff176c37}));
         stop.setOnClickListener(v -> {
             Intent stopIntent = new Intent(this, AlarmStopReceiver.class);
@@ -217,7 +240,8 @@ public class AlarmActivity extends Activity {
             sendBroadcast(stopIntent);
             finish();
         });
-        bottomPanel.addView(stop, new LinearLayout.LayoutParams(
+        alarmActions.addView(stop, actionParams);
+        bottomPanel.addView(alarmActions, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         FrameLayout.LayoutParams bottomParams = new FrameLayout.LayoutParams(
