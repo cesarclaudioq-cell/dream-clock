@@ -13,6 +13,7 @@ import java.util.Calendar;
 public class MainActivity extends Activity {
     private static final int PICK_AUDIO = 710;
     private static final int PICK_GALLERY_IMAGE = 712;
+    private static final int PICK_GALLERY_VIDEO = 714;
     private static final int ALARM_CODE = 711;
     private static final String PREFS = "dream_clock";
     private static final String AUDIO_URI = "selected_audio_uri";
@@ -182,6 +183,36 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     android.util.Log.e("DREAMCLOCK", "No se pudo guardar imagen", e);
                     android.widget.Toast.makeText(this, "No se pudo guardar la imagen: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+                }
+            }
+            return;
+        }
+        if (request == PICK_GALLERY_VIDEO) {
+            if (result == RESULT_OK && data != null && data.getData() != null) {
+                try {
+                    Uri source = data.getData();
+                    java.io.File dir = new java.io.File(getFilesDir(), "dream-videos");
+                    if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("No se pudo crear la galería de videos");
+                    String mime = getContentResolver().getType(source);
+                    String ext = "mp4";
+                    if (mime != null && mime.contains("webm")) ext = "webm";
+                    else if (mime != null && mime.contains("3gpp")) ext = "3gp";
+                    else if (mime != null && mime.contains("quicktime")) ext = "mov";
+                    java.io.File target = new java.io.File(dir, "dream_video_" + System.currentTimeMillis() + "." + ext);
+                    try (java.io.InputStream in = getContentResolver().openInputStream(source);
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(target)) {
+                        if (in == null) throw new java.io.IOException("No se pudo leer el video");
+                        byte[] buffer = new byte[65536]; int count;
+                        while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                    }
+                    String name = target.getName();
+                    if (web != null) web.evaluateJavascript("onNativeGalleryVideoAdded(" +
+                        org.json.JSONObject.quote(name) + "," +
+                        org.json.JSONObject.quote(target.getAbsolutePath()) + "," +
+                        org.json.JSONObject.quote(Uri.fromFile(target).toString()) + ")", null);
+                } catch (Exception e) {
+                    android.util.Log.e("DREAMCLOCK", "No se pudo guardar video", e);
+                    android.widget.Toast.makeText(this, "No se pudo guardar el video: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
                 }
             }
             return;
@@ -407,7 +438,7 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Después",null).show());
                 getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Falta autorizar alarmas exactas en Android.").apply();return 0;
             }
-            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,showEffects);
+            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects);
             if(id==0)return 0;
             if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
                 AlarmStore.delete(MainActivity.this,id);
@@ -437,6 +468,46 @@ public class MainActivity extends Activity {
                     android.widget.Toast.makeText(MainActivity.this, "No se encontró un selector de imágenes.", android.widget.Toast.LENGTH_LONG).show();
                 }
             });
+        }
+        @JavascriptInterface public void openGalleryVideoPicker() {
+            runOnUiThread(() -> {
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("video/*");
+                    pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivityForResult(Intent.createChooser(pick, "Elegí un video para DREAM CLOCK"), PICK_GALLERY_VIDEO);
+                } catch (ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(MainActivity.this, "No se encontró un selector de videos.", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        @JavascriptInterface public String getGalleryVideosJson() {
+            org.json.JSONArray result = new org.json.JSONArray();
+            java.io.File dir = new java.io.File(getFilesDir(), "dream-videos");
+            java.io.File[] files = dir.listFiles();
+            if (files != null) {
+                java.util.Arrays.sort(files, (a,b) -> Long.compare(b.lastModified(), a.lastModified()));
+                for (java.io.File file : files) {
+                    if (!file.isFile()) continue;
+                    try {
+                        org.json.JSONObject item = new org.json.JSONObject();
+                        item.put("name", file.getName());
+                        item.put("path", file.getAbsolutePath());
+                        item.put("uri", Uri.fromFile(file).toString());
+                        result.put(item);
+                    } catch (Exception ignored) {}
+                }
+            }
+            return result.toString();
+        }
+        @JavascriptInterface public boolean deleteGalleryVideo(String path) {
+            try {
+                java.io.File dir = new java.io.File(getFilesDir(), "dream-videos").getCanonicalFile();
+                java.io.File target = new java.io.File(path).getCanonicalFile();
+                if (!target.getParentFile().equals(dir)) return false;
+                return !target.exists() || target.delete();
+            } catch (Exception e) { return false; }
         }
         @JavascriptInterface public String getGalleryImagesJson() {
             org.json.JSONArray result = new org.json.JSONArray();
