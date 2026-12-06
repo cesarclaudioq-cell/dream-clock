@@ -38,20 +38,22 @@ public class AlarmActivity extends Activity {
     private int alarmVideoWidth = 0;
     private int alarmVideoHeight = 0;
 
-    private void fitAlarmVideo(TextureView view) {
-        if (view == null || alarmVideoWidth <= 0 || alarmVideoHeight <= 0) return;
-        int viewWidth = view.getWidth();
-        int viewHeight = view.getHeight();
-        if (viewWidth <= 0 || viewHeight <= 0) return;
-        android.graphics.RectF videoRect = new android.graphics.RectF(
-            0f, 0f, (float) alarmVideoWidth, (float) alarmVideoHeight);
-        android.graphics.RectF viewRect = new android.graphics.RectF(
-            0f, 0f, (float) viewWidth, (float) viewHeight);
-        android.graphics.Matrix transform = new android.graphics.Matrix();
-        transform.setRectToRect(videoRect, viewRect, android.graphics.Matrix.ScaleToFit.CENTER);
-        view.setTransform(transform);
-        android.util.Log.i("DREAMCLOCK_VIDEO", "Video ajustado sin deformar: " +
-            alarmVideoWidth + "x" + alarmVideoHeight + " -> " + viewWidth + "x" + viewHeight);
+    // Ajusta el tamaño de la propia vista al formato del archivo. No transforma
+    // la textura de reproducción: MediaPlayer conserva su superficie normal.
+    private void fitAlarmVideo(TextureView view, FrameLayout root) {
+        if (view == null || root == null || alarmVideoWidth <= 0 || alarmVideoHeight <= 0) return;
+        int availableWidth = root.getWidth();
+        int availableHeight = root.getHeight();
+        if (availableWidth <= 0 || availableHeight <= 0) return;
+        float scale = Math.min((float) availableWidth / alarmVideoWidth,
+                               (float) availableHeight / alarmVideoHeight);
+        int fittedWidth = Math.max(1, Math.round(alarmVideoWidth * scale));
+        int fittedHeight = Math.max(1, Math.round(alarmVideoHeight * scale));
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+            fittedWidth, fittedHeight, Gravity.CENTER);
+        view.setLayoutParams(params);
+        android.util.Log.i("DREAMCLOCK_VIDEO", "Vista MP4 ajustada sin deformar: " +
+            alarmVideoWidth + "x" + alarmVideoHeight + " -> " + fittedWidth + "x" + fittedHeight);
     }
 
     private GradientDrawable plaque(int[] colors) {
@@ -134,7 +136,7 @@ public class AlarmActivity extends Activity {
                                 player.setLooping(true);
                                 alarmVideoWidth = player.getVideoWidth();
                                 alarmVideoHeight = player.getVideoHeight();
-                                videoView.post(() -> fitAlarmVideo(videoView));
+                                videoView.post(() -> fitAlarmVideo(videoView, root));
                                 android.util.Log.i("DREAMCLOCK_VIDEO", "MP4 preparado; proporción original " +
                                     alarmVideoWidth + "x" + alarmVideoHeight + "; inicia reproducción en bucle");
                                 player.start();
@@ -154,7 +156,7 @@ public class AlarmActivity extends Activity {
                         }
                     }
                     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {
-                        videoView.post(() -> fitAlarmVideo(videoView));
+                        videoView.post(() -> fitAlarmVideo(videoView, root));
                     }
                     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
                         releaseAlarmVideo();
