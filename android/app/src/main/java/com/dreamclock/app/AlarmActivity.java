@@ -96,18 +96,19 @@ public class AlarmActivity extends Activity {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
             if (videoFile.isFile() && videoFile.getName().toLowerCase(Locale.ROOT).endsWith(".mp4")) {
                 root.setBackgroundColor(0xff07152e);
-                alarmVideo = new VideoView(this);
-                alarmVideo.setVideoPath(videoFile.getAbsolutePath());
-                alarmVideo.setOnPreparedListener(player -> {
+                final VideoView videoView = new VideoView(this);
+                alarmVideo = videoView;
+                videoView.setVideoPath(videoFile.getAbsolutePath());
+                videoView.setOnPreparedListener(player -> {
                     player.setLooping(false);
-                    alarmVideo.start();
+                    videoView.start();
                 });
-                alarmVideo.setOnCompletionListener(player -> {
+                videoView.setOnCompletionListener(player -> {
                     // La animación termina una vez; el servicio de alarma continúa sonando.
-                    try { alarmVideo.seekTo(Math.max(0, player.getDuration() - 80)); } catch (Exception ignored) {}
-                    alarmVideo.pause();
+                    try { videoView.seekTo(Math.max(0, player.getDuration() - 80)); } catch (Exception ignored) {}
+                    videoView.pause();
                 });
-                root.addView(alarmVideo, new FrameLayout.LayoutParams(
+                root.addView(videoView, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT));
             }
