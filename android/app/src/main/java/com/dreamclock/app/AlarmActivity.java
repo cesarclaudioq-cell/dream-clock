@@ -17,6 +17,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
+import android.widget.VideoView;
+import android.media.MediaMetadataRetriever;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import java.text.SimpleDateFormat;
@@ -112,6 +114,48 @@ public class AlarmActivity extends Activity {
                     android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
             root.setBackground(sky);
+        }
+
+        VideoView fullVideo = null;
+        String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
+        if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
+            try {
+                MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                retriever.setDataSource(galleryVideoPath);
+                Bitmap frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                retriever.release();
+                if (frame != null) {
+                    ImageView backdrop = new ImageView(this);
+                    backdrop.setImageBitmap(frame);
+                    backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        backdrop.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                            26f, 26f, android.graphics.Shader.TileMode.CLAMP));
+                    }
+                    root.addView(backdrop, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+                }
+                root.setBackgroundColor(0xff07152e);
+                fullVideo = new VideoView(this);
+                fullVideo.setVideoPath(galleryVideoPath);
+                fullVideo.setOnPreparedListener(player -> {
+                    player.setLooping(true);
+                    player.setVolume(0f, 0f);
+                    fullVideo.start();
+                });
+                fullVideo.setOnErrorListener((player, what, extra) -> {
+                    android.util.Log.e("DREAMCLOCK", "No se pudo reproducir el video elegido: " + what + "/" + extra);
+                    return true;
+                });
+                FrameLayout.LayoutParams videoParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
+                root.addView(fullVideo, videoParams);
+            } catch (Exception videoError) {
+                android.util.Log.e("DREAMCLOCK", "No se pudo preparar el video de alarma", videoError);
+                fullVideo = null;
+            }
         }
 
         android.view.View shade = new android.view.View(this);
@@ -237,6 +281,14 @@ public class AlarmActivity extends Activity {
         // controles inferiores. FIT_CENTER conserva toda la composición:
         // personaje, mascota y elementos del paisaje nunca quedan debajo de los paneles.
         final ImageView artworkToFit = fullArtwork;
+        final VideoView videoToFit = fullVideo;
+        if (videoToFit != null) root.post(() -> {
+            FrameLayout.LayoutParams videoParams = (FrameLayout.LayoutParams) videoToFit.getLayoutParams();
+            int gap = (int) (5 * getResources().getDisplayMetrics().density);
+            videoParams.topMargin = topPanel.getHeight() + gap;
+            videoParams.bottomMargin = bottomPanel.getHeight() + navBarHeightPx + bottomSafeGapPx + gap;
+            videoToFit.setLayoutParams(videoParams);
+        });
         if (artworkToFit != null) root.post(() -> {
             FrameLayout.LayoutParams artworkParams =
                 (FrameLayout.LayoutParams) artworkToFit.getLayoutParams();
