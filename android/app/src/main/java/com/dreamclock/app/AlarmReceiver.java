@@ -27,7 +27,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 "ANDROID RECIBIÓ la alarma. ID=" + id + ". Iniciando sonido...").commit();
 
             JSONObject alarm = AlarmStore.get(c, id);
-            if (alarm == null || !alarm.optBoolean("enabled", false)) {
+            boolean snoozeDelivery = intent != null && intent.getBooleanExtra("snooze", false);
+            if (alarm == null || (!snoozeDelivery && !alarm.optBoolean("enabled", false))) {
                 AlarmDiagnostics.add(c, "RECEIVER_STOP: alarma inexistente o desactivada. id=" + id);
                 prefs.edit().putString("alarm_debug",
                     "La alarma llegó a Android, pero no se encontró activa en DREAM CLOCK. ID=" + id).commit();
@@ -110,6 +111,10 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .setAutoCancel(false)
                     .setFullScreenIntent(fullScreen, true)
                     .setContentIntent(fullScreen)
+                    .addAction(android.R.drawable.ic_media_pause,
+                        "APLAZAR 10 MIN", PendingIntent.getBroadcast(c, 17000 + id,
+                            new Intent(c, AlarmSnoozeReceiver.class).putExtra("alarmId", id),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                     .addAction(android.R.drawable.ic_menu_close_clear_cancel,
                         "APAGAR ALARMA", stopPi)
                     .build();
