@@ -28,7 +28,7 @@ android {
     buildTypes {
         release {
             // Instalación de prueba en paralelo: conserva la app anterior y sus datos.
-            applicationIdSuffix '.preview'
+            applicationIdSuffix '.preview2'
             versionNameSuffix '-preview'
             signingConfig signingConfigs.release
             minifyEnabled false
