@@ -16,12 +16,12 @@ Preparar una versión de DREAM CLOCK apta para público mixto (niños, adolescen
 - El manifiesto declara permisos de Internet, alarmas exactas, reinicio, pantalla completa, notificaciones, wakelock, vibración y servicio de primer plano de reproducción multimedia. Deben justificarse y revisarse todos antes del lanzamiento familiar.
 - Se encontró Google Play Billing para productos de compra única. En el estado revisado, `canPurchase` está fijado en `false` y el método `buy()` no inicia compras: las compras están bloqueadas en esta compilación.
 - La interfaz incluye un espacio publicitario de demostración. En el archivo Gradle revisado no aparece una dependencia de SDK publicitario y el espacio visible está marcado como reservado/de demostración. No habilitar anuncios hasta completar la revisión de Familias.
-- No se encontró `privacy-policy.html` en la raíz ni una política de privacidad en la ruta comprobada. Esto no descarta que exista una URL externa, pero debe confirmarse una política pública y exacta antes de enviar a revisión.
+- Se confirmó que la política pública `https://cesarclaudioq-cell.github.io/dream-clock/privacy.html` abre correctamente en el teléfono del usuario. En esta rama, el archivo está en la raíz como `privacy.html`; no existe `docs/privacy.html`. La política estaba marcada como preliminar y no describía expresamente los videos elegidos por el usuario. Se actualizó en esta rama para documentar que los videos seleccionados se copian al almacenamiento privado y se usan como fondos dentro de la app. La URL pública confirmada corresponde al sitio que el usuario abrió; la actualización de esta rama todavía no implica que la URL pública haya cambiado.
 - No se encontró una pantalla neutral de edad en los fragmentos revisados. Si se muestran anuncios no aptos para niños a adultos en una app de audiencia mixta, Google exige medidas neutrales de selección de edad; la alternativa más segura para la primera publicación familiar es mantener desactivada la publicidad.
 
 ## Bloqueos antes de declarar público mixto en Play Console
 
-1. Confirmar titular y URL pública de la política de privacidad y redactarla según el comportamiento real de la app, SDKs y datos.
+1. Confirmar el titular y mantener la URL pública de la política; verificar después de publicar la versión final que el texto visible coincida con el comportamiento real, los SDKs y los datos. La actualización redactada en esta rama aún no está publicada en la URL pública.
 2. Revisar el proyecto completo y el manifiesto final del APK/AAB para identificar SDKs y tráfico de red, incluyendo dependencias transitivas.
 3. Completar Data safety, anuncios, clasificación IARC y Target audience and content con respuestas veraces.
 4. Mantener los anuncios desactivados para el lanzamiento familiar hasta definir y probar un diseño compatible con Familias (incluida la selección neutral de edad si corresponde y SDKs certificados).
