@@ -142,7 +142,7 @@ public class AlarmActivity extends Activity {
                 fullVideo.setOnPreparedListener(player -> {
                     player.setLooping(true);
                     player.setVolume(0f, 0f);
-                    fullVideo.start();
+                    player.start();
                 });
                 fullVideo.setOnErrorListener((player, what, extra) -> {
                     android.util.Log.e("DREAMCLOCK", "No se pudo reproducir el video elegido: " + what + "/" + extra);
