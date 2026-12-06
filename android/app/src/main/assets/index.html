@@ -997,6 +997,20 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 }
 
 .tool-back-button{display:block!important;width:100%!important;max-width:360px!important;margin:0 auto 18px!important;padding:13px 18px!important;border-radius:18px!important;background:#173b61!important;color:#e8fff7!important;border:2px solid #71d8bb!important;font-size:16px!important;font-weight:700!important;}
+.media-studio-intro{margin:16px 0 8px;padding:12px 14px;border-radius:14px;background:#102b4d;border:1px solid #527ca7;text-align:left}
+.media-studio-intro strong,.media-studio-intro small{display:block}
+.media-studio-intro small{margin-top:4px;color:#c5d9ee;font-size:12px}
+.media-preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.media-preset-grid button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:76px;padding:10px 4px;border:1px solid #7195d7;border-radius:14px;background:linear-gradient(145deg,#173a63,#0c2442);color:#fff;font-size:24px}
+.media-preset-grid button strong{font-size:13px}
+.media-preset-grid button small{font-size:10px;color:#bfe8dc}
+.home-ad-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 14px 20px;padding:12px 14px;border:1px dashed #6e91bd;border-radius:16px;background:linear-gradient(110deg,#0b1d35,#142e50);color:#eaf4ff}
+.home-ad-slot strong,.home-ad-slot small,.home-ad-slot .ad-kicker{display:block}
+.home-ad-slot strong{font-size:13px;margin:3px 0}
+.home-ad-slot small{font-size:11px;color:#c2d5e9}
+.home-ad-slot .ad-kicker{font-size:9px;letter-spacing:1px;color:#83d9c1;font-weight:800}
+.home-ad-slot .ad-preview-tag{flex:none;padding:6px 8px;border-radius:9px;background:#263f67;color:#d8eaff;font-size:9px;font-weight:800}
+@media(max-width:360px){.media-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 
@@ -1014,7 +1028,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <div class="clock" id="clock">00:00:00</div>
 </header>
 <details id="toolsMenu" class="tools-menu"><summary>Herramientas y más funciones</summary><div>
-<button type="button" data-tool-tab="world">🌎 Reloj mundial</button><button type="button" data-tool-tab="timer">⏳ Temporizador</button><button type="button" data-tool-tab="chrono">⏱️ Cronómetro</button><button type="button" data-tool-tab="sleep">🌙 Descanso</button><button type="button" data-tool-tab="store">🛍️ Tienda Premium</button><button type="button" data-tool-tab="alarm">⏰ Volver a Alarmas</button>
+<button type="button" data-tool-tab="world">🌎 Reloj mundial</button><button type="button" data-tool-tab="timer">⏳ Temporizador</button><button type="button" data-tool-tab="chrono">⏱️ Cronómetro</button><button type="button" data-tool-tab="sleep">🌙 Descanso</button><button type="button" onclick="openDreamMediaStudio()">🖼️ Fondos y videos</button><button type="button" data-tool-tab="store">🛍️ Tienda Premium</button><button type="button" data-tool-tab="alarm">⏰ Volver a Alarmas</button>
 </div></details>
 
 <!-- PAISAJE -->
@@ -1153,6 +1167,11 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 </section>
 
+<section id="homeAdSlot" class="home-ad-slot" aria-label="Espacio reservado para publicidad">
+  <div><span class="ad-kicker">ESPACIO PUBLICITARIO</span><strong>Un apoyo para mantener DREAM CLOCK gratuita</strong><small>Los anuncios aparecerán aquí, sin interrumpir tus alarmas ni la personalización.</small></div>
+  <span class="ad-preview-tag">PUBLICIDAD</span>
+</section>
+
 <button id="personalizeHome" type="button" onclick="document.getElementById('personalizationPanel').scrollIntoView({behavior:'smooth',block:'start'});"><strong>⚙️ Personalizar Dream Clock</strong><small>Elegí tu paisaje, mascota y accesorios</small></button>
 
 <h2>¡Que tengas dulces sueños!</h2>
@@ -1238,8 +1257,18 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 
 <section class="panel" id="galleryPanel">
-  <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
-  <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
+  <h2 class="section-title">🖼️ Fondos y videos DREAM CLOCK</h2>
+  <p>Elegí un fondo para tu pantalla principal, cargá tus propias imágenes o agregá un video desde tu teléfono.</p>
+  <div class="media-studio-intro"><strong>🌄 Fondos incluidos</strong><small>Probá los paisajes disponibles y cambiá tu pantalla cuando quieras.</small></div>
+  <div class="media-preset-grid">
+    <button type="button" onclick="chooseDreamBackground('lake')">🌅<strong>Lago</strong><small>Actual</small></button>
+    <button type="button" onclick="chooseDreamBackground('forest')">🌲<strong>Bosque</strong><small>Gratis</small></button>
+    <button type="button" onclick="chooseDreamBackground('beach')">🏝️<strong>Playa</strong><small>Gratis</small></button>
+    <button type="button" onclick="chooseDreamBackground('garden')">🌷<strong>Jardín</strong><small>Gratis</small></button>
+    <button type="button" onclick="chooseDreamBackground('sunrise')">🌄<strong>Amanecer</strong><small>Gratis</small></button>
+    <button type="button" onclick="chooseDreamBackground('mountain')">🏔️<strong>Montaña</strong><small>Premium</small></button>
+  </div>
+  <div class="media-studio-intro"><strong>📱 Tus propios archivos</strong><small>Agregá fotos y videos de tu galería sin modificar las alarmas.</small></div>
   <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
   <button type="button" onclick="openGalleryVideoPicker()" style="margin-top:10px;background:linear-gradient(90deg,#d4a63a,#f3cc70);color:#17233d">🎬 AGREGAR VIDEO (PRUEBA PREMIUM)</button>
   <p class="memory-note">En esta versión de prueba, la carga de videos está habilitada para comprobar la función. En la versión gratuita quedará bloqueada; el video gratuito de las ovejitas se incorporará como muestra al cerrar esta prueba.</p>
@@ -1317,6 +1346,25 @@ function initialize24HourAlarmPicker() {
 initialize24HourAlarmPicker();
 
 
+function openDreamMediaStudio(){
+  const panel=document.getElementById("galleryPanel");
+  const menu=document.getElementById("toolsMenu");
+  if(menu)menu.open=false;
+  if(panel){panel.scrollIntoView({behavior:"smooth",block:"start"});panel.classList.add("media-studio-highlight");setTimeout(()=>panel.classList.remove("media-studio-highlight"),1200);}
+}
+function chooseDreamBackground(scene){
+  const select=document.getElementById("sceneChoice");
+  if(!select)return;
+  const option=Array.from(select.options).find(item=>item.value===scene);
+  if(!option)return;
+  if(option.disabled){alert("Este fondo forma parte del paquete Premium.");return;}
+  select.value=scene;
+  applyScene();
+  savePreferences();
+  const label=option.textContent.replace(/ 🔒/g,"");
+  const status=document.getElementById("alarmStatus");
+  if(status)status.textContent="Fondo aplicado: "+label;
+}
 function openGalleryPicker(){
   if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryImagePicker){
     window.DreamClockAndroid.openGalleryImagePicker();
