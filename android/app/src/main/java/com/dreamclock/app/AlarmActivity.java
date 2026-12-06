@@ -21,7 +21,6 @@ import android.view.TextureView;
 import android.graphics.SurfaceTexture;
 import android.view.Surface;
 import android.media.MediaPlayer;
-import android.media.MediaPlayer;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import java.text.SimpleDateFormat;
@@ -147,6 +146,7 @@ public class AlarmActivity extends Activity {
             }
         } else {
             android.util.Log.w("DREAMCLOCK_VIDEO", "La alarma no recibió galleryVideoPath");
+            showVideoDiagnostic(root, "Esta alarma no tiene un video asociado");
         }
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
         if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
