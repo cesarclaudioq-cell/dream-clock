@@ -76,6 +76,7 @@ public final class AlarmStore {
                         if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
                     }catch(Exception ignored){}
                 }
+                if(galleryVideoPath==null||galleryVideoPath.trim().isEmpty())o.remove("galleryVideoPath");
                 if(galleryVideoPath!=null&&!galleryVideoPath.trim().isEmpty()){
                 try{
                     java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
