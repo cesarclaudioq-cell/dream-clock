@@ -10,6 +10,7 @@ on:
       - dream-clock-produccion-preparacion
       - dream-clock-base-estable-mejoras-seguras
       - dream-clock-menu-compacto-snooze
+      - dream-clock-diseno-imagen-flujo-video
   workflow_dispatch:
 permissions:
   contents: read
