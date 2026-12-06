@@ -45,11 +45,26 @@ Fuentes oficiales consultadas:
 - https://support.google.com/googleplay/android-developer/answer/9893335
 - https://support.google.com/googleplay/android-developer/answer/9867159
 
+## Resultado de dependencias transitivas (ejecución GitHub Actions #9)
+
+Se generaron y descargaron los árboles `debugRuntimeClasspath` y `productionRuntimeClasspath`. Ambos reportes muestran la misma dependencia raíz directa: `com.android.billingclient:billing:9.1.0`.
+
+Dentro del árbol transitivo aparecen, entre otras, estas familias:
+- AndroidX Activity, Core, Lifecycle, SavedState y componentes relacionados.
+- Google Play Services: `play-services-base`, `play-services-basement`, `play-services-tasks` y `play-services-location:19.0.0`.
+- Google Android Data Transport: `transport-api`, `transport-backend-cct` y `transport-runtime`.
+- Firebase Encoders: `firebase-encoders`, `firebase-encoders-proto` y `firebase-encoders-json`.
+- Kotlin stdlib y coroutines, además de anotaciones y utilidades.
+
+No aparecen en estos árboles los artefactos habituales de anuncios (`play-services-ads`, `ads-lite`, `ads-identifier`) ni los artefactos comunes de Firebase Analytics o Crashlytics. Esto es una señal favorable, pero no demuestra por sí sola que ningún componente transmita telemetría: la presencia de Data Transport/CCT y Firebase Encoders debe investigarse respecto de su uso real. También debe explicarse por qué `play-services-location` está presente como dependencia transitiva, aunque el manifiesto de la app revisado no declara permisos de ubicación y la interfaz no solicita ubicación.
+
+La ejecución #9 terminó correctamente y generó dos artefactos: el APK debug de auditoría y el ZIP con los dos árboles de dependencias. No se ha hecho todavía una captura de tráfico de red ni un análisis del manifiesto fusionado del APK; por tanto, no se debe afirmar aún “sin recopilación” o “sin transmisión de datos” únicamente a partir de Gradle.
+
 ## Bloqueos pendientes antes de enviar una actualización familiar
 
 1. El responsable debe confirmar el nombre legal que figurará en la política de privacidad. No inventar ni publicar un nombre supuesto.
 2. Publicar la versión final de `privacy.html` en la URL de política y comprobar que el texto público coincide con el APK/AAB que se enviará.
-3. Revisar el APK/AAB final y todas las dependencias transitivas (incluidos SDKs indirectos); hacer una prueba de tráfico de red. La revisión actual es estática y parcial.
+3. Investigar el origen/uso de `play-services-location`, Data Transport/CCT y Firebase Encoders; revisar el manifiesto fusionado del APK/AAB final y todas las dependencias transitivas; hacer una prueba de tráfico de red. La revisión actual es estática y parcial.
 4. Decidir con honestidad si la audiencia incluirá niños y qué grupos de edad concretos son adecuados. Si no está diseñada para niños, no seleccionar edades infantiles solo por alcance. Si sí los incluye, completar todos los requisitos de Familias.
 5. Completar en Play Console: presencia de anuncios, Target Audience and Content, Data safety e IARC según el comportamiento real de la versión enviada. No adivinar respuestas desde el código parcial.
 6. Mantener anuncios apagados hasta resolver la política de Familias, la selección neutral de edad si corresponde y los SDKs publicitarios permitidos.
