@@ -1,4 +1,5 @@
 name: DREAM CLOCK Android APK
+# Experimental branch: media studio and reserved ad slot; retry build after transient Maven rate limits.
 on:
   push:
     branches:
