@@ -311,3 +311,12 @@ Límites y decisiones:
 ## Estado después de la ejecución 24
 
 Compilación debug de auditoría: correcta. Manifiesto fusionado: inspeccionado. Árboles runtime y dependencias transitivas: inspeccionados. Permisos de ubicación/AD_ID: ausentes en el manifiesto fusionado. Tráfico dinámico: pendiente. AAB firmado de producción: pendiente. Política pública final y Data safety: pendientes. No se autoriza todavía la publicación familiar.
+
+
+## Ajuste de precisión de la política de privacidad (6 de diciembre de 2026)
+
+Se revisó el código de `MainActivity.java`, el HTML local `android/app/src/main/assets/index.html`, el árbol de dependencias y la política preliminar. El HTML local no mostró referencias a `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, iframes ni URLs HTTP(S) en la búsqueda estática realizada; la WebView carga `file:///android_asset/index.html`. En el código Android propio inspeccionado, las operaciones de archivos seleccionados copian contenido al almacenamiento privado; no se encontró una rutina propia de carga de esos archivos a un servidor. Estos hallazgos son estáticos y no sustituyen una captura de tráfico.
+
+Se modificó la sección 6 de `privacy.html` para evitar una afirmación demasiado amplia de “sin analítica/diagnóstico”: ahora especifica que no se encontraron los SDK habituales de publicidad, Firebase Analytics o Crashlytics en el árbol runtime revisado, pero que Billing 9.1.0 incluye componentes transitivos Data Transport/CCT y que todavía no se ha determinado mediante captura qué información técnica podría transmitirse durante su uso. La política sigue siendo un borrador, no publicado como versión final.
+
+La modificación no cambia permisos, código de alarma, Billing, compras, anuncios ni recursos de la aplicación. No toca la rama estable. La declaración Data safety continúa pendiente de la prueba dinámica y del AAB firmado final.
