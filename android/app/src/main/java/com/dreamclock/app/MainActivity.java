@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
             getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+t+" programada correctamente.").apply();
             return id;
         }
-        @JavascriptInterface public boolean updateAlarm(int id,String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects) {
+        @JavascriptInterface public boolean updateAlarm(int id,String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
             AlarmScheduler.cancel(MainActivity.this,id);
