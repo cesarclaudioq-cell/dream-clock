@@ -31,6 +31,21 @@ public final class AlarmStore {
             return new JSONArray(raw);
         } catch(Exception e){return new JSONArray();}
     }
+    private static String safeVideoPath(Context c,String requested){
+        try{
+            String candidate=requested==null||requested.trim().isEmpty()
+                ? prefs(c).getString("selected_gallery_video_path","") : requested;
+            if(candidate==null||candidate.trim().isEmpty())return null;
+            java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
+            java.io.File video=new java.io.File(candidate).getCanonicalFile();
+            if(video.getParentFile().equals(dir)&&video.isFile()&&video.length()>0
+                    &&video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4"))
+                return video.getAbsolutePath();
+        }catch(Exception e){
+            android.util.Log.e("DREAMCLOCK_VIDEO","Ruta de video inválida al guardar alarma",e);
+        }
+        return null;
+    }
     public static synchronized JSONObject get(Context c,int id){
         JSONArray a=all(c); for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id)return o;} return null;
     }
@@ -48,13 +63,9 @@ public final class AlarmStore {
                     if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
                 }catch(Exception ignored){}
             }
-            if(galleryVideoPath!=null&&!galleryVideoPath.trim().isEmpty()){
-                try{
-                    java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
-                    java.io.File video=new java.io.File(galleryVideoPath).getCanonicalFile();
-                    if(video.getParentFile().equals(dir)&&video.isFile()&&video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4"))o.put("galleryVideoPath",video.getAbsolutePath());
-                }catch(Exception ignored){}
-            }
+            String safeVideo=safeVideoPath(c,galleryVideoPath);
+            if(safeVideo!=null)o.put("galleryVideoPath",safeVideo);
+            android.util.Log.i("DREAMCLOCK_VIDEO","AlarmStore.add id="+id+" video="+safeVideo);
             String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
             a.put(o);prefs(c).edit().putString(KEY,a.toString()).putInt("next_alarm_id",id+1).apply();return id;
         }catch(Exception e){return 0;}
@@ -76,14 +87,9 @@ public final class AlarmStore {
                         if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
                     }catch(Exception ignored){}
                 }
-                if(galleryVideoPath==null||galleryVideoPath.trim().isEmpty())o.remove("galleryVideoPath");
-                if(galleryVideoPath!=null&&!galleryVideoPath.trim().isEmpty()){
-                try{
-                    java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
-                    java.io.File video=new java.io.File(galleryVideoPath).getCanonicalFile();
-                    if(video.getParentFile().equals(dir)&&video.isFile()&&video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4"))o.put("galleryVideoPath",video.getAbsolutePath());
-                }catch(Exception ignored){}
-            }
+                String safeVideo=safeVideoPath(c,galleryVideoPath);
+                if(safeVideo!=null)o.put("galleryVideoPath",safeVideo);else o.remove("galleryVideoPath");
+                android.util.Log.i("DREAMCLOCK_VIDEO","AlarmStore.update id="+id+" video="+safeVideo);
             String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
                 found=true;break;
             }
