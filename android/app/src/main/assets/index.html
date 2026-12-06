@@ -1406,7 +1406,7 @@ function renderGallery(){
     if(chosenVideo){
       videoSelected.style.display="flex";videoSelected.innerHTML="";
       const info=document.createElement("div");
-      const title=document.createElement("strong");title.textContent="Video elegido para nuevas alarmas";
+      const title=document.createElement("strong");title.textContent="Video elegido como fondo de la pantalla principal";
       const name=document.createElement("div");name.textContent=chosenVideo.name;
       const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar video";
       clear.onclick=()=>{selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();renderGallery();};
@@ -1437,7 +1437,7 @@ function renderGallery(){
     const name=document.createElement("strong");name.textContent=item.name;
     const choose=document.createElement("button");choose.type="button";
     choose.textContent=item.path===selectedGalleryImagePath?"✓ Fondo seleccionado":"Usar como fondo";
-    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;savePreferences();applyHeroImage();renderGallery();};
+    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();applyHeroImage();renderGallery();};
     const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
     del.onclick=()=>{
       if(!confirm("¿Eliminar esta imagen de tu galería?"))return;
@@ -1454,8 +1454,8 @@ function renderGallery(){
       const card=document.createElement("div");card.className="gallery-card"+(item.path===selectedGalleryVideoPath?" selected":"");
       const preview=document.createElement("div");preview.textContent="🎬 VIDEO MP4";preview.style.cssText="padding:22px;background:#142b4d;border-radius:14px;font-size:22px";
       const name=document.createElement("strong");name.textContent=item.name;
-      const choose=document.createElement("button");choose.type="button";choose.textContent=item.path===selectedGalleryVideoPath?"✓ Video seleccionado":"Usar en la alarma";
-      choose.onclick=()=>{if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo&&!window.DreamClockAndroid.setSelectedGalleryVideo(item.path)){alert("No se pudo guardar la selección del video en Android.");return;}selectedGalleryVideoPath=item.path;savePreferences();renderGallery();};
+      const choose=document.createElement("button");choose.type="button";choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar como fondo";
+      choose.onclick=()=>{if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo&&!window.DreamClockAndroid.setSelectedGalleryVideo(item.path)){alert("No se pudo guardar la selección del video en Android.");return;}selectedGalleryVideoPath=item.path;selectedGalleryImagePath="";selectedGalleryImageUri="";savePreferences();applyHeroImage();renderGallery();};
       const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
       del.onclick=()=>{if(!confirm("¿Eliminar este video de tu galería?"))return;if(window.DreamClockAndroid&&window.DreamClockAndroid.deleteGalleryImage(item.path)){if(selectedGalleryVideoPath===item.path)selectedGalleryVideoPath="";savePreferences();renderGallery();}else alert("No se pudo eliminar el video.");};
       card.append(preview,name,choose,del);videoGrid.appendChild(card);
@@ -1463,21 +1463,29 @@ function renderGallery(){
   }
 }
 function applyHeroImage(){
-  const sceneImage=document.querySelector("#scene .scene-art");
-  let uri=selectedGalleryImageUri;
-  if(!uri && selectedGalleryImagePath){
+  const scene=document.getElementById("scene");
+  const image=document.getElementById("sceneMediaImage");
+  const video=document.getElementById("sceneMediaVideo");
+  if(!scene||!image||!video)return;
+  let imageUri=selectedGalleryImageUri;
+  if(!imageUri&&selectedGalleryImagePath){
     const found=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
-    if(found) uri=found.uri;
+    if(found)imageUri=found.uri;
   }
-  if(sceneImage){
-    sceneImage.src=uri || "dream-clock-pescador-q32.jpg";
-    sceneImage.alt=uri ? "Fondo personalizado de DREAM CLOCK" : "Pescador descansando junto a su perro al lado del lago";
+  if(selectedGalleryVideoPath){
+    const videoUrl=selectedGalleryVideoPath.startsWith("file://")?selectedGalleryVideoPath:"file://"+selectedGalleryVideoPath;
+    image.classList.remove("active");
+    video.classList.add("active");
+    if(video.src!==videoUrl){video.src=videoUrl;video.load();}
+    video.play().catch(()=>{});
+    scene.classList.add("custom-media");
+    return;
   }
-  if(uri){
-    const safe=uri.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
-    document.body.style.setProperty("background-image","linear-gradient(180deg,rgba(3,13,30,.68),rgba(3,13,30,.90) 48%,#06152c 100%),url('"+safe+"')","important");
+  video.pause();video.removeAttribute("src");video.load();video.classList.remove("active");
+  if(imageUri){
+    image.src=imageUri;image.classList.add("active");scene.classList.add("custom-media");
   }else{
-    document.body.style.setProperty("background-image","linear-gradient(180deg,rgba(3,13,30,.72),rgba(3,13,30,.94) 48%,#06152c 100%),url('dream-clock-pescador-q32.jpg')","important");
+    image.removeAttribute("src");image.classList.remove("active");scene.classList.remove("custom-media");
   }
 }
 function onNativeGalleryImageAdded(name,path,uri){
@@ -1487,9 +1495,12 @@ function onNativeGalleryImageAdded(name,path,uri){
   if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
 }
 function onNativeGalleryVideoAdded(name,path){
-  selectedGalleryVideoPath=path;if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo(path);savePreferences();renderGallery();
+  selectedGalleryVideoPath=path;
+  if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo(path);
+  selectedGalleryImagePath="";selectedGalleryImageUri="";
+  savePreferences();applyHeroImage();renderGallery();
   const status=document.getElementById("alarmStatus");
-  if(status)status.textContent="✅ Video guardado. Se usará en la pantalla de la alarma: "+name;
+  if(status)status.textContent="✅ Video aplicado como fondo animado: "+name;
 }
 
 // ==================================
