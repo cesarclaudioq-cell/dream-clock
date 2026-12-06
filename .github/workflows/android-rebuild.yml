@@ -151,7 +151,8 @@ jobs:
           grep -q "SNOOZE_SET" android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java
           grep -q "snoozeDelivery" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
           grep -q "function updateNextAlarmCountdown" android/app/src/main/assets/index.html
-          grep -q "setInterval(updateNextAlarmCountdown,1000)" android/app/src/main/assets/index.html
+          grep -q "setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000)" android/app/src/main/assets/index.html
+          grep -q "alarm-row-countdown" android/app/src/main/assets/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
