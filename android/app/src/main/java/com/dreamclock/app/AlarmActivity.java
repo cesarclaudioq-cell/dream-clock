@@ -35,6 +35,24 @@ public class AlarmActivity extends Activity {
     private String alarmTime = "";
     private MediaPlayer alarmVideoPlayer;
     private Surface alarmVideoSurface;
+    private int alarmVideoWidth = 0;
+    private int alarmVideoHeight = 0;
+
+    private void fitAlarmVideo(TextureView view) {
+        if (view == null || alarmVideoWidth <= 0 || alarmVideoHeight <= 0) return;
+        int viewWidth = view.getWidth();
+        int viewHeight = view.getHeight();
+        if (viewWidth <= 0 || viewHeight <= 0) return;
+        android.graphics.RectF videoRect = new android.graphics.RectF(
+            0f, 0f, (float) alarmVideoWidth, (float) alarmVideoHeight);
+        android.graphics.RectF viewRect = new android.graphics.RectF(
+            0f, 0f, (float) viewWidth, (float) viewHeight);
+        android.graphics.Matrix transform = new android.graphics.Matrix();
+        transform.setRectToRect(videoRect, viewRect, android.graphics.Matrix.ScaleToFit.CENTER);
+        view.setTransform(transform);
+        android.util.Log.i("DREAMCLOCK_VIDEO", "Video ajustado sin deformar: " +
+            alarmVideoWidth + "x" + alarmVideoHeight + " -> " + viewWidth + "x" + viewHeight);
+    }
 
     private GradientDrawable plaque(int[] colors) {
         GradientDrawable d = new GradientDrawable(
@@ -114,7 +132,11 @@ public class AlarmActivity extends Activity {
                             alarmVideoPlayer.setVolume(0f, 0f);
                             alarmVideoPlayer.setOnPreparedListener(player -> {
                                 player.setLooping(true);
-                                android.util.Log.i("DREAMCLOCK_VIDEO", "MP4 preparado; inicia reproducción en bucle");
+                                alarmVideoWidth = player.getVideoWidth();
+                                alarmVideoHeight = player.getVideoHeight();
+                                videoView.post(() -> fitAlarmVideo(videoView));
+                                android.util.Log.i("DREAMCLOCK_VIDEO", "MP4 preparado; proporción original " +
+                                    alarmVideoWidth + "x" + alarmVideoHeight + "; inicia reproducción en bucle");
                                 player.start();
                             });
                             // El video permanece reproduciéndose mientras la alarma esté visible.
@@ -131,7 +153,9 @@ public class AlarmActivity extends Activity {
                             showVideoDiagnostic(root, "Error al abrir el archivo de video");
                         }
                     }
-                    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {}
+                    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {
+                        videoView.post(() -> fitAlarmVideo(videoView));
+                    }
                     @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
                         releaseAlarmVideo();
                         return true;
