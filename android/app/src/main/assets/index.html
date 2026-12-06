@@ -1065,11 +1065,11 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <details id="alarmSetup" class="alarm-setup"><summary>＋ Configurar una alarma</summary>
 <p>Elegí la hora para despertar</p>
 
-  <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;">
-    <select id="alarmHour" aria-label="Hora en formato 24 horas" style="width:90px;"><option value="">Hora</option></select>
-    <span style="font-size:24px;font-weight:bold;">:</span>
-    <select id="alarmMinute" aria-label="Minutos" style="width:90px;"><option value="">Min</option></select>
-    <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">FORMATO 24 H</span>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:9px;margin:14px auto;">
+    <label for="alarmTimePicker" style="font-size:14px;color:#bfe8dc;font-weight:bold;">TOCÁ PARA ELEGIR LA HORA</label>
+    <input id="alarmTimePicker" type="time" aria-label="Elegir hora de alarma en formato 24 horas" value="07:00"
+      style="width:min(100%,300px);min-height:64px;padding:12px 18px;border-radius:16px;border:2px solid #70d8bb;background:#f4f6fa;color:#10213d;font-size:30px;font-weight:700;text-align:center;">
+    <span style="font-size:13px;color:#bfe8dc;font-weight:bold;">RELOJ CIRCULAR · FORMATO 24 H</span>
   </div>
   <input id="alarmTime" type="hidden" value="">
   <button type="button" class="save-alarm-top" onclick="setDreamAlarm()">＋ Guardar esta alarma</button>
@@ -1294,26 +1294,23 @@ let dreamGalleryVideos = [];
 const DREAM_VIDEO_TEST_UNLOCK = true; // Solo esta rama de prueba; el acceso final se validará con Google Play.
 
 function initialize24HourAlarmPicker() {
-  const hour = document.getElementById("alarmHour");
-  const minute = document.getElementById("alarmMinute");
+  const picker = document.getElementById("alarmTimePicker");
   const hidden = document.getElementById("alarmTime");
-  if (!hour || !minute || !hidden) return;
-  for (let h = 0; h < 24; h++) hour.add(new Option(String(h).padStart(2, "0"), String(h).padStart(2, "0")));
-  for (let m = 0; m < 60; m++) minute.add(new Option(String(m).padStart(2, "0"), String(m).padStart(2, "0")));
+  if (!picker || !hidden) return;
   function update24HourValue() {
-    if (hour.value === "" || minute.value === "") { hidden.value = ""; return; }
-    hidden.value = hour.value + ":" + minute.value;
+    const value = picker.value || "";
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) { hidden.value = ""; return; }
+    hidden.value = value;
     hidden.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  hour.addEventListener("change", update24HourValue);
-  minute.addEventListener("change", update24HourValue);
+  picker.addEventListener("input", update24HourValue);
+  picker.addEventListener("change", update24HourValue);
   window.setDreamClockPickerFrom24 = function(value) {
     const match = /^([01]\d|2[0-3]):[0-5]\d$/.exec(value || "");
-    if (!match) { hour.value = ""; minute.value = ""; hidden.value = ""; return; }
-    hour.value = match[1];
-    minute.value = value.slice(3, 5);
-    hidden.value = value;
+    picker.value = match ? value : "";
+    hidden.value = match ? value : "";
   };
+  update24HourValue();
 }
 
 // El selector usa siempre formato 24 horas para evitar confusiones AM/PM.
