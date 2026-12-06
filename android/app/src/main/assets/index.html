@@ -1491,7 +1491,8 @@ function applyHeroImage(){
   }
 }
 function onNativeGalleryImageAdded(name,path,uri){
-  selectedGalleryImagePath=path;selectedGalleryImageUri=uri;
+  selectedGalleryImagePath=path;selectedGalleryImageUri=uri;selectedGalleryVideoPath="";
+  if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");
   savePreferences();applyHeroImage();renderGallery();
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
