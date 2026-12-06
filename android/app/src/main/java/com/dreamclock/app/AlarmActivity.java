@@ -31,6 +31,7 @@ public class AlarmActivity extends Activity {
     private boolean speakReminder = true;
     private float reminderVolume = 0.8f;
     private String alarmTime = "";
+    private VideoView alarmVideo;
 
     private GradientDrawable plaque(int[] colors) {
         GradientDrawable d = new GradientDrawable(
@@ -138,6 +139,7 @@ public class AlarmActivity extends Activity {
                 }
                 root.setBackgroundColor(0xff07152e);
                 fullVideo = new VideoView(this);
+                alarmVideo = fullVideo;
                 fullVideo.setVideoPath(galleryVideoPath);
                 fullVideo.setOnPreparedListener(player -> {
                     player.setLooping(true);
@@ -314,6 +316,10 @@ public class AlarmActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (alarmVideo != null) {
+            try { alarmVideo.stopPlayback(); } catch (Exception ignored) {}
+            alarmVideo = null;
+        }
         if (textToSpeech != null) {
             try {
                 textToSpeech.stop();
