@@ -17,6 +17,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
+import android.widget.VideoView;
+import android.media.MediaMetadataRetriever;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import java.text.SimpleDateFormat;
@@ -29,6 +31,29 @@ public class AlarmActivity extends Activity {
     private boolean speakReminder = true;
     private float reminderVolume = 0.8f;
     private String alarmTime = "";
+    private VideoView alarmVideo;
+
+    /** Video surface that keeps the source aspect ratio and fits inside the available alarm area. */
+    private static final class AspectRatioVideoView extends VideoView {
+        private int sourceWidth;
+        private int sourceHeight;
+        AspectRatioVideoView(Activity context) { super(context); }
+        void setSourceSize(int width, int height) {
+            if (width > 0 && height > 0) { sourceWidth = width; sourceHeight = height; requestLayout(); }
+        }
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int maxWidth = MeasureSpec.getSize(widthMeasureSpec);
+            int maxHeight = MeasureSpec.getSize(heightMeasureSpec);
+            if (sourceWidth <= 0 || sourceHeight <= 0 || maxWidth <= 0 || maxHeight <= 0) {
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+                return;
+            }
+            float scale = Math.min((float) maxWidth / sourceWidth, (float) maxHeight / sourceHeight);
+            int fittedWidth = Math.max(1, Math.round(sourceWidth * scale));
+            int fittedHeight = Math.max(1, Math.round(sourceHeight * scale));
+            setMeasuredDimension(fittedWidth, fittedHeight);
+        }
+    }
 
     private GradientDrawable plaque(int[] colors) {
         GradientDrawable d = new GradientDrawable(
@@ -112,6 +137,52 @@ public class AlarmActivity extends Activity {
                     android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                     new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
             root.setBackground(sky);
+        }
+
+        // Video elegido: fondo ampliado para llenar el área y video principal ajustado
+        // conservando SIEMPRE su proporción original (FIT_CENTER, nunca estirado).
+        String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
+        if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
+            try {
+                MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                retriever.setDataSource(galleryVideoPath);
+                Bitmap frame = retriever.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                int sourceWidth = Integer.parseInt(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+                int sourceHeight = Integer.parseInt(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+                retriever.release();
+                if (frame != null) {
+                    ImageView backdrop = new ImageView(this);
+                    backdrop.setImageBitmap(frame);
+                    backdrop.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        backdrop.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                            28f, 28f, android.graphics.Shader.TileMode.CLAMP));
+                    }
+                    root.addView(backdrop, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+                }
+                root.setBackgroundColor(0xff07152e);
+                AspectRatioVideoView video = new AspectRatioVideoView(this);
+                alarmVideo = video;
+                video.setVideoPath(galleryVideoPath);
+                video.setOnPreparedListener(player -> {
+                    video.setSourceSize(player.getVideoWidth(), player.getVideoHeight());
+                    player.setLooping(true);
+                    player.setVolume(0f, 0f);
+                    player.start();
+                });
+                video.setOnErrorListener((player, what, extra) -> {
+                    android.util.Log.e("DREAMCLOCK", "No se pudo reproducir el video elegido: " + what + "/" + extra);
+                    return true;
+                });
+                FrameLayout.LayoutParams videoParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
+                root.addView(video, videoParams);
+            } catch (Exception videoError) {
+                android.util.Log.e("DREAMCLOCK", "No se pudo preparar el video de alarma", videoError);
+            }
         }
 
         android.view.View shade = new android.view.View(this);
@@ -265,6 +336,14 @@ public class AlarmActivity extends Activity {
         // controles inferiores. FIT_CENTER conserva toda la composición:
         // personaje, mascota y elementos del paisaje nunca quedan debajo de los paneles.
         final ImageView artworkToFit = fullArtwork;
+        final VideoView videoToFit = alarmVideo;
+        if (videoToFit != null) root.post(() -> {
+            FrameLayout.LayoutParams videoParams = (FrameLayout.LayoutParams) videoToFit.getLayoutParams();
+            int gap = (int) (5 * getResources().getDisplayMetrics().density);
+            videoParams.topMargin = topPanel.getHeight() + gap;
+            videoParams.bottomMargin = bottomPanel.getHeight() + navBarHeightPx + bottomSafeGapPx + gap;
+            videoToFit.setLayoutParams(videoParams);
+        });
         if (artworkToFit != null) root.post(() -> {
             FrameLayout.LayoutParams artworkParams =
                 (FrameLayout.LayoutParams) artworkToFit.getLayoutParams();
@@ -290,6 +369,10 @@ public class AlarmActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (alarmVideo != null) {
+            try { alarmVideo.stopPlayback(); } catch (Exception ignored) {}
+            alarmVideo = null;
+        }
         if (textToSpeech != null) {
             try {
                 textToSpeech.stop();
