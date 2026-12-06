@@ -146,6 +146,19 @@ jobs:
           grep -q "No se encontró el archivo de video guardado" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)"
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
+      - name: Verify circular 24-hour alarm picker and preserved media features
+        run: |
+          HTML=android/app/src/main/assets/index.html
+          grep -q 'id="alarmTimePicker" type="time"' "$HTML"
+          grep -q "RELOJ CIRCULAR" "$HTML"
+          grep -q "setDreamClockPickerFrom24" "$HTML"
+          grep -q "FORMATO 24 H" "$HTML"
+          grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)" "$HTML"
+          grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "fitAlarmVideo" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "ELEGIR MÚSICA DEL TELÉFONO" "$HTML"
+          grep -q "window.handleDreamClockBack" "$HTML"
+          grep -q "Temporizador en marcha" "$HTML"
       - name: Verify multiple alarms native implementation
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
