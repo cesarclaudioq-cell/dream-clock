@@ -177,6 +177,7 @@ public class MainActivity extends Activity {
                             out.write(buffer, 0, count);
                         }
                     }
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("selected_gallery_video_path", target.getAbsolutePath()).apply();
                     if (web != null) web.evaluateJavascript("onNativeGalleryVideoAdded(" +
                         org.json.JSONObject.quote(target.getName()) + "," +
                         org.json.JSONObject.quote(target.getAbsolutePath()) + ")", null);
@@ -448,6 +449,27 @@ public class MainActivity extends Activity {
                     android.widget.Toast.makeText(MainActivity.this, "No se encontró un selector de videos.", android.widget.Toast.LENGTH_LONG).show();
                 }
             });
+        }
+        @JavascriptInterface public boolean setSelectedGalleryVideo(String path) {
+            try {
+                if (path == null || path.trim().isEmpty()) {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("selected_gallery_video_path").apply();
+                    return true;
+                }
+                java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+                java.io.File video = new java.io.File(path).getCanonicalFile();
+                if (!video.getParentFile().equals(dir) || !video.isFile()
+                        || !video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) return false;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("selected_gallery_video_path", video.getAbsolutePath()).apply();
+                return true;
+            } catch (Exception e) {
+                android.util.Log.e("DREAMCLOCK_VIDEO", "No se pudo guardar selección nativa", e);
+                return false;
+            }
+        }
+        @JavascriptInterface public String getSelectedGalleryVideoPath() {
+            return getSharedPreferences(PREFS, MODE_PRIVATE).getString("selected_gallery_video_path", "");
         }
         @JavascriptInterface public String getGalleryVideosJson() {
             org.json.JSONArray result = new org.json.JSONArray();
