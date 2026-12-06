@@ -146,3 +146,24 @@ El desarrollador entregó una imagen de reloj redondo de madera con ovejas numer
 ## Nota sobre el alcance de esta revisión
 
 La auditoría técnica estática, los árboles de dependencias y el manifiesto fusionado son evidencia parcial. No se ha capturado tráfico dinámico ni inspeccionado el AAB firmado final. No completar ni afirmar como definitivo el formulario Data safety hasta cerrar esas verificaciones y contrastar las prácticas de Google Play Billing.
+
+
+## Verificación del artefacto de auditoría de dependencias y manifiesto fusionado
+
+Se descargó y examinó el artefacto generado por GitHub Actions en la ejecución 13 (commit base `a6f69833c6c37b429dcf4d75beeaa78d41d3d7bd`). La ejecución terminó correctamente y produjo un APK debug y reportes de dependencias.
+
+Resultados comprobados en el artefacto:
+- El árbol de dependencias de producción y debug incluye `com.android.billingclient:billing:9.1.0`.
+- Billing incorpora transitivamente `com.google.android.datatransport:transport-backend-cct:3.1.8`, además de `transport-runtime` y `transport-api`. Esto confirma que la biblioteca de transporte está empaquetada en el grafo de ejecución; por sí solo no prueba que haya enviado información en una sesión.
+- Billing también incorpora transitivamente `com.google.android.gms:play-services-location:19.0.0`. Sin embargo, el manifiesto fusionado del APK y el listado de permisos del APK auditado no incluyen `ACCESS_FINE_LOCATION` ni `ACCESS_COARSE_LOCATION`. Por tanto, la evidencia disponible no muestra que DREAM CLOCK solicite permiso Android de ubicación. La presencia de una biblioteca de ubicación en el árbol de dependencias no demuestra que la app obtenga o transmita la ubicación.
+- El manifiesto fusionado incluye `INTERNET`, `ACCESS_NETWORK_STATE` y `com.android.vending.BILLING`, además de permisos propios de alarmas/notificaciones/audio. El acceso a red es coherente con el uso de Play Billing, pero requiere captura dinámica para caracterizar los destinos y los datos realmente transmitidos.
+- En el manifiesto fusionado revisado no aparecen permisos de cámara, micrófono, contactos, almacenamiento compartido ni ubicación precisa/aproximada.
+- La ejecución de auditoría solo compila y verifica un APK debug. No constituye verificación de un AAB de producción firmado ni prueba de tráfico en ejecución.
+
+## Hallazgo de identidad visual: icono de aplicación aún no integrado
+
+La revisión del `AndroidManifest.xml` de esta rama encontró que el elemento `<application>` no declara `android:icon` ni `android:roundIcon`. Tampoco existe todavía un directorio `android/app/src/main/res/mipmap-*` en el repositorio revisado. Por eso, aunque el logo oficial ya está definido en este informe, aún no está configurado como icono de lanzamiento de Android. La imagen original del desarrollador debe convertirse a recursos Android adecuados y verificarse visualmente en el APK antes de darlo por integrado. No sustituirla por un icono improvisado.
+
+## Estado de evidencia
+
+El análisis del grafo de dependencias y permisos estático está respaldado por el artefacto de Actions. Permanecen pendientes la inspección dinámica del tráfico, la evaluación de los datos que Billing/Transport pueda transmitir, la revisión del AAB firmado de producción y la integración real del logo. No completar todavía la declaración final de Data safety ni publicar.
