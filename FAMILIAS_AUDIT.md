@@ -93,3 +93,32 @@ En los árboles runtime debug y production no aparecen `play-services-ads`, `ads
 Estado: **auditoría preliminar; no declarar todavía certificada ni lista para publicación familiar**.
 
 Se verificaron compilación y pruebas manuales principales en el teléfono del usuario. Permanecen pendientes la decisión de audiencia, nombre legal, publicación de la política final, revisión completa de SDKs/tráfico y declaraciones de Play Console. Esta rama no cambia la versión estable ni genera una publicación de producción.
+
+
+## Revisión adicional del código fuente de Billing y de la política (6 de diciembre de 2026)
+
+Se revisaron directamente `DreamClockBilling.java`, `MainActivity.java` y el comienzo de `privacy.html` en esta rama.
+
+Hallazgos concretos:
+- `MainActivity.onCreate()` crea `DreamClockBilling` al iniciar la aplicación. El constructor inicia la conexión con Google Play Billing.
+- Cuando Billing se conecta correctamente, el código llama a `queryProducts()` y `restore()`. Por lo tanto, aunque las compras nuevas estén bloqueadas, la aplicación sí puede comunicarse con Google Play al iniciarse para consultar el catálogo y comprobar compras anteriores. No describir esta versión como “sin conexiones de red”.
+- `buy()` devuelve `false` y no llama a `launchBillingFlow()`; el JSON de productos también informa `canPurchase=false`. Esto confirma que el flujo de compras nuevas está bloqueado en el código revisado.
+- La restauración de compras anteriores sí está activa. Si Google Play devuelve una compra previa no reconocida, `process()` puede solicitar su confirmación (acknowledgement) y después registrar el derecho local. Por eso Billing sigue teniendo actividad de red aunque no se puedan iniciar compras nuevas.
+- En los fragmentos revisados no se encontró código propio que envíe imágenes, audio o video seleccionados a un servidor. La política indica que esos medios se copian al almacenamiento privado del dispositivo. Esta conclusión se limita al código revisado y no reemplaza una prueba dinámica.
+- La política identifica Google Play Billing como servicio de terceros y declara que el acceso a Internet se reserva a Billing y al catálogo. Debe mantenerse explícito que Google procesa sus propias comunicaciones y que todavía falta comprobar el tráfico real y contrastarlo con la documentación vigente de Google.
+
+## Próxima prueba técnica necesaria: tráfico real
+
+La auditoría estática no permite conocer los dominios, conexiones ni datos de diagnóstico que puedan circular durante la ejecución de Billing/Data Transport. La próxima prueba debe hacerse en un dispositivo de prueba, con una instalación limpia de esta variante, registrando por separado:
+1. Inicio de DREAM CLOCK sin abrir la tienda.
+2. Consulta/carga del catálogo de Billing.
+3. Restauración de compras (con y sin compras anteriores, si hay un entorno de prueba adecuado).
+4. Uso de alarmas, galería, música y videos sin seleccionar funciones de tienda.
+
+Registrar destinos, horarios, volumen y procesos asociados mediante una herramienta de captura de tráfico local. El contenido TLS puede permanecer cifrado; no afirmar qué datos viajan si la captura solo muestra dominios y tamaños. No cargar credenciales, tokens de compra ni información personal en capturas compartidas.
+
+La prueba debe repetirse sobre el AAB firmado de producción antes de completar Data safety. El APK debug actual no es sustituto del AAB final.
+
+## Estado actualizado
+
+La revisión del código confirma que “compras nuevas bloqueadas” no significa “Billing desconectado”: el catálogo y la restauración siguen consultándose. No se modificó el código funcional de la aplicación, la política pública ni la versión estable. La auditoría sigue preliminar y no autoriza publicación ni activación de anuncios o compras.
