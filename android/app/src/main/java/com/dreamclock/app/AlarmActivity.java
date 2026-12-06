@@ -17,6 +17,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
+import android.widget.VideoView;
+import android.media.MediaPlayer;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
 import java.text.SimpleDateFormat;
@@ -88,8 +90,31 @@ public class AlarmActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
+        VideoView alarmVideo = null;
+        String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
+        if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
+            java.io.File videoFile = new java.io.File(galleryVideoPath);
+            if (videoFile.isFile() && videoFile.getName().toLowerCase(Locale.ROOT).endsWith(".mp4")) {
+                root.setBackgroundColor(0xff07152e);
+                alarmVideo = new VideoView(this);
+                alarmVideo.setVideoPath(videoFile.getAbsolutePath());
+                alarmVideo.setOnPreparedListener(player -> {
+                    player.setLooping(false);
+                    alarmVideo.start();
+                });
+                alarmVideo.setOnCompletionListener(player -> {
+                    // La animación termina una vez; el servicio de alarma continúa sonando.
+                    try { alarmVideo.seekTo(Math.max(0, player.getDuration() - 80)); } catch (Exception ignored) {}
+                    alarmVideo.pause();
+                });
+                root.addView(alarmVideo, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+            }
+        }
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
-        if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
+        if (alarmVideo != null) { /* El video ocupa el fondo de la pantalla de alarma. */ }
+        else if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
             if (image != null) {
                 // Mostrar una sola ilustración completa, sin duplicado ampliado
