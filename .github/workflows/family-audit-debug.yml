@@ -33,7 +33,7 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
-          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview2'"
+          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
           echo "OK: APK de auditoría, solo debug, paquete de prueba."
       - uses: actions/upload-artifact@v4
         with:
