@@ -36,6 +36,8 @@ public final class AlarmScheduler {
         alarm.putExtra("pet",o.optString("pet","🐕"));alarm.putExtra("accessory",o.optString("accessory",""));
         alarm.putExtra("volume",o.optString("volume","50"));alarm.putExtra("tone",o.optString("tone",""));
         if(o.has("audioUri"))alarm.putExtra("audioUri",o.optString("audioUri"));
+        if(o.has("galleryImagePath"))alarm.putExtra("galleryImagePath",o.optString("galleryImagePath"));
+        if(o.has("galleryVideoPath"))alarm.putExtra("galleryVideoPath",o.optString("galleryVideoPath"));
         PendingIntent pi=PendingIntent.getBroadcast(c,request(id),alarm,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         PendingIntent show=PendingIntent.getActivity(c,12000+id,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         am.setAlarmClock(new AlarmManager.AlarmClockInfo(chosen.getTimeInMillis(),show),pi);
