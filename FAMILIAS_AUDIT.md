@@ -60,11 +60,26 @@ No aparecen en estos árboles los artefactos habituales de anuncios (`play-servi
 
 La ejecución #9 terminó correctamente y generó dos artefactos: el APK debug de auditoría y el ZIP con los dos árboles de dependencias. No se ha hecho todavía una captura de tráfico de red ni un análisis del manifiesto fusionado del APK; por tanto, no se debe afirmar aún “sin recopilación” o “sin transmisión de datos” únicamente a partir de Gradle.
 
+## Verificación del APK fusionado (ejecución GitHub Actions #12)
+
+Se examinó el artefacto `DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT` de la ejecución #12, que contiene el manifiesto fusionado de la variante debug y el volcado de permisos del APK.
+
+Permisos efectivos encontrados:
+- INTERNET, ACCESS_NETWORK_STATE y com.android.vending.BILLING.
+- SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, USE_FULL_SCREEN_INTENT, POST_NOTIFICATIONS, WAKE_LOCK, VIBRATE, FOREGROUND_SERVICE y FOREGROUND_SERVICE_MEDIA_PLAYBACK.
+- Permiso interno de AndroidX para receptores no exportados.
+
+No aparecen en el manifiesto fusionado permisos de ubicación (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`) ni `AD_ID). Esto confirma que el APK auditado no solicita esos permisos. No demuestra por sí solo que Google Play Services en el dispositivo nunca trate datos de ubicación por cuenta propia; DREAM CLOCK no solicita acceso a ubicación mediante permisos.
+
+El manifiesto fusionado sí incorpora componentes internos de Google Play Billing y Android Data Transport, incluido `TransportBackendDiscovery` con backend CCT, y el árbol de Billing incluye `transport-backend-cct:3.1.8`, Firebase Encoders y `play-services-location:19.0.0`. El análisis de dependencias muestra que tanto `play-services-location` como `transport-backend-cct` llegan a través de `com.android.billingclient:billing:9.1.0`. La presencia de esos componentes no prueba que se haya enviado información personal ni permite inferir qué eventos se transmiten. Se requiere captura de tráfico en ejecución y revisión de la documentación de privacidad del proveedor antes de cerrar Data safety.
+
+En los árboles runtime debug y production no aparecen `play-services-ads`, `ads-lite`, `ads-identifier`, Firebase Analytics ni Crashlytics. El APK analizado es debug y declara `android:debuggable="true"`; no es el AAB firmado de producción, por lo que el resultado debe repetirse sobre el artefacto final que se pretenda subir a Play.
+
 ## Bloqueos pendientes antes de enviar una actualización familiar
 
 1. El responsable debe confirmar el nombre legal que figurará en la política de privacidad. No inventar ni publicar un nombre supuesto.
 2. Publicar la versión final de `privacy.html` en la URL de política y comprobar que el texto público coincide con el APK/AAB que se enviará.
-3. Se confirmó que `play-services-location:19.0.0`, Data Transport/CCT y Firebase Encoders llegan transitivamente desde Billing 9.1.0. El código de la app no contiene llamadas de ubicación identificadas y el manifiesto fuente no declara permisos de ubicación. Falta comprobar el manifiesto fusionado y ejecutar una prueba de tráfico de red para determinar qué componentes realizan conexiones en tiempo de ejecución.
+3. El manifiesto fusionado del APK debug confirma que no se solicitan permisos de ubicación ni AD_ID. Los componentes Data Transport/CCT y `play-services-location` provienen transitivamente de Billing 9.1.0. Falta una captura de tráfico en ejecución y repetir el análisis sobre el AAB firmado de producción; no inferir recopilación o ausencia de transmisión solo por la presencia de dependencias.
 4. Decidir con honestidad si la audiencia incluirá niños y qué grupos de edad concretos son adecuados. Si no está diseñada para niños, no seleccionar edades infantiles solo por alcance. Si sí los incluye, completar todos los requisitos de Familias.
 5. Completar en Play Console: presencia de anuncios, Target Audience and Content, Data safety e IARC según el comportamiento real de la versión enviada. No adivinar respuestas desde el código parcial.
 6. Mantener anuncios apagados hasta resolver la política de Familias, la selección neutral de edad si corresponde y los SDKs publicitarios permitidos.
