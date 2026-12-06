@@ -1,37 +1,55 @@
 # Auditoría preliminar de DREAM CLOCK para público familiar
 
 Fecha: 2026-12-06  
-Rama base: `dream-clock-5.2.11-experimento-fondos-publicidad`  
-Commit base: `e8a730d08ac1fc9625ad32b28cbe5754575805e2`
+Rama: `dream-clock-familiar-auditoria`  
+Base visual/funcional: `dream-clock-5.2.11-experimento-fondos-publicidad`
 
-## Objetivo
+## Alcance y estado
 
-Preparar una versión de DREAM CLOCK apta para público mixto (niños, adolescentes y adultos), sin modificar la versión estable ni la compilación que ya fue probada por el usuario.
+Esta revisión prepara DREAM CLOCK para decidir correctamente su audiencia y completar las declaraciones de Google Play. No es una certificación legal ni una aprobación de Google. La rama de auditoría está separada de la versión estable usada por los testers.
 
-## Hallazgos verificados en el código revisado
+El APK de auditoría se compiló correctamente y el usuario confirmó en el teléfono que la app abre, que las funciones probadas de galería/música/video funcionan y que la alarma suena con el teléfono bloqueado y la aplicación cerrada, con su botón de apagado visible. Esto acredita esas pruebas manuales concretas, no todos los modelos Android ni todas las condiciones de ahorro de batería.
 
-- La interfaz contiene dibujos, mascotas, animaciones, personalización y recordatorios escolares; por tanto, la inclusión de menores en la audiencia debe tratarse como una decisión real de diseño, no como un simple ajuste de disponibilidad.
-- La app carga una página HTML local desde `file:///android_asset/index.html` en un WebView.
-- La selección de imágenes, videos y audio usa el selector de documentos de Android y copia los archivos elegidos al almacenamiento privado de la aplicación (`files/dream-gallery` y `files/alarm-audio`). No se encontró en los fragmentos revisados una función de carga de esos archivos a un servidor.
-- El manifiesto declara permisos de Internet, alarmas exactas, reinicio, pantalla completa, notificaciones, wakelock, vibración y servicio de primer plano de reproducción multimedia. Deben justificarse y revisarse todos antes del lanzamiento familiar. Se detectó `android:allowBackup="true"`; en esta rama se cambió a `false` para evitar la copia automática de datos privados de la galería y preferencias. La compilación APK de depuración de auditoría terminó correctamente y pasó los controles automáticos; las pruebas funcionales en un teléfono siguen pendientes.
-- Se encontró Google Play Billing para productos de compra única. En el estado revisado, `canPurchase` está fijado en `false` y el método `buy()` no inicia compras: las compras están bloqueadas en esta compilación.
-- La interfaz incluye un espacio publicitario de demostración. En el archivo Gradle revisado no aparece una dependencia de SDK publicitario y el espacio visible está marcado como reservado/de demostración. No habilitar anuncios hasta completar la revisión de Familias.
-- Se confirmó que la política pública `https://cesarclaudioq-cell.github.io/dream-clock/privacy.html` abre correctamente en el teléfono del usuario. En esta rama, el archivo está en la raíz como `privacy.html`; no existe `docs/privacy.html`. La política estaba marcada como preliminar y no describía expresamente los videos elegidos por el usuario. Se actualizó en esta rama para documentar que los videos seleccionados se copian al almacenamiento privado y se usan como fondos dentro de la app. La URL pública confirmada corresponde al sitio que el usuario abrió; la actualización de esta rama todavía no implica que la URL pública haya cambiado.
-- No se encontró una pantalla neutral de edad ni una barrera parental para acceder a acciones comerciales. Las compras nuevas están bloqueadas por código (`canPurchase=false` y `buy()` devuelve `false`); la restauración de compras existentes sigue consultando Google Play y puede reconocer derechos ya comprados. No se detectó un SDK de anuncios en las dependencias directas revisadas. Mantener las compras nuevas y los anuncios desactivados hasta diseñar y probar las protecciones requeridas.
-- En el HTML revisado no se encontraron enlaces externos, ventanas web externas, iframes, solicitudes `fetch`/XHR ni WebSockets. La página cargada por el WebView es un recurso local (`file:///android_asset/index.html`); el acceso a Internet del manifiesto se utiliza por la integración de Google Play Billing. Esto es una revisión estática del código inspeccionado, no una captura de tráfico de red del APK.
+## Hallazgos técnicos comprobados
 
-## Bloqueos antes de declarar público mixto en Play Console
+- La app tiene ilustraciones, mascotas, animaciones, personalización y recordatorios escolares. Esos elementos pueden influir en la evaluación de Google sobre si la app está dirigida a niños. La edad objetivo debe decidirse según el público real y el diseño, no solo para ampliar disponibilidad.
+- La app no es únicamente un sitio web mostrado en WebView: además de cargar HTML local, contiene funciones nativas de alarmas, pantalla de alarma, temporizador, selección de archivos y Google Play Billing.
+- La selección de imágenes, videos y audio usa el selector de documentos de Android. Los archivos seleccionados se copian al almacenamiento privado de la app (`files/dream-gallery` y `files/alarm-audio`). En los archivos estáticos revisados no se encontró una función que suba esos medios a un servidor propio.
+- El manifiesto declara Internet, alarmas exactas, reinicio, pantalla completa, notificaciones, wakelock, vibración y servicio de primer plano de reproducción multimedia. Cada permiso debe corresponder a una función real y declararse con precisión en Play Console.
+- En esta rama, `android:allowBackup="false"` desactiva el respaldo automático de datos de la app. La compilación de auditoría pasó sus controles automáticos y el usuario probó las funciones principales descritas arriba.
+- Google Play Billing 9.1.0 está declarado como dependencia directa. Los productos son compras únicas. En el código revisado, `canPurchase=false` y `buy()` no inicia compras nuevas. La restauración consulta compras anteriores y puede volver a reconocer derechos adquiridos previamente; por eso la descripción correcta es “compras nuevas bloqueadas”, no “Billing completamente desconectado”.
+- Hay un espacio visual reservado para publicidad, pero no se encontró SDK publicitario en la dependencia directa revisada ni anuncios activos en esta compilación. Mantenerlo como espacio vacío/de demostración y no activar anuncios hasta completar la revisión de Familias y la verificación de SDKs transitivos.
+- La política de privacidad incluye tratamiento local de preferencias y archivos elegidos (imágenes, audio y video), Billing, permisos y ausencia declarada de anuncios/analítica en la versión de prueba. Sigue siendo preliminar: falta confirmar el nombre legal del responsable. El cambio de esta rama aún no está publicado en la URL pública.
+- La inspección estática del HTML revisado no encontró enlaces externos, iframes, `fetch`/XHR ni WebSockets. El WebView carga un recurso local; el permiso Internet está presente para Billing. Esto no sustituye inspección del APK completo, dependencias transitivas ni captura de tráfico de red.
+- Los videos, imágenes y audios elegidos por el usuario pueden tener contenido propio. Si la app se declara dirigida a niños, hay que revisar cómo se presenta esa función, la guía a padres y que la experiencia accesible a menores siga siendo apropiada. El selector de Android limita el acceso a los archivos que el usuario elige, pero no certifica que el contenido elegido sea apto para niños.
 
-1. Confirmar el nombre legal del responsable que debe figurar en la política y mantener la URL pública; verificar después de publicar la versión final que el texto visible coincida con el comportamiento real, los SDKs y los datos. La actualización redactada en esta rama aún no está publicada en la URL pública.\n2. Revisar el APK/AAB final y sus dependencias transitivas, además de hacer una prueba de tráfico de red; la inspección estática no reemplaza esas verificaciones.
-3. Revisar el proyecto completo y el manifiesto final del APK/AAB para identificar SDKs y tráfico de red, incluyendo dependencias transitivas.
-4. Completar Data safety, anuncios, clasificación IARC y Target audience and content con respuestas veraces.
-5. Mantener los anuncios desactivados para el lanzamiento familiar hasta definir y probar un diseño compatible con Familias (incluida la selección neutral de edad si corresponde y SDKs certificados).
-6. Diseñar y probar una barrera parental para compras y acciones comerciales; mantener compras desactivadas hasta validar la barrera y los productos. Si la audiencia es mixta y se habilitan anuncios, resolver también la selección neutral de edad y los requisitos de SDK publicitario.
-7. Revisar contenido, enlaces externos, videos, permisos, texto libre, voz/TTS y contenido elegido por el usuario para que la experiencia accesible a niños sea apropiada.
-8. Ejecutar pruebas funcionales y de regresión de alarmas, música, galería, videos, pantalla bloqueada y actualización sobre instalación existente.
-9. Publicar primero en un canal de prueba; no promover automáticamente a producción ni modificar la versión estable.
+## Requisitos de Google Play que aplican
 
-## Cambios técnicos de esta auditoría\n\n- Política `privacy.html`: se amplió la explicación del selector de Android y del almacenamiento local de imágenes, audio y videos. El cambio está en esta rama y todavía no se publicó en la URL pública.\n- `AndroidManifest.xml`: `android:allowBackup` se cambió de `true` a `false` en esta rama para proteger archivos y preferencias privadas frente a copias automáticas. Pendiente de compilación y prueba.\n- La configuración Gradle revisada declara directamente Google Play Billing como dependencia. Esto no sustituye la inspección de dependencias transitivas ni la prueba de tráfico de red.
-- No se modificó la versión estable ni se generó una compilación de producción o un AAB para Play Store.\n\n## Decisión de seguridad
+Según la documentación oficial de Google Play:
+- Si cualquier grupo de edad objetivo incluye niños, aplican los requisitos de la política de Familias; el contenido accesible a niños debe ser apropiado y las respuestas de Target Audience and Content, Data safety e IARC deben ser veraces.
+- Si la app incluye niños en su audiencia y muestra anuncios, debe usar SDKs publicitarios autocertificados para Familias y cumplir las restricciones de anuncios. Para público mixto con anuncios, Google indica una pantalla neutral de edad para distinguir a niños y adultos. No tenemos anuncios activos y no se debe añadir uno hasta resolverlo.
+- No se deben seleccionar grupos de edad solo para ampliar el alcance. Deben corresponder a los usuarios para quienes la app realmente fue diseñada y es apropiada.
+- La política de privacidad debe describir con exactitud el tratamiento real de datos y estar disponible en Play Console.
 
-Esta rama es de auditoría/preparación. No representa una certificación de cumplimiento ni autoriza todavía cambiar la audiencia en Play Console. La clasificación final y el envío a revisión deben esperar a cerrar los bloqueos anteriores y comprobar la política vigente de Google Play.
+Fuentes oficiales consultadas:
+- https://support.google.com/googleplay/android-developer/answer/9893335
+- https://support.google.com/googleplay/android-developer/answer/9867159
+
+## Bloqueos pendientes antes de enviar una actualización familiar
+
+1. El responsable debe confirmar el nombre legal que figurará en la política de privacidad. No inventar ni publicar un nombre supuesto.
+2. Publicar la versión final de `privacy.html` en la URL de política y comprobar que el texto público coincide con el APK/AAB que se enviará.
+3. Revisar el APK/AAB final y todas las dependencias transitivas (incluidos SDKs indirectos); hacer una prueba de tráfico de red. La revisión actual es estática y parcial.
+4. Decidir con honestidad si la audiencia incluirá niños y qué grupos de edad concretos son adecuados. Si no está diseñada para niños, no seleccionar edades infantiles solo por alcance. Si sí los incluye, completar todos los requisitos de Familias.
+5. Completar en Play Console: presencia de anuncios, Target Audience and Content, Data safety e IARC según el comportamiento real de la versión enviada. No adivinar respuestas desde el código parcial.
+6. Mantener anuncios apagados hasta resolver la política de Familias, la selección neutral de edad si corresponde y los SDKs publicitarios permitidos.
+7. Mantener bloqueadas las compras nuevas hasta diseñar y probar una barrera parental adecuada para acciones comerciales y validar productos/contenido. La restauración de compras existentes puede seguir reconociendo compras previas.
+8. Revisar los contenidos, enlaces, permisos y medios seleccionados por usuarios para asegurar que lo accesible a menores sea apropiado.
+9. Completar pruebas de regresión en más de un dispositivo/versión Android, incluida actualización sobre instalación existente, alarmas, música, galería, videos y pantalla bloqueada.
+10. Enviar primero por un canal de prueba y no promover automáticamente a producción. La rama estable de testers no debe modificarse sin autorización.
+
+## Decisión actual
+
+Estado: **auditoría preliminar; no declarar todavía certificada ni lista para publicación familiar**.
+
+Se verificaron compilación y pruebas manuales principales en el teléfono del usuario. Permanecen pendientes la decisión de audiencia, nombre legal, publicación de la política final, revisión completa de SDKs/tráfico y declaraciones de Play Console. Esta rama no cambia la versión estable ni genera una publicación de producción.
