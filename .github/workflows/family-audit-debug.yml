@@ -36,6 +36,8 @@ jobs:
       - name: Verify family audit safeguards
         run: |
           grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg
           grep -Fq 'item.put("canPurchase", false)' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q 'ESPACIO PUBLICITARIO' android/app/src/main/assets/index.html
           grep -q 'Claudio César Quijano' privacy.html

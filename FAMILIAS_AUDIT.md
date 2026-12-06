@@ -167,3 +167,10 @@ La revisión del `AndroidManifest.xml` de esta rama encontró que el elemento `<
 ## Estado de evidencia
 
 El análisis del grafo de dependencias y permisos estático está respaldado por el artefacto de Actions. Permanecen pendientes la inspección dinámica del tráfico, la evaluación de los datos que Billing/Transport pueda transmitir, la revisión del AAB firmado de producción y la integración real del logo. No completar todavía la declaración final de Data safety ni publicar.
+
+
+## Integración del logo oficial en los recursos Android
+
+Se preparó una versión cuadrada del logo suministrado por el desarrollador, conservando el reloj de madera y las ovejas como elemento central. Se añadió como recurso de icono de lanzamiento en `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg`, y el manifiesto declara tanto `android:icon` como `android:roundIcon` apuntando a `@mipmap/ic_launcher`. El cambio se limita a la rama `dream-clock-familiar-auditoria`; no toca la versión estable ni altera la lógica de alarmas, audio, Billing o galería.
+
+La compilación de auditoría debe verificar que el recurso existe y que el manifiesto lo referencia. La apariencia final debe confirmarse en un dispositivo Android real, ya que los launchers pueden aplicar máscaras distintas. El archivo original del desarrollador permanece como referencia de identidad visual; el recurso de launcher es solo una adaptación cuadrada para el sistema.
