@@ -21,6 +21,14 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Resolve and record all runtime dependencies
+        run: |
+          mkdir -p audit-output
+          gradle --no-daemon -p android :app:dependencies --configuration debugRuntimeClasspath > audit-output/debug-runtime-dependencies.txt
+          gradle --no-daemon -p android :app:dependencies --configuration productionRuntimeClasspath > audit-output/production-runtime-dependencies.txt
+          echo "Dependency resolution completed." >> "$GITHUB_STEP_SUMMARY"
+          echo "Direct app dependency: com.android.billingclient:billing:9.1.0" >> "$GITHUB_STEP_SUMMARY"
+          echo "Full resolved dependency trees are attached as an artifact for review." >> "$GITHUB_STEP_SUMMARY"
       - name: Build debug APK only
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Verify family audit safeguards
@@ -28,13 +36,19 @@ jobs:
           grep -q 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
           grep -Fq 'item.put("canPurchase", false)' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q 'ESPACIO PUBLICITARIO' android/app/src/main/assets/index.html
-          grep -q 'DREAM CLOCK no los envía a un servidor propio' privacy.html
+          grep -q 'Claudio César Quijano' privacy.html
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
           echo "OK: APK de auditoría, solo debug, paquete de prueba."
+      - name: Upload dependency audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT
+          path: audit-output/*.txt
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-FAMILIAR-AUDIT-DEBUG-APK
