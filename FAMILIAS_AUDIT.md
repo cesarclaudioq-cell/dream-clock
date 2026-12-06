@@ -255,3 +255,15 @@ Esta modificación solo actualiza el borrador de privacidad en la rama de audito
 - Tráfico de red: no capturado; requiere dispositivo de prueba.
 - AAB de producción: no generado ni verificado.
 - Rama estable: sin cambios en este trabajo.
+
+
+## Corrección de coherencia: público familiar en la política (6 de diciembre de 2026)
+
+El responsable confirmó que DREAM CLOCK se dirige al público general y familiar: niños, adolescentes y adultos. La sección 9 del borrador `privacy.html` todavía describía a los menores como un escenario futuro, lo que no coincidía con el público previsto. Se reemplazó por una descripción coherente con el alcance familiar y se aclaró que:
+- La app no requiere cuenta propia ni incluye perfiles públicos, chat o mensajería entre usuarios en la versión revisada.
+- Las preferencias de alarmas, recordatorios y personalización se guardan localmente en el dispositivo.
+- Se recomienda acompañamiento de madres, padres o tutores para configuración del dispositivo y operaciones de Google Play.
+- Las compras nuevas siguen bloqueadas; Billing puede consultar y restaurar compras anteriores.
+- Antes de distribuir, aún se deben completar las verificaciones de Google Play Families, clasificación por edades y Data safety según el comportamiento real.
+
+Esta corrección alinea el borrador con la audiencia prevista; no equivale a una certificación de cumplimiento. La política sigue siendo preliminar y no se publicó en la URL pública.
