@@ -4,6 +4,12 @@ Fecha: 2026-12-06
 Rama: `dream-clock-familiar-auditoria`  
 Base visual/funcional: `dream-clock-5.2.11-experimento-fondos-publicidad`
 
+## Decisión de audiencia confirmada por el desarrollador
+
+El desarrollador confirmó que la aplicación está pensada para público general: niños, adolescentes y adultos. Por lo tanto, debe tratarse como una app de audiencia mixta que incluye niños y prepararse para cumplir la Política de Familias de Google Play. No se debe declarar “solo adultos” ni excluir a los niños en Play Console si eso no representa el diseño real.
+
+Esta decisión no equivale a una certificación. Antes de habilitar publicidad, compras u otros servicios de terceros, deben completarse las salvaguardas y verificaciones indicadas abajo.
+
 ## Alcance y estado
 
 Esta revisión prepara DREAM CLOCK para decidir correctamente su audiencia y completar las declaraciones de Google Play. No es una certificación legal ni una aprobación de Google. La rama de auditoría está separada de la versión estable usada por los testers.
