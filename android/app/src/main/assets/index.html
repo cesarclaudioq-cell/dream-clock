@@ -709,6 +709,32 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
 .alarm-setup[open]{max-height:none}
 .alarm-setup summary{position:sticky;top:0;background:#0b2442;z-index:2}
 
+
+/* Ajuste compacto DREAM CLOCK: más espacio para alarmas y controles */
+@media(max-width:600px){
+  header.dream-header{padding:10px 58px 2px!important}
+  .dream-header h1{font-size:clamp(28px,7vw,38px)!important;letter-spacing:1px!important}
+  .dream-header .subtitle{font-size:14px!important}
+  .dream-header .clock{font-size:clamp(25px,7vw,34px)!important;margin:4px 0!important}
+  .scene{height:clamp(205px,58vw,255px)!important;margin:8px 10px!important;border-radius:20px!important}
+  .scene-caption{font-size:10px!important;letter-spacing:1px!important}
+  .dream-main-nav,.app-nav{margin:6px 8px!important;padding:5px!important;gap:3px!important}
+  .dream-main-nav button{padding:6px 1px!important;gap:2px!important;font-size:19px!important}
+  .dream-main-nav button span{font-size:10px!important}
+  .app-nav button{padding:7px 2px!important;font-size:10px!important}
+  #alarmDashboard{margin:8px!important;padding:12px!important;border-radius:20px!important}
+  .alarm-dashboard-head{margin-bottom:9px!important}
+  .alarm-dashboard-head h2{font-size:22px!important}
+  .new-alarm-button{font-size:13px!important;padding:9px 12px!important}
+  .alarm-list{gap:8px!important}
+  .alarm-list>div{min-height:78px!important;padding:9px!important;border-radius:17px!important;gap:5px!important}
+  .alarm-list>div strong{font-size:clamp(32px,9vw,43px)!important}
+  .alarm-list>div small{font-size:11px!important}
+  .alarm-list>div button{min-width:34px!important;padding:7px!important}
+  .next-alarm-title{font-size:15px!important;margin:12px 0 6px!important}
+  .next-alarm-countdown{padding:10px!important;font-size:14px!important}
+  .alarm-setup{margin-top:10px!important;padding:9px!important}
+}
 </style>
 </head>
 
