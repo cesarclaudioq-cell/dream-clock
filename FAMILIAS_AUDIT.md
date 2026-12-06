@@ -122,3 +122,27 @@ La prueba debe repetirse sobre el AAB firmado de producción antes de completar 
 ## Estado actualizado
 
 La revisión del código confirma que “compras nuevas bloqueadas” no significa “Billing desconectado”: el catálogo y la restauración siguen consultándose. No se modificó el código funcional de la aplicación, la política pública ni la versión estable. La auditoría sigue preliminar y no autoriza publicación ni activación de anuncios o compras.
+
+
+## Confirmación de requisitos vigentes de Google Play (consulta 6 de diciembre de 2026)
+
+Se contrastaron los bloqueos pendientes con la documentación oficial actual de Google Play:
+
+- La política de Familias se aplica cuando al menos un grupo de edad objetivo incluye niños. La app debe tener contenido apropiado para ese grupo y las respuestas de Target Audience and Content, Data safety e IARC deben reflejar el comportamiento real.
+- Para una app de audiencia mixta que muestre anuncios, Google exige medidas de selección neutral de edad y que los anuncios servidos a niños/usuarios de edad desconocida provengan de SDKs autocertificados para Familias. Como la versión auditada no tiene anuncios activos, mantenerlos apagados hasta decidir si se implementarán y diseñar el flujo compatible.
+- La sección Data safety incluye datos transmitidos fuera del dispositivo por bibliotecas y SDKs de terceros, incluso si el destino es un servidor de terceros. La revisión no puede limitarse al código propio de DREAM CLOCK.
+- La edad objetivo debe reflejar para quién se diseñó realmente la app; no se deben seleccionar grupos de edad por conveniencia de disponibilidad.
+- La política de privacidad es requisito para completar Data safety y debe coincidir con las prácticas reales de la app y de sus SDKs.
+
+Fuentes oficiales consultadas el 6 de diciembre de 2026:
+- Google Play Families Policy: https://support.google.com/googleplay/android-developer/answer/9893335
+- Target Audience and Content: https://support.google.com/googleplay/android-developer/answer/9867159
+- Data safety: https://support.google.com/googleplay/android-developer/answer/10787469
+
+## Logo oficial elegido por el desarrollador
+
+El desarrollador entregó una imagen de reloj redondo de madera con ovejas numeradas en un paisaje nocturno y confirmó que será el logo de DREAM CLOCK. La imagen queda designada como referencia visual oficial para la identidad de la aplicación. No se debe sustituir por otro diseño ni alterar su concepto. La integración en los recursos Android (icono adaptable, icono de Play Store y pantalla de inicio, según corresponda) queda para después de completar las comprobaciones técnicas y requiere preparar variantes y tamaños específicos; la imagen original no se ha integrado todavía en el repositorio.
+
+## Nota sobre el alcance de esta revisión
+
+La auditoría técnica estática, los árboles de dependencias y el manifiesto fusionado son evidencia parcial. No se ha capturado tráfico dinámico ni inspeccionado el AAB firmado final. No completar ni afirmar como definitivo el formulario Data safety hasta cerrar esas verificaciones y contrastar las prácticas de Google Play Billing.
