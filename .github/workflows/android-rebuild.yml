@@ -138,6 +138,8 @@ jobs:
           grep -q 'screen.putExtra("galleryVideoPath"' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
           grep -q "new TextureView(this)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "new MediaPlayer()" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "fitAlarmVideo(videoView, root)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "fittedWidth" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "setSurfaceTextureListener" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "player.setLooping(true)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "DREAMCLOCK_VIDEO" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
