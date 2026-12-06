@@ -11,6 +11,7 @@ on:
       - dream-clock-base-estable-mejoras-seguras
       - dream-clock-menu-compacto-snooze
       - dream-clock-diseno-imagen-flujo-video
+      - dream-clock-menu-final-diseno
   workflow_dispatch:
 permissions:
   contents: read
