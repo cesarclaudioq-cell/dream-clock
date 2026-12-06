@@ -429,7 +429,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void cancelAlarm() { runOnUiThread(() -> cancel()); }
         @JavascriptInterface public void stopCurrentAlarm() { AlarmDiagnostics.add(MainActivity.this, "WEB_STOP_CURRENT_ALARM_CALLED"); runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
-        @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects) {
+        @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms()){
                 runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this).setTitle("Permiso de alarmas exactas")
