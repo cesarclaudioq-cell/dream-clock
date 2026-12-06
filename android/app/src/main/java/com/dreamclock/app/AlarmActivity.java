@@ -17,7 +17,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
-import android.widget.VideoView;
+import android.view.TextureView;
+import android.graphics.SurfaceTexture;
+import android.view.Surface;
+import android.media.MediaPlayer;
 import android.media.MediaPlayer;
 import android.view.animation.Animation;
 import android.view.animation.TranslateAnimation;
@@ -31,6 +34,8 @@ public class AlarmActivity extends Activity {
     private boolean speakReminder = true;
     private float reminderVolume = 0.8f;
     private String alarmTime = "";
+    private MediaPlayer alarmVideoPlayer;
+    private Surface alarmVideoSurface;
 
     private GradientDrawable plaque(int[] colors) {
         GradientDrawable d = new GradientDrawable(
@@ -90,23 +95,46 @@ public class AlarmActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
-        VideoView alarmVideo = null;
+        TextureView alarmVideo = null;
         String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
             if (videoFile.isFile() && videoFile.getName().toLowerCase(Locale.ROOT).endsWith(".mp4")) {
                 root.setBackgroundColor(0xff07152e);
-                final VideoView videoView = new VideoView(this);
+                final TextureView videoView = new TextureView(this);
                 alarmVideo = videoView;
-                videoView.setVideoPath(videoFile.getAbsolutePath());
-                videoView.setOnPreparedListener(player -> {
-                    player.setLooping(false);
-                    videoView.start();
-                });
-                videoView.setOnCompletionListener(player -> {
-                    // La animación termina una vez; el servicio de alarma continúa sonando.
-                    try { videoView.seekTo(Math.max(0, player.getDuration() - 80)); } catch (Exception ignored) {}
-                    videoView.pause();
+                videoView.setOpaque(false);
+                videoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+                    @Override public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
+                        try {
+                            alarmVideoSurface = new Surface(texture);
+                            alarmVideoPlayer = new MediaPlayer();
+                            alarmVideoPlayer.setSurface(alarmVideoSurface);
+                            alarmVideoPlayer.setVolume(0f, 0f);
+                            alarmVideoPlayer.setOnPreparedListener(player -> {
+                                player.setLooping(false);
+                                player.start();
+                            });
+                            alarmVideoPlayer.setOnCompletionListener(player -> {
+                                try { player.seekTo(0); } catch (Exception ignored) {}
+                            });
+                            alarmVideoPlayer.setOnErrorListener((player, what, extra) -> {
+                                android.util.Log.e("DREAMCLOCK_VIDEO", "No se pudo reproducir MP4. what=" + what + " extra=" + extra);
+                                return true;
+                            });
+                            alarmVideoPlayer.setDataSource(videoFile.getAbsolutePath());
+                            alarmVideoPlayer.prepareAsync();
+                        } catch (Exception e) {
+                            android.util.Log.e("DREAMCLOCK_VIDEO", "Error al preparar video de alarma: " + videoFile.getAbsolutePath(), e);
+                            releaseAlarmVideo();
+                        }
+                    }
+                    @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {}
+                    @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+                        releaseAlarmVideo();
+                        return true;
+                    }
+                    @Override public void onSurfaceTextureUpdated(SurfaceTexture texture) {}
                 });
                 root.addView(videoView, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -114,7 +142,7 @@ public class AlarmActivity extends Activity {
             }
         }
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
-        if (alarmVideo != null) { /* El video ocupa el fondo de la pantalla de alarma. */ }
+        if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
         else if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
             if (image != null) {
@@ -311,7 +339,21 @@ public class AlarmActivity extends Activity {
         }
     }
 
+    private void releaseAlarmVideo() {
+        if (alarmVideoPlayer != null) {
+            try { if (alarmVideoPlayer.isPlaying()) alarmVideoPlayer.stop(); } catch (Exception ignored) {}
+            try { alarmVideoPlayer.reset(); } catch (Exception ignored) {}
+            try { alarmVideoPlayer.release(); } catch (Exception ignored) {}
+            alarmVideoPlayer = null;
+        }
+        if (alarmVideoSurface != null) {
+            try { alarmVideoSurface.release(); } catch (Exception ignored) {}
+            alarmVideoSurface = null;
+        }
+    }
+
     @Override protected void onDestroy() {
+        releaseAlarmVideo();
         if (textToSpeech != null) {
             try {
                 textToSpeech.stop();
