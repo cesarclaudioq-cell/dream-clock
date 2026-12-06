@@ -1240,8 +1240,12 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <h2 class="section-title">🖼️ Mi galería DREAM CLOCK</h2>
   <p>Elegí una imagen para personalizar la pantalla de cada alarma o agregá nuevas desde tu teléfono.</p>
   <button type="button" onclick="openGalleryPicker()">📂 AGREGAR IMAGEN</button>
+  <button type="button" onclick="openGalleryVideoPicker()" style="margin-top:10px;background:linear-gradient(90deg,#d4a63a,#f3cc70);color:#17233d">🎬 AGREGAR VIDEO (PRUEBA PREMIUM)</button>
+  <p class="memory-note">En esta versión de prueba, la carga de videos está habilitada para comprobar la función. En la versión gratuita quedará bloqueada y habrá un video de muestra incluido.</p>
   <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
   <div id="galleryGrid" class="gallery-grid"></div>
+  <div id="galleryVideoSelected" class="gallery-selected-preview" style="display:none"></div>
+  <div id="galleryVideoGrid" class="gallery-grid"></div>
   <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
 </section>
 
@@ -1283,7 +1287,10 @@ let phoneSoundURL = null;
 const MEMORY_KEY = "dreamClockAdvanced";
 let selectedGalleryImagePath = "";
 let selectedGalleryImageUri = "";
+let selectedGalleryVideoPath = "";
 let dreamGalleryImages = [];
+let dreamGalleryVideos = [];
+const DREAM_VIDEO_TEST_UNLOCK = true; // Solo esta rama de prueba; el acceso final se validará con Google Play.
 
 function initialize24HourAlarmPicker() {
   const hour = document.getElementById("alarmHour");
@@ -1323,12 +1330,38 @@ function loadGalleryImages(){
   if(!window.DreamClockAndroid || !window.DreamClockAndroid.getGalleryImagesJson) return [];
   try{return JSON.parse(window.DreamClockAndroid.getGalleryImagesJson())||[];}catch(e){return [];}
 }
+function openGalleryVideoPicker(){
+  if(!DREAM_VIDEO_TEST_UNLOCK){alert("🔒 Subí tus propios videos con DREAM CLOCK Premium.");return;}
+  if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryVideoPicker){
+    window.DreamClockAndroid.openGalleryVideoPicker();
+  }else alert("La carga de videos se prueba desde la aplicación Android.");
+}
+function loadGalleryVideos(){
+  if(!window.DreamClockAndroid || !window.DreamClockAndroid.getGalleryVideosJson) return [];
+  try{return JSON.parse(window.DreamClockAndroid.getGalleryVideosJson())||[];}catch(e){return [];}
+}
 function renderGallery(){
   const grid=document.getElementById("galleryGrid");
   const selected=document.getElementById("gallerySelected");
   if(!grid)return;
   dreamGalleryImages=loadGalleryImages();
+  dreamGalleryVideos=loadGalleryVideos();
   grid.innerHTML="";
+  const videoGrid=document.getElementById("galleryVideoGrid");
+  const videoSelected=document.getElementById("galleryVideoSelected");
+  if(videoGrid) videoGrid.innerHTML="";
+  if(videoSelected){
+    const chosenVideo=dreamGalleryVideos.find(x=>x.path===selectedGalleryVideoPath);
+    if(chosenVideo){
+      videoSelected.style.display="flex";videoSelected.innerHTML="";
+      const info=document.createElement("div");
+      const title=document.createElement("strong");title.textContent="Video elegido para nuevas alarmas";
+      const name=document.createElement("div");name.textContent=chosenVideo.name;
+      const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar video";
+      clear.onclick=()=>{selectedGalleryVideoPath="";savePreferences();renderGallery();};
+      info.append(title,name,clear);videoSelected.append(info);
+    }else videoSelected.style.display="none";
+  }
   if(selectedGalleryImagePath){
     const chosen=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
     if(chosen){
@@ -1365,6 +1398,19 @@ function renderGallery(){
     };
     card.append(img,name,choose,del);grid.appendChild(card);
   });
+  if(videoGrid){
+    if(!dreamGalleryVideos.length) videoGrid.innerHTML='<div class="gallery-empty">Todavía no agregaste videos. En esta versión de prueba podés elegir un MP4 desde tu teléfono.</div>';
+    dreamGalleryVideos.forEach(item=>{
+      const card=document.createElement("div");card.className="gallery-card"+(item.path===selectedGalleryVideoPath?" selected":"");
+      const preview=document.createElement("div");preview.textContent="🎬 VIDEO MP4";preview.style.cssText="padding:22px;background:#142b4d;border-radius:14px;font-size:22px";
+      const name=document.createElement("strong");name.textContent=item.name;
+      const choose=document.createElement("button");choose.type="button";choose.textContent=item.path===selectedGalleryVideoPath?"✓ Video seleccionado":"Usar en la alarma";
+      choose.onclick=()=>{selectedGalleryVideoPath=item.path;savePreferences();renderGallery();};
+      const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
+      del.onclick=()=>{if(!confirm("¿Eliminar este video de tu galería?"))return;if(window.DreamClockAndroid&&window.DreamClockAndroid.deleteGalleryImage(item.path)){if(selectedGalleryVideoPath===item.path)selectedGalleryVideoPath="";savePreferences();renderGallery();}else alert("No se pudo eliminar el video.");};
+      card.append(preview,name,choose,del);videoGrid.appendChild(card);
+    });
+  }
 }
 function applyHeroImage(){
   const sceneImage=document.querySelector("#scene .scene-art");
@@ -1389,6 +1435,11 @@ function onNativeGalleryImageAdded(name,path,uri){
   savePreferences();applyHeroImage();renderGallery();
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
+}
+function onNativeGalleryVideoAdded(name,path){
+  selectedGalleryVideoPath=path;savePreferences();renderGallery();
+  const status=document.getElementById("alarmStatus");
+  if(status)status.textContent="✅ Video guardado. Se usará en la pantalla de la alarma: "+name;
 }
 
 // ==================================
@@ -1426,7 +1477,8 @@ function savePreferences() {
     volume: document.getElementById("alarmVolume").value,
     time: document.getElementById("alarmTime").value,
     days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value),
-    galleryImagePath: selectedGalleryImagePath
+    galleryImagePath: selectedGalleryImagePath,
+    galleryVideoPath: selectedGalleryVideoPath
   };
 
   try {
@@ -1554,6 +1606,7 @@ function loadPreferences() {
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
+    if (typeof p.galleryVideoPath === "string") selectedGalleryVideoPath = p.galleryVideoPath;
     selectedGalleryImageUri = "";
 
     if (p.volume !== undefined) {
@@ -1850,6 +1903,7 @@ function setDreamAlarm() {
       document.getElementById("alarmVolume").value,document.getElementById("alarmTone").value,days,
       document.getElementById("alarmReminder").value.trim(),document.getElementById("speakReminder").checked,
       document.getElementById("reminderVolume").value,selectedGalleryImagePath,
+      selectedGalleryVideoPath,
       document.getElementById("alarmEffectsChoice").value === "on"];
     if(editingAlarmId!==null){
       const id=editingAlarmId;
@@ -2113,6 +2167,7 @@ function editSavedAlarm(a){
   document.getElementById("accessoryChoice").value=a.accessory||"";
   document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
   selectedGalleryImagePath=a.galleryImagePath||"";
+  selectedGalleryVideoPath=a.galleryVideoPath||"";
   document.querySelector(".save-alarm-top").textContent="✓ Guardar cambios";
   const d=document.getElementById("alarmSetup");if(d)d.open=true;
   d?.scrollIntoView({behavior:"smooth",block:"start"});
