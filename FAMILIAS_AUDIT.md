@@ -286,3 +286,28 @@ Límites: esta comprobación confirma el empaquetado de recursos, no el aspecto 
 ## Estado de la compilación 22
 
 Ejecución 22 completada correctamente. Artefactos: `DREAM-CLOCK-FAMILIAR-AUDIT-DEBUG-APK` y `DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT`. La rama de auditoría contiene cambios documentales posteriores a este APK, por lo que esta compilación valida el commit indicado, no los commits posteriores del informe.
+
+
+## Inspección independiente de artefactos de la ejecución 24 (6 de diciembre de 2026)
+
+Se descargó el artefacto `DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT` de GitHub Actions run ID `47699382596` (compilación 24, commit `44436bfd7d422485721acb7900c16f92214ac985`). El ZIP contiene seis archivos: árboles runtime debug y production, dos informes `dependencyInsight`, manifiesto Android fusionado y listado de permisos del APK.
+
+Resultados comprobados:
+- La ejecución terminó con estado `success`; el job `family-audit-debug` terminó correctamente y GitHub generó dos artefactos: APK debug de auditoría e informe de dependencias.
+- En ambos árboles runtime, la dependencia directa relevante sigue siendo `com.android.billingclient:billing:9.1.0`.
+- El informe `dependencyInsight` confirma que `transport-backend-cct:3.1.8` y `play-services-location:19.0.0` llegan transitivamente a través de Billing 9.1.0. Su presencia no demuestra por sí misma transmisión de datos ni uso efectivo de ubicación.
+- El manifiesto fusionado de esta compilación declara `INTERNET`, `ACCESS_NETWORK_STATE`, `com.android.vending.BILLING`, alarmas exactas, reinicio, pantalla completa, notificaciones, wakelock, vibración y servicio de primer plano de reproducción multimedia.
+- En ese manifiesto fusionado no aparecen `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_BACKGROUND_LOCATION`, `AD_ID`, permisos de cámara, micrófono ni contactos. Por tanto, la app no solicita esos permisos Android en este APK auditado. Esto no descarta inferencia aproximada por IP ni tratamiento que pueda realizar el propio servicio de Google.
+- Los árboles de dependencias examinados no muestran los artefactos habituales `play-services-ads`, `ads-lite`, `ads-identifier`, Firebase Analytics ni Crashlytics. Es evidencia estática favorable, no una prueba de ausencia de toda telemetría o comunicación del SDK.
+- El código `DreamClockBilling.java` vuelve a confirmar conexión al iniciar, consulta de catálogo y restauración de compras anteriores. `buy()` retorna `false` y no inicia un flujo de compra nuevo.
+
+Límites y decisiones:
+- El workflow solo ejecuta `assembleDebug`; el artefacto no es un AAB firmado de producción.
+- La captura de tráfico real sigue pendiente y no puede deducirse el contenido de comunicaciones TLS a partir del grafo de dependencias o del manifiesto.
+- No completar todavía Data safety como declaración definitiva; considerar las comunicaciones y datos tratados por Billing y sus dependencias, con documentación del proveedor y prueba dinámica.
+- Mantener anuncios apagados y compras nuevas bloqueadas hasta completar revisión familiar, contenido premium y controles parentales.
+- La ejecución 24 no altera la rama estable ni constituye una publicación en Google Play.
+
+## Estado después de la ejecución 24
+
+Compilación debug de auditoría: correcta. Manifiesto fusionado: inspeccionado. Árboles runtime y dependencias transitivas: inspeccionados. Permisos de ubicación/AD_ID: ausentes en el manifiesto fusionado. Tráfico dinámico: pendiente. AAB firmado de producción: pendiente. Política pública final y Data safety: pendientes. No se autoriza todavía la publicación familiar.
