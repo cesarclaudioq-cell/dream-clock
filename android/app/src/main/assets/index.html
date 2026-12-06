@@ -975,7 +975,7 @@ function renderGallery(){
     const name=document.createElement("strong");name.textContent=item.name;
     const choose=document.createElement("button");choose.type="button";
     choose.textContent=item.path===selectedGalleryImagePath?"✓ Seleccionada":"Usar en alarmas";
-    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;savePreferences();renderGallery();};
+    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;selectedGalleryVideoPath="";selectedGalleryVideoUri="";savePreferences();renderGallery();renderVideoGallery();};
     const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
     del.onclick=()=>{
       if(!confirm("¿Eliminar esta imagen de tu galería?"))return;
