@@ -267,3 +267,22 @@ El responsable confirmó que DREAM CLOCK se dirige al público general y familia
 - Antes de distribuir, aún se deben completar las verificaciones de Google Play Families, clasificación por edades y Data safety según el comportamiento real.
 
 Esta corrección alinea el borrador con la audiencia prevista; no equivale a una certificación de cumplimiento. La política sigue siendo preliminar y no se publicó en la URL pública.
+
+
+## Inspección del APK de la compilación 22 (6 de diciembre de 2026)
+
+Se descargó el artefacto `DREAM-CLOCK-FAMILIAR-AUDIT-DEBUG-APK` de la ejecución 22 (run ID `47699037071`, commit `e303e99501da46d10f3fb61bbe0290b2400387a8`) y se inspeccionó el APK contenido en el ZIP.
+
+Comprobaciones observadas:
+- El APK se generó y el workflow terminó con `success`; también terminaron correctamente los pasos de dependencias, compilación debug y verificaciones familiares del workflow.
+- El APK contiene `AndroidManifest.xml`.
+- El recurso del logo `res/mipmap-xxxhdpi-v4/ic_launcher.jpg` está empaquetado (5.218 bytes).
+- Se incluyen los recursos de galería `dream-clock-pescador-q32.jpg`, `dream-clock-perrito-q32(1).jpg` y tres imágenes adicionales `image_*.jpg`.
+- Se incluyen recursos/metadatos de Google Play Billing.
+- Tamaño del APK inspeccionado: 13.371.512 bytes.
+
+Límites: esta comprobación confirma el empaquetado de recursos, no el aspecto visual del icono en un launcher, la ejecución real de alarmas, ni el contenido exacto de las comunicaciones de red. El artefacto sigue siendo un APK debug de auditoría y no un AAB firmado para producción. No se debe instalar encima de la versión estable ni distribuir al público.
+
+## Estado de la compilación 22
+
+Ejecución 22 completada correctamente. Artefactos: `DREAM-CLOCK-FAMILIAR-AUDIT-DEBUG-APK` y `DREAM-CLOCK-FAMILIAS-DEPENDENCY-REPORT`. La rama de auditoría contiene cambios documentales posteriores a este APK, por lo que esta compilación valida el commit indicado, no los commits posteriores del informe.
