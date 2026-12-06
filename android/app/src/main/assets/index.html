@@ -769,6 +769,55 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   .alarm-list>div strong{font-size:31px!important}
 }
 
+
+/* DREAM CLOCK 5.2.7 — pantalla principal inspirada en la referencia del usuario.
+   Solo presentación web: no modifica la programación ni el servicio nativo de alarmas. */
+body{
+  background:#06152c!important;
+  background-image:linear-gradient(180deg,rgba(3,13,30,.72),rgba(3,13,30,.94) 48%,#06152c 100%),url('dream-clock-pescador-q32.jpg')!important;
+  background-position:center top!important;background-size:100% auto,100% auto!important;background-repeat:no-repeat!important;background-attachment:scroll!important;
+}
+.dream-header{padding:12px 58px 5px!important;min-height:220px;background:linear-gradient(180deg,#06152c30,#06152c18)!important}
+.dream-header h1{color:#f7f8ff!important;font-size:clamp(35px,9vw,52px)!important;letter-spacing:1px!important;text-shadow:0 3px 16px #06152c,0 0 18px #168cff!important}
+.dream-header .subtitle{color:#fff!important;text-shadow:0 2px 8px #06152c!important}
+.dream-header .clock{font-size:clamp(30px,8vw,44px)!important;margin:7px 0!important;color:#fff!important;text-shadow:0 2px 12px #000!important}
+.scene{height:clamp(190px,48vw,300px)!important;margin:0 10px 10px!important;border:1px solid #7195d7!important;border-radius:24px!important;box-shadow:0 10px 32px #0009,0 0 18px #238cff55!important}
+.scene .scene-art{object-position:center 48%!important}
+.dream-main-nav{position:relative!important;top:auto!important;margin:8px 10px 12px!important;padding:6px!important;gap:3px!important;border:1px solid #536caa!important;border-radius:25px!important;background:linear-gradient(110deg,#081a36f5,#101c39f5)!important;box-shadow:0 8px 26px #0009,0 0 15px #226dff33!important}
+.dream-main-nav button{min-height:68px!important;color:#f2f5ff!important;font-size:clamp(20px,5.5vw,29px)!important}
+.dream-main-nav button span{font-size:clamp(10px,2.7vw,13px)!important}
+.dream-main-nav button.active{background:linear-gradient(145deg,#087de9,#063b86)!important;box-shadow:0 0 0 2px #43c9ff,0 0 17px #24baff88!important}
+#alarmDashboard{margin:12px 10px!important;padding:14px!important;border:1px solid #4b85d3!important;border-radius:27px!important;background:linear-gradient(145deg,#061b39f5,#0b2b52f5)!important;box-shadow:0 12px 30px #0008,inset 0 0 22px #1a75ce22!important}
+.alarm-dashboard-head{align-items:center!important;margin-bottom:12px!important}
+.alarm-dashboard-head h2{font-size:clamp(23px,6vw,32px)!important;color:#f7f8ff!important}
+.new-alarm-button{padding:11px 17px!important;border-radius:30px!important;background:linear-gradient(110deg,#19e44b,#00a83c)!important;color:white!important;box-shadow:0 3px 12px #00d64b66!important}
+.alarm-list{gap:10px!important}
+.alarm-list>div{grid-template-columns:minmax(0,1fr) auto auto!important;min-height:128px!important;padding:12px!important;border:1px solid #368fe2!important;border-radius:25px!important;background:linear-gradient(120deg,#103d70,#183b69)!important;box-shadow:inset 0 0 20px #37aaff22,0 5px 14px #0005!important}
+.alarm-list>div strong{font-size:clamp(40px,11vw,57px)!important;line-height:1!important;color:#fff!important}
+.alarm-list>div small{font-size:clamp(11px,3vw,14px)!important;color:#e8f2ff!important}
+.alarm-list>div button{margin:2px!important}
+.alarm-list>div .alarm-edit{display:none!important}
+.alarm-list>div .alarm-toggle{width:72px!important;min-width:72px!important;height:40px!important;padding:3px!important;border-radius:30px!important;background:#59657b!important;border:1px solid #9aabc4!important;color:transparent!important;position:relative!important}
+.alarm-list>div .alarm-toggle.active{background:linear-gradient(90deg,#10d934,#00a83e)!important;border-color:#5bff85!important}
+.alarm-list>div .alarm-toggle:after{content:"";position:absolute;width:30px;height:30px;top:4px;left:4px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #0006;transition:transform .18s}
+.alarm-list>div .alarm-toggle.active:after{transform:translateX(32px)}
+.alarm-list>div .alarm-options{min-width:30px!important;width:30px!important;padding:4px 2px!important;background:transparent!important;color:#fff!important;font-size:25px!important;line-height:1!important}
+.alarm-row-countdown{font-size:clamp(11px,3vw,14px)!important;color:#e6f3ff!important}
+.next-alarm-title{margin:14px 0 7px!important;color:#f3f7ff!important}
+.next-alarm-countdown{padding:12px!important;border:1px solid #4e85c3!important;border-radius:18px!important;background:#071d39!important;color:#eff8ff!important;font-size:15px!important}
+.alarm-setup{border:1px solid #4e85c3!important;border-radius:18px!important;background:#071d39!important}
+#personalizeHome{display:block;width:calc(100% - 34px);max-width:540px;margin:18px auto 24px!important;padding:14px 18px!important;border:1px solid #76a7ee!important;border-radius:28px!important;background:linear-gradient(110deg,#142f5b,#285b86)!important;color:white!important;box-shadow:0 0 18px #398dff55!important}
+#personalizeHome strong{display:block;font-size:18px}
+#personalizeHome small{display:block;font-size:12px;font-weight:400;margin-top:3px;color:#e3edff}
+@media(max-width:380px){
+ .dream-header{min-height:195px!important;padding-left:48px!important;padding-right:48px!important}
+ .dream-main-nav button{min-height:60px!important}
+ .alarm-list>div{min-height:112px!important;padding:9px!important}
+ .alarm-list>div .alarm-toggle{width:62px!important;min-width:62px!important}
+ .alarm-list>div .alarm-toggle.active:after{transform:translateX(22px)}
+ .new-alarm-button{font-size:13px!important;padding:9px 11px!important}
+}
+
 </style>
 </head>
 
@@ -924,6 +973,8 @@ body[data-theme="light"] .gallery-empty{color:#294f6c}
   <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div></details>
 
 </section>
+
+<button id="personalizeHome" type="button" onclick="document.getElementById('personalizationPanel').scrollIntoView({behavior:'smooth',block:'start'});"><strong>⚙️ Personalizar Dream Clock</strong><small>Elegí tu paisaje, mascota y accesorios</small></button>
 
 <h2>¡Que tengas dulces sueños!</h2>
 
