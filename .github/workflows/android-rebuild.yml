@@ -9,6 +9,7 @@ on:
       - dream-clock-finalizacion
       - dream-clock-produccion-preparacion
       - dream-clock-base-estable-mejoras-seguras
+      - dream-clock-menu-compacto-snooze
   workflow_dispatch:
 permissions:
   contents: read
@@ -153,6 +154,16 @@ jobs:
           grep -q "function updateNextAlarmCountdown" android/app/src/main/assets/index.html
           grep -q "setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000)" android/app/src/main/assets/index.html
           grep -q "alarm-row-countdown" android/app/src/main/assets/index.html
+      - name: Verify compact menu, countdown and snooze controls
+        run: |
+          HTML=android/app/src/main/assets/index.html
+          grep -q "DREAM CLOCK: presentación compacta" "$HTML"
+          grep -q "updateNextAlarmCountdown" "$HTML"
+          grep -q "alarm-row-countdown" "$HTML"
+          grep -q "class AlarmSnoozeReceiver" android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java
+          grep -q "setExactAndAllowWhileIdle" android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java
+          grep -q "APLAZAR 10 MIN" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "APAGAR" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
