@@ -97,13 +97,15 @@ public class AlarmActivity extends Activity {
         ImageView fullArtwork = null;
         TextureView alarmVideo = null;
         String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
+        android.util.Log.i("DREAMCLOCK_VIDEO", "AlarmActivity recibió ruta: " + galleryVideoPath);
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
-            if (videoFile.isFile() && videoFile.getName().toLowerCase(Locale.ROOT).endsWith(".mp4")) {
+            android.util.Log.i("DREAMCLOCK_VIDEO", "Archivo existe=" + videoFile.isFile() + " bytes=" + (videoFile.isFile() ? videoFile.length() : 0));
+            if (videoFile.isFile() && videoFile.length() > 0 && videoFile.getName().toLowerCase(Locale.ROOT).endsWith(".mp4")) {
                 root.setBackgroundColor(0xff07152e);
                 final TextureView videoView = new TextureView(this);
                 alarmVideo = videoView;
-                videoView.setOpaque(false);
+                videoView.setOpaque(true);
                 videoView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
                     @Override public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
                         try {
@@ -112,14 +114,14 @@ public class AlarmActivity extends Activity {
                             alarmVideoPlayer.setSurface(alarmVideoSurface);
                             alarmVideoPlayer.setVolume(0f, 0f);
                             alarmVideoPlayer.setOnPreparedListener(player -> {
-                                player.setLooping(false);
+                                player.setLooping(true);
+                                android.util.Log.i("DREAMCLOCK_VIDEO", "MP4 preparado; inicia reproducción en bucle");
                                 player.start();
                             });
-                            alarmVideoPlayer.setOnCompletionListener(player -> {
-                                try { player.seekTo(0); } catch (Exception ignored) {}
-                            });
+                            // El video permanece reproduciéndose mientras la alarma esté visible.
                             alarmVideoPlayer.setOnErrorListener((player, what, extra) -> {
                                 android.util.Log.e("DREAMCLOCK_VIDEO", "No se pudo reproducir MP4. what=" + what + " extra=" + extra);
+                                showVideoDiagnostic(root, "No se pudo reproducir el video (" + what + "/" + extra + ")");
                                 return true;
                             });
                             alarmVideoPlayer.setDataSource(videoFile.getAbsolutePath());
@@ -127,6 +129,7 @@ public class AlarmActivity extends Activity {
                         } catch (Exception e) {
                             android.util.Log.e("DREAMCLOCK_VIDEO", "Error al preparar video de alarma: " + videoFile.getAbsolutePath(), e);
                             releaseAlarmVideo();
+                            showVideoDiagnostic(root, "Error al abrir el archivo de video");
                         }
                     }
                     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {}
@@ -139,7 +142,11 @@ public class AlarmActivity extends Activity {
                 root.addView(videoView, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT));
+            } else {
+                showVideoDiagnostic(root, "No se encontró el archivo de video guardado");
             }
+        } else {
+            android.util.Log.w("DREAMCLOCK_VIDEO", "La alarma no recibió galleryVideoPath");
         }
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
         if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
@@ -337,6 +344,18 @@ public class AlarmActivity extends Activity {
                 }
             });
         }
+    }
+
+    private void showVideoDiagnostic(FrameLayout root, String message) {
+        runOnUiThread(() -> {
+            TextView diagnostic = text("🎬 " + message, 14, Color.WHITE, true);
+            diagnostic.setBackgroundColor(0xcc7a1f1f);
+            diagnostic.setPadding(16, 12, 16, 12);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER);
+            root.addView(diagnostic, params);
+        });
     }
 
     private void releaseAlarmVideo() {
