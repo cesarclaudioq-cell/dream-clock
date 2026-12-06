@@ -4,6 +4,10 @@ Fecha: 2026-12-06
 Rama: `dream-clock-familiar-auditoria`  
 Base visual/funcional: `dream-clock-5.2.11-experimento-fondos-publicidad`
 
+## Responsable de la política de privacidad confirmado
+
+El desarrollador indicó que el nombre legal que debe figurar como responsable es **Claudio César Quijano**. El nombre ya se incorporó al archivo `privacy.html` de esta rama. La política continúa siendo preliminar y el cambio todavía no está publicado en la URL pública.
+
 ## Decisión de audiencia confirmada por el desarrollador
 
 El desarrollador confirmó que la aplicación está pensada para público general: niños, adolescentes y adultos. Por lo tanto, debe tratarse como una app de audiencia mixta que incluye niños y prepararse para cumplir la Política de Familias de Google Play. No se debe declarar “solo adultos” ni excluir a los niños en Play Console si eso no representa el diseño real.
