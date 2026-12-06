@@ -17,6 +17,7 @@ on:
       - dream-clock-home-clock-final
       - dream-clock-video-alarma-prueba
       - dream-clock-5.2.11-experimento-fondos-publicidad
+      - dream-clock-5.2.13-final-icon
   workflow_dispatch:
 permissions:
   contents: read
