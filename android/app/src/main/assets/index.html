@@ -819,6 +819,18 @@ body{
  .new-alarm-button{font-size:13px!important;padding:9px 11px!important}
 }
 
+
+/* Tarjetas dinámicas: cada alarma nueva adopta la composición de la referencia. */
+.alarm-list>div{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-rows:auto!important;column-gap:10px!important}
+.alarm-list>div>div:first-child{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;min-width:0;gap:2px}
+.alarm-list>div>div:first-child small:not(.alarm-row-countdown){grid-row:1;font-size:clamp(12px,3.2vw,16px)!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alarm-list>div>div:first-child strong{grid-row:2;font-size:clamp(43px,12vw,61px)!important;line-height:1.02!important;letter-spacing:1px}
+.alarm-list>div>div:first-child .alarm-row-countdown{grid-row:3;margin-top:2px!important;font-size:clamp(11px,3vw,14px)!important;white-space:nowrap}
+.alarm-list>div .alarm-toggle{grid-column:2;grid-row:1;align-self:center}
+.alarm-list>div .alarm-options{grid-column:3;grid-row:1;align-self:center}
+.alarm-list>div .alarm-edit{display:none!important}
+#scene .scene-art{display:block!important}
+
 </style>
 </head>
 
@@ -1176,8 +1188,8 @@ function renderGallery(){
     const img=document.createElement("img");img.src=item.uri;img.alt=item.name;
     const name=document.createElement("strong");name.textContent=item.name;
     const choose=document.createElement("button");choose.type="button";
-    choose.textContent=item.path===selectedGalleryImagePath?"✓ Seleccionada":"Usar en alarmas";
-    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;savePreferences();renderGallery();};
+    choose.textContent=item.path===selectedGalleryImagePath?"✓ Fondo seleccionado":"Usar como fondo";
+    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;savePreferences();applyHeroImage();renderGallery();};
     const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
     del.onclick=()=>{
       if(!confirm("¿Eliminar esta imagen de tu galería?"))return;
@@ -1189,9 +1201,27 @@ function renderGallery(){
     card.append(img,name,choose,del);grid.appendChild(card);
   });
 }
+function applyHeroImage(){
+  const sceneImage=document.querySelector("#scene .scene-art");
+  let uri=selectedGalleryImageUri;
+  if(!uri && selectedGalleryImagePath){
+    const found=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
+    if(found) uri=found.uri;
+  }
+  if(sceneImage){
+    sceneImage.src=uri || "dream-clock-pescador-q32.jpg";
+    sceneImage.alt=uri ? "Fondo personalizado de DREAM CLOCK" : "Pescador descansando junto a su perro al lado del lago";
+  }
+  if(uri){
+    const safe=uri.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    document.body.style.setProperty("background-image","linear-gradient(180deg,rgba(3,13,30,.68),rgba(3,13,30,.90) 48%,#06152c 100%),url('"+safe+"')","important");
+  }else{
+    document.body.style.setProperty("background-image","linear-gradient(180deg,rgba(3,13,30,.72),rgba(3,13,30,.94) 48%,#06152c 100%),url('dream-clock-pescador-q32.jpg')","important");
+  }
+}
 function onNativeGalleryImageAdded(name,path,uri){
   selectedGalleryImagePath=path;selectedGalleryImageUri=uri;
-  savePreferences();renderGallery();
+  savePreferences();applyHeroImage();renderGallery();
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
 }
@@ -1355,6 +1385,7 @@ function loadPreferences() {
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
+    selectedGalleryImageUri = "";
 
     if (p.volume !== undefined) {
 
@@ -1449,6 +1480,7 @@ applyPet();
 applyAccessory();
 applyTheme();
 renderGallery();
+applyHeroImage();
 refreshAlarmList();
 setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000);
 
