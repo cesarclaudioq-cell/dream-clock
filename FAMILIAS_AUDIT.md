@@ -174,3 +174,18 @@ El análisis del grafo de dependencias y permisos estático está respaldado por
 Se preparó una versión cuadrada del logo suministrado por el desarrollador, conservando el reloj de madera y las ovejas como elemento central. Se añadió como recurso de icono de lanzamiento en `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.jpg`, y el manifiesto declara tanto `android:icon` como `android:roundIcon` apuntando a `@mipmap/ic_launcher`. El cambio se limita a la rama `dream-clock-familiar-auditoria`; no toca la versión estable ni altera la lógica de alarmas, audio, Billing o galería.
 
 La compilación de auditoría debe verificar que el recurso existe y que el manifiesto lo referencia. La apariencia final debe confirmarse en un dispositivo Android real, ya que los launchers pueden aplicar máscaras distintas. El archivo original del desarrollador permanece como referencia de identidad visual; el recurso de launcher es solo una adaptación cuadrada para el sistema.
+
+
+## Inspección del APK generado en la compilación 17
+
+Se descargó el artefacto `DREAM-CLOCK-FAMILIAR-AUDIT-DEBUG-APK` de la ejecución 17 y se inspeccionó el ZIP del APK resultante, no solo el estado verde de Actions.
+
+Comprobaciones realizadas sobre `app-debug.apk`:
+- El APK contiene `AndroidManifest.xml`.
+- El recurso `res/mipmap-xxxhdpi-v4/ic_launcher.jpg` está empaquetado (5.218 bytes), confirmando que el icono configurado en el manifiesto llegó al APK.
+- El APK contiene las clases/recursos de Billing.
+- Conserva los recursos de ilustración del pescador y perrito en `assets/`.
+- Tamaño del APK inspeccionado: 13.371.512 bytes.
+- El artefacto proviene de la ejecución GitHub Actions 17, commit `4464c75680cf98321534bf3f5339bfcea9016866`, que terminó con resultado `success`.
+
+Alcance: esta inspección confirma presencia de recursos y empaquetado. No es una prueba visual del icono en distintos lanzadores/dispositivos, ni prueba dinámica de alarmas o tráfico de red. El archivo es un APK debug de auditoría, no un AAB firmado de producción. No instalarlo como actualización de la versión estable ni distribuirlo al público.
