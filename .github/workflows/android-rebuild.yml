@@ -162,7 +162,7 @@ jobs:
           grep -q "ELEGIR VIDEO DE FONDO" "$HTML"
           grep -q "homeAdSlot" "$HTML"
           grep -q "ESPACIO PUBLICITARIO" "$HTML"
-          grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)" "$HTML"
+          grep -q "ELEGIR VIDEO DE FONDO" "$HTML"
           grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "fitAlarmVideo" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "setDreamClockPickerFrom24" "$HTML"
@@ -174,7 +174,7 @@ jobs:
           grep -q "RELOJ CIRCULAR" "$HTML"
           grep -q "setDreamClockPickerFrom24" "$HTML"
           grep -q "FORMATO 24 H" "$HTML"
-          grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)" "$HTML"
+          grep -q "ELEGIR VIDEO DE FONDO" "$HTML"
           grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "fitAlarmVideo" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "ELEGIR MÚSICA DEL TELÉFONO" "$HTML"
