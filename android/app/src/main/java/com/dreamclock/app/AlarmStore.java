@@ -34,7 +34,7 @@ public final class AlarmStore {
     public static synchronized JSONObject get(Context c,int id){
         JSONArray a=all(c); for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optInt("id")==id)return o;} return null;
     }
-    public static synchronized int add(Context c,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects){
+    public static synchronized int add(Context c,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects){
         try{
             if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return 0;
             JSONArray a=all(c); int id=prefs(c).getInt("next_alarm_id",1);
@@ -46,6 +46,13 @@ public final class AlarmStore {
                     java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
                     java.io.File image=new java.io.File(galleryImagePath).getCanonicalFile();
                     if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
+                }catch(Exception ignored){}
+            }
+            if(galleryVideoPath!=null&&!galleryVideoPath.trim().isEmpty()){
+                try{
+                    java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
+                    java.io.File video=new java.io.File(galleryVideoPath).getCanonicalFile();
+                    if(video.getParentFile().equals(dir)&&video.isFile()&&video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4"))o.put("galleryVideoPath",video.getAbsolutePath());
                 }catch(Exception ignored){}
             }
             String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
@@ -69,7 +76,14 @@ public final class AlarmStore {
                         if(image.getParentFile().equals(dir)&&image.isFile())o.put("galleryImagePath",image.getAbsolutePath());
                     }catch(Exception ignored){}
                 }
-                String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
+                if(galleryVideoPath!=null&&!galleryVideoPath.trim().isEmpty()){
+                try{
+                    java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
+                    java.io.File video=new java.io.File(galleryVideoPath).getCanonicalFile();
+                    if(video.getParentFile().equals(dir)&&video.isFile()&&video.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4"))o.put("galleryVideoPath",video.getAbsolutePath());
+                }catch(Exception ignored){}
+            }
+            String audio=prefs(c).getString("selected_audio_uri",null);if(audio!=null)o.put("audioUri",audio);
                 found=true;break;
             }
             if(found)prefs(c).edit().putString(KEY,a.toString()).apply();
