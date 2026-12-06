@@ -83,8 +83,17 @@ public class AlarmReceiver extends BroadcastReceiver {
                 screen.putExtra("alarmTime", alarm.optString("time", ""));
                 screen.putExtra("speakReminder", alarm.optBoolean("speakReminder", true));
                 screen.putExtra("reminderVolume", alarm.optInt("reminderVolume", 80));
+                String videoPath = alarm.optString("galleryVideoPath",
+                    intent == null ? "" : intent.getStringExtra("galleryVideoPath"));
+                if (videoPath == null || videoPath.isEmpty()) {
+                    videoPath = prefs.getString("selected_gallery_video_path", "");
+                }
+                java.io.File selectedVideo = videoPath == null ? null : new java.io.File(videoPath);
+                if (selectedVideo == null || !selectedVideo.isFile() || selectedVideo.length() <= 0) videoPath = "";
+                AlarmDiagnostics.add(c, "ALARM_SCREEN_VIDEO id=" + id + " path=" + videoPath);
+                Log.i("DREAMCLOCK_VIDEO", "Pantalla alarma id=" + id + " video=" + videoPath);
                 screen.putExtra("galleryImagePath", alarm.optString("galleryImagePath", ""));
-                screen.putExtra("galleryVideoPath", alarm.optString("galleryVideoPath", ""));
+                screen.putExtra("galleryVideoPath", videoPath);
                 screen.putExtra("showEffects", alarm.optBoolean("showEffects", false));
                 screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
