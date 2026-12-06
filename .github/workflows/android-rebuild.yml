@@ -10,6 +10,7 @@ on:
       - dream-clock-finalizacion
       - dream-clock-produccion-preparacion
       - dream-clock-mejoras-v2-base-5.2.5
+      - dream-clock-v2-videos-adaptativos
   workflow_dispatch:
 permissions:
   contents: read
@@ -163,9 +164,31 @@ jobs:
           unzip -p "$APK" assets/index.html | grep -q "getNextAlarmCountdown"
           ! unzip -p "$APK" assets/index.html | grep -q "AM/PM"
           echo "OK: catálogo V2, exclusión de batería y posponer están incluidos."
+      - name: Verify native video gallery and aspect-ratio-safe playback
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/production/app-production.apk"
+          HTML="$(unzip -p "$APK" assets/index.html)"
+          grep -q "Mis videos DREAM CLOCK" <<< "$HTML"
+          grep -q "AGREGAR VIDEO" <<< "$HTML"
+          grep -q "onNativeGalleryVideoAdded" <<< "$HTML"
+          grep -q "selectedGalleryVideoPath" <<< "$HTML"
+          grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getGalleryVideosJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
+          grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
+          grep -q "AspectRatioVideoView" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "sourceWidth / sourceHeight" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "setSourceSize(player.getVideoWidth(), player.getVideoHeight())" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          echo "OK: galería nativa y video ajustado sin deformación."
       - uses: actions/upload-artifact@v4
         with:
-          name: DREAM-CLOCK-ANDROID-REBUILD
+          name: DREAM-CLOCK-V2-ACTUALIZACION
+          path: android/app/build/outputs/apk/production/app-production.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-PREVIEW-INSTALACION-APARTE
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 14
       - uses: actions/upload-artifact@v4
