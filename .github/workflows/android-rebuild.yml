@@ -178,7 +178,7 @@ jobs:
           grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
           grep -q "AspectRatioVideoView" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
-          grep -q "sourceWidth / sourceHeight" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "float scale = Math.min" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "setSourceSize(player.getVideoWidth(), player.getVideoHeight())" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           echo "OK: galería nativa y video ajustado sin deformación."
       - uses: actions/upload-artifact@v4
