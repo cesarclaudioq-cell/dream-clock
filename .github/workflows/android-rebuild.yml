@@ -136,7 +136,9 @@ jobs:
           grep -q "getGalleryVideosJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q 'screen.putExtra("galleryVideoPath"' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
-          grep -q "new VideoView(this)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "new TextureView(this)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "new MediaPlayer()" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "setSurfaceTextureListener" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "setOnCompletionListener" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "AGREGAR VIDEO (PRUEBA PREMIUM)"
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
