@@ -58,6 +58,10 @@ public class AlarmSoundService extends Service {
                 .setContentText("Alarma en curso")
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setOngoing(true)
+                .addAction(android.R.drawable.ic_media_pause, "APLAZAR 10 MIN",
+                    PendingIntent.getBroadcast(this, 17000 + (intent == null ? -1 : intent.getIntExtra("alarmId", -1)),
+                        new Intent(this, AlarmSnoozeReceiver.class).putExtra("alarmId", intent == null ? -1 : intent.getIntExtra("alarmId", -1)),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "APAGAR ALARMA", stopPending)
                 .build();
 
