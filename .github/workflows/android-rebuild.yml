@@ -124,7 +124,7 @@ jobs:
       - name: Verify DREAM CLOCK image gallery
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          unzip -p "$APK" assets/index.html | grep -q "Mi galería DREAM CLOCK"
+          unzip -p "$APK" assets/index.html | grep -q "Fondos y videos DREAM CLOCK"
           unzip -p "$APK" assets/index.html | grep -q "AGREGAR IMAGEN"
           unzip -p "$APK" assets/index.html | grep -q "onNativeGalleryImageAdded"
           grep -q "openGalleryImagePicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
