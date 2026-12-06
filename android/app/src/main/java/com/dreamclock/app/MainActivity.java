@@ -422,7 +422,7 @@ public class MainActivity extends Activity {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
             AlarmScheduler.cancel(MainActivity.this,id);
-            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,showEffects))return false;
+            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects))return false;
             boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
             if(!ok){AlarmStore.setEnabled(MainActivity.this,id,false);getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo reprogramar la alarma modificada.").apply();return false;}
             getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+id+" modificada y reprogramada para "+t+".").apply();
