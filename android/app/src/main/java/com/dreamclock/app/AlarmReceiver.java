@@ -84,6 +84,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 screen.putExtra("speakReminder", alarm.optBoolean("speakReminder", true));
                 screen.putExtra("reminderVolume", alarm.optInt("reminderVolume", 80));
                 screen.putExtra("galleryImagePath", alarm.optString("galleryImagePath", ""));
+                screen.putExtra("galleryVideoPath", alarm.optString("galleryVideoPath", ""));
                 screen.putExtra("showEffects", alarm.optBoolean("showEffects", false));
                 screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
