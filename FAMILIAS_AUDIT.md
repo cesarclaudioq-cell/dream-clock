@@ -23,7 +23,7 @@ Preparar una versión de DREAM CLOCK apta para público mixto (niños, adolescen
 
 1. Confirmar el nombre legal del responsable que debe figurar en la política y mantener la URL pública; verificar después de publicar la versión final que el texto visible coincida con el comportamiento real, los SDKs y los datos. La actualización redactada en esta rama aún no está publicada en la URL pública.\n2. Revisar el APK/AAB final y sus dependencias transitivas, además de hacer una prueba de tráfico de red; la inspección estática no reemplaza esas verificaciones.
 3. Revisar el proyecto completo y el manifiesto final del APK/AAB para identificar SDKs y tráfico de red, incluyendo dependencias transitivas.
-3. Completar Data safety, anuncios, clasificación IARC y Target audience and content con respuestas veraces.
+4. Completar Data safety, anuncios, clasificación IARC y Target audience and content con respuestas veraces.
 5. Mantener los anuncios desactivados para el lanzamiento familiar hasta definir y probar un diseño compatible con Familias (incluida la selección neutral de edad si corresponde y SDKs certificados).
 6. Diseñar y probar una barrera parental para compras y acciones comerciales; mantener compras desactivadas hasta validar la barrera y los productos. Si la audiencia es mixta y se habilitan anuncios, resolver también la selección neutral de edad y los requisitos de SDK publicitario.
 7. Revisar contenido, enlaces externos, videos, permisos, texto libre, voz/TTS y contenido elegido por el usuario para que la experiencia accesible a niños sea apropiada.
