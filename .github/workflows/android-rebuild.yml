@@ -12,6 +12,7 @@ on:
       - dream-clock-menu-compacto-snooze
       - dream-clock-diseno-imagen-flujo-video
       - dream-clock-menu-final-diseno
+      - dream-clock-home-reference-v2
   workflow_dispatch:
 permissions:
   contents: read
