@@ -59,7 +59,7 @@ public final class AlarmStore {
             a.put(o);prefs(c).edit().putString(KEY,a.toString()).putInt("next_alarm_id",id+1).apply();return id;
         }catch(Exception e){return 0;}
     }
-    public static synchronized boolean update(Context c,int id,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,boolean showEffects){
+    public static synchronized boolean update(Context c,int id,String time,String pet,String accessory,String volume,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects){
         try{
             if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return false;
             JSONArray a=all(c); boolean found=false;
