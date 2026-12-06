@@ -14,6 +14,7 @@ on:
       - dream-clock-menu-final-diseno
       - dream-clock-home-reference-v2
       - dream-clock-home-clock-final
+      - dream-clock-video-alarma-prueba
   workflow_dispatch:
 permissions:
   contents: read
