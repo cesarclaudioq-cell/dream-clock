@@ -189,3 +189,36 @@ Comprobaciones realizadas sobre `app-debug.apk`:
 - El artefacto proviene de la ejecución GitHub Actions 17, commit `4464c75680cf98321534bf3f5339bfcea9016866`, que terminó con resultado `success`.
 
 Alcance: esta inspección confirma presencia de recursos y empaquetado. No es una prueba visual del icono en distintos lanzadores/dispositivos, ni prueba dinámica de alarmas o tráfico de red. El archivo es un APK debug de auditoría, no un AAB firmado de producción. No instalarlo como actualización de la versión estable ni distribuirlo al público.
+
+
+## Revisión de privacidad ampliada del artefacto de dependencias (6 de diciembre de 2026)
+
+Se volvió a inspeccionar el ZIP de informes de la ejecución 17, especialmente `datatransport-dependency-insight.txt`, `debug-runtime-dependencies.txt`, `production-runtime-dependencies.txt`, `apk-permissions.txt` y `merged-AndroidManifest.xml`.
+
+Evidencia precisa:
+- La ruta de dependencia comprobada es `com.android.billingclient:billing:9.1.0 -> com.google.android.datatransport:transport-backend-cct:3.1.8`. El mismo grafo incluye `transport-runtime:3.1.8`, `transport-api:3.0.0` y codificadores de Firebase. Esto demuestra inclusión transitiva en el APK; no demuestra por sí solo que haya transmisión de datos ni qué campos se envían.
+- El manifiesto/permisos del APK incluye `INTERNET`, `ACCESS_NETWORK_STATE` y `com.android.vending.BILLING`; no incluye permisos Android de ubicación, cámara, micrófono ni contactos. La ausencia de permisos de ubicación no descarta inferencia de ubicación aproximada por IP, que debe considerarse si la prueba de red muestra que se transmite información identificable.
+- El código propio revisado no contiene llamadas explícitas a Firebase Analytics ni Crashlytics. La dependencia de Data Transport no debe etiquetarse automáticamente como Firebase Analytics o Crashlytics; son componentes distintos. Tampoco permite afirmar que no exista ningún diagnóstico de Google Play Billing.
+- `DreamClockBilling` inicia la conexión con Google Play al construirse en `MainActivity.onCreate()`. Tras conectar, consulta el catálogo y restaura compras anteriores. El método `buy()` está bloqueado y no abre el flujo de compra nuevo. Por lo tanto, la aplicación puede generar tráfico de Billing durante el arranque incluso cuando no se ofrecen compras nuevas.
+- La política actual es preliminar. Su frase sobre Internet reservado a Billing/catálogo describe el propósito previsto del código propio, pero no es una declaración completa de los datos que puedan transmitir Billing o sus dependencias. No publicar la política ni completar Data safety como definitivos hasta contrastar la documentación específica del SDK y el tráfico observado.
+
+## Contraste con documentación oficial de Google
+
+- La ayuda oficial de Data safety define la recopilación como la transmisión de datos fuera del dispositivo y exige incluir datos transmitidos por bibliotecas/SDKs, aunque lleguen a servidores de terceros: https://support.google.com/googleplay/android-developer/answer/10787469
+- La guía Android de declaración de uso de datos enumera el uso de Google Play Billing Library como indicador que debe revisarse para información financiera, incluida la categoría historial de compras; la decisión final depende del comportamiento real de la app y del SDK: https://developer.android.com/privacy-and-security/declare-data-use
+- Las notas oficiales confirman que la dependencia de esta rama es Billing Library 9.1.0: https://developer.android.com/google/play/billing/release-notes
+
+Estas fuentes no establecen por sí solas qué datos exactos transmite esta instancia de DREAM CLOCK. La determinación requiere combinar documentación específica del proveedor, código/configuración y una captura de tráfico reproducible.
+
+## Próxima prueba dinámica, pendiente del dispositivo del desarrollador
+
+No se puede completar la captura de tráfico únicamente desde el repositorio. Para avanzar sin exponer datos personales:
+1. Usar un teléfono de prueba y una instalación de auditoría separada de la versión estable.
+2. Registrar tráfico desde antes del primer arranque; repetir una sesión con pantalla de tienda nunca abierta y otra al abrir la sección de tienda.
+3. Guardar dominios, horarios, tamaños, proceso/UID y eventos de la app; mantener el contenido TLS cifrado salvo que exista un entorno de laboratorio controlado.
+4. No compartir capturas que contengan tokens de compra, cuentas, identificadores persistentes, contenido personal o credenciales.
+5. Comparar las conexiones de la sesión base con las que aparecen solo al abrir la tienda. Si no se puede atribuir una conexión con certeza, registrarla como no atribuida y no adivinar el contenido.
+
+## Corrección de notas anteriores del propio informe
+
+Algunas secciones previas del archivo quedaron desactualizadas por el avance posterior: el logo sí está ahora configurado en el manifiesto y empaquetado en el APK de la ejecución 17; por tanto, las notas anteriores que decían que aún no estaba integrado deben leerse como hallazgos históricos, no como estado actual. La integración del logo está verificada a nivel de empaquetado; falta la comprobación visual en un launcher real. La versión estable y el código de alarma no se modificaron en estos commits documentales.
