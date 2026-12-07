@@ -1,49 +1,51 @@
 # DREAM CLOCK — Lista de cierre para Google Play
+Actualizada: 7 de diciembre de 2026
 
 ## Protegido
-- Rama estable: `dream-clock-5.2.13-final-icon` (5.2.13, versionCode 19). No modificar ni sobrescribir.
-- Rama de privacidad: `privacy-draft-5.2.13`. Borrador no publicado.
-- Rama de preparación: `dream-clock-release-prep-no-ads`, creada desde el commit estable. No enviada a testers ni fusionada.
-- La comparación más reciente muestra esta rama 29 commits adelante y 0 atrás respecto de la estable. La rama estable permanece intacta. La rama estable permanece intacta.
+- Referencia estable: `dream-clock-5.2.13-final-icon`, versión 5.2.13 / versionCode 19, commit `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
+- Rama de preparación: `dream-clock-release-prep-no-ads`; 33 commits adelante y 0 atrás de estable después del cambio “Ningún tema”.
+- No fusionar, no modificar la estable, no enviar a testers ni publicar sin autorización expresa.
+- El usuario instaló el artefacto de prueba de la compilación #340 y confirmó que quedó bien.
 
-## Verificación automática completada
-- GitHub Actions, ejecución #333, commit `b3999b8ddf055c1e29371feda56016b50c47f82f`: **conclusión SUCCESS**. La política de privacidad y la documentación se ajustaron después; no se modificó código de la app tras ese build.
-- Compiló APK debug, APK release firmado y AAB preview.
-- Compiló APK y AAB de producción con el identificador definitivo `com.cesarclaudioq.dreamclock`.
-- Pasaron las comprobaciones de firma, identidad de paquete y API objetivo.
-- Pasaron las comprobaciones automáticas de Billing, selector nativo de audio, siete archivos MP3, galería de imágenes/videos, reproducción de video de alarma, reloj 24 h, alarmas múltiples, temporizador, cronómetro, cuenta regresiva y posponer.
-- Artefactos generados:
-  - `DREAM-CLOCK-ANDROID-REBUILD` — APK release de prueba.
-  - `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR` — AAB preview.
-  - `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` — AAB con package ID definitivo.
-- Los artefactos de la ejecución #333 tienen retención hasta el 21 de diciembre de 2026. No son prueba de funcionamiento en un teléfono real.
+## Última compilación verificada
+- GitHub Actions #340, ID `47842997817`, commit `4e4c72e1fe8228582c6f040bd49fc6bf786f2807`: SUCCESS.
+- Generó APK debug, APK release firmado, AAB preview y AAB producción.
+- Verificaciones automáticas: firma/identidad, Billing, gate de AdMob, audio y siete MP3, galería de imágenes/videos, video de alarma, reloj 24 h, alarmas múltiples, countdown, snooze y menú.
+- La opción “Ningún tema” se agregó a la galería y al selector de escenarios.
+- CI no demuestra que anuncios, pagos, reinicio o red estén probados en dispositivo.
 
-## Trabajo técnico completado
-- Revisado el identificador de paquete, versión, permisos declarados, firma y recursos multimedia empaquetados.
-- Revisado el manifiesto: permisos de alarmas exactas, reinicio, notificaciones, pantalla completa, audio y red; componentes internos de alarma no exportados.
-- Actualizado el borrador de privacidad para declarar correctamente que Mobile Ads SDK está incluido pero bloqueado y que las solicitudes publicitarias usan tratamiento infantil/clasificación G si se habilitan.
-- Revisada la integración de Google Play Billing 9.1.0.
-- Las compras permanecen bloqueadas deliberadamente con `PURCHASES_ENABLED=false`.
-- El flujo de compra incorpora el token de oferta de los productos de compra única.
-- Se quitó el producto ficticio de quitar anuncios; no hay integración AdMob real.
-- Se quitó el desbloqueo de prueba de videos; el permiso de videos depende del producto premium.
-- El flujo CI verifica estas condiciones y pasó en la ejecución #319.
+## Monetización: no activar todavía
+- AdMob SDK 25.5.0 y banner adaptable integrados, pero solo con IDs de prueba y `ADS_ENABLED_BY_OWNER=false`; no se envían solicitudes publicitarias.
+- Falta pantalla neutral de edad para público mixto, decisión final sobre a quién se mostrarán anuncios, IDs reales, configuración de AdMob, consentimiento aplicable, revisión de privacidad y prueba física. Mantener apagado.
+- Billing 9.1.0 y cuatro IDs de compra única preparados: `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack`, `dreamclock_alarm_video`.
+- `PURCHASES_ENABLED=false`; productos/precios no confirmados en Play Console.
+- No existe backend de verificación/revocación. No activar cobros ni dar por segura la concesión local de derechos.
 
-## Pendiente antes de lanzar
-1. Prueba final en Android real: alarmas múltiples, repetición, reinicio del teléfono, pantalla bloqueada, app cerrada, sonido, selección de música, galería de imágenes/videos, botones apagar y posponer, temporizador y restauración de preferencias.
-2. Definir el contenido final de cada paquete premium y crear los productos de compra única en Play Console. No habilitar compras hasta verificar cada desbloqueo y restauración.
-3. Implementar un backend seguro que valide purchase tokens con Google Play Developer API, evite reutilización de tokens y sincronice permisos/reembolsos. No usar SharedPreferences como única autoridad de compra.
-4. Probar compra, cancelación, pendiente, confirmación, restauración y reembolso con cuentas de licencia.
-5. Revisar la ficha, capturas, icono, descripción y correo de soporte.
-6. Confirmar los grupos de edad reales y la declaración de público objetivo en Play Console. La configuración conservadora actual etiqueta todas las futuras solicitudes como dirigidas a niños y limita el contenido a clasificación G; revisar la política Families y la autocertificación vigente del SDK antes de habilitar anuncios.
-7. Crear la app y la unidad de banner reales en AdMob, reemplazar los IDs de demostración solo al cerrar políticas y privacidad, y probar que no haya anuncios en AlarmActivity ni mientras MainActivity está en pausa. Actualmente el banner sigue bloqueado por `ADS_ENABLED_BY_OWNER=false`.
-8. Completar en Play Console: política de privacidad pública, anuncios (según el binario final), público objetivo, política de Familias, clasificación de contenido, Seguridad de los datos, acceso a la app, precio y países.
-9. Confirmar el estado de verificación de identidad, dispositivo y perfil de pagos/comerciante de la cuenta.
-10. Confirmar los requisitos del canal cerrado. Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Los testers de iPhone no pueden probar una app Android; verificar que los 12 requeridos sean usuarios Android que hayan aceptado participar.
-11. Revisar la política de privacidad y la declaración de Seguridad de los datos con la evidencia técnica disponible.
-12. **Último paso acordado:** captura de tráfico de red en un dispositivo Android para comprobar conexiones y destinos de Billing/dependencias. No instalar PCAPdroid ahora.
+## Pendientes técnicos y de cuenta
+- [ ] Decidir/implementar pantalla neutral de edad y política publicitaria para niños, adolescentes y adultos.
+- [ ] Crear aplicación DREAM CLOCK y banner en AdMob; entregar al desarrollador solo App ID y Ad Unit ID públicos.
+- [ ] Crear y activar los cuatro productos únicos en Play Console, con nombres, descripciones, precios y países.
+- [ ] Definir qué elementos exactos desbloquea cada producto.
+- [ ] Crear/desplegar backend seguro para verificar tokens de compra con Google Play Developer API, impedir reutilización y procesar RTDN/reembolsos/revocaciones.
+- [ ] Probar compras exitosas, canceladas, pendientes, restauración, cambio de cuenta y revocaciones con cuentas de licencia.
+- [ ] Publicar política de privacidad final en URL pública.
+- [ ] Completar Data safety, Target audience and content, Ads declaration, IARC Content Rating, App access, países/precios y datos de contacto.
+- [ ] Confirmar identidad, dispositivo y perfil de pagos/comerciante requeridos por Play Console.
+- [ ] Revisar `allowBackup=true` y describir con precisión copias de seguridad/almacenamiento local.
+- [ ] Verificar en Play Console que al menos 12 testers Android hayan aceptado el test cerrado durante 14 días continuos, si la cuenta personal está sujeta a ese requisito. Usuarios iPhone no cuentan para el test Android.
+- [ ] Revisar icono, capturas, gráfico 1024x500, descripción, traducciones y soporte.
+- [ ] Confirmar clave de subida contra Play App Signing.
+- [ ] Aumentar `versionCode` por encima de 19 antes de cualquier actualización a Play; el AAB actual de producción no debe subirse como actualización de la versión 19.
+- [ ] Ejecutar pruebas finales de anuncios/compras en dispositivo real.
+- [ ] Último paso: auditoría de red con PCAPdroid, limitada a DREAM CLOCK, sin descifrado TLS ni captura de otras apps.
 
-## Reglas de seguridad del proyecto
-- No publicar a producción ni enviar una actualización al grupo de pruebas sin autorización expresa.
-- No tocar el código nativo de alarmas de la rama estable durante esta preparación.
-- No afirmar que se completó una prueba física si no se realizó.
+## Orden de liberación
+1. Resolver edad/ads y configuración AdMob.
+2. Resolver productos y backend seguro de Billing.
+3. Cerrar privacidad y formularios de Play Console con datos reales.
+4. Confirmar firma, versionCode y pruebas de dispositivo.
+5. Hacer auditoría de tráfico con PCAPdroid al final.
+6. Solo con autorización del titular, actualizar prueba cerrada; solicitar acceso a producción cuando Play Console lo permita; publicar tras aprobación de Google.
+
+## Regla
+La compilación #340 está aprobada por CI, no significa que la monetización esté activa ni que el producto esté listo para producción. No habilitar anuncios/compras, no fusionar y no publicar sin completar los puntos anteriores y recibir autorización expresa.
