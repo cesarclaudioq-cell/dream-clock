@@ -1,56 +1,93 @@
-# DREAM CLOCK — Auditoría y plan de monetización
-Fecha de revisión: 7 de diciembre de 2026
+# DREAM CLOCK — Estado real de cierre y monetización
+Fecha de auditoría: 7 de diciembre de 2026
 
-## Alcance y protección
-- Esta auditoría corresponde únicamente a la rama `dream-clock-release-prep-no-ads`.
-- La versión estable `5.2.13` (`4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`) y la rama usada por los testers no se modifican.
-- No publicar ni fusionar esta rama hasta completar las verificaciones indicadas.
+## Protección del proyecto
+- Versión de referencia probada por el usuario y testers: DREAM CLOCK 5.2.13 / versionCode 19.
+- Rama estable protegida: `dream-clock-5.2.13-final-icon`, commit `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
+- Rama de trabajo: `dream-clock-release-prep-no-ads`.
+- Esta rama está 33 commits adelante y 0 atrás de la estable al 7/12/2026. No está fusionada ni enviada al canal cerrado.
+- No tocar la rama estable, no modificar la alarma nativa estable, no enviar actualizaciones a testers ni publicar sin autorización expresa.
+- PCAPdroid queda para la auditoría final de red; no se debe instalar ni ejecutar durante la preparación de código.
 
-## Estado comprobado en el código
-### Compras dentro de la aplicación
-- Está incorporada Google Play Billing Library `9.1.0`.
-- El catálogo de esta rama consulta cuatro productos de compra única:
-  - `dreamclock_pets_pack` — paquete de mascotas.
-  - `dreamclock_themes_pack` — paquete de escenarios/temas.
-  - `dreamclock_accessories_pack` — paquete de accesorios.
-  - `dreamclock_alarm_video` — videos personalizados de alarma.
-- El código prepara la consulta de productos, el lanzamiento del flujo de compra, el token de oferta devuelto por Google Play, el tratamiento de compras pendientes, el acknowledgement y la restauración de compras.
-- **Las compras siguen desactivadas deliberadamente** mediante `PURCHASES_ENABLED = false`. No se puede cobrar desde esta compilación.
-- Se quitó `dreamclock_remove_ads` del catálogo porque la app no tiene integración real de anuncios y no corresponde vender una opción para quitarlos.
-- No se comprobó que los cuatro productos estén creados, activos ni tengan precios en Play Console. Eso requiere acceso del titular a Play Console.
-- La implementación concede permisos guardados en SharedPreferences del dispositivo después de recibir una compra confirmada/acknowledged por Google Play. No tiene validación del token en un servidor propio ni procesamiento de reembolsos/revocaciones. **No habilitar cobros comerciales con esta arquitectura local solamente.**
+## Estado de la compilación más reciente
+- GitHub Actions run #340, ID `47842997817`, commit `4e4c72e1fe8228582c6f040bd49fc6bf786f2807`: SUCCESS.
+- Se generaron APK debug, APK release firmado, AAB preview y artefactos de producción.
+- Pasaron las verificaciones automáticas de identidad del paquete, firma, Billing, bloqueo de anuncios, audio, siete MP3, galerías de imágenes y videos, reproducción de video de alarma, selector de 24 horas, alarmas múltiples, cuenta regresiva, posponer y controles de menú.
+- El usuario instaló el artefacto `DREAM-CLOCK-ANDROID-REBUILD` y confirmó que la nueva opción visual quedó bien.
+- Estas pruebas de CI no sustituyen una prueba real de compra, anuncios, reinicio ni revisión de red.
 
-### Videos premium
-- Se eliminó el interruptor de desbloqueo de prueba `DREAM_VIDEO_TEST_UNLOCK`.
-- La selección de videos personalizados depende ahora del permiso `dreamclock_alarm_video`.
-- Como las compras están apagadas y el producto aún no se ha configurado/probado en Play Console, el contenido premium de video permanece bloqueado en esta rama de preparación. La rama estable no cambia.
+## Funciones principales
+- El usuario informó que los testers confirmaron que las funciones principales ya funcionan correctamente.
+- El único cambio funcional reciente solicitado por testers fue añadir “Ningún tema” para que una imagen o video propio se muestre sin aplicar uno de los seis fondos. Ya está añadido en esta rama y compiló en run #340.
+- No reabrir ni alterar el código de alarma, audio o video que los usuarios ya validaron salvo que aparezca un fallo reproducible y el usuario autorice el cambio.
 
-### Publicidad
-- No se encontró integración real de Google Mobile Ads / AdMob ni IDs de aplicación/unidades publicitarias.
-- Se retiró de esta rama el espacio ficticio “ESPACIO PUBLICITARIO”.
-- No agregar anuncios hasta completar la revisión de privacidad, consentimiento y políticas aplicables a una audiencia que incluye niños y adolescentes.
+## Publicidad — estado exacto
+- Dependencia incluida: Google Mobile Ads SDK `play-services-ads:25.5.0`.
+- Clase `DreamClockAds.java` con banner adaptable anclado inferior, contenedor separado del WebView y ocultamiento en pausa.
+- Solo hay IDs de demostración de Google; no están los IDs reales del titular.
+- `ADS_ENABLED_BY_OWNER=false`; además la preferencia `ads_enabled` debe estar activa. Por tanto, no se realizan solicitudes publicitarias en esta compilación.
+- Las solicitudes previstas están configuradas con tratamiento dirigido a niños y clasificación G. Pero todavía NO existe una pantalla neutral de edad implementada y comprobada. Para un público mixto, Google exige neutral age screening si se muestran anuncios a niños/usuarios de edad desconocida, y que esos anuncios provengan de SDKs/versiones autocertificados para Familias.
+- AdMob figura en la lista de Google Play Families Self-Certified Ads SDK desde 19.0.0 o posterior; el proyecto usa 25.5.0. Verificar el estado exacto de esa versión nuevamente antes de publicar.
+- Decisión conservadora pendiente: definir una pantalla neutral de edad y si los anuncios se mostrarán solo a adultos o también a menores con todas las protecciones Families. Hasta cerrar esto, mantener anuncios apagados.
+- Falta crear la app y unidad banner reales en AdMob, completar identidad/perfil de pagos, consentimientos aplicables, política y pruebas reales. No usar anuncios reales durante desarrollo ni hacer clic en anuncios propios.
 
-## Cambios aplicados en esta rama
-- Se preparó el flujo nativo de Billing con el interruptor global de compras apagado.
-- Se limita el catálogo a los cuatro paquetes de contenido y se retira el producto ficticio de quitar anuncios.
-- Se incluye el token de oferta en los parámetros de compra de productos únicos.
-- La restauración reconcilia permisos locales con las compras activas devueltas por Google Play.
-- Se eliminó el desbloqueo de prueba de videos.
-- Se añadieron verificaciones de CI para el interruptor de seguridad, el token de oferta y la ausencia del bypass.
-- **La compilación y las pruebas en dispositivo de esta revisión todavía no están confirmadas.** El workflow de GitHub Actions está ejecutándose; revisar su resultado antes de distribuir un APK/AAB.
+## Compras Premium — estado exacto
+- Google Play Billing Library `9.1.0` incorporada.
+- IDs previstos como productos de compra única, sin suscripción:
+  - `dreamclock_pets_pack`
+  - `dreamclock_themes_pack`
+  - `dreamclock_accessories_pack`
+  - `dreamclock_alarm_video`
+- La consulta de productos, flujo de compra, token de oferta, estado pendiente, acknowledgement y restauración están preparados en el cliente.
+- `PURCHASES_ENABLED=false`: no se puede cobrar en esta rama.
+- No se confirmó que los cuatro productos existan, estén activos o tengan precios en Play Console.
+- El cliente actual concede derechos usando SharedPreferences después de respuesta de Google Play; NO valida el token en servidor y no procesa de forma segura reembolsos/revocaciones. No habilitar ventas comerciales con este esquema.
+- Falta backend seguro (Cloud Run/Functions u otro), Google Play Developer API, service account con permisos mínimos, almacenamiento persistente, verificación del package/product/token/estado PURCHASED, protección contra reutilización, RTDN y reconciliación de compras anuladas/reembolsadas. No colocar secretos en GitHub, APK o chat.
+- Falta definir y verificar exactamente qué contenido desbloquea cada pack en toda la aplicación.
+- Probar compra aprobada, cancelada, pendiente, restauración, cambio de cuenta, reembolso y revocación con license testers.
 
-## Trabajo pendiente antes de activar ventas
-1. En Play Console, crear y activar los cuatro productos que realmente se venderán como compras únicas, con nombre, descripción, precio y países definidos.
-2. Definir exactamente qué contenido desbloquea cada paquete y verificar que cada permiso se aplique en toda la app.
-3. Implementar validación segura de tokens de compra y sincronización de permisos en un backend confiable, incluyendo reembolsos y revocaciones. No guardar la única prueba de propiedad en preferencias locales.
-4. Configurar cuentas de licencia y probar compra exitosa, cancelación, pago pendiente, restauración, cambio de cuenta, reembolso y revocación.
-5. Mantener AdMob separado hasta resolver audiencia, consentimiento, privacidad y requisitos de Google Play Families.
-6. Completar compilación CI, pruebas reales en Android y revisión de Seguridad de datos / política de privacidad.
+## Política, privacidad y datos
+- `privacy.html` es un borrador técnico, NO una política pública final. Debe publicarse en una URL pública y verificable.
+- Completar Data safety según los SDKs y comportamiento real del binario final, incluidos Google Mobile Ads, Billing y cualquier backend. No declarar “no se recopilan datos” sin evidencia.
+- Completar Target audience and content con grupos de edad verdaderos; la decisión del titular es público general que incluye niños, adolescentes y adultos. No declarar edades que no correspondan al diseño real.
+- Completar IARC Content Rating Questionnaire, Ads declaration, App access, política de privacidad, Families declarations si corresponden, países/precios y datos de contacto/soporte en Play Console.
+- Revisar las prácticas de datos de niños, identificador publicitario y SDKs de terceros. La auditoría final de tráfico de red con PCAPdroid queda al final, según lo acordado.
+- El manifiesto tiene `allowBackup=true`; revisar si las copias de seguridad del sistema incluyen datos de preferencias/archivos y reflejarlo correctamente en la política o ajustar con cuidado.
+- No hay verificación todavía del formulario Data safety contra el tráfico real.
 
-## Criterio de salida
-- Compras solo se habilitan cuando los productos existen y tienen precios válidos en Play Console.
-- El backend verifica tokens y sincroniza permisos.
-- Los cuatro paquetes desbloquean contenido real y coherente.
-- No quedan bypasses de prueba en el artefacto comercial.
-- La compilación pasa CI y se prueba en un dispositivo.
-- La rama estable y el test cerrado permanecen intactos hasta autorización expresa.
+## Firma, paquete y versión
+- Package de producción: `com.cesarclaudioq.dreamclock`.
+- `versionCode=19`, `versionName=5.2.13` en el Gradle actual.
+- El APK de prueba paralelo usa sufijo de aplicación `.preview2` y sufijo de versión `-preview`, por lo que no es el paquete de producción.
+- El AAB de producción usa el package ID definitivo, pero versionCode 19 coincide con la versión de referencia. Antes de enviar una actualización a Play Console debe aumentarse a un versionCode superior (por ejemplo 20) y comprobar que la firma/clave de subida coincide con la configuración de Play App Signing.
+- No subir el AAB actual como actualización de la versión 19.
+
+## Google Play: canal cerrado y publicación
+- El usuario informó que creó un test cerrado con 12 testers; algunos usaban iPhone, que no cuenta como opt-in Android para una app Android.
+- Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Confirmar en Play Console la cuenta, cantidad de testers Android que aceptaron y fecha/continuidad exacta; no asumir que el requisito ya está cumplido.
+- La ficha de tienda tiene un borrador con descripción, pero revisar icono, capturas, gráfico promocional, traducciones, correo y enlaces públicos.
+- Verificar identidad, dispositivo y perfil de pagos/comerciante que solicite Play Console.
+- Solicitar acceso a producción solo cuando Play Console habilite el requisito y la revisión legal/técnica esté cerrada.
+
+## Próximos pasos en orden seguro
+1. Mantener compras y anuncios desactivados mientras se completa configuración.
+2. Cerrar el diseño y la implementación de pantalla neutral de edad / política de anuncios para público mixto.
+3. Titular: crear app y banner en AdMob; compartir solo los dos IDs públicos, nunca credenciales.
+4. Titular: crear los cuatro productos de compra única en Play Console con nombres, descripciones, precios y países.
+5. Implementar y desplegar backend de verificación de compras con credenciales guardadas en el entorno seguro del proveedor.
+6. Conectar cliente al backend y probar todos los estados de compra y revocación.
+7. Publicar la política de privacidad y completar Data safety, público objetivo, anuncios, clasificación y demás declaraciones con datos reales.
+8. Revisar firma de subida y aumentar versionCode antes del siguiente AAB de Play.
+9. Pruebas finales en Android real para banner, ausencia de anuncios en alarma, edad/consentimiento, compra/restauración y funciones ya probadas.
+10. Ejecutar auditoría de tráfico con PCAPdroid al final, con alcance limitado a DREAM CLOCK, sin descifrado TLS ni captura de otras apps, y sin borrar/actualizar/desinstalar la versión estable del usuario.
+11. Solo con autorización expresa del titular, enviar nuevo build a prueba cerrada; después solicitar acceso a producción y publicar tras aprobación de Google.
+
+## Referencias oficiales consultadas el 7/12/2026
+- Google Play Families: https://support.google.com/googleplay/android-developer/answer/9893335
+- Lista de SDKs de anuncios autocertificados: https://support.google.com/googleplay/android-developer/answer/12955712
+- Requisitos de prueba cerrada: https://support.google.com/googleplay/android-developer/answer/14151465
+- Integración y verificación de compras: https://developer.android.com/google/play/billing/integrate
+- RTDN y compras anuladas: https://developer.android.com/google/play/billing/rtdn-reference
+
+## Regla final
+Compilar no equivale a publicar ni a probar anuncios/compras. No activar monetización, no fusionar, no actualizar testers y no publicar a producción hasta cumplir las dependencias externas, verificar el dispositivo y recibir autorización expresa del titular.
