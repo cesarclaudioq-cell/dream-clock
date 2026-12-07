@@ -116,13 +116,21 @@ jobs:
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = false" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "setAgeRestrictedTreatment" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ageAllowsAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "getAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "setAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "Menor de 13 años" android/app/src/main/assets/index.html
+          grep -q "De 13 a 17 años" android/app/src/main/assets/index.html
+          grep -q "18 años o más" android/app/src/main/assets/index.html
+          grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
           grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-3940256099942544~3347511713" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          echo "OK: SDK integrado solo con IDs demo, tratamiento infantil y clasificación G; anuncios bloqueados por defecto."
+          echo "OK: SDK con TFAT TEEN/adult, edad menor de 13 y desconocida sin anuncios; IDs demo y gate del titular apagado."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
