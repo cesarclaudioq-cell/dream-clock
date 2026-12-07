@@ -587,6 +587,10 @@ public class MainActivity extends Activity {
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("selected_gallery_video_path").apply();
                     return true;
                 }
+                if ("asset:dreamclock-free-1.mp4".equals(path) || "asset:dreamclock-free-2.mp4".equals(path)) {
+                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("selected_gallery_video_path", path).apply();
+                    return true;
+                }
                 java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
                 java.io.File video = new java.io.File(path).getCanonicalFile();
                 if (!video.getParentFile().equals(dir) || !video.isFile()
