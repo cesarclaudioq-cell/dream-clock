@@ -47,6 +47,8 @@ h1 {
 #scene.custom-media .scene-caption{z-index:10;background:#07172f99;padding:8px 14px;border-radius:18px;bottom:12px}
 #scene[data-scene="lake"] .scene-art{display:block}
 #scene[data-scene="lake"] .scene-caption{z-index:3;background:linear-gradient(90deg,#081b30cc,#081b3066);padding:10px 18px;border-radius:22px;bottom:14px}
+#scene[data-scene="none"] .scene-art,#scene[data-scene="none"] .sky-glow,#scene[data-scene="none"] .stars,#scene[data-scene="none"] .shooting-star,#scene[data-scene="none"] .moon,#scene[data-scene="none"] .cloud,#scene[data-scene="none"] .mountain-back,#scene[data-scene="none"] .mountains,#scene[data-scene="none"] .ground,#scene[data-scene="none"] .river,#scene[data-scene="none"] .water-light,#scene[data-scene="none"] .tree,#scene[data-scene="none"] .second-tree,#scene[data-scene="none"] .dream,#scene[data-scene="none"] .ball,#scene[data-scene="none"] .fisherman,#scene[data-scene="none"] .pet-area,#scene[data-scene="none"] .scene-caption{display:none!important}
+#scene[data-scene="none"]{background:linear-gradient(145deg,#101d35,#183557)!important}
 #scene[data-scene="lake"] .sky-glow,
 #scene[data-scene="lake"] .stars,
 #scene[data-scene="lake"] .shooting-star,
@@ -497,8 +499,7 @@ body[data-theme="light"] #alarmStatus {
   50% { filter: drop-shadow(0 0 30px #fff); }
 }
 
-@keyframes shooting {
-  0%,70% { transform: translate(0,0) rotate(-25deg); opacity: 0; }
+@keyframes shooting {  0%,70% { transform: translate(0,0) rotate(-25deg); opacity: 0; }
   72% { opacity: 1; }
   85% { transform: translate(420px,150px) rotate(-25deg); opacity: 0; }
   100% { opacity: 0; }
@@ -997,8 +998,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 }
 @media(max-width:390px){
  #scene .dream-header .clock{top:18%!important;font-size:clamp(58px,16vw,88px)!important}
- #scene .dream-header h1{top:57%!important;font-size:clamp(28px,7.7vw,38px)!important}
- #scene .dream-header .subtitle{top:68%!important}
+ #scene .dream-header h1{top:57%!important;font-size:clamp(28px,7.7vw,38px)!important} #scene .dream-header .subtitle{top:68%!important}
 }
 
 .tool-back-button{display:block!important;width:100%!important;max-width:360px!important;margin:0 auto 18px!important;padding:13px 18px!important;border-radius:18px!important;background:#173b61!important;color:#e8fff7!important;border:2px solid #71d8bb!important;font-size:16px!important;font-weight:700!important;}
@@ -1193,6 +1193,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
     <summary id="landscape">🌄 Paisajes <span>Elegí dónde descansar</span></summary>
     <label for="sceneChoice">Tu escenario</label>
     <select id="sceneChoice">
+      <option value="none">🚫 Ningún tema · Usar mi imagen o video</option>
       <option value="lake">🌊 Lago de los sueños · Gratis</option>
       <option value="forest">🌲 Bosque encantado · Gratis</option>
       <option value="beach">🏝️ Playa nocturna · Gratis</option>
@@ -1271,6 +1272,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
     <button type="button" onclick="chooseDreamBackground('garden')">🌷<strong>Jardín</strong><small>Gratis</small></button>
     <button type="button" onclick="chooseDreamBackground('sunrise')">🌄<strong>Amanecer</strong><small>Gratis</small></button>
     <button type="button" onclick="chooseDreamBackground('mountain')">🏔️<strong>Montaña</strong><small>Premium</small></button>
+    <button type="button" onclick="chooseDreamBackground('none')">🚫<strong>Ningún tema</strong><small>Usar mi archivo</small></button>
   </div>
   <div class="media-studio-intro"><strong>📱 Tus propios archivos</strong><small>Agregá fotos y videos de tu galería sin modificar las alarmas.</small></div>
   <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR IMAGEN DE FONDO</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR VIDEO DE FONDO</button></div>
@@ -1497,8 +1499,7 @@ function onNativeGalleryImageAdded(name,path,uri){
 function onNativeGalleryVideoAdded(name,path){
   selectedGalleryVideoPath=path;
   if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo(path);
-  selectedGalleryImagePath="";selectedGalleryImageUri="";
-  savePreferences();applyHeroImage();renderGallery();
+  selectedGalleryImagePath="";selectedGalleryImageUri="";  savePreferences();applyHeroImage();renderGallery();
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="✅ Video aplicado como fondo animado: "+name;
 }
@@ -1559,8 +1560,12 @@ function savePreferences() {
 function applyScene() {
 
   const scene = document.getElementById("sceneChoice").value;
-
-  document.getElementById("scene").dataset.scene = scene;
+  const sceneElement = document.getElementById("scene");
+  sceneElement.dataset.scene = scene;
+  if (scene === "none") {
+    // Sin tema: deja libre el escenario para la imagen o el video personal.
+    return;
+  }
 
   const tree = document.getElementById("tree");
   const secondTree = document.getElementById("secondTree");
@@ -1997,8 +2002,7 @@ function setDreamAlarm() {
 }
 
 function nextDateForAlarm(a, now){
-  if(!a || !a.enabled || !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time||""))return null;
-  const parts=a.time.split(":").map(Number), mask=Number(a.daysMask)||0;
+  if(!a || !a.enabled || !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time||""))return null;  const parts=a.time.split(":").map(Number), mask=Number(a.daysMask)||0;
   for(let offset=0;offset<=7;offset++){
     const candidate=new Date(now);
     candidate.setDate(now.getDate()+offset);
