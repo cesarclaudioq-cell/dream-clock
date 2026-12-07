@@ -10,6 +10,7 @@ import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.AgeRestrictedTreatment;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.RequestConfiguration;
@@ -27,6 +28,7 @@ import com.google.android.gms.ads.RequestConfiguration;
 public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
     private static final String KEY_ADS_ENABLED = "ads_enabled";
+    private static final String KEY_AGE_GROUP = "age_group";
     private static final boolean ADS_ENABLED_BY_OWNER = false;
 
     // Google demo app / banner IDs. Never publish these as the app's commercial IDs.
@@ -58,7 +60,38 @@ public final class DreamClockAds {
 
     private boolean mayRequestAds() {
         SharedPreferences p = prefs();
-        return ADS_ENABLED_BY_OWNER && p.getBoolean(KEY_ADS_ENABLED, false);
+        String age = p.getString(KEY_AGE_GROUP, "unknown");
+        boolean ageAllowsAds = "teen".equals(age) || "adult".equals(age);
+        return ADS_ENABLED_BY_OWNER && ageAllowsAds && p.getBoolean(KEY_ADS_ENABLED, false);
+    }
+
+    /** Store only the neutral age-band choice; no date of birth is collected. */
+    public static boolean setAgeGroup(Context context, String ageGroup) {
+        if (!"under13".equals(ageGroup) && !"teen".equals(ageGroup)
+                && !"adult".equals(ageGroup) && !"unknown".equals(ageGroup)) return false;
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putString(KEY_AGE_GROUP, ageGroup).apply();
+        return true;
+    }
+
+    public static String getAgeGroup(Context context) {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_AGE_GROUP, "unknown");
+    }
+
+    /** Re-evaluate eligibility after the user changes the age band in the app. */
+    public void refresh() {
+        if (destroyed) return;
+        if (adView != null) {
+            host.removeView(adView);
+            adView.destroy();
+            adView = null;
+        }
+        adLoaded = false;
+        initialized = false;
+        initializing = false;
+        host.setVisibility(View.GONE);
+        onResume();
     }
 
     public void onResume() {
@@ -79,11 +112,13 @@ public final class DreamClockAds {
         if (initializing || initialized || destroyed) return;
         initializing = true;
 
-        // Conservative mixed-audience policy: all ad requests are child-directed
-        // and limited to G-rated inventory. Use only the Families self-certified SDK.
+        // Under-13 and unknown users never reach this method.
+        // Teen requests use Google's TEEN treatment; adult requests are unspecified.
+        String age = prefs().getString(KEY_AGE_GROUP, "unknown");
+        AgeRestrictedTreatment treatment = "teen".equals(age)
+            ? AgeRestrictedTreatment.TEEN : AgeRestrictedTreatment.UNSPECIFIED;
         RequestConfiguration.Builder configuration = new RequestConfiguration.Builder()
-            .setTagForChildDirectedTreatment(
-                RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+            .setAgeRestrictedTreatment(treatment)
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G);
         MobileAds.setRequestConfiguration(configuration.build());
         MobileAds.initialize(activity, status -> activity.runOnUiThread(() -> {
