@@ -22,7 +22,9 @@ Actualizada: 7 de diciembre de 2026
 - [x] Versión candidata preparada como 5.2.14 / versionCode 20; la estable sigue en 5.2.13 / 19.
 
 ## Compilación
-- Última compilación completamente confirmada: #340, ID `47842997817`, SUCCESS.
+- Última compilación completamente confirmada: #366, ID `47853373237`, SUCCESS; version 5.2.14 / code 20 / target API 36.
+- Artefactos generados: APK rebuild ID `16075507065`; AAB de prueba cerrada ID `16076080766`; AAB preview ID `16075038538`. Expiran 21/12/2026.
+- Ningún AAB se ha enviado a Play Console.
 - Las compilaciones #348–#366 corresponden a cambios posteriores; comprobar la última ejecución antes de entregar otro APK.
 - CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP.
 - CI no demuestra pruebas reales de dispositivo, consentimiento geográfico, compras, anuncios o comportamiento tras reinicio.
