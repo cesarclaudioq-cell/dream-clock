@@ -22,7 +22,7 @@ Actualizada: 7 de diciembre de 2026
 - No existe backend de verificación/revocación. No activar cobros ni dar por segura la concesión local de derechos.
 
 ## Pendientes técnicos y de cuenta
-- [ ] Decidir/implementar pantalla neutral de edad y política publicitaria para niños, adolescentes y adultos.
+- [x] Definir política de edad: sin anuncios menores de 13/edad desconocida; TFAT TEEN 13–17; anuncios adultos 18+.\n- [x] Implementar pantalla neutral de edad y puente nativo; falta prueba física y configuración UMP en AdMob.
 - [ ] Crear aplicación DREAM CLOCK y banner en AdMob; entregar al desarrollador solo App ID y Ad Unit ID públicos.
 - [ ] Crear y activar los cuatro productos únicos en Play Console, con nombres, descripciones, precios y países.
 - [ ] Definir qué elementos exactos desbloquea cada producto.
