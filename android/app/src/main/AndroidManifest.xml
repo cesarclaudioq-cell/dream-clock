@@ -11,9 +11,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <application android:allowBackup="true" android:label="DREAM CLOCK" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <!-- Google demo App ID only; replace before production release. -->
+        <!-- Owner-provided AdMob App ID. Ad requests remain disabled by ADS_ENABLED_BY_OWNER=false. -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-6618967415887389~3975660489"/>
         <activity android:name=".AlarmActivity" android:exported="false"
             android:showWhenLocked="true" android:turnScreenOn="true"/>
         <service android:name=".AlarmSoundService" android:exported="false"
