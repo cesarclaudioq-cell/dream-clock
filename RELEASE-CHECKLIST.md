@@ -33,11 +33,13 @@
 3. Implementar un backend seguro que valide purchase tokens con Google Play Developer API, evite reutilización de tokens y sincronice permisos/reembolsos. No usar SharedPreferences como única autoridad de compra.
 4. Probar compra, cancelación, pendiente, confirmación, restauración y reembolso con cuentas de licencia.
 5. Revisar la ficha, capturas, icono, descripción y correo de soporte.
-6. Completar en Play Console: política de privacidad pública, anuncios (según el binario final), público objetivo, política de Familias, clasificación de contenido, Seguridad de los datos, acceso a la app, precio y países.
-7. Confirmar el estado de verificación de identidad, dispositivo y perfil de pagos/comerciante de la cuenta.
-8. Confirmar los requisitos del canal cerrado. Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Los testers de iPhone no pueden probar una app Android; verificar que los 12 requeridos sean usuarios Android que hayan aceptado participar.
-9. Revisar la política de privacidad y la declaración de Seguridad de los datos con la evidencia técnica disponible.
-10. **Último paso acordado:** captura de tráfico de red en un dispositivo Android para comprobar conexiones y destinos de Billing/dependencias. No instalar PCAPdroid ahora.
+6. Completar la pantalla neutral de edad y decidir de forma correcta el tratamiento de anuncios para público infantil/mixto. Verificar la autocertificación de la versión exacta del SDK en el índice de SDKs de Google Play antes del lanzamiento.
+7. Crear la app y la unidad de banner reales en AdMob, reemplazar los IDs de demostración solo al cerrar políticas y privacidad, y probar que no haya anuncios en AlarmActivity ni mientras MainActivity está en pausa.
+8. Completar en Play Console: política de privacidad pública, anuncios (según el binario final), público objetivo, política de Familias, clasificación de contenido, Seguridad de los datos, acceso a la app, precio y países.
+9. Confirmar el estado de verificación de identidad, dispositivo y perfil de pagos/comerciante de la cuenta.
+10. Confirmar los requisitos del canal cerrado. Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Los testers de iPhone no pueden probar una app Android; verificar que los 12 requeridos sean usuarios Android que hayan aceptado participar.
+11. Revisar la política de privacidad y la declaración de Seguridad de los datos con la evidencia técnica disponible.
+12. **Último paso acordado:** captura de tráfico de red en un dispositivo Android para comprobar conexiones y destinos de Billing/dependencias. No instalar PCAPdroid ahora.
 
 ## Reglas de seguridad del proyecto
 - No publicar a producción ni enviar una actualización al grupo de pruebas sin autorización expresa.
