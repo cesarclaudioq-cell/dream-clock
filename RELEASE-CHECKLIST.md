@@ -8,6 +8,7 @@ Actualizada: 7 de diciembre de 2026
 - No fusionar, no modificar estable, no enviar a testers ni publicar sin autorización expresa.
 - Los testers informaron que las funciones principales estaban funcionando; el único cambio funcional solicitado fue “Ningún tema”.
 - El usuario instaló la compilación #340 y confirmó que la opción de tema quedó bien.
+- Prueba manual 7/12/2026 en la candidata 5.2.14: el usuario seleccionó “18 años o más”, cerró y volvió a abrir la app; la pantalla de edad no volvió a aparecer. Persistencia de la elección confirmada por el usuario. No equivale a validar anuncios ni formularios UMP.
 
 ## Cambios preparados en esta rama
 - [x] Añadida opción “Ningún tema” para fondos personales.
