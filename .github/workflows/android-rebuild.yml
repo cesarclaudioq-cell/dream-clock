@@ -115,13 +115,14 @@ jobs:
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "neutral_age_gate_completed" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "ads_enabled" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ADS_ENABLED_BY_OWNER = false" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-3940256099942544~3347511713" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          echo "OK: SDK integrado solo con IDs demo y solicitudes bloqueadas sin pantalla de edad y habilitación explícita."
+          echo "OK: SDK integrado solo con IDs demo, tratamiento infantil y clasificación G; anuncios bloqueados por defecto."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
