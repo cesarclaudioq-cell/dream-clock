@@ -14,7 +14,6 @@ import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.RequestConfiguration;
 
-import java.util.Collections;
 
 /**
  * Banner infrastructure for the release-preparation branch.
@@ -40,6 +39,7 @@ public final class DreamClockAds {
     private boolean initializing;
     private boolean initialized;
     private boolean destroyed;
+    private boolean adLoaded;
 
     public DreamClockAds(Activity activity, FrameLayout host) {
         this.activity = activity;
@@ -82,8 +82,8 @@ public final class DreamClockAds {
             return;
         }
         if (adView != null) {
-            host.setVisibility(View.VISIBLE);
             adView.resume();
+            host.setVisibility(adLoaded ? View.VISIBLE : View.GONE);
             return;
         }
         initializeAndLoad();
@@ -94,8 +94,7 @@ public final class DreamClockAds {
         initializing = true;
 
         boolean childOrUnknown = prefs().getBoolean(KEY_CHILD_OR_UNKNOWN, true);
-        RequestConfiguration.Builder configuration = new RequestConfiguration.Builder()
-            .setTestDeviceIds(Collections.emptyList());
+        RequestConfiguration.Builder configuration = new RequestConfiguration.Builder();
         if (childOrUnknown) {
             configuration
                 .setTagForChildDirectedTreatment(
@@ -122,9 +121,11 @@ public final class DreamClockAds {
             activity, widthDp));
         adView.setAdListener(new AdListener() {
             @Override public void onAdLoaded() {
+                adLoaded = true;
                 if (!destroyed && mayRequestAds()) host.setVisibility(View.VISIBLE);
             }
             @Override public void onAdFailedToLoad(LoadAdError error) {
+                adLoaded = false;
                 host.setVisibility(View.GONE);
             }
         });
