@@ -10,11 +10,13 @@ Fecha de auditoría: 7 de diciembre de 2026
 - PCAPdroid queda para la auditoría final de red; no se debe instalar ni ejecutar durante la preparación de código.
 
 ## Estado de la compilación más reciente
-- GitHub Actions run #340, ID `47842997817`, commit `4e4c72e1fe8228582c6f040bd49fc6bf786f2807`: SUCCESS.
-- Se generaron APK debug, APK release firmado, AAB preview y artefactos de producción.
-- Pasaron las verificaciones automáticas de identidad del paquete, firma, Billing, bloqueo de anuncios, audio, siete MP3, galerías de imágenes y videos, reproducción de video de alarma, selector de 24 horas, alarmas múltiples, cuenta regresiva, posponer y controles de menú.
-- El usuario instaló el artefacto `DREAM-CLOCK-ANDROID-REBUILD` y confirmó que la nueva opción visual quedó bien.
-- Estas pruebas de CI no sustituyen una prueba real de compra, anuncios, reinicio ni revisión de red.
+- GitHub Actions run #366, ID `47853373237`, commit `03249efa1d6207c3559e93f410cafcb541bcf237`: SUCCESS.
+- Candidata compilada: versionName `5.2.14`, versionCode `20`, targetSdk 36.
+- Artefactos: `DREAM-CLOCK-ANDROID-REBUILD` ID `16075507065`; `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` ID `16076080766`; `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR` ID `16075038538`. Expiran el 21/12/2026.
+- El artefacto llamado `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` es solo un archivo de GitHub Actions; NO se subió a Play Console.
+- CI pasó verificaciones automáticas de identidad, firma, Billing, bloqueo de anuncios, TFAT/UMP, pantalla de edad, audio, siete MP3, galerías, video de alarma, selector 24 h, alarmas múltiples, cuenta regresiva, posponer y menú.
+- El usuario confirmó previamente que la compilación #340 tenía la opción “Ningún tema” correcta. La #366 contiene además la pantalla de edad y UMP.
+- CI no sustituye pruebas físicas de edad, consentimiento geográfico, anuncios, compra, reinicio o tráfico de red.
 
 ## Funciones principales
 - El usuario informó que los testers confirmaron que las funciones principales ya funcionan correctamente.
