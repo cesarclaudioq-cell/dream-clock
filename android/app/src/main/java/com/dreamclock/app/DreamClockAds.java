@@ -26,9 +26,8 @@ import com.google.android.gms.ads.RequestConfiguration;
  */
 public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
-    private static final String KEY_AGE_GATE = "neutral_age_gate_completed";
-    private static final String KEY_CHILD_OR_UNKNOWN = "child_or_unknown";
     private static final String KEY_ADS_ENABLED = "ads_enabled";
+    private static final boolean ADS_ENABLED_BY_OWNER = false;
 
     // Google demo app / banner IDs. Never publish these as the app's commercial IDs.
     private static final String TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741";
@@ -51,18 +50,6 @@ public final class DreamClockAds {
         return activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /**
-     * Call only after a neutral, non-coercive age screen has been completed.
-     * A child/unknown result is always treated as child-directed.
-     * The age-screen UI and the legal age threshold must be finalized before release.
-     */
-    public static void recordAudienceChoice(Context context, boolean childOrUnknown) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_AGE_GATE, true)
-            .putBoolean(KEY_CHILD_OR_UNKNOWN, childOrUnknown)
-            .apply();
-    }
-
     /** Ads remain off until the owner has configured AdMob and explicitly enables them. */
     public static void setAdsEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -71,8 +58,7 @@ public final class DreamClockAds {
 
     private boolean mayRequestAds() {
         SharedPreferences p = prefs();
-        return p.getBoolean(KEY_AGE_GATE, false)
-            && p.getBoolean(KEY_ADS_ENABLED, false);
+        return ADS_ENABLED_BY_OWNER && p.getBoolean(KEY_ADS_ENABLED, false);
     }
 
     public void onResume() {
@@ -93,14 +79,12 @@ public final class DreamClockAds {
         if (initializing || initialized || destroyed) return;
         initializing = true;
 
-        boolean childOrUnknown = prefs().getBoolean(KEY_CHILD_OR_UNKNOWN, true);
-        RequestConfiguration.Builder configuration = new RequestConfiguration.Builder();
-        if (childOrUnknown) {
-            configuration
-                .setTagForChildDirectedTreatment(
-                    RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G);
-        }
+        // Conservative mixed-audience policy: all ad requests are child-directed
+        // and limited to G-rated inventory. Use only the Families self-certified SDK.
+        RequestConfiguration.Builder configuration = new RequestConfiguration.Builder()
+            .setTagForChildDirectedTreatment(
+                RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+            .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G);
         MobileAds.setRequestConfiguration(configuration.build());
         MobileAds.initialize(activity, status -> activity.runOnUiThread(() -> {
             initializing = false;
