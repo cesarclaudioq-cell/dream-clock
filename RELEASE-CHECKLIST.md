@@ -3,27 +3,41 @@
 ## Protegido
 - Rama estable: `dream-clock-5.2.13-final-icon` (5.2.13, versionCode 19). No modificar ni sobrescribir.
 - Rama de privacidad: `privacy-draft-5.2.13`. Borrador no publicado.
-- Nueva rama de preparación: `dream-clock-release-prep-no-ads`, creada desde el commit estable. Cambios de interfaz aislados; no enviados a testers.
-- El AAB 5.2.13 existente fue inspeccionado. La compilación nueva de esta rama todavía debe ejecutarse y validarse.
+- Rama de preparación: `dream-clock-release-prep-no-ads`, creada desde el commit estable. No enviada a testers ni fusionada.
+- La comparación más reciente muestra esta rama 12 commits adelante y 0 atrás respecto de la estable. La rama estable permanece intacta.
+
+## Verificación automática completada
+- GitHub Actions, ejecución #319, commit `f2aff506855ca3e4effe81afb314ffb010cfee7a`: **conclusión SUCCESS**.
+- Compiló APK debug, APK release firmado y AAB preview.
+- Compiló APK y AAB de producción con el identificador definitivo `com.cesarclaudioq.dreamclock`.
+- Pasaron las comprobaciones de firma, identidad de paquete y API objetivo.
+- Pasaron las comprobaciones automáticas de Billing, selector nativo de audio, siete archivos MP3, galería de imágenes/videos, reproducción de video de alarma, reloj 24 h, alarmas múltiples, temporizador, cronómetro, cuenta regresiva y posponer.
+- Artefactos generados:
+  - `DREAM-CLOCK-ANDROID-REBUILD` — APK release de prueba.
+  - `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR` — AAB preview.
+  - `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` — AAB con package ID definitivo.
+- Los artefactos de esta ejecución tienen retención de 14 días desde el 7 de diciembre de 2026. No son prueba de funcionamiento en un teléfono real.
 
 ## Trabajo técnico completado
-- Revisado el identificador de paquete, versión, permisos declarados, firma del AAB y recursos multimedia empaquetados.
-- Revisada la integración de Google Play Billing.
-- Confirmado en código que las compras nuevas están bloqueadas (`canPurchase=false` y `buy()` devuelve false).
-- La interfaz de la rama de preparación ya no muestra un bloque de publicidad ficticio y el título HTML ya no anuncia una versión antigua.
-- El flujo CI se actualizó en esa rama para verificar la interfaz sin anuncios. Falta confirmar una ejecución satisfactoria.
-- Política preliminar actualizada para explicar que Android tiene `allowBackup=true`.
+- Revisado el identificador de paquete, versión, permisos declarados, firma y recursos multimedia empaquetados.
+- Revisada la integración de Google Play Billing 9.1.0.
+- Las compras permanecen bloqueadas deliberadamente con `PURCHASES_ENABLED=false`.
+- El flujo de compra incorpora el token de oferta de los productos de compra única.
+- Se quitó el producto ficticio de quitar anuncios; no hay integración AdMob real.
+- Se quitó el desbloqueo de prueba de videos; el permiso de videos depende del producto premium.
+- El flujo CI verifica estas condiciones y pasó en la ejecución #319.
 
 ## Pendiente antes de lanzar
-1. Ejecutar y aprobar CI de `dream-clock-release-prep-no-ads`; comprobar AAB, firma, package ID y versionCode.
-2. Prueba final en Android real: alarmas múltiples, repetición, reinicio del teléfono, pantalla bloqueada, app cerrada, sonido, selección de música, galería de imágenes/videos, botones apagar y posponer, temporizador y restauración de preferencias.
-3. Definir el contenido final de cada paquete premium y crear los productos de compra única en Play Console. No habilitar compras hasta verificar cada desbloqueo y restauración.
-4. Revisar la ficha, capturas, icono, descripción y correo de soporte.
-5. Completar en Play Console: política de privacidad pública, anuncios (según el binario final), público objetivo, política de Familias, clasificación de contenido, Seguridad de los datos, acceso a la app, precio y países.
-6. Confirmar el estado de verificación de identidad, dispositivo y perfil de pagos/comerciante de la cuenta.
-7. Confirmar los requisitos del canal cerrado. Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Los testers de iPhone no pueden probar una app Android; verificar que los 12 requeridos sean usuarios Android que hayan aceptado participar.
-8. Revisar la política de privacidad y la declaración de Seguridad de los datos con la evidencia técnica disponible.
-9. **Último paso acordado:** captura de tráfico de red en un dispositivo Android para comprobar conexiones y destinos de Billing/dependencias. No instalar PCAPdroid ahora.
+1. Prueba final en Android real: alarmas múltiples, repetición, reinicio del teléfono, pantalla bloqueada, app cerrada, sonido, selección de música, galería de imágenes/videos, botones apagar y posponer, temporizador y restauración de preferencias.
+2. Definir el contenido final de cada paquete premium y crear los productos de compra única en Play Console. No habilitar compras hasta verificar cada desbloqueo y restauración.
+3. Implementar un backend seguro que valide purchase tokens con Google Play Developer API, evite reutilización de tokens y sincronice permisos/reembolsos. No usar SharedPreferences como única autoridad de compra.
+4. Probar compra, cancelación, pendiente, confirmación, restauración y reembolso con cuentas de licencia.
+5. Revisar la ficha, capturas, icono, descripción y correo de soporte.
+6. Completar en Play Console: política de privacidad pública, anuncios (según el binario final), público objetivo, política de Familias, clasificación de contenido, Seguridad de los datos, acceso a la app, precio y países.
+7. Confirmar el estado de verificación de identidad, dispositivo y perfil de pagos/comerciante de la cuenta.
+8. Confirmar los requisitos del canal cerrado. Para cuentas personales creadas después del 13/11/2023, Google exige al menos 12 testers inscritos continuamente durante 14 días antes de solicitar acceso a producción. Los testers de iPhone no pueden probar una app Android; verificar que los 12 requeridos sean usuarios Android que hayan aceptado participar.
+9. Revisar la política de privacidad y la declaración de Seguridad de los datos con la evidencia técnica disponible.
+10. **Último paso acordado:** captura de tráfico de red en un dispositivo Android para comprobar conexiones y destinos de Billing/dependencias. No instalar PCAPdroid ahora.
 
 ## Reglas de seguridad del proyecto
 - No publicar a producción ni enviar una actualización al grupo de pruebas sin autorización expresa.
