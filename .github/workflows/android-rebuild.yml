@@ -1,5 +1,5 @@
 name: DREAM CLOCK Android APK
-# Experimental branch: media studio and reserved ad slot; retry build after transient Maven rate limits.
+# Release preparation branch: preserve alarm behavior and verify the no-ads launch interface.
 on:
   push:
     branches:
@@ -18,6 +18,7 @@ on:
       - dream-clock-video-alarma-prueba
       - dream-clock-5.2.11-experimento-fondos-publicidad
       - dream-clock-5.2.13-final-icon
+      - dream-clock-release-prep-no-ads
   workflow_dispatch:
 permissions:
   contents: read
@@ -149,7 +150,7 @@ jobs:
           grep -q "No se encontró el archivo de video guardado" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "ELEGIR VIDEO DE FONDO"
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
-      - name: Verify isolated media studio and safe ad placement
+      - name: Verify isolated media studio and no-ads launch interface
         run: |
           HTML=android/app/src/main/assets/index.html
           grep -q 'id="galleryPanel"' "$HTML"
@@ -161,8 +162,9 @@ jobs:
           grep -q "applyHeroImage" "$HTML"
           grep -q "ELEGIR IMAGEN DE FONDO" "$HTML"
           grep -q "ELEGIR VIDEO DE FONDO" "$HTML"
-          grep -q "homeAdSlot" "$HTML"
-          grep -q "ESPACIO PUBLICITARIO" "$HTML"
+          ! grep -q "id=\"homeAdSlot\"" "$HTML"
+          ! grep -q "ESPACIO PUBLICITARIO" "$HTML"
+          grep -q "<title>DREAM CLOCK</title>" "$HTML"
           grep -q "ELEGIR VIDEO DE FONDO" "$HTML"
           grep -q "openGalleryVideoPicker" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "fitAlarmVideo" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
