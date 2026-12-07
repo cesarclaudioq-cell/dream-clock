@@ -30,15 +30,18 @@ Fecha: 7 de diciembre de 2026
 3. Ocultar y pausar/retirar el banner en AlarmActivity, mientras suena una alarma, en pantallas de apagado/posponer y en cualquier pantalla de emergencia o permiso.
 4. Usar exclusivamente IDs de anuncios de prueba durante desarrollo y pruebas. Nunca hacer clic en anuncios propios ni probar con anuncios reales.
 5. Antes de publicar, reemplazar el ID de prueba por el ID real de AdMob del titular y verificar el anuncio real sin interactuar con él.
-6. El SDK está integrado solo con IDs de demostración y solicitudes bloqueadas. No habilitar solicitudes reales hasta cerrar la pantalla neutral de edad, el tratamiento para menores, la configuración de AdMob y la revisión de privacidad descritos abajo.
+6. Decisión de ingeniería: anuncios solo para personas que indiquen tener 18 años o más en una pantalla neutral de edad. Menores de 13, adolescentes de 13 a 17 y edad no indicada/desconocida usan la app sin anuncios. No se recoge fecha de nacimiento ni se bloquean funciones esenciales. Esta decisión es una política conservadora de producto; debe reflejarse fielmente en Play Console y revisarse con asesoramiento legal local antes de publicar.
 
 ## Requisito crítico: público mixto
 El producto se ha descrito como dirigido a niños, adolescentes y adultos. Para Play Console esto no puede tratarse como una declaración informal: el titular debe declarar honestamente los grupos de edad de destino. Si se incluyen niños y usuarios mayores, Google exige medidas neutrales de selección de edad y que los anuncios mostrados a niños o usuarios de edad desconocida procedan exclusivamente de versiones de SDK publicitario autocertificadas para Familias. Para solicitudes dirigidas a niños/edad desconocida, revisar el tratamiento CHILD y la clasificación máxima G y los requisitos de redes mediadas. No inferir la edad ni usar publicidad personalizada para niños.
 
-Decisión pendiente del titular antes de integrar anuncios:
-- Confirmar en Play Console los grupos de edad que realmente se seleccionarán.
-- Diseñar una pantalla neutral de edad, sin inducir a elegir una edad mayor y sin recoger fecha de nacimiento completa si no es necesario.
-- Confirmar que la versión exacta del SDK y cualquier red de mediación estén en la lista de autocertificados para Familias vigente al momento de publicar. La página oficial consultada incluye Google AdMob desde 19.0.0; el SDK integrado es 25.5.0. No se añadió mediación.
+Decisión de ingeniería adoptada:
+- Pantalla neutral de primera ejecución con tres opciones del mismo peso visual: “Menor de 13 años”, “13 a 17 años” y “18 años o más”. Sin edad preseleccionada, sin mensajes persuasivos, sin premio por elegir 18+, sin fecha de nacimiento completa ni perfilado.
+- Solo la opción 18+ podrá habilitar banner en pantallas normales. Menores de 18, selección omitida, estado desconocido o error de lectura: anuncios apagados por defecto. Las funciones esenciales no se bloquean por edad.
+- La selección se guarda localmente y puede revisarse desde Ajustes. No se transmite la edad a un servidor de DREAM CLOCK.
+- No mostrar anuncios en pantalla de alarma, durante el sonido, en ajustes de permisos, ni sobre botones o controles. Solo banner discreto en pantallas normales.
+- Aunque esta política sirve como decisión de producto, no reemplaza la revisión legal ni las declaraciones exactas de Google Play. La app debe declarar honestamente todos los grupos etarios a los que realmente se dirige.
+- Antes de implementar, actualizar/verificar la API de edad de Google Mobile Ads: la documentación actual indica que TFCD/TFUA están obsoletos y que se use Tag for Age Treatment (TFAT). Verificar también la versión exacta del SDK autocertificada para Families. El proyecto no debe usar mediación en la primera versión publicitaria.
 
 ## Compras únicas: tareas obligatorias
 1. Crear y activar en Play Console los IDs: dreamclock_pets_pack, dreamclock_themes_pack, dreamclock_accessories_pack y dreamclock_alarm_video.
@@ -54,21 +57,24 @@ Decisión pendiente del titular antes de integrar anuncios:
 - Revisar las políticas de Familias y las leyes aplicables a menores antes de habilitar anuncios.
 
 ## Secuencia de lanzamiento
-A. El titular confirma los grupos de edad reales y completa la configuración de AdMob.
-B. Mantener el tratamiento infantil y clasificación G para todos los usuarios, o acordar con el titular una alternativa de edad neutral revisada legalmente.
-C. Reemplazar los IDs de demostración por los IDs reales de AdMob solo después de las revisiones de políticas y privacidad.
-D. Probar banner, ocultamiento en pausa y ausencia de anuncios en la pantalla de alarma.
-E. Implementar verificación segura de compras y sincronización de permisos.
-F. Actualizar privacidad y declaraciones basadas en los SDKs y comportamiento reales.
-G. Compilar en esta rama, revisar CI y probar en dispositivo real, incluyendo alarma bloqueada, reproducción, compra, restauración y anuncios.
-H. Solicitar acceso a producción cuando se cumpla el período de prueba cerrada; después enviar el AAB final a revisión.
-I. Publicar solo después de aprobación y autorización explícita del titular.
+A. Implementar la pantalla neutral de edad 3 opciones; anuncios únicamente para 18+, y ninguno para menores de 18 o edad desconocida.
+B. Verificar el API TFAT vigente y que la versión exacta de Google Mobile Ads esté autocertificada para Families antes de habilitar anuncios; menores de edad no deben recibir solicitudes publicitarias.
+C. El titular completa la configuración de AdMob y comparte únicamente los IDs públicos de aplicación y unidad de banner.
+D. Reemplazar IDs de demostración por los reales solo después de las revisiones de políticas y privacidad.
+E. Probar banner solo con cuenta 18+ de prueba, comprobar que menores/edad desconocida no generan solicitudes, y comprobar ocultamiento en pausa y pantalla de alarma.
+F. Implementar verificación segura de compras y sincronización de permisos.
+G. Actualizar privacidad y declaraciones basadas en SDKs y comportamiento reales.
+H. Compilar en esta rama, revisar CI y probar en dispositivo real, incluyendo alarma bloqueada, reproducción, compra, restauración y anuncios.
+I. Solicitar acceso a producción cuando se cumpla el período de prueba cerrada; después enviar el AAB final a revisión.
+J. Publicar solo después de aprobación y autorización explícita del titular.
 
 ## Fuentes oficiales consultadas
 - Banner adaptable Android y uso obligatorio de anuncios de prueba durante desarrollo: https://developers.google.com/admob/android/banner
 - Programa de SDKs de anuncios autocertificados para Familias: https://support.google.com/googleplay/android-developer/answer/9900633
 - Política de Familias y requisitos de SDK, selección neutral de edad y anuncios: https://support.google.com/googleplay/android-developer/answer/9893335
 - Orientación AdMob para apps para todos, incluidos niños y familias: https://support.google.com/admob/answer/6223431
+- Tratamiento de edad TFAT y deprecación de TFCD/TFUA: https://support.google.com/admob/answer/6219315
+- Guía Android de segmentación por edad: https://developers.google.com/admob/android/targeting
 - Declaración de público objetivo y contenido en Play Console: https://support.google.com/googleplay/android-developer/answer/9867159
 
 ## Protección
