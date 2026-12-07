@@ -40,7 +40,15 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         web.addJavascriptInterface(new Bridge(), "DreamClockAndroid");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleWebNavigation(request.getUrl());
+            }
+
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleWebNavigation(Uri.parse(url));
+            }
+        });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -90,6 +98,33 @@ public class MainActivity extends Activity {
         }));
         createChannels();
         requestAlarmPermissions();
+    }
+
+    /**
+     * The JavaScript bridge is intended only for DREAM CLOCK's bundled local UI.
+     * Never let a remote page load inside this WebView, where it could access
+     * the exposed Android bridge. Open ordinary web links in the external browser.
+     */
+    private boolean handleWebNavigation(Uri uri) {
+        if (uri == null) return true;
+        String scheme = uri.getScheme();
+        if ("file".equalsIgnoreCase(scheme)) {
+            String path = uri.getPath();
+            return path == null || !path.startsWith("/android_asset/");
+        }
+        if ("about".equalsIgnoreCase(scheme) && "blank".equalsIgnoreCase(uri.getSchemeSpecificPart())) {
+            return false;
+        }
+        if ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            } catch (ActivityNotFoundException ignored) {
+                android.widget.Toast.makeText(this, "No se encontró un navegador para abrir el enlace.", android.widget.Toast.LENGTH_LONG).show();
+            }
+            return true;
+        }
+        // Block intent:, content:, javascript:, and other unneeded navigation schemes.
+        return true;
     }
 
     private void copyBundledGalleryImages() {
