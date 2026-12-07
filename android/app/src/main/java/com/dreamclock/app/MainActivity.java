@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private MediaPlayer previewPlayer;
     private DreamClockBilling billing;
+    private DreamClockAds dreamAds;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -69,7 +70,20 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        setContentView(web);
+        android.widget.LinearLayout appRoot = new android.widget.LinearLayout(this);
+        appRoot.setOrientation(android.widget.LinearLayout.VERTICAL);
+        appRoot.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT));
+        appRoot.addView(web, new android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        android.widget.FrameLayout adHost = new android.widget.FrameLayout(this);
+        adHost.setVisibility(android.view.View.GONE);
+        appRoot.addView(adHost, new android.widget.LinearLayout.LayoutParams(
+            android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+            android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
+        setContentView(appRoot);
+        dreamAds = new DreamClockAds(this, adHost);
         web.loadUrl("file:///android_asset/index.html?build=picker-native-3");
         billing = new DreamClockBilling(this, () -> runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript("if(window.applyPremiumLocks){applyPremiumLocks();}if(window.refreshDreamStore){refreshDreamStore();}", null);
@@ -382,6 +396,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (dreamAds != null) dreamAds.onResume();
         if (billing != null) {
             billing.restore();
             if (web != null) web.postDelayed(() ->
@@ -389,7 +404,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onPause() {
+        if (dreamAds != null) dreamAds.onPause();
+        super.onPause();
+    }
+
     @Override protected void onDestroy() {
+        if (dreamAds != null) { dreamAds.destroy(); dreamAds = null; }
         if (billing != null) { billing.close(); billing = null; }
         stopNativePreview();
         super.onDestroy();
