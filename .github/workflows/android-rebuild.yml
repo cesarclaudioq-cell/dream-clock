@@ -114,6 +114,10 @@ jobs:
       - name: Verify gated AdMob banner preparation
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
+          grep -q "com.google.android.ump:user-messaging-platform:4.0.0" android/app/build.gradle
+          grep -q "requestConsentInfoUpdate" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "loadAndShowConsentFormIfRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = false" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -130,6 +134,9 @@ jobs:
           grep -q "ca-app-pub-3940256099942544~3347511713" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Bienvenido a DREAM CLOCK'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Cambiar grupo de edad'
+          unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Opciones de privacidad publicitaria'
           echo "OK: SDK con TFAT TEEN/adult, edad menor de 13 y desconocida sin anuncios; IDs demo y gate del titular apagado."
       - name: Verify native audio picker UI
         run: |
