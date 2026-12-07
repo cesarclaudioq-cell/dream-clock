@@ -490,6 +490,18 @@ public class MainActivity extends Activity {
                 if (dreamAds != null) dreamAds.showPrivacyOptions();
             });
         }
+        @JavascriptInterface public void openPrivacyPolicy() {
+            runOnUiThread(() -> {
+                try {
+                    Intent view = new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://cesarclaudioq-cell.github.io/dream-clock/privacy.html"));
+                    startActivity(view);
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(MainActivity.this,
+                        "No se pudo abrir la política de privacidad.", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
             if(!ensureMultiAlarmPermissions()) return 0;
