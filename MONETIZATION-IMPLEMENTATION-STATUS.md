@@ -135,3 +135,35 @@ Esta actualización reemplaza las menciones anteriores de IDs de demostración o
 - Candidata más reciente: run #376, ID `47883525491`, commit `08687e678dda7aa5e276f4c2c31e9070faf6b6d7`, SUCCESS. APK rebuild ID `16088607033`; AAB cerrado ID `16087143820`; AAB preview ID `16087019028`.
 - El usuario instaló el APK de prueba paralelo, confirmó que abre y entra al menú, y confirmó que las funciones de alarma probadas funcionan. No modificar el código de alarma.
 - Pendiente: mensajes UMP, verificación de privacidad pública, productos de compra y backend seguro. No activar anuncios/compras ni enviar builds a testers.
+
+
+## Estado consolidado vigente — 7 de diciembre de 2026, después de la compilación #377
+Este apartado es la referencia vigente y prevalece sobre las secciones históricas anteriores cuando haya contradicciones.
+
+### Aplicación y versiones
+- El titular confirma que las funciones principales de DREAM CLOCK ya fueron terminadas y probadas; el único cambio reciente indicado por el titular fue agregar un botón de privacidad publicitaria.
+- No reabrir ni volver a probar las funciones funcionales ya aceptadas, salvo que el titular reporte un fallo nuevo y reproducible.
+- Rama estable protegida: `dream-clock-5.2.13-final-icon`, versión 5.2.13 / versionCode 19. No modificarla ni enviar actualizaciones a testers sin autorización expresa.
+- Rama candidata: `dream-clock-release-prep-no-ads`, versión 5.2.14 / versionCode 20, package de producción `com.cesarclaudioq.dreamclock`; APK paralelo de vista previa usa `.preview2`.
+- GitHub Actions run #377, ID `47894774934`, commit `03411134d19f506a6874bfb37989b290e7330570`: SUCCESS. Artefactos creados: APK de preview, AAB de preview y AAB de producción para futura carga a Play Console. Los artefactos de Actions no equivalen a publicación en Play.
+
+### AdMob y consentimiento
+- La app DREAM CLOCK y la unidad banner real ya fueron registradas por el titular en AdMob. IDs reales integrados: App ID `ca-app-pub-6618967415887389~3975660489`; banner `ca-app-pub-6618967415887389/3299718110`.
+- SDK Mobile Ads 25.5.0 y UMP 4.0.0 están integrados; el botón de opciones de privacidad está en la app.
+- Mensaje europeo UMP NO publicado: el titular mostró la pantalla inicial de “Reglamentos europeos”; la creación del mensaje aún no se completó. No marcarlo como creado ni publicado hasta ver el estado publicado en AdMob.
+- Anuncios siguen deliberadamente apagados: `ADS_ENABLED_BY_OWNER=false` y preferencia local `ads_enabled=false`. No habilitar hasta terminar mensaje/consentimiento, confirmar política y declaraciones de audiencia/Families, y hacer prueba real.
+
+### Compras
+- Billing Library 9.1.0 y cuatro IDs de compra única están en el código: `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack`, `dreamclock_alarm_video`.
+- Compras siguen apagadas: `PURCHASES_ENABLED=false`. No se confirmó que los cuatro productos estén creados y activos en Play Console.
+- La implementación cliente actual NO tiene verificación de compra en servidor ni tratamiento robusto de revocaciones/reembolsos. No habilitar cobros comerciales hasta desplegar backend seguro, validar tokens contra Google Play Developer API y probar ciclo de vida de compra.
+
+### Trabajo pendiente externo y no automatizable desde el repositorio
+- AdMob: el titular debe completar/publicar el mensaje de consentimiento en la cuenta; la documentación oficial indica seleccionar app(s), pulsar Confirm, completar idioma/opciones/segmentación, añadir URL de política y pulsar Publish o Save draft. Fuente: https://support.google.com/admob/answer/10113207?hl=en
+- Play Console: crear/configurar productos y precios; completar Data safety, audiencia objetivo, declaración de anuncios, IARC, ficha y acceso a producción según la elegibilidad real de la cuenta.
+- Backend: falta elegir/proveer un proyecto de nube y credenciales seguras para desplegar verificación de compras; no se deben solicitar ni guardar secretos en el repositorio o chat.
+- La política pública debe verificarse en navegador real antes de registrarla en AdMob/Play. La comprobación con navegador de auditoría no pudo abrir la URL de GitHub Pages; esto no prueba por sí solo que la URL esté caída.
+- Las tareas que requieren acceso del titular a AdMob/Play Console o decisiones de cuenta se reservan para el final; no volver a pedir pruebas de funciones ya aceptadas.
+
+### Regla de continuidad
+Usar este estado consolidado como punto de reanudación. No reiniciar la auditoría funcional de la aplicación. Registrar cada cambio real con fecha, commit y evidencia. No declarar completada una tarea externa sin evidencia visible de la consola correspondiente.
