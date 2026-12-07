@@ -29,11 +29,13 @@ DREAM CLOCK combina un despertador personalizable con herramientas prácticas pa
 - Reloj mundial.
 - Funciones para acompañar tus momentos de descanso.
 
-Las funciones esenciales del reloj y las alarmas están disponibles sin suscripción. DREAM CLOCK está pensada para un público general y familiar.
+Las funciones esenciales del reloj y las alarmas están disponibles sin suscripción. Los paquetes opcionales previstos serán compras únicas, sin pagos recurrentes. DREAM CLOCK está pensada para un público general y familiar.
 
 ## Notas internas antes de publicar
 - No afirmar que la alarma funciona en todos los teléfonos o bajo cualquier configuración de ahorro de batería.
 - No anunciar compras premium como disponibles hasta crear y probar los productos de compra única en Google Play.
-- La versión de lanzamiento preparada en esta rama no muestra publicidad. Declarar anuncios según el binario final.
+- La política de anuncios definida es: sin anuncios para menores de 13 o edad no indicada; TFAT TEEN para 13–17 y tratamiento adulto desde 18. La publicidad sigue apagada en esta candidata hasta completar AdMob, UMP y revisión de políticas. Declarar anuncios según el binario final.
 - Completar clasificación de contenido, público objetivo, política de privacidad y Seguridad de los datos según el comportamiento real de la versión enviada.
+- Política de privacidad prevista: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html (verificar que GitHub Pages la publique correctamente antes de enviar a Play Console).
+- Confirmar derechos comerciales de los siete MP3 incluidos, imágenes, videos y cualquier material audiovisual antes de distribuir globalmente.
 - Revisar límites de caracteres, traducciones, capturas de pantalla y gráfico promocional en Play Console.
