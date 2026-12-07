@@ -11,14 +11,16 @@
 </head>
 <body><main>
 <h1>Política de privacidad de DREAM CLOCK</h1>
-<p><small>Versión preliminar · Última actualización: 3 de diciembre de 2026</small></p>
+<p><small>Versión preliminar · Última actualización: 6 de diciembre de 2026</small></p>
 <p>Esta política explica cómo la aplicación móvil DREAM CLOCK trata la información cuando utilizás sus funciones de reloj, alarmas, temporizador, personalización y galería.</p>
 <h2>1. Responsable y contacto</h2>
-<p>DREAM CLOCK es el nombre de la aplicación. Para consultas sobre privacidad, solicitudes relacionadas con información personal o preguntas sobre esta política, podés escribir a <a href="mailto:Cesar.claudio.q@gmail.com">Cesar.claudio.q@gmail.com</a>.</p>
+<p>Responsable de la aplicación: <strong>Claudio César Quijano</strong>. Para consultas sobre privacidad, solicitudes relacionadas con información personal o preguntas sobre esta política, podés escribir a <a href="mailto:Cesar.claudio.q@gmail.com">Cesar.claudio.q@gmail.com</a>.</p>
 <h2>2. Información que se guarda en el dispositivo</h2>
-<p>La aplicación guarda localmente en tu dispositivo las preferencias necesarias para funcionar, como horarios y configuración de alarmas, días de repetición, sonidos elegidos, volumen, recordatorios, mascotas, accesorios, escenarios, tema e imágenes que agregás a la galería. Los archivos de audio e imágenes que elegís se copian al almacenamiento privado de la aplicación para que puedas seguir utilizándolos.</p>
+<p>La aplicación guarda localmente en tu dispositivo las preferencias necesarias para funcionar, como horarios y configuración de alarmas, días de repetición, sonidos elegidos, volumen, recordatorios, mascotas, accesorios, escenarios, tema e imágenes que agregás a la galería. Los archivos de audio, imágenes y videos que elegís mediante el selector de Android se copian al almacenamiento privado de la aplicación para que puedas seguir utilizándolos. Los videos seleccionados se usan como fondos animados dentro de la aplicación. Los archivos multimedia que seleccionás se procesan y guardan en el dispositivo; DREAM CLOCK no los envía a un servidor propio.</p>
 <p>Esta información local se utiliza para prestar las funciones que solicitás. No necesitás crear una cuenta de DREAM CLOCK para usar las funciones principales.</p>
-<h2>3. Permisos del dispositivo</h2>
+<h2>3. Archivos multimedia elegidos por vos</h2>
+<p>Cuando elegís una canción, imagen o video, Android muestra su selector de archivos y DREAM CLOCK recibe acceso al elemento que seleccionaste. La aplicación copia ese archivo a su almacenamiento privado para reproducirlo o mostrarlo después. Los videos de fondo se almacenan en el dispositivo y se reproducen dentro de DREAM CLOCK. Podés eliminar los archivos desde las funciones de galería disponibles; al borrar los datos de la aplicación o desinstalarla, también se eliminan los archivos privados asociados.</p>
+<h2>4. Permisos del dispositivo</h2>
 <ul>
 <li><strong>Alarmas exactas y reinicio:</strong> para programar alarmas y restaurarlas cuando el sistema reinicia o cambia la hora.</li>
 <li><strong>Notificaciones y pantalla completa:</strong> para mostrar avisos y la pantalla de alarma, incluso con el teléfono bloqueado, cuando Android lo permite y los permisos están habilitados.</li>
@@ -26,20 +28,26 @@
 <li><strong>Selector de archivos:</strong> para que elijas explícitamente música e imágenes. DREAM CLOCK procesa los archivos seleccionados para guardarlos en el espacio privado de la aplicación.</li>
 <li><strong>Acceso a Internet:</strong> reservado en esta versión para la comunicación con Google Play Billing y la consulta del catálogo de productos.</li>
 </ul>
-<h2>4. Compras dentro de la aplicación</h2>
-<p>El código incluye la integración de Google Play Billing para consultar productos y restaurar compras. En la versión de prueba actual, las compras nuevas están deshabilitadas y no se habilitan cobros desde la tienda de DREAM CLOCK. Si en una versión futura se activan compras, Google Play procesará la transacción conforme a sus propias condiciones y políticas. La información de pago es gestionada por Google Play; DREAM CLOCK no recibe los datos completos de tu tarjeta.</p>
-<h2>5. Publicidad y analítica</h2>
-<p>La versión de prueba revisada al redactar esta política no incluye un SDK de publicidad ni un SDK de analítica integrado. Si se incorporan servicios de publicidad, medición o diagnóstico de terceros en una versión futura, esta política se actualizará antes de habilitarlos y se informará qué datos procesan esos proveedores.</p>
-<h2>6. Servicios de terceros</h2>
+<h2>5. Compras dentro de la aplicación y Google Play Billing</h2>
+<p>Esta versión de prueba incluye Google Play Billing. Al iniciar DREAM CLOCK, la aplicación establece una conexión con Google Play para consultar el catálogo de productos y comprobar si existen compras anteriores que deban restaurarse. En esta versión, iniciar compras nuevas está bloqueado desde la aplicación y no se habilitan cobros nuevos desde la tienda de DREAM CLOCK.</p>
+<p>Cuando Google Play devuelve información de una compra anterior, la aplicación puede recibir el identificador del producto y el estado de la compra para comprobar y restaurar el acceso correspondiente. Para confirmar una compra pendiente de registro, la integración utiliza el token de compra mediante Google Play Billing. El código revisado no guarda ese token en las preferencias locales de DREAM CLOCK. Google Play procesa los datos de pago de acuerdo con sus propios términos y políticas; DREAM CLOCK no accede al número completo de la tarjeta ni a las credenciales de pago.</p>
+<p>El uso de Google Play Billing puede implicar el tratamiento de información relacionada con compras, como el historial o estado de las transacciones. Google Play también puede procesar información técnica necesaria para prestar y proteger su servicio. La información exacta tratada por Google está sujeta a sus propias políticas. Antes de publicar, el responsable revisará la documentación vigente del SDK y completará la declaración de Seguridad de los datos de Google Play de acuerdo con el comportamiento real de la aplicación y sus bibliotecas.</p>
+<h2>6. Publicidad, analítica y comunicaciones técnicas</h2>
+<p>La versión de prueba descripta en esta política no muestra anuncios y no incorpora los SDK habituales de publicidad, Firebase Analytics ni Crashlytics en el árbol de dependencias de ejecución revisado. Las compras nuevas están bloqueadas. Sin embargo, la aplicación incluye Google Play Billing y algunas dependencias transitivas de transporte de datos de Google (Data Transport/CCT). La aplicación se conecta a Google Play para consultar el catálogo y restaurar compras anteriores.</p>
+<p>La revisión estática del código y de las dependencias no permite determinar por sí sola qué información técnica podría transmitir Billing o sus componentes durante una sesión. Todavía no se completó una captura de tráfico de red en un dispositivo. Por eso no afirmamos que la aplicación o todas sus bibliotecas estén libres de comunicaciones técnicas o diagnósticas. Antes de publicar se verificará el comportamiento real y, si corresponde, se ampliará esta política y la declaración de Seguridad de los datos para describir los datos, finalidades y destinatarios confirmados.</p>
+<p>Si en una versión futura se incorporan anuncios, medición o diagnóstico adicionales, se revisarán sus proveedores y requisitos para público familiar, y se actualizará esta política antes de habilitarlos.</p>
+<h2>7. Servicios de terceros</h2>
 <p>La integración de facturación utiliza Google Play Billing, un servicio de Google sujeto a las políticas y condiciones de Google. Android también administra los permisos del sistema, las notificaciones y los selectores de archivos. Consultá la política de privacidad de Google para conocer el tratamiento que realiza Google de la información en sus servicios.</p>
-<h2>7. Conservación y eliminación</h2>
+<h2>8. Conservación y eliminación</h2>
 <p>Las preferencias y archivos locales permanecen en el dispositivo hasta que los elimines desde las funciones disponibles, borres los datos de la aplicación o desinstales DREAM CLOCK. Las compras procesadas por Google Play, cuando se habiliten, también estarán sujetas a los registros y plazos de conservación de Google.</p>
-<h2>8. Menores de edad</h2>
-<p>DREAM CLOCK no solicita deliberadamente datos personales de menores ni requiere crear una cuenta. Si una futura versión incorpora servicios de terceros que traten datos, se revisarán sus requisitos y las obligaciones aplicables antes de habilitarlos.</p>
-<h2>9. Seguridad</h2>
+<h2>9. Público familiar y menores de edad</h2>
+<p>DREAM CLOCK está diseñada para un público familiar y general, que puede incluir niños, adolescentes y adultos. La aplicación no requiere crear una cuenta de DREAM CLOCK ni incluye funciones propias de perfil público, chat o mensajería entre usuarios en esta versión. Las preferencias de alarmas, recordatorios y personalización se guardan localmente en el dispositivo.</p>
+<p>Se recomienda que madres, padres o tutores acompañen a los niños en la configuración del dispositivo y en cualquier operación gestionada por Google Play. Las compras nuevas están bloqueadas en esta versión de prueba. Google Play Billing puede consultar y restaurar compras anteriores, según se explica en la sección correspondiente.</p>
+<p>El responsable no solicita deliberadamente que los niños ingresen datos personales en DREAM CLOCK. Si una persona adulta responsable tiene preguntas o inquietudes sobre privacidad o el uso de la aplicación por un menor, puede comunicarse mediante el correo indicado en esta política. Antes de distribuir la aplicación al público familiar, se completará la revisión de las políticas de Google Play para Familias, la clasificación por edades y la declaración de Seguridad de los datos, según las funciones y SDKs efectivamente incluidos.</p>
+<h2>10. Seguridad</h2>
 <p>La aplicación utiliza el almacenamiento privado de Android para las preferencias y archivos que guarda. Ningún método de almacenamiento o transmisión puede garantizar seguridad absoluta. Mantené actualizado Android y protegé el acceso a tu dispositivo.</p>
-<h2>10. Cambios en esta política</h2>
+<h2>11. Cambios en esta política</h2>
 <p>Esta política puede actualizarse cuando cambien las funciones, permisos o proveedores de DREAM CLOCK. La fecha de actualización se indicará al comienzo de esta página.</p>
-<h2>11. Contacto</h2>
+<h2>12. Contacto</h2>
 <p>Para consultas, solicitudes o reclamos de privacidad y soporte, escribí a <a href="mailto:Cesar.claudio.q@gmail.com">Cesar.claudio.q@gmail.com</a>.</p>
 </main></body></html>
