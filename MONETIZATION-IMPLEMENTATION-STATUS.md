@@ -91,3 +91,12 @@ Fecha de auditoría: 7 de diciembre de 2026
 
 ## Regla final
 Compilar no equivale a publicar ni a probar anuncios/compras. No activar monetización, no fusionar, no actualizar testers y no publicar a producción hasta cumplir las dependencias externas, verificar el dispositivo y recibir autorización expresa del titular.
+
+
+## Decisión de ingeniería sobre anuncios (7/12/2026)
+- Política de producto elegida: mostrar un banner discreto únicamente a usuarios que seleccionen “18 años o más” en una pantalla neutral de edad.
+- Opciones de igual jerarquía: “Menor de 13 años”, “13 a 17 años”, “18 años o más”. Sin edad preseleccionada, sin incentivos para elegir una edad mayor y sin recopilar fecha de nacimiento completa.
+- Menores de 18, selección omitida, estado desconocido o error: anuncios apagados. No bloquear alarmas ni funciones principales.
+- La edad elegida se conserva localmente y puede revisarse en Ajustes; no se envía a un backend de DREAM CLOCK.
+- Esto es una decisión técnica conservadora, no una certificación legal. Play Console debe declarar la audiencia real del producto y la política debe reflejar el comportamiento efectivo.
+- La documentación actual de AdMob indica que TFCD/TFUA están obsoletos y deben migrarse a Tag for Age Treatment (TFAT). Antes de activar anuncios hay que comprobar el API exacto disponible en la versión de SDK y la lista vigente de Families Self-Certified SDKs.
