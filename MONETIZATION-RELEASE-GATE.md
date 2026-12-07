@@ -36,12 +36,12 @@ Fecha: 7 de diciembre de 2026
 El producto se ha descrito como dirigido a niños, adolescentes y adultos. Para Play Console esto no puede tratarse como una declaración informal: el titular debe declarar honestamente los grupos de edad de destino. Si se incluyen niños y usuarios mayores, Google exige medidas neutrales de selección de edad y que los anuncios mostrados a niños o usuarios de edad desconocida procedan exclusivamente de versiones de SDK publicitario autocertificadas para Familias. Para solicitudes dirigidas a niños/edad desconocida, revisar el tratamiento CHILD y la clasificación máxima G y los requisitos de redes mediadas. No inferir la edad ni usar publicidad personalizada para niños.
 
 Decisión de ingeniería adoptada:
-- Pantalla neutral de primera ejecución con tres opciones del mismo peso visual: “Menor de 13 años”, “13 a 17 años” y “18 años o más”. Sin edad preseleccionada, sin mensajes persuasivos, sin premio por elegir 18+, sin fecha de nacimiento completa ni perfilado.
-- La opción 13–17 podrá habilitar únicamente anuncios con tratamiento TEEN (sin personalización ni remarketing); la opción 18+ podrá habilitar anuncios sujetos a consentimiento y leyes locales. Menores de 13, selección omitida, estado desconocido o error de lectura: anuncios apagados por defecto. Las funciones esenciales no se bloquean por edad.
+- Pantalla neutral de primera ejecución con cuatro opciones del mismo peso visual: “Menor de 13 años”, “13 a 17 años”, “18 años o más” y “Prefiero no indicarlo · Sin anuncios”. Sin edad preseleccionada, sin mensajes persuasivos, sin premio por elegir 18+, sin fecha de nacimiento completa ni perfilado.
+- La opción 13–17 habilita únicamente solicitudes TFAT TEEN (sin personalización ni remarketing); 18+ usa tratamiento UNSPECIFIED sujeto a consentimiento y leyes locales. Menores de 13, “prefiero no indicarlo”, selección no completada o error: anuncios apagados. Las funciones esenciales no se bloquean por edad.
 - La selección se guarda localmente y puede revisarse desde Ajustes. No se transmite la edad a un servidor de DREAM CLOCK.
 - No mostrar anuncios en pantalla de alarma, durante el sonido, en ajustes de permisos, ni sobre botones o controles. Solo banner discreto en pantallas normales.
 - Aunque esta política sirve como decisión de producto, no reemplaza la revisión legal ni las declaraciones exactas de Google Play. La app debe declarar honestamente todos los grupos etarios a los que realmente se dirige.
-- Antes de implementar, actualizar/verificar la API de edad de Google Mobile Ads: la documentación actual indica que TFCD/TFUA están obsoletos y que se use Tag for Age Treatment (TFAT). Verificar también la versión exacta del SDK autocertificada para Families. El proyecto no debe usar mediación en la primera versión publicitaria.
+- Google Mobile Ads 25.5.0 admite setAgeRestrictedTreatment/TFAT; UMP 4.0.0 gestiona consentimiento. La pantalla y los puentes nativos ya están implementados en esta rama, pero requieren prueba real y configuración de mensajes de AdMob. Verificar también la versión exacta del SDK autocertificada para Families. El proyecto no debe usar mediación en la primera versión publicitaria.
 
 ## Compras únicas: tareas obligatorias
 1. Crear y activar en Play Console los IDs: dreamclock_pets_pack, dreamclock_themes_pack, dreamclock_accessories_pack y dreamclock_alarm_video.
@@ -57,7 +57,7 @@ Decisión de ingeniería adoptada:
 - Revisar las políticas de Familias y las leyes aplicables a menores antes de habilitar anuncios.
 
 ## Secuencia de lanzamiento
-A. Implementar la pantalla neutral de edad 3 opciones; anuncios desde los 13 años: tratamiento TEEN no personalizado para 13–17 y tratamiento adulto para 18+; ninguno para menores de 13 o edad desconocida.
+A. Probar la pantalla neutral de edad de cuatro opciones; anuncios desde los 13 años: tratamiento TEEN no personalizado para 13–17 y tratamiento adulto para 18+; ninguno para menores de 13 o edad desconocida.
 B. Verificar el API TFAT vigente y que la versión exacta de Google Mobile Ads esté autocertificada para Families antes de habilitar anuncios; menores de edad no deben recibir solicitudes publicitarias.
 C. El titular completa la configuración de AdMob y comparte únicamente los IDs públicos de aplicación y unidad de banner.
 D. Reemplazar IDs de demostración por los reales solo después de las revisiones de políticas y privacidad.
