@@ -27,7 +27,7 @@ import com.google.android.ump.UserMessagingPlatform;
  * - Under-13 and unknown/declined age bands never request ads.
  * - Teen requests use TFAT TEEN; adult requests use UNSPECIFIED.
  * - Google UMP is refreshed on launch and gates ad requests.
- * - Owner gate remains false and only demo ad IDs are present.
+ * - Owner gate remains false. Owner-provided production IDs are configured, but no ad requests are sent until explicitly enabled after policy and device validation.
  * - AlarmActivity never contains an ad view.
  */
 public final class DreamClockAds {
@@ -35,7 +35,7 @@ public final class DreamClockAds {
     private static final String KEY_ADS_ENABLED = "ads_enabled";
     private static final String KEY_AGE_GROUP = "age_group";
     private static final boolean ADS_ENABLED_BY_OWNER = false;
-    private static final String TEST_BANNER_ID = "ca-app-pub-3940256099942544/9214589741";
+    private static final String BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
 
     private final Activity activity;
     private final FrameLayout host;
@@ -177,11 +177,11 @@ public final class DreamClockAds {
         MobileAds.initialize(activity, status -> activity.runOnUiThread(() -> {
             initializing = false;
             if (destroyed || activity.isFinishing()) return;
-            loadTestBanner();
+            loadConfiguredBanner();
         }));
     }
 
-    private void loadTestBanner() {
+    private void loadConfiguredBanner() {
         if (destroyed || !mayRequestAds() || !consentReady
                 || !consentInformation.canRequestAds()) return;
         int widthDp = Math.max(1, Math.round(
@@ -189,7 +189,7 @@ public final class DreamClockAds {
                 / host.getResources().getDisplayMetrics().density));
 
         adView = new AdView(activity);
-        adView.setAdUnitId(TEST_BANNER_ID);
+        adView.setAdUnitId(BANNER_AD_UNIT_ID);
         adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
             activity, widthDp));
         adView.setAdListener(new AdListener() {
