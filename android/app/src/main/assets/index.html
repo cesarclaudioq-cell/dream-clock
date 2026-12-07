@@ -2304,16 +2304,16 @@ body.dream-age-locked{overflow:hidden}
 <script>
 (function(){
   const gate=document.getElementById("dreamAgeGate");
-  const allowed=["under13","teen","adult","unknown"];
+  const allowed=["under13","teen","adult","unknown","unset"];
   function readAge(){
     try{
       if(window.DreamClockAndroid&&DreamClockAndroid.getAgeGroup){
-        const value=String(DreamClockAndroid.getAgeGroup()||"unknown");
+        const value=String(DreamClockAndroid.getAgeGroup()||"unset");
         if(allowed.includes(value))return value;
       }
     }catch(e){}
     try{
-      const value=localStorage.getItem("dreamClockAgeGroup")||"unknown";
+      const value=localStorage.getItem("dreamClockAgeGroup")||"unset";
       return allowed.includes(value)?value:"unknown";
     }catch(e){return "unknown";}
   }
@@ -2346,7 +2346,7 @@ body.dream-age-locked{overflow:hidden}
     if(note&&group==="unknown")note.textContent="Configuración guardada. No se mostrarán anuncios.";
   };
   window.openDreamAgeSettings=function(){showGate();};
-  if(readAge()==="unknown")showGate();
+  if(readAge()==="unset")showGate();
 })();
 </script>
 
