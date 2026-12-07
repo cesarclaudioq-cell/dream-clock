@@ -94,9 +94,19 @@ Compilar no equivale a publicar ni a probar anuncios/compras. No activar monetiz
 
 
 ## Decisión de ingeniería sobre anuncios (7/12/2026)
-- Política de producto elegida: mostrar un banner discreto únicamente a usuarios que seleccionen “18 años o más” en una pantalla neutral de edad.
+- Política de producto elegida: anuncios desde los 13 años. La pantalla neutral separa “Menor de 13 años”, “13 a 17 años” y “18 años o más”.
 - Opciones de igual jerarquía: “Menor de 13 años”, “13 a 17 años”, “18 años o más”. Sin edad preseleccionada, sin incentivos para elegir una edad mayor y sin recopilar fecha de nacimiento completa.
-- Menores de 18, selección omitida, estado desconocido o error: anuncios apagados. No bloquear alarmas ni funciones principales.
+- Menores de 13, selección omitida, estado desconocido o error: anuncios apagados. Para 13–17, aplicar TFAT TEEN y desactivar personalización/remarketing. No bloquear alarmas ni funciones principales.
 - La edad elegida se conserva localmente y puede revisarse en Ajustes; no se envía a un backend de DREAM CLOCK.
 - Esto es una decisión técnica conservadora, no una certificación legal. Play Console debe declarar la audiencia real del producto y la política debe reflejar el comportamiento efectivo.
 - La documentación actual de AdMob indica que TFCD/TFUA están obsoletos y deben migrarse a Tag for Age Treatment (TFAT). Antes de activar anuncios hay que comprobar el API exacto disponible en la versión de SDK y la lista vigente de Families Self-Certified SDKs.
+
+
+## Corrección de decisión de audiencia (7/12/2026)
+- El titular definió el umbral: sin anuncios para menores de 13; anuncios desde los 13 años.
+- Pantalla neutral: “Menor de 13 años”, “13 a 17 años”, “18 años o más”. No preseleccionar ni incentivar una respuesta.
+- 13–17: aplicar Google Mobile Ads TFAT TEEN; desactivar anuncios personalizados y remarketing; asegurar contenido y formatos apropiados para adolescentes y cumplir legislación local.
+- 18+: tratamiento según edad adulta y consentimiento aplicable.
+- Menor de 13, edad desconocida, pantalla omitida o error: no cargar anuncios.
+- Si Play Console clasifica edades 13–15 o 16–17 como niños en determinados territorios, o si la app incluye menores en audiencia objetivo, mantener los requisitos Families correspondientes; el SDK debe estar en la lista vigente de autocertificados para las solicitudes a niños/edad desconocida. La selección de 13+ no elimina por sí sola las obligaciones de Families.
+- No habilitar anuncios hasta implementar la pantalla, verificar la API TFAT del SDK actual y comprobar comportamiento en dispositivo.
