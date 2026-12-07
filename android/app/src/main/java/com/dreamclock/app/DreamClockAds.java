@@ -99,8 +99,15 @@ public final class DreamClockAds {
 
     public void onResume() {
         if (destroyed) return;
-        // UMP consent state and privacy-options availability must be refreshed on
-        // every app session, even while the owner has ads disabled.
+        // Do not initialize advertising consent flows before an age band is
+        // selected, or for under-13/unknown users who are never eligible for ads.
+        // Teen/adult users may complete UMP even while the owner keeps ads off.
+        if (!ageAllowsAds()) {
+            host.setVisibility(View.GONE);
+            return;
+        }
+        // UMP consent state and privacy-options availability are refreshed on
+        // the first eligible app session, independently of serving ads.
         if (!consentStarted) {
             requestConsent();
             return;
