@@ -485,6 +485,11 @@ public class MainActivity extends Activity {
             });
             return saved;
         }
+        @JavascriptInterface public void showAdPrivacyOptions() {
+            runOnUiThread(() -> {
+                if (dreamAds != null) dreamAds.showPrivacyOptions();
+            });
+        }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
             if(!ensureMultiAlarmPermissions()) return 0;
