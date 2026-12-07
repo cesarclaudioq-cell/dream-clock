@@ -5,7 +5,7 @@ Fecha de auditoría: 7 de diciembre de 2026
 - Versión de referencia probada por el usuario y testers: DREAM CLOCK 5.2.13 / versionCode 19.
 - Rama estable protegida: `dream-clock-5.2.13-final-icon`, commit `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
 - Rama de trabajo: `dream-clock-release-prep-no-ads`.
-- Esta rama está 33 commits adelante y 0 atrás de la estable al 7/12/2026. No está fusionada ni enviada al canal cerrado.
+- La rama de preparación sigue separada de la estable y no está fusionada ni enviada al canal cerrado. La diferencia exacta se verifica en GitHub antes de cada entrega.
 - No tocar la rama estable, no modificar la alarma nativa estable, no enviar actualizaciones a testers ni publicar sin autorización expresa.
 - PCAPdroid queda para la auditoría final de red; no se debe instalar ni ejecutar durante la preparación de código.
 
@@ -23,13 +23,13 @@ Fecha de auditoría: 7 de diciembre de 2026
 
 ## Publicidad — estado exacto
 - Dependencia incluida: Google Mobile Ads SDK `play-services-ads:25.5.0`.
-- Clase `DreamClockAds.java` con banner adaptable anclado inferior, contenedor separado del WebView y ocultamiento en pausa.
+- Clase `DreamClockAds.java` con banner adaptable anclado inferior, contenedor separado del WebView y ocultamiento en pausa. Google UMP 4.0.0 está integrado para consentimiento y opciones de privacidad; la cuenta AdMob aún debe publicar los mensajes y falta la prueba real.
 - Solo hay IDs de demostración de Google; no están los IDs reales del titular.
 - `ADS_ENABLED_BY_OWNER=false`; además la preferencia `ads_enabled` debe estar activa. Por tanto, no se realizan solicitudes publicitarias en esta compilación.
 - La pantalla neutral de cuatro opciones ya está implementada en la rama de preparación. La selección se guarda en preferencias nativas; menores de 13 y opción desconocida no pueden solicitar anuncios. 13–17 usa TFAT TEEN; 18+ usa UNSPECIFIED. Para un público mixto, Google exige neutral age screening si se muestran anuncios a niños/usuarios de edad desconocida, y que esos anuncios provengan de SDKs/versiones autocertificados para Familias.
-- AdMob figura en la lista de Google Play Families Self-Certified Ads SDK desde 19.0.0 o posterior; el proyecto usa 25.5.0. Verificar el estado exacto de esa versión nuevamente antes de publicar.
-- Decisión conservadora pendiente: definir una pantalla neutral de edad y si los anuncios se mostrarán solo a adultos o también a menores con todas las protecciones Families. Hasta cerrar esto, mantener anuncios apagados.
-- Falta crear la app y unidad banner reales en AdMob, completar identidad/perfil de pagos, consentimientos aplicables, política y pruebas reales. No usar anuncios reales durante desarrollo ni hacer clic en anuncios propios.
+- GMA 25.5.0 incorpora setAgeRestrictedTreatment() desde la API disponible en 25.3.0. Verificar la versión exacta en la lista Families antes de publicar; no se añadió mediación.
+- Política de producto elegida por el titular: anuncios desde los 13 años, con tratamiento TEEN para 13–17; menores de 13 y no indicado sin anuncios. Aplicar UMP y revisar obligaciones locales antes de activar.
+- Falta crear la app y unidad banner reales en AdMob, completar identidad/perfil de pagos, publicar mensajes UMP, configurar consentimientos aplicables, validar la política y realizar pruebas reales. No usar anuncios reales durante desarrollo ni hacer clic en anuncios propios.
 
 ## Compras Premium — estado exacto
 - Google Play Billing Library `9.1.0` incorporada.
@@ -57,7 +57,7 @@ Fecha de auditoría: 7 de diciembre de 2026
 
 ## Firma, paquete y versión
 - Package de producción: `com.cesarclaudioq.dreamclock`.
-- `versionCode=19`, `versionName=5.2.13` en el Gradle actual.
+- `versionCode=20`, `versionName=5.2.14` en la rama candidata; la estable conserva versionCode 19 / 5.2.13. Antes de Play se debe confirmar la clave de subida.
 - El APK de prueba paralelo usa sufijo de aplicación `.preview2` y sufijo de versión `-preview`, por lo que no es el paquete de producción.
 - El AAB de producción usa el package ID definitivo, pero versionCode 19 coincide con la versión de referencia. Antes de enviar una actualización a Play Console debe aumentarse a un versionCode superior (por ejemplo 20) y comprobar que la firma/clave de subida coincide con la configuración de Play App Signing.
 - No subir el AAB actual como actualización de la versión 19.
@@ -110,3 +110,13 @@ Compilar no equivale a publicar ni a probar anuncios/compras. No activar monetiz
 - Menor de 13, edad desconocida, pantalla omitida o error: no cargar anuncios.
 - Si Play Console clasifica edades 13–15 o 16–17 como niños en determinados territorios, o si la app incluye menores en audiencia objetivo, mantener los requisitos Families correspondientes; el SDK debe estar en la lista vigente de autocertificados para las solicitudes a niños/edad desconocida. La selección de 13+ no elimina por sí sola las obligaciones de Families.
 - No habilitar anuncios hasta implementar la pantalla, verificar la API TFAT del SDK actual y comprobar comportamiento en dispositivo.
+
+
+## Avance técnico posterior a la auditoría inicial
+- Pantalla de edad y opciones de privacidad añadidas a la UI; el grupo se guarda en preferencias nativas sin fecha de nacimiento.
+- Native bridge expone getAgeGroup/setAgeGroup/showAdPrivacyOptions/openPrivacyPolicy.
+- DreamClockAds usa AgeRestrictedTreatment.TEEN para 13–17 y UNSPECIFIED para adultos, y comprueba UMP canRequestAds antes de cargar un banner.
+- Google UMP 4.0.0 añadido; las opciones de privacidad tienen un punto de entrada visible en el pie de la app.
+- Se mantiene el bloqueo de anuncios: ADS_ENABLED_BY_OWNER=false y solo IDs demo. No se envían solicitudes publicitarias.
+- Política de privacidad actualizada en privacy.html de la rama de preparación y copiada a main para GitHub Pages. La URL de Pages no pudo verificarse con el navegador de auditoría; confirmar manualmente antes de registrarla en Play Console.
+- Candidata actual: versionName 5.2.14 / versionCode 20. La estable sigue 5.2.13 / 19.
