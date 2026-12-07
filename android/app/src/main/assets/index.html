@@ -1027,7 +1027,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <!-- PAISAJE PRINCIPAL DREAM CLOCK -->
 <div class="scene" id="scene" data-scene="lake">
   <img id="sceneMediaImage" class="scene-media-image" alt="Fondo personalizado" />
-  <video id="sceneMediaVideo" class="scene-media-video" muted loop autoplay playsinline preload="metadata"></video>
+  <video id="sceneMediaVideo" class="scene-media-video" loop autoplay playsinline preload="metadata"></video>
   <img class="scene-art" src="dream-clock-pescador-q32.jpg" alt="Pescador descansando junto a su perro al lado del lago" />
 <header class="dream-header">
   <button type="button" class="dream-menu-button" onclick="toggleToolsMenu()" aria-label="Abrir herramientas">☰</button>
@@ -1502,8 +1502,10 @@ function applyHeroImage(){
     const videoUrl=selectedGalleryVideoPath.startsWith("asset:")?"file:///android_asset/dream-gallery/"+selectedGalleryVideoPath.substring(6):(selectedGalleryVideoPath.startsWith("file://")?selectedGalleryVideoPath:"file://"+selectedGalleryVideoPath);
     image.classList.remove("active");
     video.classList.add("active");
+    video.muted=false;
+    video.volume=1;
     if(video.src!==videoUrl){video.src=videoUrl;video.load();}
-    video.play().catch(()=>{});
+    video.play().catch(error=>{console.warn("No se pudo iniciar el audio del video:",error);});
     scene.classList.add("custom-media");
     return;
   }
