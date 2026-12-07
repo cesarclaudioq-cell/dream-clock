@@ -103,6 +103,7 @@ jobs:
           grep -q "enableAutoServiceReconnection" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "PURCHASES_ENABLED = false" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "launchBillingFlow" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "setOfferToken" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "En preparación" android/app/src/main/assets/index.html
           grep -q "isDreamVideoUnlocked" android/app/src/main/assets/index.html
           ! grep -q "DREAM_VIDEO_TEST_UNLOCK = true" android/app/src/main/assets/index.html
