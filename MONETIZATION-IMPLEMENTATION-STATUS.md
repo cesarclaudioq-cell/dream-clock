@@ -167,3 +167,14 @@ Este apartado es la referencia vigente y prevalece sobre las secciones históric
 
 ### Regla de continuidad
 Usar este estado consolidado como punto de reanudación. No reiniciar la auditoría funcional de la aplicación. Registrar cada cambio real con fecha, commit y evidencia. No declarar completada una tarea externa sin evidencia visible de la consola correspondiente.
+
+
+
+## Avance técnico — consentimiento por edad y revisión de permisos (7 de diciembre de 2026)
+- Commit `464a8db0dc3cdb68f00f03aeb23c35dbaada4a7d`: UMP puede iniciar su actualización aunque el titular mantenga apagadas las solicitudes de anuncios. Esto separa la gestión del consentimiento de la decisión de servir anuncios.
+- Commit `138fc9d0209c6066bc566530ace11cdd20f9905a`: se evita iniciar el flujo UMP antes de que exista una selección de grupo de edad y para los grupos menor de 13 / edad desconocida. Los grupos 13–17 y 18+ pueden actualizar UMP, aun con anuncios desactivados.
+- El bloqueo de anuncios sigue activo (`ADS_ENABLED_BY_OWNER=false`); no se carga banner ni se envían solicitudes publicitarias.
+- Revisión estática de AndroidManifest.xml: permisos declarados para Internet, alarmas exactas, reinicio, pantalla completa, notificaciones, wake lock, vibración y servicio foreground de reproducción multimedia. MainActivity solicita notificaciones y acceso a pantalla completa cuando corresponde; antes de guardar una alarma vuelve a comprobar notificaciones, pantalla completa y alarmas exactas.
+- Política privacy.html actualizada está presente en la rama `main` del repositorio. La URL pública de GitHub Pages no pudo abrirse desde el navegador de auditoría; no afirmar que está publicada/operativa hasta comprobarla desde navegador normal.
+- Run #379 (ID `47939339059`) compilaba el commit `464a8db` al momento de la revisión. El commit posterior `138fc9d` requiere su propia compilación exitosa antes de considerar validado el cambio completo.
+- No se modificó la rama estable, el código de alarmas, los productos, la configuración de producción ni se activaron anuncios o compras.
