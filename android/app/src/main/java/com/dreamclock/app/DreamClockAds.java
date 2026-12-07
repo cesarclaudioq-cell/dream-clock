@@ -76,7 +76,7 @@ public final class DreamClockAds {
 
     public static String getAgeGroup(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(KEY_AGE_GROUP, "unknown");
+            .getString(KEY_AGE_GROUP, "unset");
     }
 
     /** Re-evaluate eligibility after the user changes the age band in the app. */
