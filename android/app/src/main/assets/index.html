@@ -1285,7 +1285,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
 </section>
 
-<footer>DREAM CLOCK © 2026</footer>
+<footer>DREAM CLOCK © 2026<br><button type="button" class="age-settings-button" onclick="openDreamAgeSettings()">Cambiar grupo de edad</button></footer>
 
 
 
@@ -2275,6 +2275,79 @@ function removeWorldCity(i){if(dcWorldCities.length>1)dcWorldCities.splice(i,1);
 function saveSleepSchedule(){let bed=document.getElementById("sleepBed").value,wake=document.getElementById("sleepWake").value;if(!bed||!wake){document.getElementById("sleepStatus").textContent="Completá los dos horarios.";return;}localStorage.setItem("dreamClockSleep",JSON.stringify({bed,wake}));document.getElementById("sleepStatus").textContent="✅ Horario guardado: descanso "+bed+" · despertar "+wake+".";}
 (function initClockTools(){const saved=localStorage.getItem("dreamClockSleep");if(saved){try{let v=JSON.parse(saved);document.getElementById("sleepBed").value=v.bed||"23:00";document.getElementById("sleepWake").value=v.wake||"07:00";}catch(e){}}renderTimer();renderChrono();renderWorldCities();setInterval(()=>{if(document.getElementById("tab-world").classList.contains("active"))renderWorldCities();},1000);})();
 
+</script>
+
+
+<style>
+#dreamAgeGate{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:linear-gradient(145deg,#07172ff5,#142e50f7);overflow:auto}
+#dreamAgeGate.visible{display:flex}
+#dreamAgeGate .age-card{width:min(100%,460px);padding:26px 20px;border:1px solid #6c91bb;border-radius:24px;background:#142b4d;box-shadow:0 18px 60px #0009;color:#fff;text-align:center}
+#dreamAgeGate h2{color:#91e9d0;margin:0 0 12px;font-size:27px}
+#dreamAgeGate p{color:#d2e2f3;line-height:1.5}
+#dreamAgeGate .age-choice{display:block;width:100%;margin:11px 0;padding:16px 12px;border:1px solid #789bc2;border-radius:16px;background:#203e65;color:#fff;font-size:17px}
+#dreamAgeGate .age-choice:focus{outline:3px solid #91e9d0;outline-offset:2px}
+#dreamAgeGate .age-unknown{background:#102440;color:#d6e5f5;font-size:15px}
+.age-settings-button{background:transparent!important;border:1px solid #6688aa!important;color:#d8e9f7!important;font-size:13px!important;padding:8px 14px!important}
+body.dream-age-locked{overflow:hidden}
+</style>
+<section id="dreamAgeGate" role="dialog" aria-modal="true" aria-labelledby="dreamAgeTitle" aria-describedby="dreamAgeDescription">
+  <div class="age-card">
+    <h2 id="dreamAgeTitle">Bienvenido a DREAM CLOCK</h2>
+    <p id="dreamAgeDescription">Elegí tu grupo de edad para adaptar la publicidad. No pedimos tu fecha de nacimiento. Todas las funciones principales están disponibles para todos.</p>
+    <button type="button" class="age-choice" onclick="chooseDreamAge('under13')">Menor de 13 años</button>
+    <button type="button" class="age-choice" onclick="chooseDreamAge('teen')">De 13 a 17 años</button>
+    <button type="button" class="age-choice" onclick="chooseDreamAge('adult')">18 años o más</button>
+    <button type="button" class="age-choice age-unknown" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo · Sin anuncios</button>
+    <p class="memory-note">Podés cambiar esta elección desde el menú inferior. Si no indicás una edad, no se mostrarán anuncios.</p>
+  </div>
+</section>
+<script>
+(function(){
+  const gate=document.getElementById("dreamAgeGate");
+  const allowed=["under13","teen","adult","unknown"];
+  function readAge(){
+    try{
+      if(window.DreamClockAndroid&&DreamClockAndroid.getAgeGroup){
+        const value=String(DreamClockAndroid.getAgeGroup()||"unknown");
+        if(allowed.includes(value))return value;
+      }
+    }catch(e){}
+    try{
+      const value=localStorage.getItem("dreamClockAgeGroup")||"unknown";
+      return allowed.includes(value)?value:"unknown";
+    }catch(e){return "unknown";}
+  }
+  function showGate(){
+    gate.classList.add("visible");
+    document.body.classList.add("dream-age-locked");
+    const first=gate.querySelector("button");
+    if(first)first.focus();
+  }
+  function hideGate(){
+    gate.classList.remove("visible");
+    document.body.classList.remove("dream-age-locked");
+  }
+  window.chooseDreamAge=function(group){
+    if(!allowed.includes(group))group="unknown";
+    let nativeSaved=false;
+    try{
+      if(window.DreamClockAndroid&&DreamClockAndroid.setAgeGroup){
+        nativeSaved=!!DreamClockAndroid.setAgeGroup(group);
+      }
+    }catch(e){}
+    try{localStorage.setItem("dreamClockAgeGroup",group);}catch(e){}
+    // If native storage is unavailable, no ad can be enabled: the native ad gate
+    // independently defaults to unknown and denies all requests.
+    hideGate();
+    const note=document.getElementById("dreamStoreStatus");
+    if(note&&group==="under13")note.textContent="Configuración guardada. No se mostrarán anuncios.";
+    if(note&&group==="teen")note.textContent="Configuración guardada. Se aplicará el tratamiento publicitario para adolescentes.";
+    if(note&&group==="adult")note.textContent="Configuración guardada.";
+    if(note&&group==="unknown")note.textContent="Configuración guardada. No se mostrarán anuncios.";
+  };
+  window.openDreamAgeSettings=function(){showGate();};
+  if(readAge()==="unknown")showGate();
+})();
 </script>
 
 </body>
