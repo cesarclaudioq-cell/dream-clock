@@ -1,5 +1,11 @@
 # DREAM CLOCK — Borrador de ficha de Google Play
 
+## Videos y personalización
+- La versión gratuita incluirá dos videos animados de DREAM CLOCK que se podrán elegir como fondo sin pagar.
+- El paquete Premium de videos permitirá importar videos personales desde la galería del teléfono y utilizarlos como fondo animado.
+- La descripción pública solo podrá anunciar esta función cuando los dos videos estén integrados en el APK/AAB final y el flujo Premium de videos personales haya sido probado.
+
+
 Estado: borrador para revisión. No publicar hasta completar compras, política de privacidad, Seguridad de los datos y revisión de Familias.
 
 ## Nombre de la aplicación
