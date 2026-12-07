@@ -122,3 +122,16 @@ Compilar no equivale a publicar ni a probar anuncios/compras. No activar monetiz
 - Se mantiene el bloqueo de anuncios: ADS_ENABLED_BY_OWNER=false y solo IDs demo. No se envían solicitudes publicitarias.
 - Política de privacidad actualizada en privacy.html de la rama de preparación y copiada a main para GitHub Pages. La URL de Pages no pudo verificarse con el navegador de auditoría; confirmar manualmente antes de registrarla en Play Console.
 - Candidata actual: versionName 5.2.14 / versionCode 20. La estable sigue 5.2.13 / 19.
+
+
+## Corrección de estado — AdMob y compilación #376 (7/12/2026)
+Esta actualización reemplaza las menciones anteriores de IDs de demostración o de que la app/unidad AdMob aún no fue creada:
+- El titular registró DREAM CLOCK manualmente en AdMob como app Android aún no publicada y creó la unidad banner principal.
+- App ID real integrado en esta rama: `ca-app-pub-6618967415887389~3975660489`.
+- Banner Ad Unit ID real integrado: `ca-app-pub-6618967415887389/3299718110`.
+- Los IDs reales están en AndroidManifest.xml y DreamClockAds.java; las validaciones CI también los comprueban.
+- Los anuncios siguen desactivados deliberadamente: `ADS_ENABLED_BY_OWNER=false` y preferencia `ads_enabled=false`. No se envían solicitudes publicitarias.
+- Falta revisar aprobación de app/unidad y configurar/publicar mensajes UMP en AdMob.
+- Candidata más reciente: run #376, ID `47883525491`, commit `08687e678dda7aa5e276f4c2c31e9070faf6b6d7`, SUCCESS. APK rebuild ID `16088607033`; AAB cerrado ID `16087143820`; AAB preview ID `16087019028`.
+- El usuario instaló el APK de prueba paralelo, confirmó que abre y entra al menú, y confirmó que las funciones de alarma probadas funcionan. No modificar el código de alarma.
+- Pendiente: mensajes UMP, verificación de privacidad pública, productos de compra y backend seguro. No activar anuncios/compras ni enviar builds a testers.
