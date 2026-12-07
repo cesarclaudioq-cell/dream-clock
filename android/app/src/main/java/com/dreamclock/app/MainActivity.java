@@ -128,6 +128,51 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Multiple alarms depend on exact scheduling and a visible full-screen
+     * notification. Never report an alarm as saved when Android would silently
+     * suppress its lock-screen controls.
+     */
+    private boolean ensureMultiAlarmPermissions() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            runOnUiThread(() -> requestPermissions(
+                new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 801));
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(DEBUG_KEY, "Autorizá las notificaciones y volvé a guardar la alarma.").apply();
+            return false;
+        }
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                runOnUiThread(() -> new AlertDialog.Builder(this)
+                    .setTitle("Falta permiso de pantalla completa")
+                    .setMessage("Sin este permiso Android puede reproducir el sonido, pero no mostrar la pantalla de alarma y sus botones sobre el teléfono bloqueado.")
+                    .setPositiveButton("CONFIGURAR", (d, w) ->
+                        startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            Uri.parse("package:" + getPackageName()))))
+                    .setNegativeButton("Después", null).show());
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(DEBUG_KEY, "Falta autorizar pantalla completa para las alarmas.").apply();
+                return false;
+            }
+        }
+        AlarmManager manager = (AlarmManager)getSystemService(ALARM_SERVICE);
+        if (Build.VERSION.SDK_INT >= 31 && manager != null && !manager.canScheduleExactAlarms()) {
+            runOnUiThread(() -> new AlertDialog.Builder(this)
+                .setTitle("Falta permiso de alarmas exactas")
+                .setMessage("Autorizá las alarmas exactas para que DREAM CLOCK suene a la hora elegida.")
+                .setPositiveButton("CONFIGURAR", (d, w) ->
+                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:" + getPackageName()))))
+                .setNegativeButton("Después", null).show());
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString(DEBUG_KEY, "Falta autorizar alarmas exactas en Android.").apply();
+            return false;
+        }
+        return true;
+    }
+
     private void createChannels() {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = getSystemService(NotificationManager.class);
@@ -432,14 +477,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopCurrentAlarm() { runOnUiThread(() -> { stopService(new Intent(MainActivity.this, AlarmSoundService.class)); NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE); if(nm!=null){nm.cancel(716);nm.cancel(713);} }); }
         @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
-            AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
-            if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms()){
-                runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this).setTitle("Permiso de alarmas exactas")
-                    .setMessage("Android necesita autorización para activar cada alarma a la hora elegida.")
-                    .setPositiveButton("CONFIGURAR",(d,w)->startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName()))))
-                    .setNegativeButton("Después",null).show());
-                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Falta autorizar alarmas exactas en Android.").apply();return 0;
-            }
+            if(!ensureMultiAlarmPermissions()) return 0;
             int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects);
             if(id==0)return 0;
             if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
@@ -451,8 +489,7 @@ public class MainActivity extends Activity {
             return id;
         }
         @JavascriptInterface public boolean updateAlarm(int id,String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
-            AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
-            if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
+            if(!ensureMultiAlarmPermissions()) return false;
             AlarmScheduler.cancel(MainActivity.this,id);
             if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects))return false;
             boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
@@ -461,6 +498,7 @@ public class MainActivity extends Activity {
             return true;
         }
         @JavascriptInterface public boolean setAlarmEnabled(int id,boolean enabled) {
+            if(enabled && !ensureMultiAlarmPermissions()) return false;
             if(!AlarmStore.setEnabled(MainActivity.this,id,enabled))return false;
             if(enabled){ boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis()); if(!ok)AlarmStore.setEnabled(MainActivity.this,id,false); return ok; }
             AlarmScheduler.cancel(MainActivity.this,id);return true;
