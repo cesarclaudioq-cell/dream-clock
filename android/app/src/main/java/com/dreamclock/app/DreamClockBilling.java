@@ -10,11 +10,16 @@ import java.util.*;
 
 public final class DreamClockBilling implements PurchasesUpdatedListener {
     public interface Callback { void onChanged(); }
+
     private static final String PREFS = "dream_clock_store";
+    // Mantener desactivadas las compras hasta configurar productos reales y validar
+    // el flujo completo (incluida la verificación de compra) en Google Play.
+    private static final boolean PURCHASES_ENABLED = false;
     private static final String[] IDS = {
         "dreamclock_pets_pack", "dreamclock_themes_pack",
-        "dreamclock_accessories_pack", "dreamclock_remove_ads", "dreamclock_alarm_video"
+        "dreamclock_accessories_pack", "dreamclock_alarm_video"
     };
+
     private final Activity activity;
     private final Callback callback;
     private final BillingClient client;
@@ -35,6 +40,11 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         return activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    private void setStatus(String message) {
+        prefs().edit().putString("billing_status", message).apply();
+        callback.onChanged();
+    }
+
     public void connect() {
         if (client.isReady() || connecting) return;
         connecting = true;
@@ -45,14 +55,12 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                     queryProducts();
                     restore();
                 } else {
-                    prefs().edit().putString("billing_status", "Google Play no está disponible: " + result.getDebugMessage()).apply();
-                    callback.onChanged();
+                    setStatus("Google Play no está disponible: " + result.getDebugMessage());
                 }
             }
             @Override public void onBillingServiceDisconnected() {
                 connecting = false;
-                prefs().edit().putString("billing_status", "Conexión con Google Play interrumpida.").apply();
-                callback.onChanged();
+                setStatus("Conexión con Google Play interrumpida.");
             }
         });
     }
@@ -65,14 +73,17 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         client.queryProductDetailsAsync(params, (result, response) -> {
             products.clear();
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && response != null) {
-                for (ProductDetails detail : response.getProductDetailsList()) products.put(detail.getProductId(), detail);
-                prefs().edit().putString("billing_status", products.isEmpty()
-                    ? "Tienda preparada; faltan publicar los productos en Google Play Console."
-                    : "Productos de Google Play cargados.").apply();
+                for (ProductDetails detail : response.getProductDetailsList()) {
+                    if (Arrays.asList(IDS).contains(detail.getProductId())) {
+                        products.put(detail.getProductId(), detail);
+                    }
+                }
+                setStatus(products.isEmpty()
+                    ? "Tienda preparada; faltan activar los productos en Google Play Console."
+                    : "Catálogo de Google Play consultado. Las compras siguen en preparación.");
             } else {
-                prefs().edit().putString("billing_status", "No se pudieron cargar los productos: " + result.getDebugMessage()).apply();
+                setStatus("No se pudieron cargar los productos: " + result.getDebugMessage());
             }
-            callback.onChanged();
         });
     }
 
@@ -85,19 +96,21 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     public String productsJson() {
         JSONArray array = new JSONArray();
-        String[] labels = {"Paquete de mascotas", "Paquete de escenarios", "Paquete de accesorios", "Eliminar publicidad", "Videos personalizados de alarma"};
+        String[] labels = {"Paquete de mascotas", "Paquete de escenarios",
+            "Paquete de accesorios", "Videos personalizados de alarma"};
         for (int i = 0; i < IDS.length; i++) {
             ProductDetails detail = products.get(IDS[i]);
             JSONObject item = new JSONObject();
             try {
+                ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
+                boolean available = detail != null && offer != null;
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
-                item.put("available", detail != null && getOffer(detail) != null);
-                item.put("canPurchase", false); // Bloqueado hasta habilitar contenido premium real y validarlo en pruebas.
+                item.put("available", available);
+                item.put("canPurchase", PURCHASES_ENABLED && available && client.isReady());
                 if (detail != null) {
                     item.put("name", detail.getName());
                     item.put("description", detail.getDescription());
-                    ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
                     if (offer != null) item.put("price", offer.getFormattedPrice());
                 }
                 array.put(item);
@@ -107,22 +120,45 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        // Bloqueo temporal: no se habilitan cobros hasta conectar y validar el contenido premium.
-        prefs().edit().putString("billing_status",
-            "Las compras estarán disponibles cuando terminemos de validar los productos premium.").apply();
-        callback.onChanged();
-        return false;
+        if (!PURCHASES_ENABLED) {
+            setStatus("Las compras se habilitarán después de configurar y validar los productos premium.");
+            return false;
+        }
+        if (!client.isReady()) {
+            setStatus("Conectando con Google Play. Intentá nuevamente en unos segundos.");
+            connect();
+            return false;
+        }
+        ProductDetails detail = products.get(id);
+        if (detail == null || !Arrays.asList(IDS).contains(id) || getOffer(detail) == null) {
+            setStatus("Este producto todavía no está disponible en Google Play.");
+            queryProducts();
+            return false;
+        }
+        BillingFlowParams.ProductDetailsParams productParams =
+            BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(detail)
+                .build();
+        BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(Collections.singletonList(productParams))
+            .build();
+        BillingResult result = client.launchBillingFlow(activity, flowParams);
+        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+            setStatus("No se pudo iniciar la compra: " + result.getDebugMessage());
+            return false;
+        }
+        setStatus("Google Play abrió el proceso de compra.");
+        return true;
     }
 
     @Override public void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
         if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (Purchase purchase : purchases) process(purchase);
         } else if (result.getResponseCode() == BillingClient.BillingResponseCode.USER_CANCELED) {
-            prefs().edit().putString("billing_status", "Compra cancelada. No se realizó ningún cobro.").apply();
+            setStatus("Compra cancelada. No se realizó ningún cobro.");
         } else {
-            prefs().edit().putString("billing_status", "Google Play informó: " + result.getDebugMessage()).apply();
+            setStatus("Google Play informó: " + result.getDebugMessage());
         }
-        callback.onChanged();
     }
 
     private void grantPurchase(Purchase purchase) {
@@ -130,17 +166,16 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         for (String id : purchase.getProducts()) {
             if (Arrays.asList(IDS).contains(id)) editor.putBoolean("owned_" + id, true);
         }
-        editor.putString("billing_status", "Compra confirmada por Google Play.").apply();
+        editor.putString("billing_status", "Compra confirmada por Google Play.");
+        editor.apply();
         callback.onChanged();
     }
 
     private void process(Purchase purchase) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
-            prefs().edit().putString("billing_status", "Compra pendiente: todavía no se habilitó el contenido.").apply();
-            callback.onChanged();
+            setStatus("Compra pendiente: el contenido no se habilitará hasta la confirmación de Google Play.");
             return;
         }
-        // No conceder el producto hasta que Google Play confirme el acknowledgement.
         if (purchase.isAcknowledged()) {
             grantPurchase(purchase);
             return;
@@ -151,9 +186,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                 grantPurchase(purchase);
             } else {
-                prefs().edit().putString("billing_status",
-                    "Compra recibida; Google Play todavía no confirmó el registro. El contenido no se habilitó.").apply();
-                callback.onChanged();
+                setStatus("Google Play todavía no confirmó el registro de la compra. El contenido no se habilitó.");
             }
         });
     }
@@ -164,11 +197,18 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             .setProductType(BillingClient.ProductType.INAPP).build();
         client.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                if (purchases == null || purchases.isEmpty()) {
-                    prefs().edit().putString("billing_status", "No hay compras anteriores para restaurar.").apply();
-                } else {
+                // Reconciliar el estado local con las compras que Google Play devuelve activas.
+                SharedPreferences.Editor editor = prefs().edit();
+                for (String id : IDS) editor.putBoolean("owned_" + id, false);
+                editor.apply();
+                if (purchases != null) {
                     for (Purchase purchase : purchases) process(purchase);
                 }
+                if (purchases == null || purchases.isEmpty()) {
+                    setStatus("No hay compras anteriores para restaurar.");
+                }
+            } else {
+                setStatus("No se pudieron restaurar las compras: " + result.getDebugMessage());
             }
             callback.onChanged();
         });
