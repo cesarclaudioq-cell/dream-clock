@@ -171,8 +171,9 @@ public class AlarmActivity extends Activity {
                 showVideoDiagnostic(root, "No se encontró el archivo de video guardado");
             }
         } else {
-            android.util.Log.w("DREAMCLOCK_VIDEO", "La alarma no recibió galleryVideoPath");
-            showVideoDiagnostic(root, "Esta alarma no tiene un video asociado");
+            // Un video personalizado es opcional. Si no se eligió uno,
+            // conservar el fondo normal sin mostrar un mensaje de error.
+            android.util.Log.i("DREAMCLOCK_VIDEO", "Sin video personalizado; se usa el fondo normal");
         }
         String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
         if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
