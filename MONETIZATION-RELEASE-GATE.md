@@ -12,8 +12,11 @@ Fecha: 7 de diciembre de 2026
 - Mantener intacta la versión 5.2.13 usada por los testers hasta que el titular autorice un lanzamiento nuevo.
 
 ## Estado técnico comprobado en la rama dream-clock-release-prep-no-ads
-- No hay integración del SDK Google Mobile Ads/AdMob ni identificadores de aplicación o unidad publicitaria.
-- El HTML contiene un comentario que indica que la publicidad está desactivada; no hay un banner publicitario real.
+- Se incorporó Google Mobile Ads SDK Android `play-services-ads:25.5.0` en la rama de preparación.
+- Se añadió un contenedor inferior nativo en MainActivity y una clase `DreamClockAds` con banner adaptable de prueba.
+- Se usan exclusivamente el App ID y el banner ID de demostración de Google. No se han agregado identificadores reales de AdMob del titular.
+- El banner está bloqueado por defecto: no solicita anuncios hasta que se complete una pantalla neutral de edad y el titular habilite expresamente los anuncios en preferencias. No existe todavía la pantalla neutral ni se ha activado esa preferencia.
+- El banner se oculta al pausar MainActivity; AlarmActivity no incluye un contenedor de anuncios. La integración aún necesita pruebas físicas de visibilidad y ciclo de vida.
 - Google Play Billing 9.1.0 y el catálogo de cuatro productos están preparados parcialmente.
 - Las compras están desactivadas por PURCHASES_ENABLED=false.
 - La implementación actual concede permisos en el dispositivo y no verifica los tokens en un backend propio ni sincroniza reembolsos/revocaciones. No activar cobros comerciales con esta implementación local.
@@ -25,7 +28,7 @@ Fecha: 7 de diciembre de 2026
 3. Ocultar y pausar/retirar el banner en AlarmActivity, mientras suena una alarma, en pantallas de apagado/posponer y en cualquier pantalla de emergencia o permiso.
 4. Usar exclusivamente IDs de anuncios de prueba durante desarrollo y pruebas. Nunca hacer clic en anuncios propios ni probar con anuncios reales.
 5. Antes de publicar, reemplazar el ID de prueba por el ID real de AdMob del titular y verificar el anuncio real sin interactuar con él.
-6. No agregar el SDK hasta que el titular configure AdMob y se cierre el tratamiento de público mixto descrito abajo.
+6. El SDK está integrado solo con IDs de demostración y solicitudes bloqueadas. No habilitar solicitudes reales hasta cerrar la pantalla neutral de edad, el tratamiento para menores, la configuración de AdMob y la revisión de privacidad descritos abajo.
 
 ## Requisito crítico: público mixto
 El producto se ha descrito como dirigido a niños, adolescentes y adultos. Para Play Console esto no puede tratarse como una declaración informal: el titular debe declarar honestamente los grupos de edad de destino. Si se incluyen niños y usuarios mayores, Google exige medidas neutrales de selección de edad y que los anuncios mostrados a niños o usuarios de edad desconocida procedan exclusivamente de versiones de SDK publicitario autocertificadas para Familias. Para solicitudes dirigidas a niños/edad desconocida, revisar el tratamiento CHILD y la clasificación máxima G y los requisitos de redes mediadas. No inferir la edad ni usar publicidad personalizada para niños.
@@ -49,13 +52,15 @@ Decisión pendiente del titular antes de integrar anuncios:
 - Revisar las políticas de Familias y las leyes aplicables a menores antes de habilitar anuncios.
 
 ## Secuencia de lanzamiento
-A. El titular configura AdMob y productos en Play Console, y confirma los grupos de edad.
-B. Implementar banner con reglas de visibilidad y tratamiento para público mixto.
-C. Implementar verificación segura de compras y sincronización de permisos.
-D. Actualizar privacidad y declaraciones basadas en los SDKs y comportamiento reales.
-E. Compilar en esta rama, revisar CI y probar en dispositivo real, incluyendo alarma bloqueada, reproducción, compra, restauración y anuncios.
-F. Solicitar acceso a producción cuando se cumpla el período de prueba cerrada; después enviar el AAB final a revisión.
-G. Publicar solo después de aprobación y autorización explícita del titular.
+A. El titular confirma los grupos de edad reales y completa la configuración de AdMob.
+B. Completar la pantalla neutral de edad y conectar su decisión con la compuerta de anuncios ya preparada.
+C. Reemplazar los IDs de demostración por los IDs reales de AdMob solo después de las revisiones de políticas y privacidad.
+D. Probar banner, ocultamiento en pausa y ausencia de anuncios en la pantalla de alarma.
+E. Implementar verificación segura de compras y sincronización de permisos.
+F. Actualizar privacidad y declaraciones basadas en los SDKs y comportamiento reales.
+G. Compilar en esta rama, revisar CI y probar en dispositivo real, incluyendo alarma bloqueada, reproducción, compra, restauración y anuncios.
+H. Solicitar acceso a producción cuando se cumpla el período de prueba cerrada; después enviar el AAB final a revisión.
+I. Publicar solo después de aprobación y autorización explícita del titular.
 
 ## Fuentes oficiales consultadas
 - Banner adaptable Android y uso obligatorio de anuncios de prueba durante desarrollo: https://developers.google.com/admob/android/banner
