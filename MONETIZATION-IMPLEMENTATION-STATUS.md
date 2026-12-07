@@ -1,4 +1,13 @@
 # DREAM CLOCK — Estado real de cierre y monetización
+
+## Decisión funcional confirmada: videos incluidos y videos personales
+- El titular entregó dos MP4 para incluir en DREAM CLOCK como contenido gratuito seleccionable.
+- Video gratuito 1: 720×1600, H.264, 7,625 s. Es el video vertical del pescador dormido con la ovejita en el globo de sueño.
+- Video gratuito 2: 192×144, H.264, 4,6 s. Animación breve de una oveja saltando; conservar su relación de aspecto y no ampliarlo con recorte ni deformación.
+- Los dos videos incluidos serán gratuitos y no dependerán de Billing.
+- El paquete `dreamclock_alarm_video` debe desbloquear exclusivamente la importación/uso de videos propios desde la galería. La experiencia debe explicar que el usuario puede elegir videos familiares, incluidos videos de sus hijos, sin subirlos a un servidor de DREAM CLOCK: se guardan localmente en el dispositivo.
+- Esta decisión no autoriza publicidad, publicación ni activación de cobros. Mantener las compuertas de monetización cerradas hasta completar validación segura y configuración de Play Console.
+
 Fecha de auditoría: 7 de diciembre de 2026
 
 ## Protección del proyecto
