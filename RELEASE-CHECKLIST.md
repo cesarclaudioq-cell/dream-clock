@@ -1,4 +1,15 @@
 # DREAM CLOCK — Lista de cierre para Google Play
+
+## Videos gratuitos y Premium
+- [x] Decisión de producto confirmada por el titular: incluir dos videos MP4 seleccionables sin costo en la aplicación.
+- [x] Video gratuito 1 recibido: 720×1600, H.264, 7,6 s. Optimizado para empaquetado móvil en una copia derivada; conservar el original recibido fuera del repo.
+- [x] Video gratuito 2 recibido: 192×144, H.264, 4,6 s. Resolución original baja; no estirar ni presentar como video HD. Mantener proporción y mostrar con ajuste `contain`/marco apropiado.
+- [ ] Incorporar los dos MP4 como recursos locales de Android y añadir selector visible en Fondos y videos.
+- [ ] Guardar y restaurar el video gratuito seleccionado sin alterar la selección de alarmas, imágenes ni fondos.
+- [ ] Premium: importar videos personales desde la galería, con validación de formato/tamaño, copia privada, eliminación y selección persistente.
+- [ ] Definir claramente que la compra desbloquea la función de videos personales; no cobrar por los dos videos incluidos.
+- [ ] Verificar permisos, reproducción, escala y consumo de batería en Android real.
+
 Actualizada: 7 de diciembre de 2026
 
 ## Protección y referencia
