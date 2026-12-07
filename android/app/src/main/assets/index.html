@@ -1328,7 +1328,8 @@ let selectedGalleryImageUri = "";
 let selectedGalleryVideoPath = "";
 let dreamGalleryImages = [];
 let dreamGalleryVideos = [];
-// El acceso a videos se concede únicamente con el producto confirmado por Google Play.\nfunction isDreamVideoUnlocked(){ return getDreamEntitlements().dreamclock_alarm_video === true; }
+// El acceso a videos se concede únicamente con el producto confirmado por Google Play.
+function isDreamVideoUnlocked(){ return getDreamEntitlements().dreamclock_alarm_video === true; }
 
 function initialize24HourAlarmPicker() {
   const picker = document.getElementById("alarmTimePicker");
