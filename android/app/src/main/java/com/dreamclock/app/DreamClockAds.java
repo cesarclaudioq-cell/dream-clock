@@ -99,12 +99,16 @@ public final class DreamClockAds {
 
     public void onResume() {
         if (destroyed) return;
-        if (!mayRequestAds()) {
-            host.setVisibility(View.GONE);
-            return;
-        }
+        // UMP consent state and privacy-options availability must be refreshed on
+        // every app session, even while the owner has ads disabled.
         if (!consentStarted) {
             requestConsent();
+            return;
+        }
+        // Consent collection is independent from serving ads. Keep the banner
+        // hidden until the owner enables ads and the age/consent gates pass.
+        if (!mayRequestAds()) {
+            host.setVisibility(View.GONE);
             return;
         }
         if (!consentReady || !consentInformation.canRequestAds()) {
@@ -120,7 +124,7 @@ public final class DreamClockAds {
     }
 
     private void requestConsent() {
-        if (consentStarted || destroyed || !mayRequestAds()) return;
+        if (consentStarted || destroyed) return;
         consentStarted = true;
         ConsentRequestParameters parameters = new ConsentRequestParameters.Builder().build();
         consentInformation.requestConsentInfoUpdate(
