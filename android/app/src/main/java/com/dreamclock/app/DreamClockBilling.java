@@ -130,7 +130,9 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             return false;
         }
         ProductDetails detail = products.get(id);
-        if (detail == null || !Arrays.asList(IDS).contains(id) || getOffer(detail) == null) {
+        ProductDetails.OneTimePurchaseOfferDetails offer = getOffer(detail);
+        if (detail == null || !Arrays.asList(IDS).contains(id) || offer == null
+                || offer.getOfferToken() == null || offer.getOfferToken().isEmpty()) {
             setStatus("Este producto todavía no está disponible en Google Play.");
             queryProducts();
             return false;
@@ -138,6 +140,9 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         BillingFlowParams.ProductDetailsParams productParams =
             BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(detail)
+                // Los productos únicos con opciones de compra requieren el token
+                // de la oferta devuelta por queryProductDetailsAsync().
+                .setOfferToken(offer.getOfferToken())
                 .build();
         BillingFlowParams flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(Collections.singletonList(productParams))
