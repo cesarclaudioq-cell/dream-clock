@@ -16,7 +16,8 @@ Fecha: 7 de diciembre de 2026
 - Se añadió un contenedor inferior nativo en MainActivity y una clase `DreamClockAds` con banner adaptable de prueba.
 - Se usan exclusivamente el App ID y el banner ID de demostración de Google. No se han agregado identificadores reales de AdMob del titular.
 - La lista oficial de Google Play Families Self-Certified Ads SDK indica Google AdMob (`play-services-ads`) desde 19.0.0 o posterior; el proyecto usa 25.5.0, que también figura como versión más reciente en el índice de SDK de Google al 7/12/2026. Se debe volver a verificar el estado exacto antes de publicar.
-- El banner está bloqueado por defecto: no solicita anuncios hasta que se complete una pantalla neutral de edad y el titular habilite expresamente los anuncios en preferencias. No existe todavía la pantalla neutral ni se ha activado esa preferencia.
+- El banner está bloqueado por defecto mediante `ADS_ENABLED_BY_OWNER=false` y una preferencia desactivada. No se solicitan anuncios en esta compilación.
+- Para evitar inferencias de edad y simplificar el tratamiento del público mixto, las solicitudes futuras están configuradas de forma conservadora como dirigidas a niños (`TFCD=true`) y con clasificación máxima G para todos los usuarios. Esto puede reducir el inventario y los ingresos, pero evita enviar solicitudes personalizadas a niños.
 - El banner se oculta al pausar MainActivity; AlarmActivity no incluye un contenedor de anuncios. La integración aún necesita pruebas físicas de visibilidad y ciclo de vida.
 - Google Play Billing 9.1.0 y el catálogo de cuatro productos están preparados parcialmente.
 - Las compras están desactivadas por PURCHASES_ENABLED=false.
@@ -54,7 +55,7 @@ Decisión pendiente del titular antes de integrar anuncios:
 
 ## Secuencia de lanzamiento
 A. El titular confirma los grupos de edad reales y completa la configuración de AdMob.
-B. Completar la pantalla neutral de edad y conectar su decisión con la compuerta de anuncios ya preparada.
+B. Mantener el tratamiento infantil y clasificación G para todos los usuarios, o acordar con el titular una alternativa de edad neutral revisada legalmente.
 C. Reemplazar los IDs de demostración por los IDs reales de AdMob solo después de las revisiones de políticas y privacidad.
 D. Probar banner, ocultamiento en pausa y ausencia de anuncios en la pantalla de alarma.
 E. Implementar verificación segura de compras y sincronización de permisos.
