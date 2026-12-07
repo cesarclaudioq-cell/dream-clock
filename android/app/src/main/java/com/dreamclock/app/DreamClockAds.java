@@ -99,7 +99,7 @@ public final class DreamClockAds {
             configuration
                 .setTagForChildDirectedTreatment(
                     RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
-                .setMaxAdContentRating(AdRequest.MAX_AD_CONTENT_RATING_G);
+                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G);
         }
         MobileAds.setRequestConfiguration(configuration.build());
         MobileAds.initialize(activity, status -> activity.runOnUiThread(() -> {
