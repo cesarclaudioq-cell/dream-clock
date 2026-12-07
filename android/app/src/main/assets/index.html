@@ -1324,7 +1324,7 @@ let selectedGalleryImageUri = "";
 let selectedGalleryVideoPath = "";
 let dreamGalleryImages = [];
 let dreamGalleryVideos = [];
-const DREAM_VIDEO_TEST_UNLOCK = true; // Solo esta rama de prueba; el acceso final se validará con Google Play.
+// El acceso a videos se concede únicamente con el producto confirmado por Google Play.\nfunction isDreamVideoUnlocked(){ return getDreamEntitlements().dreamclock_alarm_video === true; }
 
 function initialize24HourAlarmPicker() {
   const picker = document.getElementById("alarmTimePicker");
@@ -1381,7 +1381,7 @@ function loadGalleryImages(){
   try{return JSON.parse(window.DreamClockAndroid.getGalleryImagesJson())||[];}catch(e){return [];}
 }
 function openGalleryVideoPicker(){
-  if(!DREAM_VIDEO_TEST_UNLOCK){alert("🔒 Subí tus propios videos con DREAM CLOCK Premium.");return;}
+  if(!isDreamVideoUnlocked()){alert("🔒 Subí tus propios videos con DREAM CLOCK Premium.");return;}
   if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryVideoPicker){
     window.DreamClockAndroid.openGalleryVideoPicker();
   }else alert("La carga de videos se prueba desde la aplicación Android.");
@@ -2196,7 +2196,7 @@ function refreshDreamStore(){
  let products=[],entitlements={};
  try{products=JSON.parse(DreamClockAndroid.getStoreProductsJson()||"[]");}catch(e){}
  try{entitlements=JSON.parse(DreamClockAndroid.getStoreEntitlementsJson()||"{}");}catch(e){}
- const labels={dreamclock_pets_pack:"🐾 Paquete de mascotas",dreamclock_themes_pack:"🌄 Paquete de escenarios",dreamclock_accessories_pack:"🎀 Paquete de accesorios",dreamclock_remove_ads:"✨ Eliminar publicidad"};
+ const labels={dreamclock_pets_pack:"🐾 Paquete de mascotas",dreamclock_themes_pack:"🌄 Paquete de escenarios",dreamclock_accessories_pack:"🎀 Paquete de accesorios",dreamclock_alarm_video:"🎬 Videos personalizados de alarma"};
  host.innerHTML=products.map(p=>{
    const owned=!!entitlements[p.id];
    const title=labels[p.id]||p.title||"Contenido premium";
