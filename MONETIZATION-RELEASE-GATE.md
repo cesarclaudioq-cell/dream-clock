@@ -15,6 +15,7 @@ Fecha: 7 de diciembre de 2026
 - Se incorporó Google Mobile Ads SDK Android `play-services-ads:25.5.0` en la rama de preparación.
 - Se añadió un contenedor inferior nativo en MainActivity y una clase `DreamClockAds` con banner adaptable de prueba.
 - Se usan exclusivamente el App ID y el banner ID de demostración de Google. No se han agregado identificadores reales de AdMob del titular.
+- La lista oficial de Google Play Families Self-Certified Ads SDK indica Google AdMob (`play-services-ads`) desde 19.0.0 o posterior; el proyecto usa 25.5.0, que también figura como versión más reciente en el índice de SDK de Google al 7/12/2026. Se debe volver a verificar el estado exacto antes de publicar.
 - El banner está bloqueado por defecto: no solicita anuncios hasta que se complete una pantalla neutral de edad y el titular habilite expresamente los anuncios en preferencias. No existe todavía la pantalla neutral ni se ha activado esa preferencia.
 - El banner se oculta al pausar MainActivity; AlarmActivity no incluye un contenedor de anuncios. La integración aún necesita pruebas físicas de visibilidad y ciclo de vida.
 - Google Play Billing 9.1.0 y el catálogo de cuatro productos están preparados parcialmente.
@@ -36,7 +37,7 @@ El producto se ha descrito como dirigido a niños, adolescentes y adultos. Para 
 Decisión pendiente del titular antes de integrar anuncios:
 - Confirmar en Play Console los grupos de edad que realmente se seleccionarán.
 - Diseñar una pantalla neutral de edad, sin inducir a elegir una edad mayor y sin recoger fecha de nacimiento completa si no es necesario.
-- Confirmar que la versión exacta del SDK y cualquier red de mediación estén en la lista de autocertificados para Familias vigente al momento de publicar.
+- Confirmar que la versión exacta del SDK y cualquier red de mediación estén en la lista de autocertificados para Familias vigente al momento de publicar. La página oficial consultada incluye Google AdMob desde 19.0.0; el SDK integrado es 25.5.0. No se añadió mediación.
 
 ## Compras únicas: tareas obligatorias
 1. Crear y activar en Play Console los IDs: dreamclock_pets_pack, dreamclock_themes_pack, dreamclock_accessories_pack y dreamclock_alarm_video.
