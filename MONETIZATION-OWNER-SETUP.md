@@ -36,8 +36,29 @@ Hace falta un proyecto de servidor (por ejemplo Google Cloud Run/Functions) y un
 
 El servidor debe verificar el token mediante purchases.productsv2.getproductpurchasev2, comprobar el package name, el estado PURCHASED y el productId esperado, evitar reutilizar un token para otra compra/cuenta y registrar el derecho concedido. También debe reconciliar compras anuladas/reembolsadas y notificaciones de Google Play. La app no debe conceder contenido premium solo porque el cliente diga que compró.
 
-## 4. Público mixto y anuncios
-La app se describió como destinada a niños, adolescentes y adultos. La rama de preparación configura de forma conservadora las futuras solicitudes publicitarias como child-directed y clasificación G. El SDK AdMob 25.5.0 está dentro del rango publicado por Google Play Families Self-Certified Ads SDK (AdMob 19.0.0 o posterior, según la página consultada el 7/12/2026). Revisar el estado exacto antes de cada publicación. El tratamiento infantil para todos puede reducir el inventario y los ingresos, pero evita segmentación personalizada a menores. Confirmar grupos de edad y declaraciones reales en Play Console.
+## 4. Público mixto, edad y anuncios
+Decisión de producto: no mostrar anuncios a menores de 13 años ni a usuarios que prefieran no indicar su edad. Mostrar publicidad desde los 13 años con tratamiento apropiado:
+- Menor de 13: sin solicitudes publicitarias.
+- 13 a 17: usar Google Mobile Ads TFAT `TEEN`, sin personalización ni remarketing.
+- 18 o más: tratamiento adulto `UNSPECIFIED`, sujeto a consentimiento y normativa aplicable.
+- Edad desconocida, no seleccionada o error: sin anuncios.
+
+La app ya incorpora una pantalla neutral con cuatro opciones, guarda solo el grupo elegido localmente y permite cambiarlo desde el pie de la aplicación. No recopila fecha de nacimiento. Las funciones esenciales no dependen de la edad.
+
+SDKs integrados en la rama de preparación:
+- Google Mobile Ads SDK 25.5.0. Google documenta que `setAgeRestrictedTreatment()` está disponible desde 25.3.0 y reemplaza los flags antiguos TFCD/TFUA.
+- Google UMP SDK 4.0.0. El cliente solicita actualización de consentimiento en cada inicio, muestra los formularios configurados y ofrece una entrada visible a las opciones de privacidad.
+- Los anuncios siguen bloqueados por `ADS_ENABLED_BY_OWNER=false`, solo hay IDs demo y no se realizan solicitudes reales.
+
+El titular debe:
+1. Crear/añadir la app Android en AdMob para el package `com.cesarclaudioq.dreamclock`.
+2. Crear un banner adaptable y copiar el App ID y Ad Unit ID públicos.
+3. Configurar y publicar mensajes de privacidad/consentimiento en AdMob (incluidos los mensajes de regulaciones europeas cuando correspondan).
+4. Completar pagos, identidad y perfil de pagos de AdMob.
+5. Confirmar que la versión exacta de SDK y cualquier red publicitaria usada siguen autocertificadas para Families cuando haya usuarios/segmentos sujetos a esas reglas.
+6. Compartir únicamente los dos IDs públicos; nunca contraseñas ni credenciales.
+
+La pantalla neutral de edad no reemplaza las declaraciones honestas de público objetivo en Play Console ni las obligaciones de Families. La clasificación de 13–17 como audiencia infantil puede variar por país y por los grupos etarios declarados. Mantener formato banner discreto, sin interstitials al inicio, sin anuncios en la alarma y sin anuncios que provoquen clics accidentales.
 
 ## 5. Orden de activación
 1. El titular entrega los dos IDs públicos de AdMob.
