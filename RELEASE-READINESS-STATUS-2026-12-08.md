@@ -36,8 +36,9 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 - [x] Implementado el esqueleto del backend de verificación en `backend/premium` (Cloud Run + Firestore + Android Publisher API + RTDN OIDC), con pruebas unitarias de catálogo/estados.
 - [x] Cliente Android modificado para no conceder Premium desde el callback local: requiere respuesta `verified=true` del backend.
 - [x] `npm test` y comprobación de sintaxis pasan en GitHub Actions (run 48121566704, commit 7ff50ab). El build Android firmado y AAB de producción sigue en ejecución (run 48121566613); falta verificar sus resultados. El cliente mantiene endpoint vacío y `PURCHASES_ENABLED=false` hasta entonces.
-- [ ] Revisar y corregir discrepancias de documentación antigua sobre AdMob, privacidad, IDs y estado de productos.
-- [ ] Revisar reglas de backup local y límites de confianza WebView/puente nativo sin cambiar comportamiento validado.
+- [x] Revisar y corregir discrepancias documentales detectadas entre auditoría de datos, README del backend y estado real de integración Billing.
+- [x] Revisar estáticamente el límite de confianza WebView/puente nativo: el WebView carga la interfaz local empaquetada y deriva HTTP/HTTPS al navegador externo; se bloquean otros esquemas. No se encontró activada depuración remota en la revisión del manifiesto/código consultados.
+- [ ] Definir y probar la política de backup de preferencias, alarmas y medios privados. No cambiar `allowBackup` sin decidir si el usuario debe poder restaurar esos datos.
 - [ ] Revalidar el AAB final, su firma de subida y el versionCode inmediatamente antes de la carga.
 
 ## Bloqueos que requieren al titular o sus cuentas
@@ -78,3 +79,11 @@ G. Solicitud de acceso a producción, revisión de Google y lanzamiento autoriza
 - Google Mobile Ads SDK 25.5.0 — divulgación de datos: https://developers.google.com/admob/android/privacy/play-data-disclosure
 - Google Play Billing — ciclo de vida de compras únicas y verificación backend: https://developer.android.com/google/play/billing/lifecycle/one-time?hl=es-419
 - Google Play — Seguridad de los datos: https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419
+
+
+## Conciliación adicional realizada el 8 de diciembre de 2026
+
+- Se corrigió `DATA-SAFETY-AUDIT-DRAFT.md`: ahora refleja que la integración Android con el backend de compras ya existe, pero el endpoint sigue vacío y las compras desactivadas.
+- Se corrigió `backend/premium/README.md` para distinguir integración cliente ya escrita de despliegue Cloud aún pendiente.
+- Se completó la revisión estática del límite de navegación WebView/puente nativo. No se modificó código de alarma ni configuración de backup porque la decisión de restauración de medios/preferencias afecta la experiencia del usuario y debe probarse antes de cambiarla.
+- No se tocó `dream-clock-5.2.13-final-icon`, no se subió AAB a Play Console y no se habilitaron anuncios ni compras.
