@@ -35,12 +35,12 @@ Fecha de auditoría: 7 de diciembre de 2026
 ## Publicidad — estado exacto
 - Dependencia incluida: Google Mobile Ads SDK `play-services-ads:25.5.0`.
 - Clase `DreamClockAds.java` con banner adaptable anclado inferior, contenedor separado del WebView y ocultamiento en pausa. Google UMP 4.0.0 está integrado para consentimiento y opciones de privacidad; la cuenta AdMob aún debe publicar los mensajes y falta la prueba real.
-- Solo hay IDs de demostración de Google; no están los IDs reales del titular.
+- IDs reales del titular integrados en la rama: App ID `ca-app-pub-6618967415887389~3975660489`; Banner ID `ca-app-pub-6618967415887389/3299718110`.
 - `ADS_ENABLED_BY_OWNER=false`; además la preferencia `ads_enabled` debe estar activa. Por tanto, no se realizan solicitudes publicitarias en esta compilación.
 - La pantalla neutral de cuatro opciones ya está implementada en la rama de preparación. La selección se guarda en preferencias nativas; menores de 13 y opción desconocida no pueden solicitar anuncios. 13–17 usa TFAT TEEN; 18+ usa UNSPECIFIED. Para un público mixto, Google exige neutral age screening si se muestran anuncios a niños/usuarios de edad desconocida, y que esos anuncios provengan de SDKs/versiones autocertificados para Familias.
 - GMA 25.5.0 incorpora setAgeRestrictedTreatment() desde la API disponible en 25.3.0. Verificar la versión exacta en la lista Families antes de publicar; no se añadió mediación.
 - Política de producto elegida por el titular: anuncios desde los 13 años, con tratamiento TEEN para 13–17; menores de 13 y no indicado sin anuncios. Aplicar UMP y revisar obligaciones locales antes de activar.
-- Falta crear la app y unidad banner reales en AdMob, completar identidad/perfil de pagos, publicar mensajes UMP, configurar consentimientos aplicables, validar la política y realizar pruebas reales. No usar anuncios reales durante desarrollo ni hacer clic en anuncios propios.
+- App y banner reales ya creados e IDs integrados. Pendiente: publicar el mensaje europeo UMP en AdMob, confirmar aprobación/servicio, completar perfil de pagos/identidad si Google lo solicita y realizar pruebas reales. No usar anuncios reales durante desarrollo ni hacer clic en anuncios propios.
 
 ## Compras Premium — estado exacto
 - Google Play Billing Library `9.1.0` incorporada.
@@ -52,7 +52,7 @@ Fecha de auditoría: 7 de diciembre de 2026
 - La consulta de productos, flujo de compra, token de oferta, estado pendiente, acknowledgement y restauración están preparados en el cliente.
 - `PURCHASES_ENABLED=false`: no se puede cobrar en esta rama.
 - No se confirmó que los cuatro productos existan, estén activos o tengan precios en Play Console.
-- El cliente actual concede derechos usando SharedPreferences después de respuesta de Google Play; NO valida el token en servidor y no procesa de forma segura reembolsos/revocaciones. No habilitar ventas comerciales con este esquema.
+- Se agregó `backend/premium/` con verificación Google Play Developer API, Firestore, RTDN OIDC y pruebas unitarias; Android exige respuesta verificada del backend antes de conceder el entitlement. Endpoint aún vacío y `PURCHASES_ENABLED=false`; no se desplegó ni probó contra Play real. No habilitar ventas.
 - Falta backend seguro (Cloud Run/Functions u otro), Google Play Developer API, service account con permisos mínimos, almacenamiento persistente, verificación del package/product/token/estado PURCHASED, protección contra reutilización, RTDN y reconciliación de compras anuladas/reembolsadas. No colocar secretos en GitHub, APK o chat.
 - Falta definir y verificar exactamente qué contenido desbloquea cada pack en toda la aplicación.
 - Probar compra aprobada, cancelada, pendiente, restauración, cambio de cuenta, reembolso y revocación con license testers.
@@ -187,3 +187,4 @@ Usar este estado consolidado como punto de reanudación. No reiniciar la auditor
 - Política privacy.html actualizada está presente en la rama `main` del repositorio. La URL pública de GitHub Pages no pudo abrirse desde el navegador de auditoría; no afirmar que está publicada/operativa hasta comprobarla desde navegador normal.
 - Run #379 (ID `47939339059`) compilaba el commit `464a8db` al momento de la revisión. El commit posterior `138fc9d` requiere su propia compilación exitosa antes de considerar validado el cambio completo.
 - No se modificó la rama estable, el código de alarmas, los productos, la configuración de producción ni se activaron anuncios o compras.
+\n\n## Actualización técnica 8/12/2026\n- El código de backend está en `backend/premium/`; ver README para despliegue.\n- `DreamClockBilling.java` ahora falla cerrado si no hay endpoint HTTPS configurado y no concede compras desde callback local.\n- La app consulta compras al volver a primer plano y vuelve a verificar los tokens activos con el servidor una vez que el endpoint sea configurado.\n- Falta desplegar Cloud Run/Firestore/RTDN, ejecutar `npm test`, configurar endpoint HTTPS y realizar pruebas reales con license testers.\n- Los anuncios permanecen apagados; el mensaje europeo no está publicado por el código y requiere la cuenta AdMob.\n
