@@ -78,6 +78,16 @@ Actualizada: 8 de diciembre de 2026
 - [ ] Confirmar datos del responsable, correo de soporte y perfil de pagos/comerciante.
 - [ ] Ejecutar PCAPdroid al final, limitado a DREAM CLOCK, sin descifrado TLS ni captura de otras apps.
 
+
+### Permisos especiales de Android 13–16 / API objetivo 36
+- [x] El manifiesto declara `SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`; la función principal de DREAM CLOCK es alarma/reloj.
+- [x] El código comprueba `canScheduleExactAlarms()` y ofrece abrir la pantalla de acceso especial cuando falta el permiso.
+- [x] El código comprueba `NotificationManager.canUseFullScreenIntent()` en Android 14+ y ofrece al usuario abrir la configuración de pantalla completa.
+- [ ] En Play Console, completar la declaración de permiso de pantalla completa (USE_FULL_SCREEN_INTENT) indicando que la función principal es establecer alarmas; solicitar revisión/aprobación para la concesión automática.
+- [ ] En Play Console, completar la declaración de alarmas exactas si aparece para el permiso/target del paquete y justificar que es una app de alarma.
+- [ ] Probar instalación limpia en Android 14+ con ambos accesos denegados y concedidos; verificar que la app informa claramente las limitaciones y no afirma que una alarma quedó correctamente configurada si falta el acceso.
+- Referencias oficiales: https://support.google.com/googleplay/android-developer/answer/16558241 y https://developer.android.com/about/versions/14/changes/schedule-exact-alarms.
+
 ## Firma, pruebas y publicación
 - [x] versionCode candidato incrementado a 20 y versionName 5.2.14.
 - [ ] Confirmar clave de subida contra Play App Signing y generar AAB final de producción con la firma correcta.
