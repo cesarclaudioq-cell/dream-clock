@@ -11,6 +11,7 @@ const PORT = Number(process.env.PORT || 8080);
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT;
 const SERVICE_URL = process.env.SERVICE_URL;
 const RTDN_SERVICE_ACCOUNT = process.env.RTDN_SERVICE_ACCOUNT_EMAIL;
+const RECONCILE_SERVICE_ACCOUNT = process.env.RECONCILE_SERVICE_ACCOUNT_EMAIL;
 const db = new Firestore(PROJECT_ID ? { projectId: PROJECT_ID } : undefined);
 const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
 const publisher = google.androidpublisher({ version: "v3", auth });
@@ -174,6 +175,77 @@ app.post("/v1/rtdn", async (req, res) => {
   } catch (error) {
     console.error("RTDN processing failed", { code: error.code ?? error.message ?? "UNKNOWN" });
     return res.status(500).json({ error: "RTDN_RETRY" });
+  }
+});
+
+
+
+async function verifyServiceAccountIdentity(req, expectedEmail) {
+  if (!SERVICE_URL || !expectedEmail) throw new Error("SERVICE_IDENTITY_NOT_CONFIGURED");
+  const header = req.headers.authorization ?? "";
+  const match = header.match(/^Bearer (.+)$/);
+  if (!match) throw new Error("SERVICE_AUTH_MISSING");
+  const ticket = await oidc.verifyIdToken({ idToken: match[1], audience: SERVICE_URL });
+  const payload = ticket.getPayload();
+  if (!payload || payload.email !== expectedEmail || payload.email_verified !== true) {
+    throw new Error("SERVICE_AUTH_INVALID");
+  }
+}
+
+async function revokeKnownPurchaseToken(token, voidedPurchase) {
+  if (!validToken(token)) return false;
+  const digest = tokenHash(token);
+  const ref = db.collection("premiumPurchases").doc(digest);
+  return db.runTransaction(async tx => {
+    const snapshot = await tx.get(ref);
+    if (!snapshot.exists) return false;
+    tx.set(ref, {
+      active: false,
+      purchaseState: "VOIDED",
+      voidedAt: FieldValue.serverTimestamp(),
+      voidedReason: voidedPurchase?.voidedReason ?? null,
+      voidedSource: voidedPurchase?.voidedSource ?? null,
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+    return true;
+  });
+}
+
+// Daily Cloud Scheduler reconciliation is a backstop for missed Pub/Sub RTDN events.
+// Google exposes only the most recent 30 days; the endpoint intentionally scans a
+// rolling 29-day window and revokes only tokens already known to this service.
+app.post("/internal/reconcile-voided", async (req, res) => {
+  try {
+    await verifyServiceAccountIdentity(req, RECONCILE_SERVICE_ACCOUNT);
+    const startTime = String(Date.now() - 29 * 24 * 60 * 60 * 1000);
+    let pageToken;
+    let pages = 0;
+    let revoked = 0;
+    let scanned = 0;
+    do {
+      const { data } = await publisher.purchases.voidedpurchases.list({
+        packageName: PACKAGE_NAME,
+        startTime,
+        maxResults: 1000,
+        type: 0,
+        ...(pageToken ? { token: pageToken } : {})
+      });
+      const items = data.voidedPurchases ?? [];
+      for (const item of items) {
+        scanned += 1;
+        if (await revokeKnownPurchaseToken(item.purchaseToken, item)) revoked += 1;
+      }
+      pageToken = data.tokenPagination?.nextPageToken ?? undefined;
+      pages += 1;
+    } while (pageToken && pages < 10);
+    return res.status(200).json({
+      ok: true, scanned, revoked, pages,
+      morePagesPending: Boolean(pageToken),
+      windowDays: 29
+    });
+  } catch (error) {
+    console.error("voided purchase reconciliation failed", { code: error.code ?? error.message ?? "UNKNOWN" });
+    return res.status(500).json({ error: "RECONCILIATION_FAILED" });
   }
 });
 
