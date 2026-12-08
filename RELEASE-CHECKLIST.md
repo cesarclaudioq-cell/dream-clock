@@ -98,5 +98,51 @@ Actualizada: 8 de diciembre de 2026
 - [ ] Solo con autorización expresa, subir el nuevo build al canal cerrado; luego solicitar producción cuando Play Console lo permita.
 - [ ] Publicar solo tras aprobación de Google y autorización expresa del titular.
 
+
+
+## Guía de declaraciones de Play Console — preparación (8/12/2026)
+
+Esta guía prepara el trámite, no lo envía. Las respuestas finales se deben ajustar al AAB exacto que se suba y a la configuración efectiva de SDK/servidores.
+
+### Política de privacidad
+- [x] URL pública comprobada por el titular en Android: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html
+- [x] El titular confirmó que la página muestra “Última actualización: 7 de diciembre de 2026” y ya no muestra “Versión preliminar”.
+- En Play Console se debe ingresar exactamente esa URL, sin credenciales ni acceso restringido.
+
+### Público objetivo y contenido
+- La intención declarada por el titular es público general: niños, adolescentes y adultos. No seleccionar “solo mayores de 18” para evitar políticas.
+- En Target audience and content, seleccionar los rangos que realmente se pretende atender, incluidos los rangos infantiles si se mantiene la intención de que niños usen la app. Google puede evaluar diseño, imágenes, palabras y experiencia, no solo la selección del formulario.
+- No declarar que la app está diseñada principalmente para niños si no es el caso; contestar las preguntas de diseño y contenido de forma honesta. Si se incluyen niños como audiencia, cumplir Families para las funciones aplicables.
+- Si se muestran anuncios a niños o a usuarios de edad desconocida, usar SDKs autocertificados para Families y los tratamientos de solicitud/clasificación exigidos por Google. La compuerta actual bloquea anuncios a menores de 13 y edad no indicada/desconocida; no cambiarla sin revisión de producto y política.
+
+### Declaración de anuncios
+- La versión de preparación actual tiene `ADS_ENABLED_BY_OWNER=false`; no debe afirmarse que ya muestra banners si efectivamente no los muestra.
+- Si la versión final que se suba habilita anuncios de AdMob, marcar “Sí, contiene anuncios”. Google incluye anuncios servidos por SDKs de terceros en esta declaración.
+- Si se publica una versión sin anuncios efectivamente servidos, confirmar la respuesta según ese binario y actualizarla cuando se habilite la publicidad en una versión posterior.
+- No activar anuncios hasta tener App ID/Ad Unit ID reales, UMP configurado y pruebas de consentimientos/edades.
+
+### Seguridad de los datos
+- No marcar aún respuestas definitivas de recopilación, compartición, cifrado o eliminación. Google define “recopilar” como transmitir datos fuera del dispositivo, incluso cuando la transmisión la realiza un SDK incluido; por eso la revisión estática del código no basta para certificar “no recopila”.
+- El titular debe completar el formulario con base en el AAB final, fichas de divulgación de cada SDK y tráfico real de la app. Guardar borrador y revisar vista previa antes de enviar.
+- No afirmar cifrado en tránsito, eliminación o ausencia de compartición sin evidencia del comportamiento real de todos los componentes.
+
+### Acceso a la aplicación y permisos
+- La app no requiere una cuenta propia para las funciones principales, según la política y revisión del proyecto. Si Play Console solicita instrucciones de acceso, indicar que no hay login/cuenta ni pasos especiales, salvo que la versión final incorpore contenido restringido.
+- Para `USE_FULL_SCREEN_INTENT`: declarar que la función principal es establecer alarmas y solicitar el uso permitido para alarmas; la elegibilidad final la decide Google.
+- Para alarmas exactas: el manifiesto usa `SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`. Completar la declaración si Play Console la presenta para el paquete/target. No cambiar a `USE_EXACT_ALARM` sin revisión técnica y de política.
+- Clasificación de contenido (IARC): contestar el cuestionario según el contenido real de la app, recursos visuales, audio, enlaces y funciones; no inferir una clasificación sin completar el cuestionario.
+
+### Acciones que requieren al titular en Play Console
+- Iniciar sesión y abrir DREAM CLOCK > Política y programas > Contenido de la aplicación.
+- Revisar/guardar la URL de privacidad.
+- Completar público objetivo, anuncios, clasificación de contenido, acceso a la app y declaraciones de permisos que aparezcan.
+- No pulsar enviar/publicar hasta que el borrador de Seguridad de los datos se contraste con el AAB final.
+
+Fuentes oficiales consultadas el 8/12/2026:
+- Seguridad de los datos: https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419
+- Público objetivo y contenido: https://support.google.com/googleplay/android-developer/answer/9867159
+- Declaración de anuncios y ficha: https://support.google.com/googleplay/android-developer/answer/9859455
+- Permisos de pantalla completa y alarmas exactas: https://support.google.com/googleplay/android-developer/answer/13392821 y https://support.google.com/googleplay/android-developer/answer/16558241
+
 ## Estado
 La rama contiene una candidata avanzada, no una publicación lista. Los IDs de AdMob, productos/precios, backend seguro de compras, configuración UMP en la cuenta, formularios de Play Console, pruebas reales y revisión final siguen siendo bloqueos externos. No habilitar monetización ni publicar hasta resolverlos.
