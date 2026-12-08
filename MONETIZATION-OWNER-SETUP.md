@@ -15,13 +15,10 @@ El titular debe:
 No enviar claves ni acceso de la cuenta. Los dos IDs públicos pueden compartirse para integrarlos en el código. El repositorio usa por ahora IDs de demostración y no realiza solicitudes reales.
 
 ## 2. Productos de Google Play
-En Play Console, dentro de Monetizar > Productos > Productos integrados en la aplicación, crear productos de compra única con estos IDs exactos:
-- dreamclock_pets_pack
-- dreamclock_themes_pack
-- dreamclock_accessories_pack
-- dreamclock_alarm_video
+En Play Console se creó y activó un producto de compra única para el paquete completo:
+- `pack_premium_dream_clock`
 
-Para cada uno: nombre visible en español, descripción precisa del contenido, precio base y países/territorios, estado activo.
+Nombre visible: “Pack Premium DREAM CLOCK”. Descripción: desbloquea animales, escenas, accesorios y videos exclusivos. Precio configurado para Argentina: $5.000 ARS; se aplicaron precios localizados a los países seleccionados. El código de la rama de preparación ahora consulta este único ID y, solo tras verificación del backend, concede los cuatro derechos Premium.
 
 No crear suscripciones. No habilitar las compras en la app hasta que el backend de verificación esté desplegado y probado.
 
@@ -63,7 +60,7 @@ La pantalla neutral de edad no reemplaza las declaraciones honestas de público 
 ## 5. Orden de activación
 1. El titular entrega los dos IDs públicos de AdMob.
 2. Se reemplazan los IDs demo y se activa la publicidad solo después de validar políticas y privacidad.
-3. Se crean y activan los cuatro productos de compra única en Play Console.
+3. El producto único `pack_premium_dream_clock` queda creado y activo en Play Console; confirmar su ficha y disponibilidad antes de pruebas comerciales.
 4. Se configura y despliega el backend de verificación.
 5. Se conecta el cliente al backend, se ejecutan compras de prueba y restauraciones.
 6. Se actualizan política de privacidad y formularios de Play Console a partir del comportamiento real.
