@@ -98,3 +98,24 @@ Acciones pendientes derivadas:
   - Divulgación de datos de Google Mobile Ads SDK: https://developers.google.com/admob/android/privacy/play-data-disclosure
 
 Esta verificación no reemplaza el análisis del tráfico real ni autoriza activar anuncios o completar el formulario de Seguridad de los datos.
+
+
+## 9. Confirmación documental de Google Mobile Ads 25.5.0 (8 de diciembre de 2026)
+
+Se volvió a consultar la página oficial de divulgación de Google para la versión exacta 25.5.0. Google enumera como recopilación/compartición automática del SDK:
+- Dirección IP (puede estimar ubicación general).
+- Interacciones con el producto (inicio de la app, toques y vistas de video).
+- Información de diagnóstico (registros de fallos, tiempo de inicio, bloqueos y consumo de energía).
+- Identificadores del dispositivo y de la cuenta (Advertising ID, App Set ID y, cuando corresponda, otros identificadores de cuentas del dispositivo).
+- Google declara cifrado TLS en tránsito para los datos recopilados por GMA.
+- La recopilación de Android Advertising ID es opcional y puede impedirse mediante cambios en el manifiesto.
+
+Fuente oficial consultada y actualizada el 8/12/2026:
+https://developers.google.com/admob/android/privacy/play-data-disclosure
+
+**Aplicación a DREAM CLOCK:** el SDK está incluido, pero el código de esta rama mantiene `ADS_ENABLED_BY_OWNER=false`; la inicialización de Mobile Ads y la carga del banner dependen de esa compuerta y de la preferencia local. Por eso no se debe describir esta candidata como si ya estuviera sirviendo anuncios. Tampoco se debe asumir automáticamente que “SDK incluido” equivale a que se transmitieron todas las categorías: la respuesta final debe corresponder al comportamiento efectivo del AAB, incluidos proveedores/SDKs y cualquier inicialización automática, verificado en el binario y tráfico real.
+
+Google UMP gestiona mensajes y señales de consentimiento; no sustituye la declaración de datos de Mobile Ads ni la revisión de las prácticas propias de la app. La configuración y publicación del mensaje europeo sigue pendiente en la cuenta AdMob del titular. La página oficial indica que los mensajes europeos se configuran en Privacy & messaging, muestran opciones de consentimiento y deben ajustarse a los fines/proveedores reales:
+https://support.google.com/admob/answer/10114014
+
+**Conclusión:** esta sección mejora la evidencia técnica del borrador, pero no autoriza marcar el formulario de Seguridad de los datos en Play Console. Falta decidir qué versión/binario se declara, confirmar el comportamiento efectivo del SDK/UMP y completar la auditoría de tráfico acordada.
