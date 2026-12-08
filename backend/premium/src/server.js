@@ -234,7 +234,7 @@ app.post("/internal/reconcile-voided", async (req, res) => {
       }
       pageToken = data.tokenPagination?.nextPageToken ?? undefined;
       pages += 1;
-    } while (pageToken && pages < 10);
+    } while (pageToken && pages < 100);
     return res.status(200).json({
       ok: true, scanned, revoked, pages,
       morePagesPending: Boolean(pageToken),
