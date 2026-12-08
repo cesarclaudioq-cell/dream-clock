@@ -35,6 +35,7 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 - [x] Dejar especificado el backend de verificación de compras, sus controles y pruebas obligatorias.
 - [x] Implementado el esqueleto del backend de verificación en `backend/premium` (Cloud Run + Firestore + Android Publisher API + RTDN OIDC), con pruebas unitarias de catálogo/estados.
 - [x] Cliente Android modificado para no conceder Premium desde el callback local: requiere respuesta `verified=true` del backend.
+- [x] Cliente y backend alineados al producto único `pack_premium_dream_clock`, que concede las cuatro claves internas Premium.
 - [x] `npm test` y comprobación de sintaxis pasan en GitHub Actions (run 48121566704, commit 7ff50ab). El build Android firmado y AAB de producción sigue en ejecución (run 48121566613); falta verificar sus resultados. El cliente mantiene endpoint vacío y `PURCHASES_ENABLED=false` hasta entonces.
 - [x] Revisar y corregir discrepancias documentales detectadas entre auditoría de datos, README del backend y estado real de integración Billing.
 - [x] Revisar estáticamente el límite de confianza WebView/puente nativo: el WebView carga la interfaz local empaquetada y deriva HTTP/HTTPS al navegador externo; se bloquean otros esquemas. No se encontró activada depuración remota en la revisión del manifiesto/código consultados.
@@ -44,7 +45,7 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 ## Bloqueos que requieren al titular o sus cuentas
 1. **AdMob:** publicar el mensaje de regulaciones europeas en Privacy & messaging y confirmar el estado de aprobación/servicio de la app y unidad. La integración UMP del código no publica el mensaje en la cuenta.
 2. **Google Play Console:** completar formularios reales de Seguridad de los datos, público objetivo, declaración de anuncios, clasificación IARC, acceso a la app y permisos especiales (pantalla completa y alarmas exactas) según lo que solicite la consola. La política de privacidad ya está publicada; no rehacerla.
-3. **Productos Premium:** crear/activar los cuatro productos de compra única, definir precios/países y descripciones. Los IDs están en el código; la existencia y activación en Play Console no están confirmadas.
+3. **Productos Premium:** el titular creó y activó `pack_premium_dream_clock` como compra única en Play Console, con $5.000 ARS para Argentina y precios localizados en los países seleccionados. El cliente/backend de la rama de preparación ya se adaptaron a ese ID único; falta verificarlo con una compra de licencia después del despliegue del backend.
 4. **Google Cloud:** elegir/autorizar un proyecto, habilitar Play Developer API, crear cuenta de servicio con permisos mínimos y configurar el backend. No compartir secretos en chat o GitHub.
 5. **Pruebas comerciales:** habilitar testers/licencias y ejecutar pruebas reales de compra, cancelación, pendiente, restauración, reembolso y revocación después de tener backend.
 6. **Prueba cerrada:** comprobar en Play Console que hay al menos 12 testers Android inscritos de forma continua durante 14 días, si ese requisito aplica a la cuenta. Los testers de iPhone no cuentan para una app Android. No inferir la fecha de inicio a partir de mensajes antiguos.
@@ -68,7 +69,7 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 A. Terminar artefactos técnicos/documentación en la rama de preparación.  
 B. Cuando el titular entre a AdMob, publicar el mensaje europeo y confirmar aprobación.  
 C. Completar formularios de Play Console una sola vez, basados en el binario final y las declaraciones de SDK.  
-D. Crear productos y configurar backend; mantener compras apagadas hasta verificar todo.  
+D. Conectar el producto activo `pack_premium_dream_clock` al backend desplegado; mantener compras apagadas hasta verificar todo.  
 E. Pruebas de anuncios/consentimiento y compras en cuentas de prueba.  
 F. Auditoría final de datos/backup, firma, AAB y prueba cerrada.  
 G. Solicitud de acceso a producción, revisión de Google y lanzamiento autorizado.
