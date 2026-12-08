@@ -4,13 +4,14 @@
 - [x] Decisión de producto confirmada por el titular: incluir dos videos MP4 seleccionables sin costo en la aplicación.
 - [x] Video gratuito 1 recibido: 720×1600, H.264, 7,6 s. Optimizado para empaquetado móvil en una copia derivada; conservar el original recibido fuera del repo.
 - [x] Video gratuito 2 recibido: 192×144, H.264, 4,6 s. Resolución original baja; no estirar ni presentar como video HD. Mantener proporción y mostrar con ajuste `contain`/marco apropiado.
-- [ ] Incorporar los dos MP4 como recursos locales de Android y añadir selector visible en Fondos y videos.
-- [ ] Guardar y restaurar el video gratuito seleccionado sin alterar la selección de alarmas, imágenes ni fondos.
-- [ ] Premium: importar videos personales desde la galería, con validación de formato/tamaño, copia privada, eliminación y selección persistente.
-- [ ] Definir claramente que la compra desbloquea la función de videos personales; no cobrar por los dos videos incluidos.
-- [ ] Verificar permisos, reproducción, escala y consumo de batería en Android real.
+- [x] Los dos MP4 gratuitos están incluidos en los recursos locales de Android y aparecen como opciones seleccionables en la galería de videos.
+- [x] El usuario confirmó que las cuatro entradas de video funcionan cuando se conservan los cuatro archivos auxiliares.
+- [ ] No borrar todavía los dos archivos auxiliares inferiores: el usuario comprobó que, al eliminarlos, dejan de funcionar los botones de video gratuito. Esta dependencia sigue conocida y sin corregir.
+- [ ] Terminar auditoría de importación premium de videos personales: validar formato/tamaño, copia privada, eliminación y selección persistente en dispositivo real.
+- [x] Los dos videos incluidos siguen siendo gratuitos; el producto premium previsto es para videos personales, no para cobrar los videos incluidos.
+- [ ] Verificar reproducción, escala y consumo de batería en Android real.
 
-Actualizada: 7 de diciembre de 2026
+Actualizada: 8 de diciembre de 2026
 
 ## Protección y referencia
 - Versión estable probada: DREAM CLOCK 5.2.13 / versionCode 19.
@@ -34,11 +35,11 @@ Actualizada: 7 de diciembre de 2026
 - [x] Versión candidata preparada como 5.2.14 / versionCode 20; la estable sigue en 5.2.13 / 19.
 
 ## Compilación
-- Última compilación completamente confirmada: #366, ID `47853373237`, SUCCESS; version 5.2.14 / code 20 / target API 36.
+- Última compilación completamente confirmada: #397, ID `48097257514`, SUCCESS; candidata 5.2.14 / versionCode 20 / target API 36. Incluye APK y AAB de producción y variantes preview; no se han enviado a Play Console.
 - Artefactos generados: APK rebuild ID `16075507065`; AAB de prueba cerrada ID `16076080766`; AAB preview ID `16075038538`. Expiran 21/12/2026.
 - Ningún AAB se ha enviado a Play Console.
 - Las compilaciones #348–#366 corresponden a cambios posteriores; comprobar la última ejecución antes de entregar otro APK.
-- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP.
+- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP. Ejecución #397 terminó SUCCESS.
 - CI no demuestra pruebas reales de dispositivo, consentimiento geográfico, compras, anuncios o comportamiento tras reinicio.
 
 ## Monetización — bloqueada hasta completar configuración externa
@@ -69,6 +70,7 @@ Actualizada: 7 de diciembre de 2026
 - [x] Política de privacidad actualizada con edad, almacenamiento local, Billing, AdMob y UMP.
 - [ ] Verificar que `https://cesarclaudioq-cell.github.io/dream-clock/privacy.html` sea públicamente accesible y que el contenido coincida con el binario final.
 - [ ] Completar Data safety a partir de los SDK y tráfico reales; debe coincidir con la política.
+- [x] Preparado `DATA-SAFETY-AUDIT-DRAFT.md` en esta rama con revisión estática de manifiesto y SDKs; sigue siendo borrador, no respuestas definitivas de Play Console.
 - [ ] Completar Target audience and content declarando honestamente todos los grupos etarios reales.
 - [ ] Completar Ads declaration, IARC Content Rating, App access y demás declaraciones.
 - [ ] Revisar obligaciones legales de publicidad a adolescentes y edades de consentimiento por país; el selector no verifica edad ni sustituye asesoramiento legal.
