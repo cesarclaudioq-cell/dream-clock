@@ -20,5 +20,5 @@ export function stateForPurchase(purchase) {
 
 export function isValidPurchaseToken(token) {
   // Treat Play purchase tokens as opaque printable ASCII; do not assume URL-safe characters.
-  return typeof token === "string" && token.length > 0 && token.length <= 4096 && /^[\\x21-\\x7E]+$/.test(token);
+  return typeof token === "string" && token.length > 0 && token.length <= 4096 && /^[\x21-\x7E]+$/.test(token);
 }
