@@ -107,7 +107,9 @@ jobs:
           grep -q "En preparación" android/app/src/main/assets/index.html
           grep -q "isDreamVideoUnlocked" android/app/src/main/assets/index.html
           ! grep -q "DREAM_VIDEO_TEST_UNLOCK = true" android/app/src/main/assets/index.html
-          grep -q "acknowledgePurchase" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "purchases.products.acknowledge" backend/premium/src/server.js
+          grep -q "PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "VERIFICATION_UNAVAILABLE" backend/premium/src/server.js
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
