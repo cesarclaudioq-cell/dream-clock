@@ -1,0 +1,72 @@
+# DREAM CLOCK — Estado único de cierre previo al lanzamiento
+
+Última conciliación: 8 de diciembre de 2026  
+Rama de preparación: `dream-clock-release-prep-no-ads`  
+Versión candidata registrada: 5.2.14 / versionCode 20  
+Versión estable protegida: 5.2.13 / versionCode 19
+
+Este archivo prevalece sobre instrucciones antiguas contradictorias en documentos históricos. Es una fotografía de preparación, no una autorización para subir, activar monetización ni publicar.
+
+## Protección obligatoria
+- No modificar ni fusionar `dream-clock-5.2.13-final-icon`.
+- No reemplazar la versión del canal cerrado ni alterar a sus testers.
+- Todo cambio técnico se hace en `dream-clock-release-prep-no-ads`.
+- No subir AAB, enviar cambios de ficha, activar anuncios/compras ni publicar sin autorización expresa del titular.
+
+## Confirmado como realizado — no repetir
+- [x] Política de privacidad publicada en GitHub Pages. El titular confirmó desde Android que abre y muestra la fecha de actualización 7/12/2026: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html
+- [x] App AdMob creada y unidad banner creada.
+- [x] IDs reales de AdMob integrados en la rama de preparación:
+  - App ID: `ca-app-pub-6618967415887389~3975660489`
+  - Banner: `ca-app-pub-6618967415887389/3299718110`
+- [x] SDK Mobile Ads 25.5.0 y UMP 4.0.0 integrados.
+- [x] La publicidad permanece deliberadamente bloqueada por `ADS_ENABLED_BY_OWNER=false`; no se envían solicitudes de anuncios mientras esa compuerta siga cerrada.
+- [x] Pantalla neutral de grupo etario y persistencia local implementadas. El titular comprobó que la selección 18+ persiste al reabrir.
+- [x] Banner diseñado fuera de la pantalla de alarma.
+- [x] Los dos videos incluidos son gratuitos; los cuatro archivos auxiliares que mantienen los botones operativos deben conservarse.
+- [x] Funciones principales probadas y confirmadas por el titular/testers. No repetir pruebas generales de alarma, sonido, música o galerías sin un fallo nuevo.
+- [x] Ficha de Play Store, icono, gráfico y ocho capturas cargados; cambios de ficha enviados a revisión según el historial del titular. No volver a cargar ni reenviar salvo observación concreta de Google.
+- [x] Rama estable 5.2.13 protegida.
+- [x] Candidata 5.2.14 / versionCode 20 compilada correctamente en GitHub Actions #400 (ID 48099955563). El AAB de producción es un artefacto de Actions, no una carga a Play Console.
+
+## Trabajo técnico que puedo preparar sin entrar a tus cuentas
+- [x] Conciliar esta lista para que no se repitan tareas terminadas.
+- [x] Dejar documentado el catálogo Premium, su contenido previsto y las condiciones de desbloqueo.
+- [x] Dejar especificado el backend de verificación de compras, sus controles y pruebas obligatorias.
+- [ ] Implementar el backend y pruebas automatizadas en la rama de preparación. No desplegarlo ni vincular credenciales sin autorización y acceso al proyecto Google Cloud.
+- [ ] Revisar y corregir discrepancias de documentación antigua sobre AdMob, privacidad, IDs y estado de productos.
+- [ ] Revisar reglas de backup local y límites de confianza WebView/puente nativo sin cambiar comportamiento validado.
+- [ ] Revalidar el AAB final, su firma de subida y el versionCode inmediatamente antes de la carga.
+
+## Bloqueos que requieren al titular o sus cuentas
+1. **AdMob:** publicar el mensaje de regulaciones europeas en Privacy & messaging y confirmar el estado de aprobación/servicio de la app y unidad. La integración UMP del código no publica el mensaje en la cuenta.
+2. **Google Play Console:** completar formularios reales de Seguridad de los datos, público objetivo, declaración de anuncios, clasificación IARC, acceso a la app y permisos especiales (pantalla completa y alarmas exactas) según lo que solicite la consola. La política de privacidad ya está publicada; no rehacerla.
+3. **Productos Premium:** crear/activar los cuatro productos de compra única, definir precios/países y descripciones. Los IDs están en el código; la existencia y activación en Play Console no están confirmadas.
+4. **Google Cloud:** elegir/autorizar un proyecto, habilitar Play Developer API, crear cuenta de servicio con permisos mínimos y configurar el backend. No compartir secretos en chat o GitHub.
+5. **Pruebas comerciales:** habilitar testers/licencias y ejecutar pruebas reales de compra, cancelación, pendiente, restauración, reembolso y revocación después de tener backend.
+6. **Prueba cerrada:** comprobar en Play Console que hay al menos 12 testers Android inscritos de forma continua durante 14 días, si ese requisito aplica a la cuenta. Los testers de iPhone no cuentan para una app Android. No inferir la fecha de inicio a partir de mensajes antiguos.
+7. **Firma y carga:** confirmar la clave de subida/Play App Signing y cargar el AAB correcto solo cuando el titular lo autorice.
+8. **Publicación:** solicitar acceso a producción cuando Play Console lo habilite; responder preguntas de producción con datos reales; esperar aprobación de Google y publicar con autorización expresa.
+
+## Riesgos/bloqueos técnicos que impiden declarar listo para vender
+- `PURCHASES_ENABLED=false`: las compras están apagadas.
+- El cliente actual concede derechos localmente tras la respuesta de Billing; no valida el purchase token en servidor ni sincroniza de forma robusta reembolsos/revocaciones. No vender Premium hasta reemplazar esta concesión por derechos confirmados por backend.
+- `ADS_ENABLED_BY_OWNER=false`: anuncios apagados hasta completar consentimiento, políticas y pruebas.
+- El borrador de Seguridad de los datos es análisis estático, no declaración final. Google Mobile Ads 25.5.0 tiene divulgación específica del SDK; revisar también UMP y Billing y el tráfico real de la app antes de enviar.
+- `android:allowBackup="true"`: decidir y probar qué datos locales y medios privados se respaldan antes de cerrar la declaración de datos.
+
+## Orden de trabajo sin volver atrás
+A. Terminar artefactos técnicos/documentación en la rama de preparación.  
+B. Cuando el titular entre a AdMob, publicar el mensaje europeo y confirmar aprobación.  
+C. Completar formularios de Play Console una sola vez, basados en el binario final y las declaraciones de SDK.  
+D. Crear productos y configurar backend; mantener compras apagadas hasta verificar todo.  
+E. Pruebas de anuncios/consentimiento y compras en cuentas de prueba.  
+F. Auditoría final de datos/backup, firma, AAB y prueba cerrada.  
+G. Solicitud de acceso a producción, revisión de Google y lanzamiento autorizado.
+
+## Fuentes oficiales usadas para el diseño
+- Google AdMob — mensajes de regulaciones europeas: https://support.google.com/admob/answer/10114014
+- Google AdMob — solución de problemas de mensajes europeos/UMP: https://support.google.com/admob/answer/14661013
+- Google Mobile Ads SDK 25.5.0 — divulgación de datos: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- Google Play Billing — ciclo de vida de compras únicas y verificación backend: https://developer.android.com/google/play/billing/lifecycle/one-time?hl=es-419
+- Google Play — Seguridad de los datos: https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419
