@@ -136,6 +136,26 @@ app.post("/v1/rtdn", async (req, res) => {
     const purchaseToken = notification?.purchaseToken ?? voided?.purchaseToken;
     if (!validToken(purchaseToken)) return res.status(204).end();
 
+    // A verified Voided Purchase notification is a revocation signal. Mark the
+    // known token inactive immediately; do not rely on the product state endpoint
+    // to represent a refund after the fact.
+    if (voided?.purchaseToken) {
+      const digest = tokenHash(purchaseToken);
+      const ref = db.collection("premiumPurchases").doc(digest);
+      await db.runTransaction(async tx => {
+        const snapshot = await tx.get(ref);
+        if (snapshot.exists) {
+          tx.set(ref, {
+            active: false,
+            purchaseState: "VOIDED",
+            voidedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+      });
+      return res.status(204).end();
+    }
+
     // Re-query Play; never trust a notification body as the source of purchase state.
     const purchase = await readPlayPurchase(purchaseToken);
     const productId = productForPurchase(purchase);
