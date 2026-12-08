@@ -9,7 +9,7 @@
 - [ ] No borrar todavía los dos archivos auxiliares inferiores: el usuario comprobó que, al eliminarlos, dejan de funcionar los botones de video gratuito. Esta dependencia sigue conocida y sin corregir.
 - [ ] Terminar auditoría de importación premium de videos personales: validar formato/tamaño, copia privada, eliminación y selección persistente en dispositivo real.
 - [x] Los dos videos incluidos siguen siendo gratuitos; el producto premium previsto es para videos personales, no para cobrar los videos incluidos.
-- [ ] Verificar reproducción, escala y consumo de batería en Android real.
+- [x] El titular confirmó que la aplicación ya está probada y funciona en su Android; no repetir pruebas generales de alarma, sonido, música, galería y videos salvo que aparezca una falla nueva.
 
 Actualizada: 8 de diciembre de 2026
 
@@ -18,7 +18,7 @@ Actualizada: 8 de diciembre de 2026
 - Rama estable protegida: `dream-clock-5.2.13-final-icon`, commit `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
 - Rama de preparación independiente: `dream-clock-release-prep-no-ads`.
 - No fusionar, no modificar estable, no enviar a testers ni publicar sin autorización expresa.
-- Los testers informaron que las funciones principales estaban funcionando; el único cambio funcional solicitado fue “Ningún tema”.
+- El titular confirmó el 8/12/2026 que la aplicación ya está probada y funciona. No volver a solicitar pruebas generales de las funciones que ya validó.
 - El usuario instaló la compilación #340 y confirmó que la opción de tema quedó bien.
 - Prueba manual 7/12/2026 en la candidata 5.2.14: el usuario seleccionó “18 años o más”, cerró y volvió a abrir la app; la pantalla de edad no volvió a aparecer. Persistencia de la elección confirmada por el usuario. No equivale a validar anuncios ni formularios UMP.
 
@@ -35,11 +35,11 @@ Actualizada: 8 de diciembre de 2026
 - [x] Versión candidata preparada como 5.2.14 / versionCode 20; la estable sigue en 5.2.13 / 19.
 
 ## Compilación
-- Última compilación completamente confirmada: #397, ID `48097257514`, SUCCESS; candidata 5.2.14 / versionCode 20 / target API 36. Incluye APK y AAB de producción y variantes preview; no se han enviado a Play Console.
-- Artefactos generados: APK rebuild ID `16075507065`; AAB de prueba cerrada ID `16076080766`; AAB preview ID `16075038538`. Expiran 21/12/2026.
+- Última compilación confirmada: #400, ID `48099955563`, SUCCESS; candidata 5.2.14 / versionCode 20 / target API 36. Incluye APK y AAB de producción y variantes preview; no se han enviado a Play Console.
+- Artefactos de la compilación #400: APK rebuild ID `16186496851`; AAB preview ID `16185851729`; AAB producción para prueba cerrada ID `16185309449`. El APK rebuild es de paquete preview y NO debe instalarse como actualización de la app de testers. El AAB de producción no se ha subido a Play Console.
 - Ningún AAB se ha enviado a Play Console.
 - Las compilaciones #348–#366 corresponden a cambios posteriores; comprobar la última ejecución antes de entregar otro APK.
-- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP. Ejecución #397 terminó SUCCESS.
+- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP. Ejecución #400 terminó SUCCESS.
 - CI no demuestra pruebas reales de dispositivo, consentimiento geográfico, compras, anuncios o comportamiento tras reinicio.
 
 ## Monetización — bloqueada hasta completar configuración externa
@@ -49,7 +49,7 @@ Actualizada: 8 de diciembre de 2026
 - [x] TFAT TEEN disponible desde GMA SDK 25.3.0; proyecto usa 25.5.0.
 - [ ] Crear app y banner en AdMob; entregar solo App ID y Ad Unit ID públicos.
 - [ ] Configurar y publicar mensajes UMP de privacidad/consentimiento en AdMob, incluidos mensajes europeos cuando correspondan.
-- [ ] Verificar que la versión exacta del SDK siga autocertificada para Families antes de mostrar anuncios a usuarios sujetos a esas reglas.
+- [x] Verificado en la lista oficial de Google Play: Google AdMob (`com.google.android.gms:play-services-ads`) figura autocertificado desde la versión 19.0.0; la candidata usa 25.5.0. Antes de activar anuncios, confirmar de nuevo la lista vigente y asegurar que los anuncios dirigidos a niños o usuarios de edad desconocida usen el tratamiento CHILD y clasificación G, o mantenerlos bloqueados.
 - [ ] Probar edad menor de 13, 13–17, 18+, no indicado, consentimiento aceptado/rechazado y opciones de privacidad en Android real.
 - [ ] Reemplazar IDs demo y habilitar anuncios solo después de revisar Data safety, políticas y consentimiento.
 - [ ] No usar anuncios intersticiales, no mostrar anuncios al sonar la alarma y no hacer clic en anuncios propios.
@@ -91,7 +91,7 @@ Actualizada: 8 de diciembre de 2026
 ## Firma, pruebas y publicación
 - [x] versionCode candidato incrementado a 20 y versionName 5.2.14.
 - [ ] Confirmar clave de subida contra Play App Signing y generar AAB final de producción con la firma correcta.
-- [ ] Probar en Android real alarmas bloqueadas/cerradas, música, galería, video, edad, UMP, anuncios y compras.
+- [x] Funciones principales de alarma, música, galería y video confirmadas por el titular en Android real. [ ] Pendiente: probar específicamente UMP por región/consentimiento, anuncios y compras; estas funciones siguen apagadas.
 - [ ] Verificar en Play Console los testers Android inscritos durante el período requerido (si aplica a la cuenta); usuarios iPhone no cuentan como testers Android.
 - [ ] Completar ficha de tienda: icono, capturas, gráfico promocional, descripción, traducciones, correo y política.
 - [ ] Confirmar países/precios y revisión de Play Console.
