@@ -1,6 +1,6 @@
 # DREAM CLOCK Premium Verification API
 
-Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASES_ENABLED=false`; no habilitar ventas hasta integrar el endpoint en el cliente y completar las pruebas.
+Estado: código preparado, **sin desplegar**. El cliente Android ya contiene la llamada HTTPS a `/v1/verify`, pero `PREMIUM_BACKEND_URL` permanece vacío y `PURCHASES_ENABLED=false`; no habilitar ventas hasta desplegar/configurar el servicio y completar pruebas reales.
 
 ## Servicio
 - Cloud Run, Node.js 22.
@@ -50,7 +50,15 @@ Este servicio no reemplaza la autenticación del usuario dentro de DREAM CLOCK; 
 
 
 ## Estado de integración Android (8/12/2026)
-El cliente Android `DreamClockBilling.java` usa `PREMIUM_BACKEND_URL` vacío y mantiene `PURCHASES_ENABLED=false`. Después del despliegue, el endpoint HTTPS debe configurarse en el cliente y pasar las pruebas de licencia antes de habilitar compras. No editar la compuerta para producción hasta que el titular autorice y se complete la revisión de Play Console.
+El cliente Android `DreamClockBilling.java` ya integra `PREMIUM_BACKEND_URL` y exige `verified=true` del servidor antes de conceder el contenido. El endpoint está vacío y `PURCHASES_ENABLED=false`. Después del despliegue, configurar la URL HTTPS, recompilar y pasar pruebas de licencia antes de habilitar compras. No editar la compuerta para producción hasta que el titular autorice y se complete la revisión de Play Console.
 
 ## Reconciliación de anulaciones
 La API de Google Play solo permite consultar compras anuladas de los últimos 30 días. El job diario usa 29 días para dejar margen ante retrasos, procesa páginas y es un respaldo de RTDN, no un reemplazo. Para usarla, la service account de Cloud Run necesita permiso de informes financieros además del acceso Android Publisher requerido por las otras operaciones. El job no debe desplegarse hasta conceder esos permisos y probarlo con una compra de licencia reembolsada.
+
+
+## Estado técnico reconciliado — 8 de diciembre de 2026
+
+- La integración Android con el backend ya está escrita; no queda pendiente volver a programar la llamada cliente-servidor.
+- Sí quedan pendientes el despliegue real en el proyecto Cloud del titular, IAM/Play Developer API, Firestore, Pub/Sub RTDN, Cloud Scheduler, URL HTTPS, pruebas de integración con compras de licencia y una nueva compilación firmada con la URL configurada.
+- Las compuertas de compras permanecen cerradas. No cambiar `PURCHASES_ENABLED=false` ni conceder derechos localmente para simular una compra.
+- La guía de despliegue es un procedimiento para ejecutar con la cuenta del titular; no se ha creado infraestructura ni se ha incurrido en costos.
