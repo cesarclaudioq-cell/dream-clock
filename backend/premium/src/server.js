@@ -44,10 +44,17 @@ async function storeVerifiedPurchase(token, purchase, productId) {
   const ref = db.collection("premiumPurchases").doc(digest);
   const state = stateForPurchase(purchase);
   const verified = state === "PURCHASED" && productForPurchase(purchase) === productId;
+  let permanentlyVoided = false;
   await db.runTransaction(async tx => {
     const old = await tx.get(ref);
     if (old.exists && old.get("productId") !== productId) {
       throw new Error("PURCHASE_TOKEN_PRODUCT_CONFLICT");
+    }
+    // A trusted Voided Purchase notification is terminal for this purchase token.
+    // Never let a later client retry re-enable a refunded/revoked entitlement.
+    if (old.exists && old.get("purchaseState") === "VOIDED") {
+      permanentlyVoided = true;
+      return;
     }
     tx.set(ref, {
       packageName: PACKAGE_NAME,
@@ -64,7 +71,9 @@ async function storeVerifiedPurchase(token, purchase, productId) {
       createdAt: old.exists ? old.get("createdAt") : FieldValue.serverTimestamp()
     }, { merge: true });
   });
-  return { verified, state, entitlement: verified ? PRODUCTS[productId] : null };
+  const granted = verified && !permanentlyVoided;
+  return { verified: granted, state: permanentlyVoided ? "VOIDED" : state,
+    entitlement: granted ? PRODUCTS[productId] : null };
 }
 
 async function acknowledgeIfNeeded(token, productId, purchase) {
