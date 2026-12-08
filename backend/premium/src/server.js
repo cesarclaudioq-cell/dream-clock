@@ -28,7 +28,7 @@ const entitlements = productId => ({ [PRODUCTS[productId]]: true });
 
 function validToken(token) {
   return typeof token === "string" && token.length >= 40 && token.length <= 4096 &&
-    /^[A-Za-z0-9._~-]+$/.test(token);
+    /^[\\x21-\\x7E]+$/.test(token);
 }
 
 async function readPlayPurchase(token) {
