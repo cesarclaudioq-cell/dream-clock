@@ -1,10 +1,13 @@
 export const PACKAGE_NAME = "com.cesarclaudioq.dreamclock";
 
 export const PRODUCTS = Object.freeze({
-  dreamclock_pets_pack: "premium_pets",
-  dreamclock_themes_pack: "premium_themes",
-  dreamclock_accessories_pack: "premium_accessories",
-  dreamclock_alarm_video: "custom_alarm_videos"
+  // The single non-consumable product created by the owner in Play Console.
+  pack_premium_dream_clock: Object.freeze([
+    "premium_pets",
+    "premium_themes",
+    "premium_accessories",
+    "custom_alarm_videos"
+  ])
 });
 
 export function productForPurchase(purchase) {
