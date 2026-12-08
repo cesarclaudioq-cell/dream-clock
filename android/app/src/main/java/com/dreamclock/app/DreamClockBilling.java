@@ -7,6 +7,13 @@ import com.android.billingclient.api.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public final class DreamClockBilling implements PurchasesUpdatedListener {
     public interface Callback { void onChanged(); }
@@ -15,6 +22,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     // Mantener desactivadas las compras hasta configurar productos reales y validar
     // el flujo completo (incluida la verificación de compra) en Google Play.
     private static final boolean PURCHASES_ENABLED = false;
+    // Set only after deploying and testing backend/premium. Never point this at an untrusted host.
+    private static final String PREMIUM_BACKEND_URL = "";
     private static final String[] IDS = {
         "dreamclock_pets_pack", "dreamclock_themes_pack",
         "dreamclock_accessories_pack", "dreamclock_alarm_video"
@@ -24,6 +33,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     private final Callback callback;
     private final BillingClient client;
     private final Map<String, ProductDetails> products = new HashMap<>();
+    private final ExecutorService verificationExecutor = Executors.newSingleThreadExecutor();
     private boolean connecting;
 
     public DreamClockBilling(Activity activity, Callback callback) {
@@ -166,14 +176,74 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         }
     }
 
-    private void grantPurchase(Purchase purchase) {
-        SharedPreferences.Editor editor = prefs().edit();
-        for (String id : purchase.getProducts()) {
-            if (Arrays.asList(IDS).contains(id)) editor.putBoolean("owned_" + id, true);
-        }
-        editor.putString("billing_status", "Compra confirmada por Google Play.");
-        editor.apply();
+    private void grantVerifiedPurchase(String productId) {
+        if (!Arrays.asList(IDS).contains(productId)) return;
+        prefs().edit()
+            .putBoolean("owned_" + productId, true)
+            .putString("billing_status", "Compra verificada por el servidor de DREAM CLOCK.")
+            .apply();
         callback.onChanged();
+    }
+
+    /**
+     * Client-side Billing callbacks are not trusted as proof of entitlement.
+     * The server checks the token with Google Play and acknowledges it only
+     * after the server has confirmed PURCHASED. Empty endpoint keeps this
+     * fail-closed until the owner deploys and tests the backend.
+     */
+    private void verifyWithBackend(Purchase purchase, String productId) {
+        if (PREMIUM_BACKEND_URL == null || PREMIUM_BACKEND_URL.trim().isEmpty()) {
+            setStatus("Compras en preparación: falta conectar el servidor seguro de verificación.");
+            return;
+        }
+        verificationExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(PREMIUM_BACKEND_URL + "/v1/verify");
+                if (!"https".equalsIgnoreCase(url.getProtocol())) {
+                    throw new IllegalStateException("El servidor de compras debe usar HTTPS.");
+                }
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(15000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                JSONObject body = new JSONObject();
+                body.put("packageName", "com.cesarclaudioq.dreamclock");
+                body.put("productId", productId);
+                body.put("purchaseToken", purchase.getPurchaseToken());
+                byte[] payload = body.toString().getBytes(StandardCharsets.UTF_8);
+                connection.setFixedLengthStreamingMode(payload.length);
+                try (OutputStream out = connection.getOutputStream()) { out.write(payload); }
+                int code = connection.getResponseCode();
+                java.io.InputStream stream = code >= 200 && code < 400
+                    ? connection.getInputStream() : connection.getErrorStream();
+                String responseText = "";
+                if (stream != null) {
+                    try (java.io.InputStream in = stream; ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
+                        byte[] chunk = new byte[4096]; int count;
+                        while ((count = in.read(chunk)) != -1) buffer.write(chunk, 0, count);
+                        responseText = buffer.toString(StandardCharsets.UTF_8.name());
+                    }
+                }
+                JSONObject response = responseText.isEmpty() ? new JSONObject() : new JSONObject(responseText);
+                boolean verified = code == HttpURLConnection.HTTP_OK
+                    && response.optBoolean("verified", false)
+                    && productId.equals(response.optString("productId", ""));
+                final boolean accepted = verified;
+                activity.runOnUiThread(() -> {
+                    if (accepted) grantVerifiedPurchase(productId);
+                    else setStatus("Google Play todavía no confirmó esta compra en el servidor. No se habilitó el contenido.");
+                });
+            } catch (Exception error) {
+                android.util.Log.w("DREAMCLOCK_BILLING", "Verificación remota no disponible", error);
+                activity.runOnUiThread(() ->
+                    setStatus("No se pudo verificar la compra. No se habilitó el contenido; podés intentar restaurarla más tarde."));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
     }
 
     private void process(Purchase purchase) {
@@ -181,19 +251,13 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             setStatus("Compra pendiente: el contenido no se habilitará hasta la confirmación de Google Play.");
             return;
         }
-        if (purchase.isAcknowledged()) {
-            grantPurchase(purchase);
+        List<String> purchasedProducts = purchase.getProducts();
+        if (purchasedProducts == null || purchasedProducts.size() != 1
+                || !Arrays.asList(IDS).contains(purchasedProducts.get(0))) {
+            setStatus("La compra no coincide con un producto Premium admitido.");
             return;
         }
-        AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
-            .setPurchaseToken(purchase.getPurchaseToken()).build();
-        client.acknowledgePurchase(params, result -> {
-            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                grantPurchase(purchase);
-            } else {
-                setStatus("Google Play todavía no confirmó el registro de la compra. El contenido no se habilitó.");
-            }
-        });
+        verifyWithBackend(purchase, purchasedProducts.get(0));
     }
 
     public void restore() {
@@ -228,5 +292,5 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         return result.toString();
     }
 
-    public void close() { client.endConnection(); }
+    public void close() { verificationExecutor.shutdownNow(); client.endConnection(); }
 }
