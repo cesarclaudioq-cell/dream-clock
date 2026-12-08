@@ -9,7 +9,7 @@ Alcance: revisión estática de la candidata 5.2.14 / versionCode 20. Este docum
 - `android/app/build.gradle`: dependencias directas visibles: Google Play Billing 9.1.0, Google Mobile Ads SDK 25.5.0 y Google UMP 4.0.0.
 - `AndroidManifest.xml`: permiso INTERNET, permisos de alarmas/notificaciones/audio y metadatos de AdMob. No se declara permiso ACCESS_COARSE_LOCATION ni ACCESS_FINE_LOCATION.
 - `DreamClockAds.java`: `ADS_ENABLED_BY_OWNER=false`; el método `mayRequestAds()` también exige preferencia local habilitada. La inicialización de Mobile Ads y la carga del banner están detrás de esas compuertas. UMP puede actualizar el estado de consentimiento para grupos de edad elegibles incluso mientras los anuncios siguen apagados.
-- `DreamClockBilling.java`: `PURCHASES_ENABLED=false`. La app consulta el catálogo y estado de compras de Google Play; no se implementa un backend propio de verificación. No habilitar compras comerciales.
+- `DreamClockBilling.java`: `PURCHASES_ENABLED=false`. El cliente consulta el catálogo y estado de compras de Google Play y contiene integración con un endpoint HTTPS de verificación remota (`/v1/verify`). En esta candidata `PREMIUM_BACKEND_URL` sigue vacío; por lo tanto no se otorgan derechos Premium y las compras comerciales no están habilitadas. El backend propio está preparado en `backend/premium`, pero aún no desplegado.
 - Alarmas, horarios, grupo de edad elegido, preferencias visuales y archivos elegidos por el usuario se guardan localmente según el código y la política de privacidad existente.
 
 ## 2. Datos que permanecen localmente según el diseño actual
@@ -119,3 +119,8 @@ Google UMP gestiona mensajes y señales de consentimiento; no sustituye la decla
 https://support.google.com/admob/answer/10114014
 
 **Conclusión:** esta sección mejora la evidencia técnica del borrador, pero no autoriza marcar el formulario de Seguridad de los datos en Play Console. Falta decidir qué versión/binario se declara, confirmar el comportamiento efectivo del SDK/UMP y completar la auditoría de tráfico acordada.
+
+
+## 10. Corrección de consistencia documental (8 de diciembre de 2026)
+
+La descripción anterior del apartado 1 sobre Billing quedó desactualizada respecto del código actual. La candidata sí contiene un cliente de verificación remota y un backend fuente preparado; lo que sigue pendiente es el despliegue, la configuración del endpoint HTTPS y las pruebas reales. `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío siguen siendo los controles efectivos que impiden ventas y concesiones Premium. Esta corrección es documental: no activa compras, no modifica el binario y no altera la rama estable.
