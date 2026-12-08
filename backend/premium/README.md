@@ -28,7 +28,7 @@ Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASE
 6. Crear service account para Pub/Sub push OIDC; concederle `roles/run.invoker` en Cloud Run. Configurar `SERVICE_URL` y `RTDN_SERVICE_ACCOUNT_EMAIL`.
 7. Crear tópico/subscription RTDN para el paquete `com.cesarclaudioq.dreamclock`, habilitando notificaciones de productos únicos y Voided Purchases. Configurar push endpoint `/v1/rtdn` con OIDC y audiencia igual a `SERVICE_URL`.
 8. Crear un service account exclusivo para Cloud Scheduler, concederle `roles/run.invoker` en Cloud Run y configurar `RECONCILE_SERVICE_ACCOUNT_EMAIL`.
-9. Crear un job diario de Cloud Scheduler que haga POST OIDC a `/internal/reconcile-voided`, con audiencia `SERVICE_URL`. La ruta consulta la API oficial de Voided Purchases, recorre hasta 10 páginas por ejecución y revoca únicamente tokens ya registrados. Usa una ventana móvil de 29 días porque Google solo expone anulaciones recientes; RTDN sigue siendo el mecanismo inmediato y esta tarea es un respaldo.
+9. Crear un job diario de Cloud Scheduler que haga POST OIDC a `/internal/reconcile-voided`, con audiencia `SERVICE_URL`. La ruta consulta la API oficial de Voided Purchases, recorre hasta 100 páginas por ejecución y revoca únicamente tokens ya registrados. Usa una ventana móvil de 29 días porque Google solo expone anulaciones recientes; RTDN sigue siendo el mecanismo inmediato y esta tarea es un respaldo.
 10. Configurar alertas, retención y backups de Firestore. No guardar tokens completos en logs.
 
 ## Despliegue (después de autorización)
