@@ -8,6 +8,7 @@ Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASE
 - Google Play Developer API mediante Application Default Credentials y scope `androidpublisher`.
 - `POST /v1/verify`: verifica paquete, producto permitido, token, estado PURCHASED y correspondencia exacta del producto con `purchases.productsv2.getproductpurchasev2`. Rechaza tokens ligados a otro producto. Confirma compras mediante el endpoint de acknowledgement compatible.
 - `POST /v1/rtdn`: acepta push Pub/Sub con OIDC, comprueba la identidad del service account configurado y vuelve a consultar el estado actual en Google Play antes de actualizar el derecho.
+- `POST /internal/reconcile-voided`: ruta privada para Cloud Scheduler con OIDC; consulta anulaciones/reembolsos de los últimos 29 días y desactiva derechos existentes. No expone tokens ni crea derechos.
 - `GET /health`: health check.
 - El servicio falla cerrado ante errores o estados pendientes. No otorga derechos si Google Play no confirma PURCHASED.
 
@@ -15,6 +16,7 @@ Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASE
 - `GOOGLE_CLOUD_PROJECT`: proyecto del titular.
 - `SERVICE_URL`: URL exacta del servicio Cloud Run, usada como audiencia OIDC.
 - `RTDN_SERVICE_ACCOUNT_EMAIL`: email del service account que firma los push OIDC de Pub/Sub.
+- `RECONCILE_SERVICE_ACCOUNT_EMAIL`: email del service account que firma la llamada OIDC de Cloud Scheduler para reconciliar reembolsos/anulaciones.
 - ADC: service account runtime de Cloud Run con rol mínimo para Firestore y acceso Play Developer API.
 
 ## Configuración externa que debe hacer el titular
@@ -25,7 +27,9 @@ Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASE
 5. Desplegar Cloud Run. El endpoint verify requiere acceso público desde el cliente; aplicar rate limiting/Cloud Armor y monitoreo. No habilitar métodos administrativos públicos.
 6. Crear service account para Pub/Sub push OIDC; concederle `roles/run.invoker` en Cloud Run. Configurar `SERVICE_URL` y `RTDN_SERVICE_ACCOUNT_EMAIL`.
 7. Crear tópico/subscription RTDN para el paquete `com.cesarclaudioq.dreamclock`, habilitando notificaciones de productos únicos y Voided Purchases. Configurar push endpoint `/v1/rtdn` con OIDC y audiencia igual a `SERVICE_URL`.
-8. Configurar alertas, retención y backups de Firestore. No guardar tokens completos en logs.
+8. Crear un service account exclusivo para Cloud Scheduler, concederle `roles/run.invoker` en Cloud Run y configurar `RECONCILE_SERVICE_ACCOUNT_EMAIL`.
+9. Crear un job diario de Cloud Scheduler que haga POST OIDC a `/internal/reconcile-voided`, con audiencia `SERVICE_URL`. La ruta consulta la API oficial de Voided Purchases, recorre hasta 10 páginas por ejecución y revoca únicamente tokens ya registrados. Usa una ventana móvil de 29 días porque Google solo expone anulaciones recientes; RTDN sigue siendo el mecanismo inmediato y esta tarea es un respaldo.
+10. Configurar alertas, retención y backups de Firestore. No guardar tokens completos en logs.
 
 ## Despliegue (después de autorización)
 Desde `backend/premium`:
@@ -47,3 +51,6 @@ Este servicio no reemplaza la autenticación del usuario dentro de DREAM CLOCK; 
 
 ## Estado de integración Android (8/12/2026)
 El cliente Android `DreamClockBilling.java` usa `PREMIUM_BACKEND_URL` vacío y mantiene `PURCHASES_ENABLED=false`. Después del despliegue, el endpoint HTTPS debe configurarse en el cliente y pasar las pruebas de licencia antes de habilitar compras. No editar la compuerta para producción hasta que el titular autorice y se complete la revisión de Play Console.
+
+## Reconciliación de anulaciones
+La API de Google Play solo permite consultar compras anuladas de los últimos 30 días. El job diario usa 29 días para dejar margen ante retrasos, procesa páginas y es un respaldo de RTDN, no un reemplazo. Para usarla, la service account de Cloud Run necesita permiso de informes financieros además del acceso Android Publisher requerido por las otras operaciones. El job no debe desplegarse hasta conceder esos permisos y probarlo con una compra de licencia reembolsada.
