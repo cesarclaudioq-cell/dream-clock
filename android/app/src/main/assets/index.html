@@ -1467,11 +1467,21 @@ function renderGallery(){
       const choose=document.createElement("button");choose.type="button";
       choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar video gratis";
       choose.onclick=()=>{
-        if(!window.DreamClockAndroid||!window.DreamClockAndroid.setSelectedGalleryVideo||!window.DreamClockAndroid.setSelectedGalleryVideo(item.path)){
-          alert("No se pudo guardar la selección del video gratis en Android.");return;
-        }
-        selectedGalleryVideoPath=item.path;selectedGalleryImagePath="";selectedGalleryImageUri="";
-        savePreferences();applyHeroImage();renderGallery();
+        // Los videos incluidos son gratuitos: su selección no depende de Premium
+        // ni de que el puente nativo confirme el guardado.
+        selectedGalleryVideoPath=item.path;
+        selectedGalleryImagePath="";
+        selectedGalleryImageUri="";
+        try{
+          if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+            window.DreamClockAndroid.setSelectedGalleryVideo(item.path);
+          }
+        }catch(error){console.warn("No se pudo sincronizar la selección nativa:",error);}
+        savePreferences();
+        applyHeroImage();
+        renderGallery();
+        const status=document.getElementById("alarmStatus");
+        if(status)status.textContent="✅ Video gratuito seleccionado: "+item.name;
       };
       card.append(preview,name,choose);videoGrid.appendChild(card);
     });
