@@ -2,18 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken } from "../src/catalog.js";
 
-test("only allowlisted products map to one entitlement", () => {
-  assert.equal(PRODUCTS.dreamclock_pets_pack, "premium_pets");
-  assert.equal(PRODUCTS.dreamclock_themes_pack, "premium_themes");
-  assert.equal(PRODUCTS.dreamclock_accessories_pack, "premium_accessories");
-  assert.equal(PRODUCTS.dreamclock_alarm_video, "custom_alarm_videos");
+test("the single Premium pack grants exactly the four advertised entitlements", () => {
+  assert.deepEqual(PRODUCTS.pack_premium_dream_clock, [
+    "premium_pets", "premium_themes", "premium_accessories", "custom_alarm_videos"
+  ]);
   assert.equal(productForPurchase({ productLineItem: [{ productId: "other" }] }), null);
-  assert.equal(productForPurchase({ productLineItem: [{ productId: "dreamclock_pets_pack" }] }), "dreamclock_pets_pack");
+  assert.equal(productForPurchase({ productLineItem: [{ productId: "pack_premium_dream_clock" }] }), "pack_premium_dream_clock");
 });
 
 test("rejects multi-item purchase payloads for this non-consumable catalog", () => {
   assert.equal(productForPurchase({ productLineItem: [
-    { productId: "dreamclock_pets_pack" }, { productId: "dreamclock_themes_pack" }
+    { productId: "pack_premium_dream_clock" }, { productId: "pack_premium_dream_clock" }
   ] }), null);
 });
 
