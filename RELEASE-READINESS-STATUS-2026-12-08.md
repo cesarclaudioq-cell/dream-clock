@@ -87,3 +87,16 @@ G. Solicitud de acceso a producción, revisión de Google y lanzamiento autoriza
 - Se corrigió `backend/premium/README.md` para distinguir integración cliente ya escrita de despliegue Cloud aún pendiente.
 - Se completó la revisión estática del límite de navegación WebView/puente nativo. No se modificó código de alarma ni configuración de backup porque la decisión de restauración de medios/preferencias afecta la experiencia del usuario y debe probarse antes de cambiarla.
 - No se tocó `dream-clock-5.2.13-final-icon`, no se subió AAB a Play Console y no se habilitaron anuncios ni compras.
+
+
+## Permisos Android: verificación estática final (8 de diciembre de 2026)
+
+- El manifiesto de la candidata declara `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `VIBRATE`, `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_MEDIA_PLAYBACK`.
+- `MainActivity.requestAlarmPermissions()` solicita notificaciones en Android 13+ y ofrece abrir el ajuste especial de pantalla completa en Android 14+ cuando falta.
+- `ensureMultiAlarmPermissions()` verifica notificaciones, pantalla completa y permiso de alarmas exactas antes de aceptar la programación; si falta un permiso, informa y deriva al ajuste correspondiente.
+- Esto confirma la implementación en el binario/código, no que el usuario ya haya concedido los permisos en cada teléfono ni que Google Play haya aprobado las declaraciones especiales. El titular debe completar la declaración de `USE_FULL_SCREEN_INTENT` y la de alarmas exactas que muestre Play Console. Google restringe `USE_EXACT_ALARM`; la candidata usa `SCHEDULE_EXACT_ALARM`, que el usuario concede desde Android.
+- Referencia oficial revisada: https://support.google.com/googleplay/android-developer/answer/16558241?hl=es-419
+
+## Instrucción de congelamiento hasta el fin de la prueba cerrada
+
+No generar nuevas versiones ni cambiar el AAB/canal de testers durante estos 11 días salvo que el titular informe un fallo crítico. Mantener apagados anuncios y compras en la candidata hasta completar configuración externa, consentimiento, declaraciones y pruebas de compra. La compilación de preparación ya existe; los pasos de cuenta no se pueden ejecutar con la conexión GitHub disponible y no se deben simular.
