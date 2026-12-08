@@ -43,3 +43,7 @@ Los tests unitarios cubren allowlist, entitlements y rechazo de estados desconoc
 
 ## Importante
 Este servicio no reemplaza la autenticación del usuario dentro de DREAM CLOCK; cada derecho queda ligado a la compra verificada y puede restaurarse cuando el cliente reenvía el purchase token que Google Play devuelve. Antes de usarlo en producción hay que diseñar y probar la restauración multi-dispositivo y el tratamiento de reembolsos/anulaciones en el cliente. No almacenar purchase tokens en SharedPreferences sin protección ni conceder derechos desde callbacks locales.
+
+
+## Estado de integración Android (8/12/2026)
+El cliente Android `DreamClockBilling.java` usa `PREMIUM_BACKEND_URL` vacío y mantiene `PURCHASES_ENABLED=false`. Después del despliegue, el endpoint HTTPS debe configurarse en el cliente y pasar las pruebas de licencia antes de habilitar compras. No editar la compuerta para producción hasta que el titular autorice y se complete la revisión de Play Console.
