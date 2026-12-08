@@ -2237,9 +2237,11 @@ function refreshDreamStore(){
  let products=[],entitlements={};
  try{products=JSON.parse(DreamClockAndroid.getStoreProductsJson()||"[]");}catch(e){}
  try{entitlements=JSON.parse(DreamClockAndroid.getStoreEntitlementsJson()||"{}");}catch(e){}
- const labels={dreamclock_pets_pack:"🐾 Paquete de mascotas",dreamclock_themes_pack:"🌄 Paquete de escenarios",dreamclock_accessories_pack:"🎀 Paquete de accesorios",dreamclock_alarm_video:"🎬 Videos personalizados de alarma"};
+ const labels={pack_premium_dream_clock:"👑 Pack Premium DREAM CLOCK"};
  host.innerHTML=products.map(p=>{
-   const owned=!!entitlements[p.id];
+   const owned=p.id==="pack_premium_dream_clock"
+     ? ["dreamclock_pets_pack","dreamclock_themes_pack","dreamclock_accessories_pack","dreamclock_alarm_video"].every(key=>entitlements[key]===true)
+     : !!entitlements[p.id];
    const title=labels[p.id]||p.title||"Contenido premium";
    const price=p.price||"Precio próximamente";
    const disabled=!p.available||!p.canPurchase||owned;
