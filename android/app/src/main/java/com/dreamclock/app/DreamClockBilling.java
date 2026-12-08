@@ -24,7 +24,9 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     private static final boolean PURCHASES_ENABLED = false;
     // Set only after deploying and testing backend/premium. Never point this at an untrusted host.
     private static final String PREMIUM_BACKEND_URL = "";
-    private static final String[] IDS = {
+    // One non-consumable Play Console product unlocks every Premium entitlement.
+    private static final String[] IDS = { "pack_premium_dream_clock" };
+    private static final String[] ENTITLEMENTS = {
         "dreamclock_pets_pack", "dreamclock_themes_pack",
         "dreamclock_accessories_pack", "dreamclock_alarm_video"
     };
@@ -106,8 +108,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     public String productsJson() {
         JSONArray array = new JSONArray();
-        String[] labels = {"Paquete de mascotas", "Paquete de escenarios",
-            "Paquete de accesorios", "Videos personalizados de alarma"};
+        String[] labels = {"Pack Premium DREAM CLOCK"};
         for (int i = 0; i < IDS.length; i++) {
             ProductDetails detail = products.get(IDS[i]);
             JSONObject item = new JSONObject();
@@ -178,10 +179,13 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
 
     private void grantVerifiedPurchase(String productId) {
         if (!Arrays.asList(IDS).contains(productId)) return;
-        prefs().edit()
-            .putBoolean("owned_" + productId, true)
-            .putString("billing_status", "Compra verificada por el servidor de DREAM CLOCK.")
-            .apply();
+        SharedPreferences.Editor editor = prefs().edit();
+        for (String entitlement : ENTITLEMENTS) {
+            editor.putBoolean("owned_" + entitlement, true);
+        }
+        editor.putBoolean("owned_" + productId, true);
+        editor.putString("billing_status", "Pack Premium verificado por el servidor de DREAM CLOCK.");
+        editor.apply();
         callback.onChanged();
     }
 
@@ -268,6 +272,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                 // Reconciliar el estado local con las compras que Google Play devuelve activas.
                 SharedPreferences.Editor editor = prefs().edit();
+                for (String id : ENTITLEMENTS) editor.putBoolean("owned_" + id, false);
                 for (String id : IDS) editor.putBoolean("owned_" + id, false);
                 editor.apply();
                 if (purchases != null) {
@@ -286,7 +291,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     public String entitlementsJson() {
         JSONObject result = new JSONObject();
         try {
-            for (String id : IDS) result.put(id, prefs().getBoolean("owned_" + id, false));
+            for (String id : ENTITLEMENTS) result.put(id, prefs().getBoolean("owned_" + id, false));
             result.put("status", prefs().getString("billing_status", "Conectando con Google Play..."));
         } catch (Exception ignored) {}
         return result.toString();
