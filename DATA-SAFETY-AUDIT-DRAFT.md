@@ -83,3 +83,18 @@ Acciones pendientes derivadas:
 1. Decidir y probar la política de backup para `dream-gallery` y preferencias locales.
 2. Confirmar que no se active depuración remota del WebView en builds de producción.
 3. Repetir la revisión del límite de confianza del puente nativo si se agregan pantallas web, enlaces embebidos o contenido descargado.
+
+
+## 8. Verificación de Families y audiencia mixta (8 de diciembre de 2026)
+
+- La documentación oficial vigente de Google Play indica que, si la audiencia objetivo incluye niños y adultos, los anuncios mostrados a niños o usuarios de edad desconocida deben provenir de SDKs de anuncios autocertificados para Families. La audiencia objetivo debe declararse según el público real de la aplicación; no debe elegirse solo para ampliar disponibilidad.
+- La lista oficial de Google Play incluye Google AdMob (`com.google.android.gms:play-services-ads`) desde la versión 19.0.0. La candidata usa 25.5.0, por lo que la versión está dentro del rango publicado. Confirmar nuevamente el listado vigente al momento de activar publicidad.
+- La ayuda oficial de AdMob indica que, para solicitudes de anuncios dirigidas a niños o usuarios de edad desconocida en aplicaciones de público mixto, deben usarse tratamiento `CHILD` y clasificación máxima `G`. La lógica estática revisada actualmente bloquea solicitudes para menores de 13 y para edad no indicada/desconocida; no habilitar publicidad infantil por inferencia ni cambiar esa compuerta sin una revisión específica.
+- La certificación del SDK no certifica automáticamente la configuración de la cuenta, los anuncios servidos, la mediación ni el cumplimiento legal local. Si se agregan redes de mediación o fuentes de anuncios, revisar cada SDK/fuente por separado.
+- Fuentes oficiales consultadas:
+  - Audiencia objetivo y público mixto: https://support.google.com/googleplay/android-developer/answer/9867159?hl=es
+  - Lista de SDK Families y versiones: https://support.google.com/googleplay/android-developer/answer/12955712?hl=es
+  - Reglas de AdMob para público mixto y tratamiento CHILD/G: https://support.google.com/admob/answer/6223431
+  - Divulgación de datos de Google Mobile Ads SDK: https://developers.google.com/admob/android/privacy/play-data-disclosure
+
+Esta verificación no reemplaza el análisis del tráfico real ni autoriza activar anuncios o completar el formulario de Seguridad de los datos.
