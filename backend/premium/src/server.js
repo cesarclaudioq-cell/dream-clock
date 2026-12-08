@@ -4,8 +4,8 @@ import rateLimit from "express-rate-limit";
 import { Firestore, FieldValue } from "@google-cloud/firestore";
 import { google } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
-import { createHash, timingSafeEqual } from "node:crypto";
-import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase } from "./catalog.js";
+import { createHash } from "node:crypto";
+import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken } from "./catalog.js";
 
 const PORT = Number(process.env.PORT || 8080);
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT;
@@ -27,10 +27,7 @@ app.use("/v1/verify", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: 
 const tokenHash = token => createHash("sha256").update(token, "utf8").digest("hex");
 const entitlements = productId => ({ [PRODUCTS[productId]]: true });
 
-function validToken(token) {
-  return typeof token === "string" && token.length >= 40 && token.length <= 4096 &&
-    /^[\\x21-\\x7E]+$/.test(token);
-}
+function validToken(token) { return isValidPurchaseToken(token); }
 
 async function readPlayPurchase(token) {
   const { data } = await publisher.purchases.productsv2.getproductpurchasev2({
