@@ -44,14 +44,11 @@ Fecha de auditoría: 7 de diciembre de 2026
 
 ## Compras Premium — estado exacto
 - Google Play Billing Library `9.1.0` incorporada.
-- IDs previstos como productos de compra única, sin suscripción:
-  - `dreamclock_pets_pack`
-  - `dreamclock_themes_pack`
-  - `dreamclock_accessories_pack`
-  - `dreamclock_alarm_video`
-- La consulta de productos, flujo de compra, token de oferta, estado pendiente, acknowledgement y restauración están preparados en el cliente.
-- `PURCHASES_ENABLED=false`: no se puede cobrar en esta rama.
-- No se confirmó que los cuatro productos existan, estén activos o tengan precios en Play Console.
+- Producto de compra única creado y activado por el titular en Play Console: `pack_premium_dream_clock` (“Pack Premium DREAM CLOCK”).
+- Precio configurado para Argentina: $5.000 ARS; precios localizados aplicados a los demás países seleccionados.
+- Cliente Android y backend en esta rama actualizados para consultar ese ID único y conceder los cuatro derechos Premium solo después de verificación remota.
+- La consulta de producto, flujo de compra, token de oferta, estado pendiente, acknowledgement y restauración están preparados en el cliente.
+- `PURCHASES_ENABLED=false`: no se puede cobrar todavía en esta rama.
 - Se agregó `backend/premium/` con verificación Google Play Developer API, Firestore, RTDN OIDC y pruebas unitarias; Android exige respuesta verificada del backend antes de conceder el entitlement. Endpoint aún vacío y `PURCHASES_ENABLED=false`; no se desplegó ni probó contra Play real. No habilitar ventas.
 - Falta backend seguro (Cloud Run/Functions u otro), Google Play Developer API, service account con permisos mínimos, almacenamiento persistente, verificación del package/product/token/estado PURCHASED, protección contra reutilización, RTDN y reconciliación de compras anuladas/reembolsadas. No colocar secretos en GitHub, APK o chat.
 - Falta definir y verificar exactamente qué contenido desbloquea cada pack en toda la aplicación.
