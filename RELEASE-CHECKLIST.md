@@ -47,11 +47,11 @@ Actualizada: 8 de diciembre de 2026
 - [x] SDK AdMob 25.5.0.
 - [x] SDK UMP 4.0.0 y flujo de consentimiento preparado.
 - [x] TFAT TEEN disponible desde GMA SDK 25.3.0; proyecto usa 25.5.0.
-- [ ] Crear app y banner en AdMob; entregar solo App ID y Ad Unit ID públicos.
+- [x] App AdMob y unidad banner creadas; IDs reales integrados en la rama de preparación.
 - [ ] Configurar y publicar mensajes UMP de privacidad/consentimiento en AdMob, incluidos mensajes europeos cuando correspondan.
 - [x] Verificado en la lista oficial de Google Play: Google AdMob (`com.google.android.gms:play-services-ads`) figura autocertificado desde la versión 19.0.0; la candidata usa 25.5.0. Antes de activar anuncios, confirmar de nuevo la lista vigente y asegurar que los anuncios dirigidos a niños o usuarios de edad desconocida usen el tratamiento CHILD y clasificación G, o mantenerlos bloqueados.
 - [ ] Probar edad menor de 13, 13–17, 18+, no indicado, consentimiento aceptado/rechazado y opciones de privacidad en Android real.
-- [ ] Reemplazar IDs demo y habilitar anuncios solo después de revisar Data safety, políticas y consentimiento.
+- [x] IDs reales de AdMob integrados.\n- [ ] Publicar el mensaje europeo en AdMob, confirmar aprobación/servicio y habilitar anuncios únicamente después de revisar Data safety, políticas y consentimiento.
 - [ ] No usar anuncios intersticiales, no mostrar anuncios al sonar la alarma y no hacer clic en anuncios propios.
 
 ### Compras Premium
