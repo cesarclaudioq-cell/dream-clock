@@ -55,9 +55,10 @@ Actualizada: 8 de diciembre de 2026
 - [ ] No usar anuncios intersticiales, no mostrar anuncios al sonar la alarma y no hacer clic en anuncios propios.
 
 ### Compras Premium
-- [x] Billing Library 9.1.0 y catálogo de cuatro productos integrados en el cliente.
-- [ ] Crear/activar en Play Console: `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack`, `dreamclock_alarm_video`.
-- [ ] Confirmar precios, países y descripciones localizadas.
+- [x] Billing Library 9.1.0 integrada en el cliente.
+- [x] Producto único `pack_premium_dream_clock` creado y activado por el titular en Play Console; precio Argentina $5.000 ARS y precios localizados para los países seleccionados.
+- [x] Cliente y backend de esta rama adaptados para que ese producto conceda los cuatro derechos Premium solo después de verificación remota.
+- [ ] Desplegar el backend, configurar su URL HTTPS y completar pruebas reales de compra/restauración/reembolso antes de habilitar ventas.
 - [x] El contenido previsto en UI es: seis mascotas Premium (zorro, panda, búho, oso, unicornio y dragón); cuatro escenarios Premium (montañas, espacio, aurora boreal y mundo submarino); cuatro accesorios Premium (corona, anteojos, brillo mágico y alas); y el pack de videos personalizados de alarma.
 - [ ] Auditar que cada producto desbloquee únicamente su contenido, y que el pack de videos no desbloquee galerías ajenas.
 - [x] Implementado backend inicial en `backend/premium/` y cliente fail-closed que exige verificación remota.\n- [ ] Desplegar backend con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
