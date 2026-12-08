@@ -1,0 +1,71 @@
+# DREAM CLOCK — Auditoría previa de Seguridad de los datos
+
+Fecha de revisión: 8 de diciembre de 2026  
+Rama: `dream-clock-release-prep-no-ads`  
+Alcance: revisión estática de la candidata 5.2.14 / versionCode 20. Este documento NO es una declaración final ni reemplaza la revisión del titular en Play Console.
+
+## 1. Evidencia revisada en el código
+
+- `android/app/build.gradle`: dependencias directas visibles: Google Play Billing 9.1.0, Google Mobile Ads SDK 25.5.0 y Google UMP 4.0.0.
+- `AndroidManifest.xml`: permiso INTERNET, permisos de alarmas/notificaciones/audio y metadatos de AdMob. No se declara permiso ACCESS_COARSE_LOCATION ni ACCESS_FINE_LOCATION.
+- `DreamClockAds.java`: `ADS_ENABLED_BY_OWNER=false`; el método `mayRequestAds()` también exige preferencia local habilitada. La inicialización de Mobile Ads y la carga del banner están detrás de esas compuertas. UMP puede actualizar el estado de consentimiento para grupos de edad elegibles incluso mientras los anuncios siguen apagados.
+- `DreamClockBilling.java`: `PURCHASES_ENABLED=false`. La app consulta el catálogo y estado de compras de Google Play; no se implementa un backend propio de verificación. No habilitar compras comerciales.
+- Alarmas, horarios, grupo de edad elegido, preferencias visuales y archivos elegidos por el usuario se guardan localmente según el código y la política de privacidad existente.
+
+## 2. Datos que permanecen localmente según el diseño actual
+
+- Horarios y repetición de alarmas, volumen, sonidos y preferencias de reloj.
+- Grupo de edad elegido en la pantalla neutral (no se solicita fecha de nacimiento).
+- Preferencias de mascotas, escenarios, accesorios y fondos.
+- Copias privadas de imágenes, audio y videos seleccionados por el usuario.
+
+El acceso o almacenamiento local no equivale por sí solo a “recopilación” para el formulario de Play; Google define recopilación como transmisión fuera del dispositivo. Sin embargo, hay que revisar también cada SDK y cada solicitud de red real.
+
+## 3. Datos de terceros que requieren consideración
+
+### Google Mobile Ads SDK 25.5.0
+La guía oficial de Google para la versión 25.5.0 indica que, cuando el SDK recopila/transmite datos, las categorías automáticas incluyen:
+- Dirección IP, que puede utilizarse para estimar ubicación general.
+- Interacciones con el producto (por ejemplo, apertura de app, toques y visualizaciones).
+- Información de diagnóstico (por ejemplo, fallos y rendimiento).
+- Identificadores de dispositivo/cuenta (por ejemplo, Advertising ID y App Set ID).
+
+Google indica que estos datos se transmiten cifrados mediante TLS y que la recopilación del Advertising ID es opcional. En esta candidata las solicitudes de anuncios y la inicialización de Mobile Ads están bloqueadas por código; no asumir que el comportamiento de una versión con anuncios activos es igual al de esta candidata. Verificar el binario final y el tráfico real antes de completar el formulario.
+
+### Google UMP 4.0.0
+UMP está integrado y la app llama a la actualización de información de consentimiento para usuarios que eligieron 13–17 o 18+. UMP sirve para administrar elecciones de privacidad y formularios. La documentación consultada confirma la actualización de consentimiento en cada inicio y la presentación de formularios requeridos. Antes de contestar el formulario de Play, verificar en la documentación de la versión exacta qué datos de dispositivo/red se transmiten y qué mensajes se han configurado en la cuenta AdMob.
+
+### Google Play Billing 9.1.0
+Billing consulta productos y compras con Google Play. Los pagos y datos de tarjeta son procesados por Google Play; la app no recibe los datos completos de tarjeta. La candidata mantiene desactivada la compra nueva. Si se activan compras en una versión futura, actualizar la política y la declaración según el flujo real y cualquier backend que se incorpore.
+
+## 4. Borrador de respuestas — NO enviar todavía
+
+No seleccionar respuestas definitivas de “recopila/no recopila”, “comparte/no comparte”, cifrado o eliminación basándose solo en este documento. La responsabilidad de que el formulario sea completo y exacto corresponde al titular.
+
+Antes de responder en Play Console:
+1. Confirmar cuál es exactamente el AAB que se pretende publicar y revisar sus dependencias/manifest fusionado.
+2. Verificar la guía de Data safety del SDK exacto de Mobile Ads 25.5.0 y de UMP 4.0.0.
+3. Confirmar si UMP transmite datos fuera del dispositivo en el flujo actual, aun con anuncios desactivados.
+4. Ejecutar una auditoría de tráfico limitada a DREAM CLOCK, sin descifrar TLS ni capturar otras aplicaciones.
+5. Decidir si el formulario describe la candidata sin anuncios o una futura versión con anuncios habilitados. No mezclar ambos comportamientos.
+6. Hacer coincidir la política pública con el binario que realmente se distribuye.
+7. Guardar como borrador en Play Console y revisar la vista previa antes de enviar.
+
+## 5. Bloqueos externos que el código no puede resolver por sí solo
+
+- Confirmar que la URL pública de privacidad abre sin iniciar sesión y coincide con la política vigente.
+- El titular debe completar en Play Console Seguridad de los datos, público objetivo, anuncios, clasificación de contenido, acceso a la app y demás declaraciones.
+- Configurar mensajes UMP en AdMob y revisar las reglas aplicables a la audiencia infantil/mixta.
+- No activar anuncios ni compras hasta completar las revisiones y pruebas correspondientes.
+- No subir el AAB, no actualizar la prueba cerrada y no publicar sin autorización expresa.
+
+## 6. Fuentes oficiales consultadas
+
+- Google Play — Seguridad de los datos: https://support.google.com/googleplay/android-developer/answer/10787469?hl=es-419
+- Google Play — Política de datos del usuario: https://support.google.com/googleplay/android-developer/answer/10144311
+- Google Mobile Ads SDK 25.5.0 — divulgación de datos: https://developers.google.com/admob/android/privacy/play-data-disclosure
+- Google UMP — configuración y actualización del consentimiento: https://developers.google.com/admob/android/privacy
+
+## Protección de versiones
+
+Este documento se agrega únicamente a la rama de preparación. No modifica la rama estable 5.2.13, no cambia el APK/AAB de testers, no habilita anuncios ni compras y no envía nada a Play Console.
