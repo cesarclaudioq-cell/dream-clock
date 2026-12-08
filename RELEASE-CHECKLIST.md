@@ -60,9 +60,9 @@ Actualizada: 8 de diciembre de 2026
 - [ ] Confirmar precios, países y descripciones localizadas.
 - [x] El contenido previsto en UI es: seis mascotas Premium (zorro, panda, búho, oso, unicornio y dragón); cuatro escenarios Premium (montañas, espacio, aurora boreal y mundo submarino); cuatro accesorios Premium (corona, anteojos, brillo mágico y alas); y el pack de videos personalizados de alarma.
 - [ ] Auditar que cada producto desbloquee únicamente su contenido, y que el pack de videos no desbloquee galerías ajenas.
-- [ ] Desplegar backend seguro con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
+- [x] Implementado backend inicial en `backend/premium/` y cliente fail-closed que exige verificación remota.\n- [ ] Desplegar backend con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
 - [ ] Persistir los tokens de forma segura, evitar duplicados/reutilización y procesar RTDN, reembolsos y revocaciones.
-- [ ] Cambiar el cliente para otorgar entitlements solo después de respuesta verificada del backend.
+- [x] Cliente cambiado: solo concede entitlements tras respuesta verificada del backend. Endpoint sigue vacío; compras siguen apagadas.
 - [ ] Probar compra aprobada, cancelada, pendiente, restauración, cambio de dispositivo/cuenta, reembolso y revocación con license testers.
 - [ ] Mantener `PURCHASES_ENABLED=false` hasta completar backend y pruebas.
 
