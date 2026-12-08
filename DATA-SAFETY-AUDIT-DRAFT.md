@@ -69,3 +69,17 @@ Antes de responder en Play Console:
 ## Protección de versiones
 
 Este documento se agrega únicamente a la rama de preparación. No modifica la rama estable 5.2.13, no cambia el APK/AAB de testers, no habilita anuncios ni compras y no envía nada a Play Console.
+
+
+## 7. Revisión adicional de seguridad local y WebView
+
+- `MainActivity` carga la interfaz empaquetada desde `file:///android_asset/index.html`, habilita JavaScript y expone `DreamClockAndroid` mediante un puente nativo. La navegación HTTP/HTTPS se deriva al navegador externo y se bloquean los esquemas no previstos; esta separación es importante porque una página remota dentro de ese WebView podría intentar invocar el puente.
+- La revisión estática encontró `setAllowFileAccess(true)`. Mantenerlo solo si las funciones locales de galería/audio/video lo necesitan; no agregar carga de páginas remotas ni permitir navegación a archivos externos dentro del WebView. Revisar cualquier cambio futuro de `shouldOverrideUrlLoading` antes de distribuir.
+- El manifiesto mantiene `android:allowBackup="true"` y no se encontraron reglas de exclusión de backup en las rutas XML habituales consultadas. Android puede respaldar datos internos elegibles; revisar si las copias privadas de medios elegidos por el usuario y las preferencias/alarmas deben incluirse en backup o excluirse mediante reglas explícitas. No cambiarlo automáticamente: puede afectar migración/restauración de datos y debe probarse.
+- Los archivos de medios seleccionados se copian al directorio privado `getFilesDir()/dream-gallery`. No se encontró permiso amplio de almacenamiento multimedia en el manifiesto revisado; el selector del sistema entrega acceso al archivo elegido.
+- Esta sección es una evaluación estática del código fuente, no una prueba de penetración, auditoría dinámica ni garantía de ausencia de vulnerabilidades.
+
+Acciones pendientes derivadas:
+1. Decidir y probar la política de backup para `dream-gallery` y preferencias locales.
+2. Confirmar que no se active depuración remota del WebView en builds de producción.
+3. Repetir la revisión del límite de confianza del puente nativo si se agregan pantallas web, enlaces embebidos o contenido descargado.
