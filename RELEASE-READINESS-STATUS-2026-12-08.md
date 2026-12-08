@@ -33,7 +33,9 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 - [x] Conciliar esta lista para que no se repitan tareas terminadas.
 - [x] Dejar documentado el catálogo Premium, su contenido previsto y las condiciones de desbloqueo.
 - [x] Dejar especificado el backend de verificación de compras, sus controles y pruebas obligatorias.
-- [x] Implementado el esqueleto del backend de verificación en `backend/premium` (Cloud Run + Firestore + Android Publisher API + RTDN OIDC), con pruebas unitarias de catálogo/estados.\n- [x] Cliente Android modificado para no conceder Premium desde el callback local: requiere respuesta `verified=true` del backend.\n- [ ] Ejecutar `npm test`/build integrado, desplegar el backend, configurar service accounts y vincular el endpoint real. El cliente mantiene endpoint vacío y `PURCHASES_ENABLED=false` hasta entonces.
+- [x] Implementado el esqueleto del backend de verificación en `backend/premium` (Cloud Run + Firestore + Android Publisher API + RTDN OIDC), con pruebas unitarias de catálogo/estados.
+- [x] Cliente Android modificado para no conceder Premium desde el callback local: requiere respuesta `verified=true` del backend.
+- [x] `npm test` y comprobación de sintaxis pasan en GitHub Actions (run 48121566704, commit 7ff50ab). El build Android firmado y AAB de producción sigue en ejecución (run 48121566613); falta verificar sus resultados. El cliente mantiene endpoint vacío y `PURCHASES_ENABLED=false` hasta entonces.
 - [ ] Revisar y corregir discrepancias de documentación antigua sobre AdMob, privacidad, IDs y estado de productos.
 - [ ] Revisar reglas de backup local y límites de confianza WebView/puente nativo sin cambiar comportamiento validado.
 - [ ] Revalidar el AAB final, su firma de subida y el versionCode inmediatamente antes de la carga.
@@ -50,12 +52,18 @@ Este archivo prevalece sobre instrucciones antiguas contradictorias en documento
 
 ## Riesgos/bloqueos técnicos que impiden declarar listo para vender
 - `PURCHASES_ENABLED=false`: las compras están apagadas.
-- El cliente ya no concede derechos basándose solo en Billing: exige verificación remota. El endpoint aún no está configurado ni desplegado, por lo que las compras siguen apagadas.\n- El backend atiende RTDN de productos únicos y anula derechos ante Voided Purchase; antes de ventas comerciales falta desplegar, probar notificaciones reales y completar una reconciliación periódica de compras anuladas.
+- El cliente ya no concede derechos basándose solo en Billing: exige verificación remota. El endpoint aún no está configurado ni desplegado, por lo que las compras siguen apagadas.
+- El backend atiende RTDN de productos únicos y anula derechos ante Voided Purchase; antes de ventas comerciales falta desplegar, probar notificaciones reales y completar una reconciliación periódica de compras anuladas.
 - `ADS_ENABLED_BY_OWNER=false`: anuncios apagados hasta completar consentimiento, políticas y pruebas.
 - El borrador de Seguridad de los datos es análisis estático, no declaración final. Google Mobile Ads 25.5.0 tiene divulgación específica del SDK; revisar también UMP y Billing y el tráfico real de la app antes de enviar.
 - `android:allowBackup="true"`: decidir y probar qué datos locales y medios privados se respaldan antes de cerrar la declaración de datos.
 
-## Últimos cambios técnicos guardados en la rama de preparación\n- Backend inicial: `backend/premium/` (API de verificación, Firestore, RTDN OIDC, allowlist de productos, hash SHA-256 del token, idempotencia básica, acknowledgement en servidor, pruebas unitarias).\n- Android `DreamClockBilling.java`: dejó de conceder Premium localmente; la única ruta de concesión requiere verificación del backend. Endpoint vacío y compuerta de compra apagada hasta despliegue.\n- No se ha desplegado Cloud Run, no se creó infraestructura ni se incurrió en costos.\n\n## Orden de trabajo sin volver atrás
+## Últimos cambios técnicos guardados en la rama de preparación
+- Backend inicial: `backend/premium/` (API de verificación, Firestore, RTDN OIDC, allowlist de productos, hash SHA-256 del token, idempotencia básica, acknowledgement en servidor, pruebas unitarias).
+- Android `DreamClockBilling.java`: dejó de conceder Premium localmente; la única ruta de concesión requiere verificación del backend. Endpoint vacío y compuerta de compra apagada hasta despliegue.
+- No se ha desplegado Cloud Run, no se creó infraestructura ni se incurrió en costos.
+
+## Orden de trabajo sin volver atrás
 A. Terminar artefactos técnicos/documentación en la rama de preparación.  
 B. Cuando el titular entre a AdMob, publicar el mensaje europeo y confirmar aprobación.  
 C. Completar formularios de Play Console una sola vez, basados en el binario final y las declaraciones de SDK.  
