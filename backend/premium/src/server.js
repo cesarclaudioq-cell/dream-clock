@@ -25,7 +25,9 @@ app.use(express.json({ limit: "32kb", type: "application/json" }));
 app.use("/v1/verify", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }));
 
 const tokenHash = token => createHash("sha256").update(token, "utf8").digest("hex");
-const entitlements = productId => ({ [PRODUCTS[productId]]: true });
+const entitlements = productId => Object.fromEntries(
+  (PRODUCTS[productId] ?? []).map(entitlement => [entitlement, true])
+);
 
 function validToken(token) { return isValidPurchaseToken(token); }
 
