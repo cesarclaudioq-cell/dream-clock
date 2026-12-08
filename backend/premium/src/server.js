@@ -1,0 +1,159 @@
+import express from "express";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
+import { Firestore, FieldValue } from "@google-cloud/firestore";
+import { google } from "googleapis";
+import { OAuth2Client } from "google-auth-library";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase } from "./catalog.js";
+
+const PORT = Number(process.env.PORT || 8080);
+const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT;
+const SERVICE_URL = process.env.SERVICE_URL;
+const RTDN_SERVICE_ACCOUNT = process.env.RTDN_SERVICE_ACCOUNT_EMAIL;
+const db = new Firestore(PROJECT_ID ? { projectId: PROJECT_ID } : undefined);
+const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+const publisher = google.androidpublisher({ version: "v3", auth });
+const oidc = new OAuth2Client();
+
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(express.json({ limit: "32kb", type: "application/json" }));
+app.use("/v1/verify", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }));
+
+const tokenHash = token => createHash("sha256").update(token, "utf8").digest("hex");
+const entitlements = productId => ({ [PRODUCTS[productId]]: true });
+
+function validToken(token) {
+  return typeof token === "string" && token.length >= 40 && token.length <= 4096 &&
+    /^[A-Za-z0-9._~-]+$/.test(token);
+}
+
+async function readPlayPurchase(token) {
+  const { data } = await publisher.purchases.productsv2.getproductpurchasev2({
+    packageName: PACKAGE_NAME,
+    token
+  });
+  return data;
+}
+
+async function storeVerifiedPurchase(token, purchase, productId) {
+  const digest = tokenHash(token);
+  const ref = db.collection("premiumPurchases").doc(digest);
+  const state = stateForPurchase(purchase);
+  const verified = state === "PURCHASED" && productForPurchase(purchase) === productId;
+  await db.runTransaction(async tx => {
+    const old = await tx.get(ref);
+    if (old.exists && old.get("productId") !== productId) {
+      throw new Error("PURCHASE_TOKEN_PRODUCT_CONFLICT");
+    }
+    tx.set(ref, {
+      packageName: PACKAGE_NAME,
+      productId,
+      entitlement: PRODUCTS[productId],
+      purchaseState: state,
+      active: verified,
+      orderId: purchase.orderId ?? null,
+      regionCode: purchase.regionCode ?? null,
+      purchaseCompletionTime: purchase.purchaseCompletionTime ?? null,
+      acknowledgementState: purchase.acknowledgementState ?? null,
+      tokenHash: digest,
+      updatedAt: FieldValue.serverTimestamp(),
+      createdAt: old.exists ? old.get("createdAt") : FieldValue.serverTimestamp()
+    }, { merge: true });
+  });
+  return { verified, state, entitlement: verified ? PRODUCTS[productId] : null };
+}
+
+async function acknowledgeIfNeeded(token, productId, purchase) {
+  if (stateForPurchase(purchase) !== "PURCHASED") return;
+  if (purchase.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") return;
+  await publisher.purchases.products.acknowledge({
+    packageName: PACKAGE_NAME,
+    productId,
+    token,
+    requestBody: { developerPayload: "dream-clock-server-verified" }
+  });
+}
+
+app.get("/health", (_req, res) => res.status(200).json({ ok: true, service: "dream-clock-premium-verifier" }));
+
+app.post("/v1/verify", async (req, res) => {
+  const { packageName, productId, purchaseToken } = req.body ?? {};
+  if (packageName !== PACKAGE_NAME || !Object.hasOwn(PRODUCTS, productId) || !validToken(purchaseToken)) {
+    return res.status(400).json({ verified: false, error: "INVALID_REQUEST" });
+  }
+  try {
+    const purchase = await readPlayPurchase(purchaseToken);
+    if (productForPurchase(purchase) !== productId) {
+      return res.status(403).json({ verified: false, error: "PRODUCT_MISMATCH" });
+    }
+    const result = await storeVerifiedPurchase(purchaseToken, purchase, productId);
+    if (!result.verified) {
+      return res.status(202).json({ verified: false, state: result.state, entitlements: {} });
+    }
+    await acknowledgeIfNeeded(purchaseToken, productId, purchase);
+    return res.status(200).json({
+      verified: true,
+      productId,
+      entitlement: result.entitlement,
+      entitlements: entitlements(productId),
+      state: result.state
+    });
+  } catch (error) {
+    if (error.message === "PURCHASE_TOKEN_PRODUCT_CONFLICT") {
+      return res.status(409).json({ verified: false, error: "TOKEN_ALREADY_BOUND" });
+    }
+    // Fail closed. Never grant from client claims or local SharedPreferences.
+    console.error("purchase verification failed", { code: error.code ?? "UNKNOWN" });
+    return res.status(503).json({ verified: false, error: "VERIFICATION_UNAVAILABLE" });
+  }
+});
+
+async function verifyRtdnIdentity(req) {
+  if (!SERVICE_URL || !RTDN_SERVICE_ACCOUNT) throw new Error("RTDN_NOT_CONFIGURED");
+  const header = req.headers.authorization ?? "";
+  const match = header.match(/^Bearer (.+)$/);
+  if (!match) throw new Error("RTDN_AUTH_MISSING");
+  const ticket = await oidc.verifyIdToken({ idToken: match[1], audience: SERVICE_URL });
+  const payload = ticket.getPayload();
+  if (!payload || payload.email !== RTDN_SERVICE_ACCOUNT || payload.email_verified !== true) {
+    throw new Error("RTDN_AUTH_INVALID");
+  }
+}
+
+app.post("/v1/rtdn", async (req, res) => {
+  try {
+    await verifyRtdnIdentity(req);
+    const message = req.body?.message;
+    if (!message?.data) return res.status(400).json({ error: "INVALID_PUBSUB_MESSAGE" });
+    const event = JSON.parse(Buffer.from(message.data, "base64").toString("utf8"));
+    if (event.packageName !== PACKAGE_NAME) return res.status(204).end();
+    const notification = event.oneTimeProductNotification;
+    const voided = event.voidedPurchaseNotification;
+    const purchaseToken = notification?.purchaseToken ?? voided?.purchaseToken;
+    if (!validToken(purchaseToken)) return res.status(204).end();
+
+    // Re-query Play; never trust a notification body as the source of purchase state.
+    const purchase = await readPlayPurchase(purchaseToken);
+    const productId = productForPurchase(purchase);
+    if (!productId) return res.status(204).end();
+    await storeVerifiedPurchase(purchaseToken, purchase, productId);
+    return res.status(204).end();
+  } catch (error) {
+    console.error("RTDN processing failed", { code: error.code ?? error.message ?? "UNKNOWN" });
+    return res.status(500).json({ error: "RTDN_RETRY" });
+  }
+});
+
+app.use((error, _req, res, _next) => {
+  if (error?.type === "entity.too.large") return res.status(413).json({ error: "PAYLOAD_TOO_LARGE" });
+  console.error("request failed", { code: error.code ?? "UNKNOWN" });
+  return res.status(400).json({ error: "INVALID_REQUEST" });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`DREAM CLOCK premium verifier listening on ${PORT}`);
+});
