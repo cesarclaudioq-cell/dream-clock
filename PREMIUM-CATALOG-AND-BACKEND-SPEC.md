@@ -10,38 +10,36 @@ Estado: especificación previa; no habilita cobros ni modifica el código de la 
 - No activar ventas hasta que Play Console tenga productos activos y el backend verifique las compras.
 - `PURCHASES_ENABLED=false` debe permanecer así hasta completar backend y pruebas.
 
-## Catálogo propuesto según el contenido ya documentado
-| ID de producto | Nombre visible sugerido | Contenido que debe desbloquear |
+## Catálogo activo configurado por el titular
+| ID de producto | Nombre visible | Contenido que desbloquea |
 |---|---|---|
-| `dreamclock_pets_pack` | Pack de mascotas | Seis mascotas Premium: zorro, panda, búho, oso, unicornio y dragón |
-| `dreamclock_themes_pack` | Pack de escenarios | Cuatro escenarios Premium: montañas, espacio, aurora boreal y mundo submarino |
-| `dreamclock_accessories_pack` | Pack de accesorios | Cuatro accesorios Premium: corona, anteojos, brillo mágico y alas |
-| `dreamclock_alarm_video` | Videos personalizados | Importar y usar videos propios desde la galería del dispositivo |
+| `pack_premium_dream_clock` | Pack Premium DREAM CLOCK | Todos los derechos Premium: mascotas, escenarios, accesorios y selección/importación de videos personales |
+
+El producto se creó como compra única y se activó en Play Console. Precio base configurado en Argentina: $5.000 ARS; los demás países seleccionados reciben precios localizados por Play Console. El cliente Android y el backend de esta rama se actualizaron para reconocer exactamente este ID.
 
 Los dos videos que vienen incluidos con DREAM CLOCK no se deben mover detrás de un pago. El producto de videos Premium desbloquea exclusivamente el uso de videos propios. Los archivos auxiliares de los videos gratuitos se conservan porque el titular comprobó que quitarlos rompe sus botones.
 
-## Descripciones sugeridas para Play Console
-- **Pack de mascotas:** “Desbloqueá seis mascotas adicionales para personalizar tu DREAM CLOCK: zorro, panda, búho, oso, unicornio y dragón.”
-- **Pack de escenarios:** “Desbloqueá cuatro escenarios adicionales: montañas, espacio, aurora boreal y mundo submarino.”
-- **Pack de accesorios:** “Desbloqueá cuatro accesorios adicionales para personalizar tu personaje: corona, anteojos, brillo mágico y alas.”
-- **Videos personalizados:** “Desbloqueá la selección de videos propios desde la galería de tu dispositivo para personalizar la pantalla de alarma. Los videos elegidos se guardan localmente en el dispositivo.”
+## Descripción configurada en Play Console
+“Desbloqueá animales, escenas, accesorios y videos exclusivos para personalizar tu alarma DREAM CLOCK.”
+
+Los dos videos incluidos con la aplicación siguen siendo gratuitos. El producto Premium desbloquea los elementos Premium y la importación/uso de videos personales desde la galería; los videos elegidos se guardan localmente en el dispositivo.
 
 Precios, monedas, impuestos y disponibilidad por país deben fijarse en Play Console por el titular; no se inventan en este documento.
 
 ## Matriz de entitlement obligatoria
-El cliente y el backend deben compartir exactamente estos derechos:
-- `dreamclock_pets_pack` → `premium_pets`
-- `dreamclock_themes_pack` → `premium_themes`
-- `dreamclock_accessories_pack` → `premium_accessories`
-- `dreamclock_alarm_video` → `custom_alarm_videos`
+El único producto `pack_premium_dream_clock` concede, después de verificación remota de Google Play, estos cuatro derechos:
+- `premium_pets`
+- `premium_themes`
+- `premium_accessories`
+- `custom_alarm_videos`
 
-No conceder derechos cruzados. Cada producto debe habilitar solo su grupo correspondiente. Los dos videos gratuitos permanecen accesibles sin compra.
+El cliente mantiene las cuatro claves internas que usa la interfaz para desbloquear cada sección. Los dos videos incluidos permanecen gratuitos y accesibles sin compra.
 
 ## Diseño mínimo del backend
 ### Endpoint de verificación
 - Entrada autenticada: `packageName`, `productId`, `purchaseToken`; opcionalmente un identificador de cuenta opaco generado por la app, nunca correo ni datos sensibles.
 - Lista permitida de package: `com.cesarclaudioq.dreamclock`.
-- Lista permitida de productos: solo los cuatro IDs enumerados arriba.
+- Lista permitida de productos: solo `pack_premium_dream_clock`.
 - El servidor consulta Google Play Developer API `purchases.productsv2.getproductpurchasev2` usando credenciales de servicio guardadas en Secret Manager.
 - Confirmar que el paquete y producto coinciden con la solicitud, el estado actual es `PURCHASED`, el token no fue asociado previamente a otro producto/cuenta y la compra no está anulada/reembolsada.
 - Guardar token de forma protegida (cifrado/controles de acceso), producto, estado, timestamps y entitlement concedido; no registrar tokens completos en logs.
