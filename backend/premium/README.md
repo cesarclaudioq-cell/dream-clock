@@ -1,0 +1,45 @@
+# DREAM CLOCK Premium Verification API
+
+Estado: código preparado, **sin desplegar**. La app Android sigue con `PURCHASES_ENABLED=false`; no habilitar ventas hasta integrar el endpoint en el cliente y completar las pruebas.
+
+## Servicio
+- Cloud Run, Node.js 22.
+- Firestore collection `premiumPurchases`; el documento usa SHA-256 del purchase token, no guarda el token en claro.
+- Google Play Developer API mediante Application Default Credentials y scope `androidpublisher`.
+- `POST /v1/verify`: verifica paquete, producto permitido, token, estado PURCHASED y correspondencia exacta del producto con `purchases.productsv2.getproductpurchasev2`. Rechaza tokens ligados a otro producto. Confirma compras mediante el endpoint de acknowledgement compatible.
+- `POST /v1/rtdn`: acepta push Pub/Sub con OIDC, comprueba la identidad del service account configurado y vuelve a consultar el estado actual en Google Play antes de actualizar el derecho.
+- `GET /health`: health check.
+- El servicio falla cerrado ante errores o estados pendientes. No otorga derechos si Google Play no confirma PURCHASED.
+
+## Variables de entorno
+- `GOOGLE_CLOUD_PROJECT`: proyecto del titular.
+- `SERVICE_URL`: URL exacta del servicio Cloud Run, usada como audiencia OIDC.
+- `RTDN_SERVICE_ACCOUNT_EMAIL`: email del service account que firma los push OIDC de Pub/Sub.
+- ADC: service account runtime de Cloud Run con rol mínimo para Firestore y acceso Play Developer API.
+
+## Configuración externa que debe hacer el titular
+1. Seleccionar/autorizar proyecto y facturación en Google Cloud.
+2. Habilitar Cloud Run, Firestore, Pub/Sub y Google Play Android Developer API.
+3. Crear base Firestore en región elegida.
+4. Crear service account runtime y vincularlo a Play Console con acceso mínimo para consultar y confirmar compras.
+5. Desplegar Cloud Run. El endpoint verify requiere acceso público desde el cliente; aplicar rate limiting/Cloud Armor y monitoreo. No habilitar métodos administrativos públicos.
+6. Crear service account para Pub/Sub push OIDC; concederle `roles/run.invoker` en Cloud Run. Configurar `SERVICE_URL` y `RTDN_SERVICE_ACCOUNT_EMAIL`.
+7. Crear tópico/subscription RTDN para el paquete `com.cesarclaudioq.dreamclock`, habilitando notificaciones de productos únicos y Voided Purchases. Configurar push endpoint `/v1/rtdn` con OIDC y audiencia igual a `SERVICE_URL`.
+8. Configurar alertas, retención y backups de Firestore. No guardar tokens completos en logs.
+
+## Despliegue (después de autorización)
+Desde `backend/premium`:
+```sh
+gcloud run deploy dream-clock-premium-verifier --source . --region REGION --allow-unauthenticated --set-env-vars GOOGLE_CLOUD_PROJECT=PROJECT_ID,SERVICE_URL=SERVICE_URL,RTDN_SERVICE_ACCOUNT_EMAIL=PUBSUB_PUSH_SA
+```
+La service identity de Cloud Run debe tener permisos mínimos para Firestore y Android Publisher API. No incrustar claves JSON.
+
+## Pruebas
+```sh
+npm install
+npm test
+```
+Los tests unitarios cubren allowlist, entitlements y rechazo de estados desconocidos. La integración real necesita compras de licencia de Play Console y credenciales Google.
+
+## Importante
+Este servicio no reemplaza la autenticación del usuario dentro de DREAM CLOCK; cada derecho queda ligado a la compra verificada y puede restaurarse cuando el cliente reenvía el purchase token que Google Play devuelve. Antes de usarlo en producción hay que diseñar y probar la restauración multi-dispositivo y el tratamiento de reembolsos/anulaciones en el cliente. No almacenar purchase tokens en SharedPreferences sin protección ni conceder derechos desde callbacks locales.
