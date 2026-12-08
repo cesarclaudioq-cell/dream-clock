@@ -6,7 +6,7 @@ Estado: código preparado, **sin desplegar**. El cliente Android ya contiene la 
 - Cloud Run, Node.js 22.
 - Firestore collection `premiumPurchases`; el documento usa SHA-256 del purchase token, no guarda el token en claro.
 - Google Play Developer API mediante Application Default Credentials y scope `androidpublisher`.
-- `POST /v1/verify`: verifica paquete, producto permitido, token, estado PURCHASED y correspondencia exacta del producto con `purchases.productsv2.getproductpurchasev2`. Rechaza tokens ligados a otro producto. Confirma compras mediante el endpoint de acknowledgement compatible.
+- `POST /v1/verify`: verifica paquete, producto permitido (`pack_premium_dream_clock`), token, estado PURCHASED y correspondencia exacta del producto con `purchases.productsv2.getproductpurchasev2`. El producto único concede los cuatro derechos Premium. Rechaza tokens ligados a otro producto. Confirma compras mediante el endpoint de acknowledgement compatible.
 - `POST /v1/rtdn`: acepta push Pub/Sub con OIDC, comprueba la identidad del service account configurado y vuelve a consultar el estado actual en Google Play antes de actualizar el derecho.
 - `POST /internal/reconcile-voided`: ruta privada para Cloud Scheduler con OIDC; consulta anulaciones/reembolsos de los últimos 29 días y desactiva derechos existentes. No expone tokens ni crea derechos.
 - `GET /health`: health check.
@@ -58,7 +58,7 @@ La API de Google Play solo permite consultar compras anuladas de los últimos 30
 
 ## Estado técnico reconciliado — 8 de diciembre de 2026
 
-- La integración Android con el backend ya está escrita; no queda pendiente volver a programar la llamada cliente-servidor.
+- La integración Android con el backend ya está escrita; el cliente consulta el producto único `pack_premium_dream_clock` y solo concede los cuatro derechos internos tras respuesta verificada. No queda pendiente volver a programar la llamada cliente-servidor.
 - Sí quedan pendientes el despliegue real en el proyecto Cloud del titular, IAM/Play Developer API, Firestore, Pub/Sub RTDN, Cloud Scheduler, URL HTTPS, pruebas de integración con compras de licencia y una nueva compilación firmada con la URL configurada.
 - Las compuertas de compras permanecen cerradas. No cambiar `PURCHASES_ENABLED=false` ni conceder derechos localmente para simular una compra.
 - La guía de despliegue es un procedimiento para ejecutar con la cuenta del titular; no se ha creado infraestructura ni se ha incurrido en costos.
