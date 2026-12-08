@@ -59,7 +59,7 @@ Decisión de ingeniería adoptada:
 ## Secuencia de lanzamiento
 A. Probar la pantalla neutral de edad de cuatro opciones; anuncios desde los 13 años: tratamiento TEEN no personalizado para 13–17 y tratamiento adulto para 18+; ninguno para menores de 13 o edad desconocida.
 B. Verificar el API TFAT vigente y que la versión exacta de Google Mobile Ads esté autocertificada para Families antes de habilitar anuncios; menores de edad no deben recibir solicitudes publicitarias.
-C. El titular completa la configuración de AdMob y comparte únicamente los IDs públicos de aplicación y unidad de banner.
+C. El titular confirma el estado de aprobación/servicio en AdMob y publica el mensaje europeo de Privacy & messaging. Los IDs ya están integrados.
 D. Reemplazar IDs de demostración por los reales solo después de las revisiones de políticas y privacidad.
 E. Probar banner con cuentas 13–17 usando TFAT TEEN y 18+; comprobar que menores de 13/edad desconocida no generan solicitudes, y comprobar ocultamiento en pausa y pantalla de alarma.
 F. Implementar verificación segura de compras y sincronización de permisos.
