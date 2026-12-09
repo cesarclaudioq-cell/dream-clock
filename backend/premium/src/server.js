@@ -47,14 +47,15 @@ async function storeVerifiedPurchase(token, purchase, productId) {
   let permanentlyVoided = false;
   await db.runTransaction(async tx => {
     const old = await tx.get(ref);
-    if (old.exists && old.get("productId") !== productId) {
-      throw new Error("PURCHASE_TOKEN_PRODUCT_CONFLICT");
-    }
-    // A trusted Voided Purchase notification is terminal for this purchase token.
-    // Never let a later client retry re-enable a refunded/revoked entitlement.
+    // A trusted Voided Purchase notification is terminal even when it arrived
+    // before the first client verification and the tombstone has no productId.
+    // Check this before product binding so a later retry can never revive access.
     if (old.exists && old.get("purchaseState") === "VOIDED") {
       permanentlyVoided = true;
       return;
+    }
+    if (old.exists && old.get("productId") && old.get("productId") !== productId) {
+      throw new Error("PURCHASE_TOKEN_PRODUCT_CONFLICT");
     }
     tx.set(ref, {
       packageName: PACKAGE_NAME,
@@ -153,14 +154,19 @@ app.post("/v1/rtdn", async (req, res) => {
       const ref = db.collection("premiumPurchases").doc(digest);
       await db.runTransaction(async tx => {
         const snapshot = await tx.get(ref);
-        if (snapshot.exists) {
-          tx.set(ref, {
-            active: false,
-            purchaseState: "VOIDED",
-            voidedAt: FieldValue.serverTimestamp(),
-            updatedAt: FieldValue.serverTimestamp()
-          }, { merge: true });
-        }
+        // Persist a tombstone even if the voided notification arrives before the
+        // client ever calls /v1/verify. Otherwise a later retry could grant it.
+        tx.set(ref, {
+          ...(snapshot.exists ? {} : {
+            packageName: PACKAGE_NAME,
+            tokenHash: digest,
+            createdAt: FieldValue.serverTimestamp()
+          }),
+          active: false,
+          purchaseState: "VOIDED",
+          voidedAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp()
+        }, { merge: true });
       });
       return res.status(204).end();
     }
