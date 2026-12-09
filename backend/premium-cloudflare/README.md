@@ -1,73 +1,70 @@
 # DREAM CLOCK Premium — Cloudflare Workers + D1
 
-**Estado: candidato aislado; no desplegado en producción.** No modifica DREAM CLOCK 5.2.13 ni la rama de los testers.
+**Estado:** backend candidato aislado. No está desplegado ni habilitado para ventas. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
 
-## Arquitectura elegida para evitar facturación de Google Cloud
+## Componentes existentes (no recrear)
 
-- Cloudflare Worker: endpoints HTTPS `GET /health` y `POST /v1/verify`.
-- Cloudflare D1: almacena el hash SHA-256 del token de compra, el producto y el estado. Nunca guarda el token de compra en claro.
-- Google Play Developer API: el Worker consulta `ProductPurchaseV2` directamente antes de conceder Premium y reconoce la compra después de confirmar `PURCHASED`.
-- Cloudflare Cron Trigger: una vez al día consulta los últimos 29 días de compras anuladas en la API oficial de Google y revoca los tokens conocidos. También crea un registro terminal de anulación si la devolución llega antes de la primera verificación.
+- Worker previsto: `dream-clock-premium`.
+- D1 existente: `dream-clock-premium`.
+- Binding D1 del Worker: `DB`.
+- El UUID real de D1 ya está escrito en `wrangler.toml`.
+- Migración existente: `migrations/0001_create_premium_purchases.sql`, que crea `premium_purchases` con `CREATE TABLE IF NOT EXISTS`.
+- Código del Worker: `src/index.js`; endpoints `GET /health`, `GET /ready`, `POST /v1/verify`.
+- Producto permitido: `pack_premium_dream_clock`.
+- Package permitido: `com.cesarclaudioq.dreamclock`.
 
-No se usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub. Por eso este diseño no requiere habilitar la facturación de Google Cloud para alojar el backend. El proyecto de Google Cloud existente se utiliza solamente para habilitar Google Play Developer API y administrar una cuenta de servicio; no se despliegan recursos de cómputo o bases de datos de Google Cloud.
+No crear otra base ni otra tabla. El workflow primero consulta el historial remoto de migraciones y luego aplica las migraciones pendientes. La migración de la tabla es idempotente.
 
-## Límites y efecto del plan gratuito
+## Arquitectura y costo
 
-La configuración está pensada para el plan Workers Free:
-- Workers: hasta 100.000 solicitudes por día; el límite gratuito incluye 10 ms de CPU por solicitud.
-- D1 Free: hasta 5 millones de filas leídas por día, 100.000 filas escritas por día y 5 GB de almacenamiento total.
-- Si se exceden los límites diarios gratuitos de D1, sus consultas fallan hasta el reinicio del límite; no se actualiza automáticamente a un plan pago.
+- Cloudflare Worker consulta Google Play Developer API para verificar tokens de compra.
+- Cloudflare D1 guarda el hash SHA-256 del token, el producto y el estado. El token no se guarda en claro.
+- Un Cron Trigger diario concilia compras anuladas y retira derechos cuando detecta una anulación.
+- No se usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub.
+- Mantener Workers Free y D1 Free. No pasar a Workers Paid ni agregar un método de pago. Los límites gratuitos pueden detener temporalmente operaciones al alcanzarse; no se debe configurar una actualización paga automática.
 
-No seleccionar Workers Paid, no agregar un método de pago y no habilitar pagos. Si el uso supera los límites, el servidor puede dejar de responder temporalmente hasta el reinicio diario, en lugar de generar un cargo automático.
+La conciliación de anulaciones es diaria, no instantánea; una devolución podría tardar hasta aproximadamente 24 horas en reflejarse.
 
-## Alcance de las anulaciones
+## Preparación manual de secretos (solo una vez)
 
-La conciliación automática es diaria, no instantánea: una devolución puede tardar hasta aproximadamente 24 horas en reflejarse en el servidor. Google limita la API de compras anuladas a los últimos 30 días; la tarea usa una ventana móvil de 29 días y recorre las páginas de resultados. Para el Pack Premium no consumible, esta comprobación periódica evita depender de Pub/Sub, pero no ofrece la inmediatez de las notificaciones en tiempo real.
+En GitHub, abrir el repositorio `cesarclaudioq-cell/dream-clock` y entrar en **Settings → Secrets and variables → Actions → New repository secret**. Crear estos tres secretos:
 
-## Preparación de Cloudflare
+1. `CLOUDFLARE_API_TOKEN`: token de Cloudflare limitado a la cuenta correspondiente, con permisos de edición de Workers Scripts y D1.
+2. `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare (no es el UUID de D1).
+3. `GOOGLE_SERVICE_ACCOUNT_JSON`: contenido completo del archivo JSON de la cuenta de servicio `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com`.
 
-1. Entrar a la cuenta Cloudflare y permanecer en **Workers Free**. No elegir Workers Paid ni añadir una tarjeta.
-2. Crear un API Token limitado a esta cuenta con los permisos **Workers Scripts Edit** y **D1 Edit**. Guardar en **GitHub → Settings → Secrets and variables → Actions → Secrets**:
-   - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID`
-3. Generar la clave JSON de la cuenta de servicio de Google Play y guardarla como secreto `GOOGLE_SERVICE_ACCOUNT_JSON`. No subirla al repositorio ni compartirla por chat.
-5. En GitHub Actions, elegir la rama `dream-clock-premium-cloudflare` y ejecutar manualmente el workflow `DREAM CLOCK Premium Cloudflare Candidate Checks`. El trabajo de despliegue solo corre en esa rama y en una ejecución manual.
+No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo en logs. El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` que se añadió manualmente al Worker de prueba `withered-haze-a1ee` no configura el Worker correcto; el workflow lo cargará en `dream-clock-premium` desde el secreto de GitHub Actions.
 
-El workflow busca la base D1 `dream-clock-premium` y la crea automáticamente si no existe. Luego genera un archivo Wrangler temporal con el UUID real, aplica la migración `migrations/0001_create_premium_purchases.sql`, despliega el Worker, carga el JSON de Google como secreto y verifica `/ready`. No hace falta crear la base manualmente, guardar su UUID ni modificar el `wrangler.toml` versionado.
+## Validación y despliegue manual
 
-## Vinculación con Google Play
+El workflow `.github/workflows/premium-cloudflare.yml` tiene dos etapas:
 
-La API oficial de Google Play requiere un proyecto de Google Cloud con Android Publisher API habilitada y una cuenta de servicio. La cuenta se agrega como usuario de la aplicación en Play Console y necesita:
-- **Gestionar pedidos y suscripciones** para consultar y reconocer compras.
-- **Ver datos financieros / informes financieros** para consultar compras anuladas.
+1. Validación automática: instala Wrangler, ejecuta las pruebas unitarias, revisa la sintaxis y hace un dry-run. No despliega.
+2. Despliegue manual: solo se ejecuta en la rama `dream-clock-premium-cloudflare` cuando en GitHub Actions se elige explícitamente `DEPLOY_DREAM_CLOCK_PREMIUM`.
 
-El archivo JSON de la cuenta se genera y se carga directamente como secreto en Cloudflare; no debe compartirse con terceros. Google documenta este procedimiento en su guía oficial de acceso a Play Developer API.
+El despliegue reutiliza el UUID D1 existente de `wrangler.toml`. No crea ni reemplaza bases. Comprueba el historial remoto de migraciones, aplica las pendientes, despliega el Worker `dream-clock-premium`, carga el JSON como secreto y consulta `/ready`.
 
-## Puertas de salida antes de habilitar compras
+`/ready` comprueba que exista la tabla y que la cuenta de servicio pueda obtener un token OAuth. **No prueba por sí solo los permisos de Google Play Console**; eso requiere probar la verificación de una compra de licencia.
 
-- Pasar las pruebas automatizadas.
-- Pasar el dry-run de Wrangler.
-- Crear D1 y aplicar el esquema.
-- Cargar el secreto de Google de forma segura.
-- Desplegar y verificar `/health`.
-- Hacer compras de licencia de prueba en Play, comprobar verificación, reconocimiento y restauración.
-- Simular/confirmar una compra anulada y comprobar que se revoca en la conciliación diaria.
-- Solo después configurar la URL HTTPS en una compilación candidata separada y habilitar las compras en esa candidata.
+No ejecutar el despliegue hasta que los tres secretos de GitHub Actions estén cargados y el workflow de validación esté verde.
 
-No se cambia el precio del producto de Play Console, no se modifica el APK estable y no se publica automáticamente ninguna versión.
+## Permisos de Google Play
 
+La cuenta de servicio debe tener, para DREAM CLOCK:
 
-## Despliegue manual aislado (GitHub Actions)
+- Ver información de la aplicación.
+- Ver datos financieros.
+- Gestionar pedidos y suscripciones.
 
-El workflow existente `.github/workflows/premium-cloudflare.yml` incluye un trabajo de despliegue manual. La acción solo acepta la rama `dream-clock-premium-cloudflare`; no se ejecuta al hacer push y requiere escribir `DEPLOY_DREAM_CLOCK_PREMIUM` como confirmación.
+El permiso de gestión de pedidos y suscripciones es necesario para reconocer compras. El acceso de administrador no se debe conceder.
 
-Antes de ejecutarlo, crear la base D1 `dream-clock-premium` en Cloudflare y guardar estos valores en **GitHub → Settings → Secrets and variables → Actions → Secrets**:
+## Puertas obligatorias antes de habilitar compras
 
-- `CLOUDFLARE_API_TOKEN`: token limitado a la cuenta del proyecto, con permisos de edición de Workers y D1.
-- `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare.
-- `CLOUDFLARE_D1_DATABASE_ID`: UUID de la base D1 creada.
-- `GOOGLE_SERVICE_ACCOUNT_JSON`: contenido íntegro del JSON de la cuenta de servicio de Google Play. Cargarlo como secreto; nunca guardarlo en el repositorio ni enviarlo por chat.
+- Desplegar el Worker y superar `/ready`.
+- Ejecutar una compra con una cuenta de licencia y confirmar la respuesta del Google Play Developer API.
+- Probar compra aprobada, cancelada, pendiente, restauración, reintentos, token inválido, paquete/producto incorrecto y reembolso/anulación.
+- Confirmar que se reconoce la compra después de validarla y que no se concede premium desde el cliente sin respuesta `verified=true`.
+- Configurar la URL HTTPS del Worker en una compilación candidata separada.
+- Mantener `PURCHASES_ENABLED=false` hasta completar las pruebas anteriores.
 
-El workflow valida las credenciales sin imprimirlas, ejecuta pruebas, aplica la migración D1, despliega el Worker, carga el JSON de Google como secreto y consulta `/ready`. El `wrangler.deploy.toml` se genera temporalmente en el runner y no se confirma en Git.
-
-`GET /ready` comprueba que existe la tabla D1 y que el JSON de la cuenta de servicio puede obtener un token OAuth. **No comprueba por sí solo los permisos de esa cuenta dentro de Play Console**: eso exige completar una compra de licencia de prueba y verificarla contra Google Play.
+No modificar la rama estable, no actualizar testers y no publicar sin autorización expresa del titular.
