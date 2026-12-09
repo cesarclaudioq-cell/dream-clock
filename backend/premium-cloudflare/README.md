@@ -1,6 +1,6 @@
 # DREAM CLOCK Premium — Cloudflare Workers + D1
 
-**Estado:** backend candidato aislado. No está desplegado ni habilitado para ventas. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
+**Estado:** backend integrado en una rama técnica de la candidata 5.2.14. Las pruebas automáticas se ejecutan en GitHub Actions; el Worker aún no está desplegado y las ventas siguen deshabilitadas. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
 
 ## Componentes existentes (no recrear)
 
@@ -23,7 +23,7 @@ No crear otra base ni otra tabla. El workflow primero consulta el historial remo
 - No se usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub.
 - Mantener Workers Free y D1 Free. No pasar a Workers Paid ni agregar un método de pago. Los límites gratuitos pueden detener temporalmente operaciones al alcanzarse; no se debe configurar una actualización paga automática.
 
-La conciliación de anulaciones es diaria, no instantánea; una devolución podría tardar hasta aproximadamente 24 horas en reflejarse.
+La conciliación de anulaciones es diaria, no instantánea; una devolución podría tardar hasta aproximadamente 24 horas en reflejarse. Mantener el plan Workers Free y D1 Free: no aceptar una actualización paga ni agregar un método de pago para este despliegue.
 
 ## Preparación manual de secretos (solo una vez)
 
@@ -37,7 +37,7 @@ No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo
 
 ## Validación y despliegue manual
 
-El workflow `.github/workflows/premium-cloudflare.yml` tiene dos etapas:
+El workflow `.github/workflows/premium-cloudflare.yml` tiene dos etapas. La validación se ejecuta automáticamente; el despliegue exige iniciar manualmente el workflow, seleccionar `DEPLOY_DREAM_CLOCK_PREMIUM` y disponer de los tres secretos. La opción predeterminada es `DO_NOT_DEPLOY`.
 
 1. Validación automática: instala Wrangler, ejecuta las pruebas unitarias, revisa la sintaxis y hace un dry-run. No despliega.
 2. Despliegue manual: solo se ejecuta en la rama `dream-clock-premium-cloudflare` cuando en GitHub Actions se elige explícitamente `DEPLOY_DREAM_CLOCK_PREMIUM`.
@@ -58,6 +58,12 @@ La cuenta de servicio debe tener, para DREAM CLOCK:
 
 El permiso de gestión de pedidos y suscripciones es necesario para reconocer compras. El acceso de administrador no se debe conceder.
 
+## Estado de la integración Android
+
+En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. El Worker devuelve esos campos, pero no debe conectarse hasta completar despliegue, `/ready`, permisos de Google Play y compra de licencia.
+
+El Worker devuelve `premium_pets`, `premium_themes`, `premium_accessories` y `custom_alarm_videos`; el cliente conserva sus claves locales `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`. No se debe confiar en el JSON local para conceder Premium: la ruta de concesión Android solo se ejecuta después de una respuesta remota verificada.
+
 ## Puertas obligatorias antes de habilitar compras
 
 - Desplegar el Worker y superar `/ready`.
@@ -68,4 +74,4 @@ El permiso de gestión de pedidos y suscripciones es necesario para reconocer co
 - Configurar la URL HTTPS del Worker en una compilación candidata separada.
 - Mantener `PURCHASES_ENABLED=false` hasta completar las pruebas anteriores.
 
-No modificar la rama estable, no actualizar testers y no publicar sin autorización expresa del titular.
+No modificar la rama estable, no actualizar testers, no activar `PURCHASES_ENABLED`, no activar anuncios y no publicar sin autorización expresa del titular.
