@@ -61,15 +61,13 @@ jobs:
           const required = [
             "CLOUDFLARE_API_TOKEN",
             "CLOUDFLARE_ACCOUNT_ID",
-            "CLOUDFLARE_D1_DATABASE_ID",
             "GOOGLE_SERVICE_ACCOUNT_JSON"
           ];
           for (const name of required) {
             if (!process.env[name]) throw new Error("Missing GitHub Actions secret: " + name);
           }
-          if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-              .test(process.env.CLOUDFLARE_D1_DATABASE_ID)) {
-            throw new Error("CLOUDFLARE_D1_DATABASE_ID must be a D1 UUID.");
+          if (!/^[0-9a-f]{32}$/i.test(process.env.CLOUDFLARE_ACCOUNT_ID)) {
+            throw new Error("CLOUDFLARE_ACCOUNT_ID must be a 32-character account ID.");
           }
           const account = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
           if (account.type !== "service_account" || !account.client_email || !account.private_key) {
@@ -78,7 +76,50 @@ jobs:
           NODE
       - name: Install Wrangler
         run: npm install --no-audit --no-fund
+      - name: Find or create D1 database
+        id: d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const accountId = process.env.CF_ACCOUNT_ID;
+          const headers = {
+            Authorization: "Bearer " + process.env.CF_API_TOKEN,
+            "Content-Type": "application/json"
+          };
+          const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + accountId + "/d1/database";
+          async function listDatabases() {
+            const response = await fetch(endpoint, { headers });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+              throw new Error("Cloudflare D1 list failed with HTTP " + response.status);
+            }
+            return data.result || [];
+          }
+          let database = (await listDatabases()).find(x => x.name === "dream-clock-premium");
+          if (!database) {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ name: "dream-clock-premium" })
+            });
+            const data = await response.json();
+            if (response.ok && data.success) {
+              database = data.result;
+            } else {
+              // A concurrent/manual creation may have won the race; reuse it.
+              database = (await listDatabases()).find(x => x.name === "dream-clock-premium");
+              if (!database) throw new Error("Cloudflare could not create the D1 database (HTTP " + response.status + ").");
+            }
+          }
+          if (!database?.uuid) throw new Error("Cloudflare returned no D1 database UUID.");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "database_id=" + database.uuid + "\\n");
+          NODE
       - name: Generate temporary deployment config
+        env:
+          CLOUDFLARE_D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
         run: |
           node --input-type=module <<'NODE'
           import fs from "node:fs";
