@@ -1,83 +1,106 @@
-# DREAM CLOCK — Catálogo Premium y especificación de verificación
+# DREAM CLOCK — Catálogo Premium y verificación de compras
 
-Rama: `dream-clock-release-prep-no-ads`  
-Estado: especificación previa; no habilita cobros ni modifica el código de la versión estable.
+Rama técnica: `dream-clock-5.2.14-cloudflare-integration`  
+Candidata de producto: DREAM CLOCK 5.2.14 / versionCode 20.  
+Versión estable protegida: 5.2.13 / versionCode 19.
+
+Este documento reemplaza la arquitectura anterior basada en Cloud Run/Firestore. La alternativa seleccionada para la candidata es **Cloudflare Workers + D1**. No desplegar dos backends ni crear otra base de datos.
 
 ## Reglas comerciales
+
 - Descarga gratuita.
-- Funciones esenciales de alarma/reloj y los dos videos incluidos siguen siendo gratuitos.
-- Compras únicas (INAPP), sin suscripciones.
-- No activar ventas hasta que Play Console tenga productos activos y el backend verifique las compras.
-- `PURCHASES_ENABLED=false` debe permanecer así hasta completar backend y pruebas.
+- Alarmas, reloj, música y los dos videos incluidos siguen siendo gratuitos.
+- Compra única no consumible: `pack_premium_dream_clock`; no suscripción.
+- Mascotas, escenarios, accesorios y videos personales se desbloquean solo después de verificar una compra con Google Play.
+- No habilitar ventas mientras `PURCHASES_ENABLED=false` o `PREMIUM_BACKEND_URL` esté vacío.
+- No activar anuncios ni modificar la versión de testers como parte de esta integración.
 
-## Catálogo activo configurado por el titular
-| ID de producto | Nombre visible | Contenido que desbloquea |
+## Producto de Google Play registrado en el proyecto
+
+| ID | Nombre | Derechos previstos |
 |---|---|---|
-| `pack_premium_dream_clock` | Pack Premium DREAM CLOCK | Todos los derechos Premium: mascotas, escenarios, accesorios y selección/importación de videos personales |
+| `pack_premium_dream_clock` | Pack Premium DREAM CLOCK | Mascotas, escenarios, accesorios y videos personales |
 
-El producto se creó como compra única y se activó en Play Console. Precio base configurado en Argentina: $5.000 ARS; los demás países seleccionados reciben precios localizados por Play Console. El cliente Android y el backend de esta rama se actualizaron para reconocer exactamente este ID.
+La documentación anterior registra que el titular creó y activó el producto como compra única, con precio base de Argentina $5.000 ARS y precios localizados en los países seleccionados. Antes de una prueba real se debe confirmar en Play Console que el producto continúa activo y disponible para las cuentas de licencia.
 
-Los dos videos que vienen incluidos con DREAM CLOCK no se deben mover detrás de un pago. El producto de videos Premium desbloquea exclusivamente el uso de videos propios. Los archivos auxiliares de los videos gratuitos se conservan porque el titular comprobó que quitarlos rompe sus botones.
+Los dos videos incluidos no se mueven detrás de un pago. Los archivos auxiliares que mantienen sus botones operativos se conservan.
 
-## Descripción configurada en Play Console
-“Desbloqueá animales, escenas, accesorios y videos exclusivos para personalizar tu alarma DREAM CLOCK.”
+## Catálogo incorporado en 5.2.14
 
-Los dos videos incluidos con la aplicación siguen siendo gratuitos. El producto Premium desbloquea los elementos Premium y la importación/uso de videos personales desde la galería; los videos elegidos se guardan localmente en el dispositivo.
+- 16 mascotas.
+- 8 escenarios.
+- 8 accesorios.
+- 2 videos incluidos gratuitos.
 
-Precios, monedas, impuestos y disponibilidad por país deben fijarse en Play Console por el titular; no se inventan en este documento.
+Los recursos se encuentran en `android/app/src/main/assets/premium/`, con catálogo JSON y documentación de origen/licencias. La CI ahora comprueba que los archivos visuales y los dos videos gratuitos estén empaquetados dentro del APK de prueba y del AAB de producción.
 
-## Matriz de entitlement obligatoria
-El único producto `pack_premium_dream_clock` concede, después de verificación remota de Google Play, estos cuatro derechos:
-- `premium_pets`
-- `premium_themes`
-- `premium_accessories`
-- `custom_alarm_videos`
+## Arquitectura seleccionada
 
-El cliente mantiene las cuatro claves internas que usa la interfaz para desbloquear cada sección. Los dos videos incluidos permanecen gratuitos y accesibles sin compra.
+### Cloudflare Workers + D1
 
-## Diseño mínimo del backend
-### Endpoint de verificación
-- Entrada autenticada: `packageName`, `productId`, `purchaseToken`; opcionalmente un identificador de cuenta opaco generado por la app, nunca correo ni datos sensibles.
-- Lista permitida de package: `com.cesarclaudioq.dreamclock`.
-- Lista permitida de productos: solo `pack_premium_dream_clock`.
-- El servidor consulta Google Play Developer API `purchases.productsv2.getproductpurchasev2` usando credenciales de servicio guardadas en Secret Manager.
-- Confirmar que el paquete y producto coinciden con la solicitud, el estado actual es `PURCHASED`, el token no fue asociado previamente a otro producto/cuenta y la compra no está anulada/reembolsada.
-- Guardar token de forma protegida (cifrado/controles de acceso), producto, estado, timestamps y entitlement concedido; no registrar tokens completos en logs.
-- Idempotencia: la misma notificación/solicitud no puede conceder el mismo derecho varias veces ni cambiar el producto asociado al token.
-- Solo devolver derechos que el servidor haya verificado. El cliente nunca debe otorgar Premium basándose únicamente en un booleano local o en el callback de Billing.
+- Worker: `dream-clock-premium`.
+- Base D1 configurada: `dream-clock-premium`.
+- Binding: `DB`.
+- ID de D1 existente registrado en `backend/premium-cloudflare/wrangler.toml`.
+- Producto permitido: únicamente `pack_premium_dream_clock`.
+- Paquete permitido: `com.cesarclaudioq.dreamclock`.
+- Endpoint de compra: `POST /v1/verify`.
+- Diagnóstico: `GET /health` y `GET /ready`.
+- Verificación oficial: Google Play Developer API `purchases.productsv2.getproductpurchasev2`.
+- Persistencia: SHA-256 del token de compra en D1; el token en claro no se guarda en la base ni en logs.
+- Reembolsos/anulaciones: reconciliación diaria con Voided Purchases API. No es instantánea; la actualización puede tardar aproximadamente 24 horas.
 
-### Notificaciones y reconciliación
-- Configurar Pub/Sub y Real-time Developer Notifications (RTDN) para compras únicas.
-- En cada notificación, volver a consultar el estado actual en Google Play; no confiar ciegamente en el cuerpo de la notificación.
-- Procesar compras, cancelaciones, anulaciones y reembolsos; actualizar o retirar derechos cuando corresponda.
-- Ejecutar reconciliación periódica con Voided Purchases API para detectar compras anuladas.
-- Responder correctamente a notificaciones duplicadas y fuera de orden.
+El Worker no usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub. No crear bases nuevas. El workflow consulta el historial de migraciones de D1 y aplica únicamente las pendientes; nunca crea ni reemplaza la base. Mantener Cloudflare Workers Free y D1 Free; no aceptar una actualización paga ni agregar un método de pago como parte de esta tarea.
 
-### Seguridad y operación
-- No incluir claves privadas, JSON de service account, access tokens ni secretos en GitHub, APK, logs o chat.
-- Autenticación y límites de tasa en el endpoint; validación estricta de entradas.
-- Cuenta de servicio con permisos mínimos, vinculada correctamente a Play Console.
-- Base de datos persistente con reglas de acceso mínimas y copias de seguridad.
-- Métricas y logs sin datos sensibles; alertas para errores de API y eventos de compra inconsistentes.
+### Despliegue
 
-## Pruebas obligatorias antes de activar
-1. Compra completada: solo el producto correcto se habilita después de verificación del servidor.
-2. Cancelación: no se habilita nada.
-3. Compra pendiente: no se habilita hasta estado PURCHASED.
-4. Restauración/reinstalación: recuperar derechos desde servidor/Google Play.
-5. Reintento y notificación duplicada: idempotencia sin doble concesión.
-6. Token inválido, paquete equivocado o producto no permitido: rechazo.
-7. Reembolso/anulación: retirar el derecho correspondiente.
-8. Cambio de cuenta/dispositivo: comportamiento consistente con el vínculo de compra de Google Play.
-9. Caída temporal del backend: no conceder Premium offline por defecto; mostrar estado recuperable.
-10. Acknowledgement dentro del plazo exigido por Google Play; si el backend se ocupa, coordinarlo para evitar reembolsos automáticos.
+El workflow `.github/workflows/premium-cloudflare.yml` de la rama `main` funciona como entrada manual segura. Primero valida el Worker de la rama candidata. El trabajo de despliegue solo corre si se selecciona explícitamente `DEPLOY_DREAM_CLOCK_PREMIUM`; el valor predeterminado es `DO_NOT_DEPLOY`.
 
-## Dependencias externas que no puedo completar sin autorización/cuenta
-- Proyecto Google Cloud del titular y decisión de región/costos.
-- Activar Google Play Developer API y vincular service account con permisos mínimos.
-- Crear base de datos, Pub/Sub y desplegar el servicio.
-- Crear productos y fijar precios/países en Play Console.
-- Hacer compras reales de prueba con cuentas licenciadas.
+Se requieren tres secretos de repositorio, que el titular debe cargar desde GitHub Settings → Secrets and variables → Actions:
 
-## Referencia oficial
-Google Play Billing — ciclo de vida de compras únicas: https://developer.android.com/google/play/billing/lifecycle/one-time?hl=es-419
+1. `CLOUDFLARE_API_TOKEN`: token limitado a los permisos necesarios de Workers y D1.
+2. `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare.
+3. `GOOGLE_SERVICE_ACCOUNT_JSON`: JSON de la cuenta `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com`.
+
+No compartir esos valores por chat, no guardarlos en el repositorio ni incluirlos en el APK. La cuenta de servicio debe tener permisos mínimos para consultar compras de DREAM CLOCK en Play Console.
+
+**Estado comprobado el 9/12/2026:** las pruebas del Worker y el dry-run de Wrangler pasaron en GitHub Actions run `48386618467`. El job de despliegue se omitió porque requiere secretos y confirmación del titular. La existencia y permisos remotos de D1/Google Play todavía no están comprobados desde este entorno.
+
+## Integración Android
+
+`DreamClockBilling.java` mantiene:
+
+- `PURCHASES_ENABLED=false`.
+- `PREMIUM_BACKEND_URL=""`.
+
+El cliente comprueba que el servidor responda `verified=true` y el ID de producto esperado antes de conceder los derechos locales. El Worker devuelve el ID de producto y la confirmación. Los identificadores internos locales del cliente son `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`.
+
+No activar la compra ni conectar el endpoint hasta:
+1. Desplegar el Worker y comprobar `/health` y `/ready`.
+2. Verificar los permisos de Google Play Developer API mediante una compra de licencia.
+3. Probar compra aprobada, cancelada, pendiente, restauración, reintentos y anulación/reembolso.
+4. Configurar la URL HTTPS en una compilación candidata separada.
+5. Confirmar que el contenido premium solo se habilita con respuesta remota válida.
+
+## Seguridad y pruebas pendientes
+
+- Mantener secretos fuera de Git, APK, logs y chat.
+- Comprobar tokens vacíos, inválidos, producto equivocado y package equivocado.
+- No otorgar derechos para compras pendientes ni tokens anulados.
+- Confirmar idempotencia frente a reintentos.
+- Confirmar restauración tras reinstalación y cambio de dispositivo.
+- Verificar el comportamiento cuando Worker, D1 o Google Play API no responden: fallar cerrado y no habilitar Premium offline.
+- Revisar límites/rate controls del endpoint antes de ampliar distribución.
+- Informar claramente que la reconciliación de anulaciones se ejecuta diariamente.
+
+## Dependencias que requieren al titular
+
+- Cargar los tres secretos de Actions sin compartirlos en chat.
+- Confirmar permisos de la cuenta de servicio en Play Console.
+- Ejecutar el workflow de despliegue manual tras revisar los secretos.
+- Habilitar testers de licencia y ejecutar compras de prueba.
+- Autorizar cualquier activación comercial posterior.
+
+## Protección de producción
+
+No modificar `dream-clock-5.2.13-final-icon`, no actualizar los testers, no activar anuncios, no cambiar `PURCHASES_ENABLED`, no publicar ni subir el AAB sin autorización expresa del titular.

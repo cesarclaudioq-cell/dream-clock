@@ -1,5 +1,7 @@
 # DREAM CLOCK — Estado real de cierre y monetización
 
+> Documento histórico actualizado de forma parcial. El estado vigente del 9/12/2026 está en [RELEASE-STATUS-2026-12-09.md](RELEASE-STATUS-2026-12-09.md). La arquitectura Cloud Run/Firestore mencionada en secciones anteriores fue sustituida por Cloudflare Workers + D1; no seguir las instrucciones antiguas de Cloud Run.
+
 ## Decisión funcional confirmada: videos incluidos y videos personales
 - El titular entregó dos MP4 para incluir en DREAM CLOCK como contenido gratuito seleccionable.
 - Video gratuito 1: 720×1600, H.264, 7,625 s. Es el video vertical del pescador dormido con la ovejita en el globo de sueño.
@@ -185,3 +187,11 @@ Usar este estado consolidado como punto de reanudación. No reiniciar la auditor
 - Run #379 (ID `47939339059`) compilaba el commit `464a8db` al momento de la revisión. El commit posterior `138fc9d` requiere su propia compilación exitosa antes de considerar validado el cambio completo.
 - No se modificó la rama estable, el código de alarmas, los productos, la configuración de producción ni se activaron anuncios o compras.
 \n\n## Actualización técnica 8/12/2026\n- El código de backend está en `backend/premium/`; ver README para despliegue.\n- `DreamClockBilling.java` ahora falla cerrado si no hay endpoint HTTPS configurado y no concede compras desde callback local.\n- La app consulta compras al volver a primer plano y vuelve a verificar los tokens activos con el servidor una vez que el endpoint sea configurado.\n- Falta desplegar Cloud Run/Firestore/RTDN, ejecutar `npm test`, configurar endpoint HTTPS y realizar pruebas reales con license testers.\n- Los anuncios permanecen apagados; el mensaje europeo no está publicado por el código y requiere la cuenta AdMob.\n
+
+## Actualización vigente — 9 de diciembre de 2026
+- La candidata técnica se encuentra en `dream-clock-5.2.14-cloudflare-integration`; 5.2.13 y los testers no se modifican.
+- El backend elegido es `backend/premium-cloudflare/` con Worker `dream-clock-premium` y D1 existente configurada en `wrangler.toml`. El Worker no está desplegado.
+- CI del Worker y Wrangler dry-run pasaron en el run `48386618467`; el job de despliegue se omitió por requerir secretos y confirmación manual.
+- La integración Android mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. No habilitar compras hasta completar la prueba de licencia real.
+- `ADS_ENABLED_BY_OWNER=false`: anuncios apagados hasta consentimiento, políticas y formularios.
+- Para el estado actual y las tareas del titular, usar `RELEASE-STATUS-2026-12-09.md`.

@@ -1,5 +1,7 @@
 # DREAM CLOCK — Estado único de cierre previo al lanzamiento
 
+> **Documento histórico del 8 de diciembre de 2026.** Su arquitectura Cloud Run/Firestore quedó sustituida el 9 de diciembre por el estado vigente en [RELEASE-STATUS-2026-12-09.md](RELEASE-STATUS-2026-12-09.md). Para el cierre actual usar la arquitectura Cloudflare Workers + D1. No ejecutar los antiguos pasos de Cloud Run ni crear infraestructura duplicada.
+
 Última conciliación: 8 de diciembre de 2026  
 Rama de preparación: `dream-clock-release-prep-no-ads`  
 Versión candidata registrada: 5.2.14 / versionCode 20  
