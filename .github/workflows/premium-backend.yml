@@ -32,4 +32,7 @@ jobs:
       - name: Run backend unit tests
         run: npm test
       - name: Check backend JavaScript syntax
-        run: node --check src/server.js
+        run: |
+          node --check src/server.js
+          node --check src/catalog.js
+          node --check src/purchase-policy.js
