@@ -21,7 +21,14 @@ export function evaluatePurchase(purchase, requestedProductId) {
 
   const state = stateForPurchase(purchase);
   if (state !== "PURCHASED") {
-    return { verified: false, reason: "PURCHASE_NOT_COMPLETED", state, productId: actualProductId };
+    return {
+      verified: false,
+      reason: "PURCHASE_NOT_COMPLETED",
+      state,
+      productId: actualProductId,
+      entitlements: [],
+      shouldAcknowledge: false
+    };
   }
 
   return {
