@@ -70,7 +70,7 @@ function installGoogleMock({ purchase, voidedPages = [] }) {
     }
     if (url.includes(":acknowledge")) return new Response(null, { status: 204 });
     if (url.includes("/purchases/voidedpurchases?")) {
-      const page = Number(new URL(url).searchParams.get("page") || 1);
+      const page = new URL(url).searchParams.get("token") ? 2 : 1;
       const result = voidedPages[page - 1] || { voidedPurchases: [] };
       return new Response(JSON.stringify(result), { status: 200 });
     }
