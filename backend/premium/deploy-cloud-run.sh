@@ -103,7 +103,7 @@ gcloud pubsub topics add-iam-policy-binding "$TOPIC_NAME" \
 echo "Desplegando servidor Premium en Cloud Run..."
 (
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  cd "$SCRIPT_DIR/.."
+  cd "$SCRIPT_DIR"
   gcloud run deploy "$SERVICE_NAME" \
     --source . --project="$PROJECT_ID" --region="$REGION" \
     --service-account="$RUNTIME_SA" \
