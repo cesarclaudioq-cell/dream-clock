@@ -1,0 +1,37 @@
+name: DREAM CLOCK Premium Cloudflare Candidate Checks
+
+on:
+  push:
+    branches:
+      - dream-clock-premium-cloudflare
+    paths:
+      - "backend/premium-cloudflare/**"
+      - ".github/workflows/premium-cloudflare.yml"
+  pull_request:
+    paths:
+      - "backend/premium-cloudflare/**"
+      - ".github/workflows/premium-cloudflare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/premium-cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/premium-cloudflare/package.json
+      - name: Install Wrangler
+        run: npm install --no-save wrangler@^4.45.0
+      - name: Check Worker syntax
+        run: node --check src/index.js
+      - name: Validate Wrangler bundle (dry run only)
+        run: npx wrangler deploy --dry-run --outdir .wrangler-dry-run
