@@ -52,7 +52,8 @@ Actualizada: 9 de diciembre de 2026
 - [ ] Configurar y publicar mensajes UMP de privacidad/consentimiento en AdMob, incluidos mensajes europeos cuando correspondan.
 - [x] Verificado en la lista oficial de Google Play: Google AdMob (`com.google.android.gms:play-services-ads`) figura autocertificado desde la versión 19.0.0; la candidata usa 25.5.0. Antes de activar anuncios, confirmar de nuevo la lista vigente y asegurar que los anuncios dirigidos a niños o usuarios de edad desconocida usen el tratamiento CHILD y clasificación G, o mantenerlos bloqueados.
 - [ ] Probar edad menor de 13, 13–17, 18+, no indicado, consentimiento aceptado/rechazado y opciones de privacidad en Android real.
-- [x] IDs reales de AdMob integrados.\n- [ ] Publicar el mensaje europeo en AdMob, confirmar aprobación/servicio y habilitar anuncios únicamente después de revisar Data safety, políticas y consentimiento.
+- [x] IDs reales de AdMob integrados.
+- [ ] Publicar el mensaje europeo en AdMob, confirmar aprobación/servicio y habilitar anuncios únicamente después de revisar Data safety, políticas y consentimiento.
 - [ ] No usar anuncios intersticiales, no mostrar anuncios al sonar la alarma y no hacer clic en anuncios propios.
 
 ### Compras Premium
@@ -62,7 +63,8 @@ Actualizada: 9 de diciembre de 2026
 - [ ] Desplegar el backend, configurar su URL HTTPS y completar pruebas reales de compra/restauración/reembolso antes de habilitar ventas.
 - [x] Catálogo incorporado en la candidata: 16 mascotas, 8 escenarios y 8 accesorios; incluye catálogo JSON y documentación de licencias.
 - [ ] Auditar que cada producto desbloquee únicamente su contenido, y que el pack de videos no desbloquee galerías ajenas.
-- [x] Implementado backend inicial en `backend/premium/` y cliente fail-closed que exige verificación remota.\n- [ ] Desplegar backend con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
+- [x] Integrado el Worker `backend/premium-cloudflare/` y cliente fail-closed que exige verificación remota.
+- [ ] Cargar los tres secretos de Actions, desplegar manualmente el Worker existente y verificar compras con Google Play.
 - [x] El Worker persiste SHA-256 del token y procesa anulaciones mediante conciliación diaria de Voided Purchases API.
 - [ ] Probar reembolso/anulación real; la reconciliación no es instantánea y puede tardar aproximadamente 24 horas.
 - [x] Cliente cambiado: solo concede entitlements tras respuesta verificada del backend. Endpoint sigue vacío; compras siguen apagadas.
