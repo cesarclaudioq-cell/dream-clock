@@ -77,6 +77,17 @@ ensure_service_account "dream-clock-premium-runtime" "DREAM CLOCK Premium runtim
 ensure_service_account "dream-clock-rtdn-push" "DREAM CLOCK Play RTDN push"
 ensure_service_account "dream-clock-premium-scheduler" "DREAM CLOCK Premium reconciliation scheduler"
 
+if [[ "$ACTIVE_ACCOUNT" == *.gserviceaccount.com ]]; then
+  DEPLOYER_MEMBER="serviceAccount:$ACTIVE_ACCOUNT"
+else
+  DEPLOYER_MEMBER="user:$ACTIVE_ACCOUNT"
+fi
+for SERVICE_ACCOUNT in "$RUNTIME_SA" "$RTDN_SA" "$SCHEDULER_SA"; do
+  gcloud iam service-accounts add-iam-policy-binding "$SERVICE_ACCOUNT" \
+    --member="$DEPLOYER_MEMBER" --role="roles/iam.serviceAccountUser" \
+    --project="$PROJECT_ID" --quiet
+done
+
 echo "Asignando permisos mínimos de Google Cloud..."
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$RUNTIME_SA" --role="roles/datastore.user" --quiet
@@ -87,7 +98,10 @@ gcloud iam service-accounts add-iam-policy-binding "$RTDN_SA" \
   --project="$PROJECT_ID" --quiet
 
 echo "Creando Firestore si todavía no existe..."
-if ! gcloud firestore databases describe --database="(default)" --project="$PROJECT_ID" >/dev/null 2>&1; then
+if gcloud firestore databases describe --database="(default)" --project="$PROJECT_ID" >/dev/null 2>&1; then
+  DATABASE_LOCATION="$(gcloud firestore databases describe --database="(default)" --project="$PROJECT_ID" --format='value(locationId)')"
+  [[ "$DATABASE_LOCATION" == "$REGION" ]] || fail "Firestore ya existe en $DATABASE_LOCATION. Elegí esa misma región con DREAM_CLOCK_REGION=$DATABASE_LOCATION y ejecutá nuevamente."
+else
   gcloud firestore databases create --database="(default)" --location="$REGION" \
     --type=firestore-native --project="$PROJECT_ID"
 fi
