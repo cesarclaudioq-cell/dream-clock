@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dream-clock-5.2.14-cloudflare-integration
+          ref: dream-clock-release-prep-no-ads
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dream-clock-5.2.14-cloudflare-integration
+          ref: dream-clock-release-prep-no-ads
       - uses: actions/setup-node@v4
         with:
           node-version: 22
