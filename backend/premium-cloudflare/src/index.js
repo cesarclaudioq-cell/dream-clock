@@ -14,7 +14,7 @@ function json(data, status = 200) {
 function b64url(bytes) {
   let binary = "";
   for (const b of new Uint8Array(bytes)) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 function enc(value) { return new TextEncoder().encode(value); }
 
@@ -24,7 +24,7 @@ export async function sha256(value) {
 }
 export function validPurchaseToken(token) {
   return typeof token === "string" && token.length > 0 && token.length <= 4096
-    && /^[\\x21-\\x7E]+$/.test(token);
+    && /^[\x21-\x7E]+$/.test(token);
 }
 export function parsePlayPurchase(data) {
   const lines = data?.productLineItem ?? [];
@@ -48,7 +48,7 @@ async function accessToken(env) {
     exp: now + 3600
   })));
   const unsigned = header + "." + claim;
-  const pem = key.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const pem = key.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
   const privateKey = await crypto.subtle.importKey(
     "pkcs8", binary, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]
