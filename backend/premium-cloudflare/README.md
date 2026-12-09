@@ -26,12 +26,16 @@ La conciliación automática es diaria, no instantánea: una devolución puede t
 
 ## Preparación de Cloudflare
 
-1. Crear una cuenta Cloudflare y permanecer en el plan **Free**.
-2. Crear una base D1 llamada `dream-clock-premium`.
-3. Copiar el ID real de D1 a `wrangler.toml`.
-4. Aplicar `schema.sql` a esa base.
-5. Guardar el JSON de la cuenta de servicio como secreto `GOOGLE_SERVICE_ACCOUNT_JSON` con Wrangler. Nunca subirlo al repositorio ni pegarlo en el chat.
-6. Ejecutar las pruebas y un `wrangler deploy --dry-run` antes de cualquier despliegue.
+1. Entrar a la cuenta Cloudflare y permanecer en **Workers Free**. No elegir Workers Paid ni añadir una tarjeta.
+2. Crear una base D1 llamada `dream-clock-premium` y copiar su UUID. Guardarlo como secreto de GitHub `CLOUDFLARE_D1_DATABASE_ID`; no se escribe en el archivo versionado.
+3. Crear un API Token limitado a esta cuenta. Debe permitir editar/deployar Workers y editar D1. Guardar los valores en **GitHub → Settings → Secrets and variables → Actions → Secrets**:
+   - `CLOUDFLARE_API_TOKEN`
+   - `CLOUDFLARE_ACCOUNT_ID`
+   - `CLOUDFLARE_D1_DATABASE_ID`
+4. Generar la clave JSON de la cuenta de servicio de Google Play y guardarla como secreto `GOOGLE_SERVICE_ACCOUNT_JSON`. No subirla al repositorio ni compartirla por chat.
+5. En GitHub Actions, elegir la rama `dream-clock-premium-cloudflare` y ejecutar manualmente el workflow `DREAM CLOCK Premium Cloudflare Candidate Checks`. El trabajo de despliegue solo corre en esa rama y en una ejecución manual.
+
+El workflow crea un archivo Wrangler temporal con el UUID real, aplica la migración `migrations/0001_create_premium_purchases.sql`, despliega el Worker, carga el JSON de Google como secreto y verifica `/ready`. No hace falta modificar el `wrangler.toml` versionado ni ejecutar SQL manualmente.
 
 ## Vinculación con Google Play
 
