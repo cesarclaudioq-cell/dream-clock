@@ -12,11 +12,6 @@ on:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
   workflow_dispatch:
-    inputs:
-      deploy_confirmation:
-        description: Type DEPLOY_DREAM_CLOCK_PREMIUM to authorize this candidate deployment
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -43,7 +38,7 @@ jobs:
 
   deploy-premium-worker:
     needs: validate-worker
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dream-clock-premium-cloudflare' && inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dream-clock-premium-cloudflare'
     runs-on: ubuntu-latest
     defaults:
       run:
