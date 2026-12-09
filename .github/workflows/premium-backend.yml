@@ -31,6 +31,10 @@ jobs:
         run: npm install --package-lock-only && npm ci
       - name: Run backend unit tests
         run: npm test
+      - name: Audit production dependencies (fail on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build Cloud Run container image
+        run: docker build --tag dream-clock-premium-verifier:ci .
       - name: Check backend JavaScript syntax
         run: |
           node --check src/server.js
