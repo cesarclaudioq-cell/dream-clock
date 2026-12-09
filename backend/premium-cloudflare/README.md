@@ -39,7 +39,7 @@ No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo
 
 El workflow `.github/workflows/premium-cloudflare.yml` de esta rama ejecuta automáticamente la validación del Worker: instala Wrangler, ejecuta las pruebas unitarias, revisa la sintaxis y hace un dry-run. No despliega por push.
 
-El despliegue manual se inicia desde **GitHub Actions → DREAM CLOCK Premium Cloudflare Safe Deploy**, disponible en la rama predeterminada `main`. Ese workflow siempre utiliza el código de `dream-clock-5.2.14-cloudflare-integration`. Su opción predeterminada es `DO_NOT_DEPLOY`; solo se debe elegir `DEPLOY_DREAM_CLOCK_PREMIUM` después de cargar y revisar los tres secretos. El job de despliegue no se ejecuta con la opción predeterminada.
+El despliegue manual se inicia desde **GitHub Actions → DREAM CLOCK Premium Cloudflare Safe Deploy**, disponible en la rama predeterminada `main`. Ese workflow siempre utiliza el código de `dream-clock-release-prep-no-ads`. Su opción predeterminada es `DO_NOT_DEPLOY`; solo se debe elegir `DEPLOY_DREAM_CLOCK_PREMIUM` después de cargar y revisar los tres secretos. El job de despliegue no se ejecuta con la opción predeterminada.
 
 El despliegue reutiliza el UUID D1 existente de `wrangler.toml`. No crea ni reemplaza bases. Comprueba el historial remoto de migraciones, aplica las pendientes, despliega el Worker `dream-clock-premium`, carga el JSON como secreto y consulta `/ready`.
 
