@@ -20,7 +20,14 @@ on:
       - dream-clock-5.2.13-final-icon
       - dream-clock-release-prep-no-ads
       - dream-clock-5.2.14-cloudflare-integration
+    paths:
+      - "android/**"
+      - "*.mp3"
   workflow_dispatch:
+concurrency:
+  group: dream-clock-android-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
