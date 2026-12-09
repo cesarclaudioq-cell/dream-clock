@@ -1,5 +1,7 @@
 # DREAM CLOCK — Auditoría previa de Seguridad de los datos
 
+> Estado técnico actualizado: 9 de diciembre de 2026. Esta auditoría es estática e histórica; para la arquitectura actual usar `RELEASE-STATUS-2026-12-09.md`. La candidata ahora incluye el backend elegido Cloudflare Workers + D1 en `backend/premium-cloudflare/`, aún no desplegado. Las compras siguen apagadas y no se debe completar el formulario con suposiciones; revisar el binario final y el tráfico real después de la integración.
+
 Fecha de revisión: 8 de diciembre de 2026  
 Rama: `dream-clock-release-prep-no-ads`  
 Alcance: revisión estática de la candidata 5.2.14 / versionCode 20. Este documento NO es una declaración final ni reemplaza la revisión del titular en Play Console.
@@ -9,7 +11,7 @@ Alcance: revisión estática de la candidata 5.2.14 / versionCode 20. Este docum
 - `android/app/build.gradle`: dependencias directas visibles: Google Play Billing 9.1.0, Google Mobile Ads SDK 25.5.0 y Google UMP 4.0.0.
 - `AndroidManifest.xml`: permiso INTERNET, permisos de alarmas/notificaciones/audio y metadatos de AdMob. No se declara permiso ACCESS_COARSE_LOCATION ni ACCESS_FINE_LOCATION.
 - `DreamClockAds.java`: `ADS_ENABLED_BY_OWNER=false`; el método `mayRequestAds()` también exige preferencia local habilitada. La inicialización de Mobile Ads y la carga del banner están detrás de esas compuertas. UMP puede actualizar el estado de consentimiento para grupos de edad elegibles incluso mientras los anuncios siguen apagados.
-- `DreamClockBilling.java`: `PURCHASES_ENABLED=false`. El cliente consulta el catálogo y estado de compras de Google Play y contiene integración con un endpoint HTTPS de verificación remota (`/v1/verify`). En esta candidata `PREMIUM_BACKEND_URL` sigue vacío; por lo tanto no se otorgan derechos Premium y las compras comerciales no están habilitadas. El backend propio está preparado en `backend/premium`, pero aún no desplegado.
+- `DreamClockBilling.java`: `PURCHASES_ENABLED=false`. El cliente consulta el catálogo y estado de compras de Google Play y contiene integración con un endpoint HTTPS de verificación remota (`/v1/verify`). En esta candidata `PREMIUM_BACKEND_URL` sigue vacío; por lo tanto no se otorgan derechos Premium y las compras comerciales no están habilitadas. El backend Cloudflare elegido está preparado en `backend/premium-cloudflare`, pero aún no desplegado; el backend anterior `backend/premium` (Cloud Run/Firestore) queda como alternativa histórica no seleccionada.
 - Alarmas, horarios, grupo de edad elegido, preferencias visuales y archivos elegidos por el usuario se guardan localmente según el código y la política de privacidad existente.
 
 ## 2. Datos que permanecen localmente según el diseño actual
