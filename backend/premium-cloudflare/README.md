@@ -57,7 +57,7 @@ No se cambia el precio del producto de Play Console, no se modifica el APK estab
 
 ## Despliegue manual aislado (GitHub Actions)
 
-El repositorio incluye el workflow `.github/workflows/premium-cloudflare-deploy.yml`. Es manual y solo acepta la rama `dream-clock-premium-cloudflare`; no se ejecuta al hacer push y requiere escribir `DEPLOY_DREAM_CLOCK_PREMIUM` como confirmación.
+El workflow existente `.github/workflows/premium-cloudflare.yml` incluye un trabajo de despliegue manual. La acción solo acepta la rama `dream-clock-premium-cloudflare`; no se ejecuta al hacer push y requiere escribir `DEPLOY_DREAM_CLOCK_PREMIUM` como confirmación.
 
 Antes de ejecutarlo, crear la base D1 `dream-clock-premium` en Cloudflare y guardar estos valores en **GitHub → Settings → Secrets and variables → Actions → Secrets**:
 
