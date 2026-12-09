@@ -36,3 +36,4 @@ jobs:
           node --check src/server.js
           node --check src/catalog.js
           node --check src/purchase-policy.js
+          bash -n deploy-cloud-run.sh
