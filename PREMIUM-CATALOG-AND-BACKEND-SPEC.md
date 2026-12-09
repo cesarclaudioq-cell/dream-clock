@@ -1,6 +1,6 @@
 # DREAM CLOCK — Catálogo Premium y verificación de compras
 
-Rama técnica: `dream-clock-5.2.14-cloudflare-integration`  
+Rama de candidata: `dream-clock-release-prep-no-ads`  
 Candidata de producto: DREAM CLOCK 5.2.14 / versionCode 20.  
 Versión estable protegida: 5.2.13 / versionCode 19.
 
