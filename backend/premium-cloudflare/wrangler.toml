@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "dream-clock-premium"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "c31066f5-0472-44f0-9543-6e7daf5d7478"
 migrations_dir = "migrations"
 
 [vars]
