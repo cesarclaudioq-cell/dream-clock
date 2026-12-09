@@ -19,6 +19,7 @@ on:
       - dream-clock-5.2.11-experimento-fondos-publicidad
       - dream-clock-5.2.13-final-icon
       - dream-clock-release-prep-no-ads
+      - dream-clock-5.2.14-cloudflare-integration
   workflow_dispatch:
 permissions:
   contents: read
@@ -257,9 +258,12 @@ jobs:
           grep -q "APLAZAR 10 MIN" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "APAGAR" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
       - name: Verify bundled Premium catalogue and free video allowance
+        shell: bash
         run: |
           set -euo pipefail
           PREMIUM=android/app/src/main/assets/premium
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAB=android/app/build/outputs/bundle/production/app-production.aab
           test -s "$PREMIUM/PREMIUM-CATALOG.json"
           test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
           PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f -name '*.webp' | wc -l)
@@ -276,7 +280,26 @@ jobs:
           grep -q 'dreamclock-free-1.mp4' android/app/src/main/assets/index.html
           grep -q 'dreamclock-free-2.mp4' android/app/src/main/assets/index.html
           grep -q 'function isDreamVideoUnlocked' android/app/src/main/assets/index.html
-          echo "Premium catalogue verified: $PETS pets, $SCENES scenes, $ACCESSORIES accessories; two included videos remain free."
+
+          APK_FILES="$(unzip -Z1 "$APK")"
+          grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
+          grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
+          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+            relative="${file#android/app/src/main/assets/}"
+            grep -Fxq "assets/$relative" <<< "$APK_FILES"
+          done
+          grep -Fxq 'assets/dream-gallery/dreamclock-free-1.mp4' <<< "$APK_FILES"
+          grep -Fxq 'assets/dream-gallery/dreamclock-free-2.mp4' <<< "$APK_FILES"
+
+          AAB_FILES="$(unzip -Z1 "$AAB")"
+          grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
+          grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
+          grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
+          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+            relative="${file#android/app/src/main/assets/}"
+            grep -Fxq "base/assets/$relative" <<< "$AAB_FILES"
+          done
+          echo "Premium catalogue verified and packaged: $PETS pets, $SCENES scenes, $ACCESSORIES accessories; both free videos are present in APK and production AAB."
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
