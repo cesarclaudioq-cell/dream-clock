@@ -29,6 +29,7 @@ class FakeD1 {
     const statement = {
       bind(...args) { values = args; return statement; },
       async first() {
+        if (sql.includes("sqlite_master")) return { name: "premium_purchases" };
         const row = this.db.rows.get(values[0]);
         return row ? { ...row } : null;
       },
@@ -93,6 +94,34 @@ test("health endpoint reports service identity without secrets", async () => {
   const response = await worker.fetch(new Request("https://example.workers.dev/health"), baseEnv());
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true, service: "dream-clock-premium-verifier" });
+});
+
+test("ready endpoint checks D1 schema and Google service-account OAuth", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({ purchase: {} });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/ready"), env
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      ok: true,
+      ready: true,
+      checks: { database: "ok", googleServiceAccountOAuth: "ok" },
+      playDeveloperApiPermissions: "not_yet_tested"
+    });
+    assert.equal(mock.calls.filter(x => x.url === "https://oauth2.googleapis.com/token").length, 1);
+  } finally { mock.restore(); }
+});
+
+test("ready endpoint fails closed if the Google service secret is missing", async () => {
+  const env = baseEnv();
+  delete env.GOOGLE_SERVICE_ACCOUNT_JSON;
+  const response = await worker.fetch(
+    new Request("https://example.workers.dev/ready"), env
+  );
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).ready, false);
 });
 
 test("unknown routes and methods are rejected", async () => {
