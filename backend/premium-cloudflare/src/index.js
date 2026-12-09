@@ -101,8 +101,11 @@ async function acknowledgeIfNeeded(env, purchaseToken, productId, data) {
 }
 
 async function verifyHandler(request, env) {
-  const body = await request.json().catch(() => ({}));
-  if (body.packageName !== env.PACKAGE_NAME || body.productId !== PRODUCT_ID
+  const rawBody = await request.text();
+  if (enc(rawBody).byteLength > 8192) return json({ verified: false, error: "PAYLOAD_TOO_LARGE" }, 413);
+  let body;
+  try { body = JSON.parse(rawBody); } catch { return json({ verified: false, error: "INVALID_JSON" }, 400); }
+  if (!body || body.packageName !== env.PACKAGE_NAME || body.productId !== PRODUCT_ID
       || !validPurchaseToken(body.purchaseToken)) {
     return json({ verified: false, error: "INVALID_REQUEST" }, 400);
   }
