@@ -11,12 +11,13 @@
 - [x] Los dos videos incluidos siguen siendo gratuitos; el producto premium previsto es para videos personales, no para cobrar los videos incluidos.
 - [x] El titular confirmó que la aplicación ya está probada y funciona en su Android; no repetir pruebas generales de alarma, sonido, música, galería y videos salvo que aparezca una falla nueva.
 
-Actualizada: 8 de diciembre de 2026
+Actualizada: 9 de diciembre de 2026
 
 ## Protección y referencia
 - Versión estable probada: DREAM CLOCK 5.2.13 / versionCode 19.
 - Rama estable protegida: `dream-clock-5.2.13-final-icon`, commit `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
-- Rama de preparación independiente: `dream-clock-release-prep-no-ads`.
+- Rama base de preparación: `dream-clock-release-prep-no-ads`.
+- Rama técnica actualizada: `dream-clock-5.2.14-cloudflare-integration` (integración Cloudflare, sin cambios en la estable).
 - No fusionar, no modificar estable, no enviar a testers ni publicar sin autorización expresa.
 - El titular confirmó el 8/12/2026 que la aplicación ya está probada y funciona. No volver a solicitar pruebas generales de las funciones que ya validó.
 - El usuario instaló la compilación #340 y confirmó que la opción de tema quedó bien.
@@ -35,11 +36,11 @@ Actualizada: 8 de diciembre de 2026
 - [x] Versión candidata preparada como 5.2.14 / versionCode 20; la estable sigue en 5.2.13 / 19.
 
 ## Compilación
-- Última compilación confirmada: #400, ID `48099955563`, SUCCESS; candidata 5.2.14 / versionCode 20 / target API 36. Incluye APK y AAB de producción y variantes preview; no se han enviado a Play Console.
+- Última compilación base confirmada: #474, run ID `48344903413`, SUCCESS; candidata 5.2.14 / versionCode 20 / target API 36. La compilación de la rama técnica con Cloudflare (run ID `48386687936`) se debe confirmar antes de integrar el trabajo; no se ha enviado ningún AAB a Play Console.
 - Artefactos de la compilación #400: APK rebuild ID `16186496851`; AAB preview ID `16185851729`; AAB producción para prueba cerrada ID `16185309449`. El APK rebuild es de paquete preview y NO debe instalarse como actualización de la app de testers. El AAB de producción no se ha subido a Play Console.
 - Ningún AAB se ha enviado a Play Console.
 - Las compilaciones #348–#366 corresponden a cambios posteriores; comprobar la última ejecución antes de entregar otro APK.
-- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP. Ejecución #400 terminó SUCCESS.
+- CI comprueba identidad de paquete, firma, Billing, bloqueo de anuncios, assets de audio, galerías, video, selector 24 h, alarmas múltiples, countdown, snooze, edad/TFAT y UMP. La nueva rama además verifica que el catálogo completo y ambos videos gratuitos queden empaquetados en APK y AAB.
 - CI no demuestra pruebas reales de dispositivo, consentimiento geográfico, compras, anuncios o comportamiento tras reinicio.
 
 ## Monetización — bloqueada hasta completar configuración externa
@@ -59,10 +60,10 @@ Actualizada: 8 de diciembre de 2026
 - [x] Producto único `pack_premium_dream_clock` creado y activado por el titular en Play Console; precio Argentina $5.000 ARS y precios localizados para los países seleccionados.
 - [x] Cliente y backend de esta rama adaptados para que ese producto conceda los cuatro derechos Premium solo después de verificación remota.
 - [ ] Desplegar el backend, configurar su URL HTTPS y completar pruebas reales de compra/restauración/reembolso antes de habilitar ventas.
-- [x] El contenido previsto en UI es: seis mascotas Premium (zorro, panda, búho, oso, unicornio y dragón); cuatro escenarios Premium (montañas, espacio, aurora boreal y mundo submarino); cuatro accesorios Premium (corona, anteojos, brillo mágico y alas); y el pack de videos personalizados de alarma.
+- [x] Catálogo incorporado en la candidata: 16 mascotas, 8 escenarios y 8 accesorios; incluye catálogo JSON y documentación de licencias.
 - [ ] Auditar que cada producto desbloquee únicamente su contenido, y que el pack de videos no desbloquee galerías ajenas.
 - [x] Implementado backend inicial en `backend/premium/` y cliente fail-closed que exige verificación remota.\n- [ ] Desplegar backend con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
-- [ ] Persistir los tokens de forma segura, evitar duplicados/reutilización y procesar RTDN, reembolsos y revocaciones.
+- [x] El Worker persiste SHA-256 del token y procesa anulaciones mediante conciliación diaria de Voided Purchases API.\\n- [ ] Probar reembolso/anulación real; la reconciliación no es instantánea y puede tardar aproximadamente 24 horas.
 - [x] Cliente cambiado: solo concede entitlements tras respuesta verificada del backend. Endpoint sigue vacío; compras siguen apagadas.
 - [ ] Probar compra aprobada, cancelada, pendiente, restauración, cambio de dispositivo/cuenta, reembolso y revocación con license testers.
 - [ ] Mantener `PURCHASES_ENABLED=false` hasta completar backend y pruebas.
