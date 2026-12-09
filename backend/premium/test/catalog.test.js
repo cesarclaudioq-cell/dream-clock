@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken } from "../src/catalog.js";
+import { PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken, isVoidedPurchaseRecord } from "../src/catalog.js";
 
 test("the single Premium pack grants exactly the four advertised entitlements", () => {
   assert.deepEqual(PRODUCTS.pack_premium_dream_clock, [
@@ -29,4 +29,11 @@ test("purchase tokens are opaque printable ASCII strings", () => {
   assert.equal(isValidPurchaseToken("contains\nnewline"), false);
   assert.equal(isValidPurchaseToken("x".repeat(4097)), false);
   assert.equal(isValidPurchaseToken(null), false);
+});
+
+test("voided purchase tombstones are terminal, including records without a product binding", () => {
+  assert.equal(isVoidedPurchaseRecord({ purchaseState: "VOIDED" }), true);
+  assert.equal(isVoidedPurchaseRecord({ purchaseState: "PURCHASED" }), false);
+  assert.equal(isVoidedPurchaseRecord({}), false);
+  assert.equal(isVoidedPurchaseRecord(null), false);
 });
