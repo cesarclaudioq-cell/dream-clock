@@ -53,3 +53,19 @@ El archivo JSON de la cuenta se genera y se carga directamente como secreto en C
 - Solo después configurar la URL HTTPS en una compilación candidata separada y habilitar las compras en esa candidata.
 
 No se cambia el precio del producto de Play Console, no se modifica el APK estable y no se publica automáticamente ninguna versión.
+
+
+## Despliegue manual aislado (GitHub Actions)
+
+El repositorio incluye el workflow `.github/workflows/premium-cloudflare-deploy.yml`. Es manual y solo acepta la rama `dream-clock-premium-cloudflare`; no se ejecuta al hacer push y requiere escribir `DEPLOY_DREAM_CLOCK_PREMIUM` como confirmación.
+
+Antes de ejecutarlo, crear la base D1 `dream-clock-premium` en Cloudflare y guardar estos valores en **GitHub → Settings → Secrets and variables → Actions → Secrets**:
+
+- `CLOUDFLARE_API_TOKEN`: token limitado a la cuenta del proyecto, con permisos de edición de Workers y D1.
+- `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare.
+- `CLOUDFLARE_D1_DATABASE_ID`: UUID de la base D1 creada.
+- `GOOGLE_SERVICE_ACCOUNT_JSON`: contenido íntegro del JSON de la cuenta de servicio de Google Play. Cargarlo como secreto; nunca guardarlo en el repositorio ni enviarlo por chat.
+
+El workflow valida las credenciales sin imprimirlas, ejecuta pruebas, aplica la migración D1, despliega el Worker, carga el JSON de Google como secreto y consulta `/ready`. El `wrangler.deploy.toml` se genera temporalmente en el runner y no se confirma en Git.
+
+`GET /ready` comprueba que existe la tabla D1 y que el JSON de la cuenta de servicio puede obtener un token OAuth. **No comprueba por sí solo los permisos de esa cuenta dentro de Play Console**: eso exige completar una compra de licencia de prueba y verificarla contra Google Play.
