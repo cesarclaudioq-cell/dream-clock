@@ -5,13 +5,10 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "dream-clock-premium"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "00000000-0000-0000-0000-000000000000"
 
 [vars]
 PACKAGE_NAME = "com.cesarclaudioq.dreamclock"
-PLAY_PRODUCT_ID = "pack_premium_dream_clock"
-RTDN_SERVICE_ACCOUNT_EMAIL = "REPLACE_WITH_PUBSUB_PUSH_SERVICE_ACCOUNT"
-RTDN_AUDIENCE = "REPLACE_WITH_WORKER_URL/v1/rtdn"
 
 [triggers]
 crons = ["17 3 * * *"]
