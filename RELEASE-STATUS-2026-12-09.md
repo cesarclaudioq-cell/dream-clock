@@ -32,21 +32,29 @@ Este documento es el estado más reciente y prevalece sobre documentos anteriore
 - Verificación contra Google Play Developer API.
 - El token de compra se almacena como hash SHA-256, no en claro.
 - Reconciliación diaria de compras anuladas. No es instantánea y puede tardar aproximadamente 24 horas.
-- Pruebas unitarias, sintaxis y Wrangler dry-run aprobados en [GitHub Actions run 48386618467](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386618467).
+- Pruebas unitarias, sintaxis y Wrangler dry-run aprobados en [GitHub Actions run 48386618467](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386618467) y nuevamente en la rama candidata integrada, [run 48388119533](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48388119533) — run #50, SUCCESS.
 - El job de despliegue se omitió intencionalmente: requiere secretos del titular y selección manual de `DEPLOY_DREAM_CLOCK_PREMIUM`.
 
 ### Protecciones de despliegue
 
 - El workflow de la rama candidata solo valida automáticamente; no despliega por push.
-- El workflow de entrada en `main` solo se ejecuta por `workflow_dispatch`.
+- El workflow de entrada en `main` solo se ejecuta por `workflow_dispatch` y ahora hace checkout de `dream-clock-release-prep-no-ads`, la candidata ya integrada.
 - Su opción predeterminada es `DO_NOT_DEPLOY`.
 - El despliegue requiere la confirmación manual `DEPLOY_DREAM_CLOCK_PREMIUM`.
 - Se verifica que la configuración apunte al Worker y la D1 existentes; no se crea una base nueva.
 - La app Android mantiene las compras desactivadas y la URL del backend vacía hasta superar las pruebas reales.
 
-## Compilación Android de esta rama
+## Compilación Android de la candidata
 
-La compilación Android de la rama `dream-clock-5.2.14-cloudflare-integration` se inició en [GitHub Actions run 48386687936](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386687936). Debe confirmarse su resultado final. La compilación 474 de la rama base `dream-clock-release-prep-no-ads` había terminado correctamente, pero no sustituye la verificación de esta nueva rama.
+La compilación Android de la rama técnica terminó con éxito en [GitHub Actions run 48386687936](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386687936), build #475, sobre el commit `4db0bce558d064d82d8875040e5949fb8baa37f0`. Pasaron firma, identidad de paquete, API objetivo, Billing, AdMob/UMP, audio, galerías, videos, alarmas, snooze y empaquetado de recursos Premium.
+
+Artefactos disponibles hasta el 23/12/2026 en el run #475:
+- `DREAM-CLOCK-ANDROID-REBUILD` (APK preview): artifact ID `16326754269`.
+- `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`: artifact ID `16326734426`.
+- `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` (AAB producción): artifact ID `16325739385`.
+- `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`: artifact ID `16325679528`.
+
+El workflow comprobó que las 16 mascotas, 8 escenarios, 8 accesorios y los dos videos gratuitos están dentro del APK y del AAB de producción. Ningún AAB se subió a Play Console.
 
 ## Bloqueos que requieren al titular
 
