@@ -27,10 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: backend/premium-cloudflare/package.json
       - name: Install Wrangler
-        run: npm install --no-save wrangler@^4.45.0
+        run: npm install --no-audit --no-fund
       - name: Run Worker unit tests
         run: node --test
       - name: Check Worker syntax
