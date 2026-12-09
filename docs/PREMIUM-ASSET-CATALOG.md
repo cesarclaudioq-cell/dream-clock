@@ -1,52 +1,67 @@
-# DREAM CLOCK — catálogo de recursos para paquetes Premium
+# DREAM CLOCK — catálogo Premium incorporado a 5.2.14
 
-Estado: selección de fuentes aprobadas; los binarios originales todavía deben descargarse y revisarse antes de integrarlos en la aplicación.
+Estado: contenido gráfico integrado en la candidata `dream-clock-release-prep-no-ads`; pendiente de compilación, prueba visual en Android y verificación de los desbloqueos contra Google Play. No habilitar ventas todavía.
 
-## Criterio de selección
-- Solo recursos con licencia que permita uso comercial y redistribución dentro de una aplicación.
-- Conservar junto a cada recurso su fuente y licencia.
-- No presentar recursos de terceros como exclusivos ni como creación propia.
-- No incluir marcas/logotipos ajenos.
-- No habilitar compras hasta que los recursos estén incluidos, la interfaz los desbloquee correctamente y las compras se verifiquen en Google Play.
+## Pack Premium de compra única
 
-## Paquete de mascotas — `dreamclock_pets_pack`
-Fuente prioritaria: [AssetPolish — Animal Pals](https://www.assetpolish.com/assets/colour-animals/)
+Producto: `pack_premium_dream_clock`.
 
-- 93 ilustraciones originales de animales y mascotas.
-- SVG y exportación PNG transparente.
-- Licencia declarada: CC0 1.0 Universal; permite uso comercial, modificación y redistribución sin atribución obligatoria.
-- Selección inicial sugerida para DREAM CLOCK: gato, cachorro, zorro, oso, conejo, tortuga, búho, panda, koala, capibara, pingüino y erizo.
-- Integración prevista: miniaturas de galería, selector de mascota y vista previa de escena. Los recursos estáticos no deben etiquetarse como animaciones.
+El cliente Android distribuye cuatro derechos de acceso:
+- `dreamclock_pets_pack`: catálogo de mascotas ilustradas.
+- `dreamclock_themes_pack`: escenarios ilustrados.
+- `dreamclock_accessories_pack`: accesorios gráficos.
+- `dreamclock_alarm_video`: importar y usar videos personales desde el teléfono.
 
-## Paquete de escenarios — `dreamclock_themes_pack`
-Fuente complementaria: [AssetPolish — Happy Outdoors / matching sets](https://www.assetpolish.com/matching-sets/)
+La carpeta de recursos está en `android/app/src/main/assets/premium/`. Su manifiesto completo es `PREMIUM-CATALOG.json` y las licencias/fuentes están en `SOURCES-AND-LICENSES.md`.
 
-- Usar ilustraciones de naturaleza y exteriores que combinen visualmente.
-- Crear escenas coherentes (bosque, lago, playa, montaña y espacio) sin mezclar estilos gráficos incompatibles.
-- Verificar cada archivo individual antes de incluirlo.
+## Contenido incluido
 
-## Paquete de accesorios — `dreamclock_accessories_pack`
-Fuente prioritaria: [AssetPolish — catálogo CC0](https://www.assetpolish.com/assets/)
+### Mascotas — 16 imágenes WebP
 
-- Seleccionar elementos decorativos compatibles con las mascotas y escenarios: estrellas, coronas, gorros, lazos, corazones y efectos de sueño, siempre que el archivo y su licencia individual estén comprobados.
-- No usar logos de marcas ni iconos que impliquen afiliación.
+Jirafa, gorila, hiena, canguro, koala, leopardo, león, orca, panda, pingüino, oso polar, panda rojo, rinoceronte, tucán, lobo y cebra.
 
-## Animaciones
-Fuente a evaluar: [AssetPolish — Animated SVG](https://www.assetpolish.com/animated-icons/)
+Fuente: [Animoon](https://github.com/smnandre/animoon), licencia CC0 1.0 Universal. La tortuga se conserva como opción gratuita ya existente y no se duplica en Premium.
 
-- La colección ofrece SVG animados con CSS y PNG estático; no equivale a GIF, vídeo o Lottie JSON.
-- Probar cada SVG en el WebView Android y comprobar rendimiento, accesibilidad y alternativa de movimiento reducido.
-- No usar recursos de marketplaces con cláusulas que prohíban redistribución o reventa dentro de un paquete descargable.
-- No incorporar animaciones Premium de LottieFiles como contenido revendible; las condiciones de licencia pueden restringir redistribución, DRM o empaquetado.
+### Escenarios — 8 fondos WebP
 
-## Licencias y comprobaciones
-- [AssetPolish — licencia y fuentes](https://www.assetpolish.com/licenses/)
-- [AssetPolish — guía de uso comercial](https://www.assetpolish.com/guides/free-vector-icons-commercial-use/)
-- CC0 no concede derechos de marca ni garantiza exclusividad. Revisar procedencia, marcas visibles y contenido de cada recurso.
-- Guardar el archivo de licencia y el manifiesto de fuentes junto a los binarios integrados.
+Naturaleza, galaxia y espacio, aventura del oeste, reino invernal, isla pirata, ruinas encantadas, ciudad nocturna y habitación soñada.
 
-## Estado de implementación
-- Los cuatro identificadores de compra ya existen en la integración Android, pero el catálogo no está listo para venderse solo por existir esos identificadores.
-- No se activan compras ni se concede acceso Premium localmente.
-- Falta descargar los SVG/PNG seleccionados, comprobar los archivos, integrarlos en los recursos de la app, conectar cada elemento con su entitlement y probar compra/restauración/reembolso en una pista de prueba.
-- La rama estable de testers `dream-clock-5.2.13-final-icon` no debe modificarse.
+Fuente: [Kitbitz Assets](https://github.com/CaptExcellent/kits-library-assets), licencia CC0 1.0 Universal. Son ilustraciones de mundo completo seleccionadas de la biblioteca de escenarios; no son fotografías ni fondos animados.
+
+### Accesorios — 8 SVG
+
+Sombrero de aventura, lazo encantado, atrapasueños, farol luminoso y cuatro cristales/amuletos.
+
+Fuente: [Kitbitz Assets](https://github.com/CaptExcellent/kits-library-assets), licencia CC0 1.0 Universal.
+
+## Videos gratuitos y videos personales
+
+Se conservan los dos videos incluidos por el titular:
+1. `dream-gallery/dreamclock-free-1.mp4`: pescador y ovejitas.
+2. `dream-gallery/dreamclock-free-2.mp4`: ovejitas saltando.
+
+Estos dos videos son gratuitos y su selección no requiere Billing. La importación de videos propios desde la galería requiere `dreamclock_alarm_video`. Los videos propios permanecen en el dispositivo; no se suben al servidor de DREAM CLOCK.
+
+## Comportamiento de las pantallas
+
+- Los catálogos Premium muestran sus miniaturas y botones de desbloqueo.
+- Sin entitlement confirmado, el recurso permanece bloqueado y el usuario puede abrir la Tienda.
+- Con entitlement confirmado, el usuario puede seleccionar la mascota, escenario o accesorio.
+- Las funciones esenciales de alarma, música, temporizador y reloj siguen gratuitas.
+- Las compras y los anuncios permanecen desactivados hasta completar el servidor de verificación, consentimiento, declaraciones y pruebas externas.
+
+## Licencias
+
+Las colecciones incluidas declaran CC0 1.0 Universal para los recursos originales cubiertos por sus repositorios. Esto permite uso comercial, modificación y redistribución sin atribución obligatoria. CC0 no concede derechos de marca, patente, imagen ni privacidad sobre materiales de terceros no cubiertos por la licencia. No presentar estos recursos como obras exclusivas de DREAM CLOCK ni sugerir aval de sus autores.
+
+Ver `android/app/src/main/assets/premium/SOURCES-AND-LICENSES.md` para el inventario exacto, y `PREMIUM-CATALOG.json` para las rutas dentro del APK.
+
+## Puertas pendientes antes de publicación
+
+1. Compilar la candidata y verificar que todos los binarios se empaqueten en el APK/AAB.
+2. Revisar en un teléfono el recorte, la legibilidad y la calidad de cada escena/miniatura, incluida la vista de pantalla de alarma.
+3. Confirmar que cada selección se mantiene al cerrar y volver a abrir la app.
+4. Desplegar el backend seguro y verificar compras con licencia de prueba, restauración y reembolsos.
+5. Mantener `PURCHASES_ENABLED=false` y anuncios apagados hasta superar esas pruebas.
+
+La rama estable `dream-clock-5.2.13-final-icon` y sus testers no se modifican.

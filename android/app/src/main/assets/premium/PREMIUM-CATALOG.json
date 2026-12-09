@@ -1,0 +1,261 @@
+{
+  "pack": "pack_premium_dream_clock",
+  "version": "5.2.14",
+  "status": "candidate_pending_device_tests_and_purchase_verification",
+  "counts": {
+    "pets": 16,
+    "scenes": 8,
+    "accessories": 8,
+    "freeIncludedVideos": 2
+  },
+  "entitlements": {
+    "pets": "dreamclock_pets_pack",
+    "scenes": "dreamclock_themes_pack",
+    "accessories": "dreamclock_accessories_pack",
+    "personalVideos": "dreamclock_alarm_video"
+  },
+  "pets": [
+    {
+      "id": "giraffe",
+      "name": "Jirafa",
+      "path": "premium/pets/giraffe.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "gorilla",
+      "name": "Gorila",
+      "path": "premium/pets/gorilla.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "hyena",
+      "name": "Hiena",
+      "path": "premium/pets/hyena.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "kangaroo",
+      "name": "Canguro",
+      "path": "premium/pets/kangaroo.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "koala",
+      "name": "Koala",
+      "path": "premium/pets/koala.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "leopard",
+      "name": "Leopardo",
+      "path": "premium/pets/leopard.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "lion",
+      "name": "León",
+      "path": "premium/pets/lion.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "path": "premium/pets/orca.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "panda",
+      "name": "Panda",
+      "path": "premium/pets/panda.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "penguin",
+      "name": "Pingüino",
+      "path": "premium/pets/penguin.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "polar-bear",
+      "name": "Oso polar",
+      "path": "premium/pets/polar-bear.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "red-panda",
+      "name": "Panda rojo",
+      "path": "premium/pets/red-panda.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "rhinoceros",
+      "name": "Rinoceronte",
+      "path": "premium/pets/rhinoceros.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "toucan",
+      "name": "Tucán",
+      "path": "premium/pets/toucan.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "wolf",
+      "name": "Lobo",
+      "path": "premium/pets/wolf.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "zebra",
+      "name": "Cebra",
+      "path": "premium/pets/zebra.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/smnandre/animoon"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "nature",
+      "name": "Naturaleza",
+      "path": "premium/scenes/nature.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "space",
+      "name": "Galaxia y espacio",
+      "path": "premium/scenes/space.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "western",
+      "name": "Aventura del oeste",
+      "path": "premium/scenes/western.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "winter",
+      "name": "Reino invernal",
+      "path": "premium/scenes/winter.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "pirate",
+      "name": "Isla pirata",
+      "path": "premium/scenes/pirate.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "ruins",
+      "name": "Ruinas encantadas",
+      "path": "premium/scenes/ruins.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "city",
+      "name": "Ciudad nocturna",
+      "path": "premium/scenes/city.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "interior",
+      "name": "Habitación soñada",
+      "path": "premium/scenes/interior.webp",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "pirate-hat",
+      "name": "Sombrero de aventura",
+      "path": "premium/accessories/pirate-hat.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "bow",
+      "name": "Lazo encantado",
+      "path": "premium/accessories/bow.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "dreamcatcher",
+      "name": "Atrapasueños",
+      "path": "premium/accessories/dreamcatcher.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "lantern",
+      "name": "Farol luminoso",
+      "path": "premium/accessories/lantern.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "crystal-1",
+      "name": "Cristal brillante",
+      "path": "premium/accessories/crystal-1.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "crystal-2",
+      "name": "Esfera mágica",
+      "path": "premium/accessories/crystal-2.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "crystal-3",
+      "name": "Cristal celeste",
+      "path": "premium/accessories/crystal-3.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "crystal-4",
+      "name": "Amuleto azul",
+      "path": "premium/accessories/crystal-4.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    }
+  ],
+  "freeVideos": [
+    {
+      "name": "Video gratis 1 · Pescador y ovejitas",
+      "path": "dream-gallery/dreamclock-free-1.mp4"
+    },
+    {
+      "name": "Video gratis 2 · Ovejitas saltando",
+      "path": "dream-gallery/dreamclock-free-2.mp4"
+    }
+  ],
+  "notes": [
+    "Los videos personales se desbloquean con dreamclock_alarm_video y permanecen locales en el dispositivo.",
+    "Los recursos visuales no conceden Premium por sí solos; requieren la verificación de compra."
+  ]
+}

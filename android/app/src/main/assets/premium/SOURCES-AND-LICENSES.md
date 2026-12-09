@@ -1,0 +1,73 @@
+# DREAM CLOCK Premium — origen y licencias de recursos
+
+Fecha de incorporación: 9 de diciembre de 2026.
+Rama de trabajo: dream-clock-release-prep-no-ads.
+Estado: recursos integrados en la candidata; todavía requieren prueba visual y funcional en Android antes de publicar.
+
+## Contenido incorporado
+
+- 16 mascotas ilustradas en WebP bajo `pets/`.
+- 8 fondos ilustrados de escenarios en WebP bajo `scenes/`.
+- 8 accesorios decorativos SVG bajo `accessories/`.
+- Los dos videos incluidos de DREAM CLOCK siguen siendo gratuitos y no se reemplazaron.
+- La importación de videos personales sigue siendo una función Premium y los videos seleccionados se almacenan en el dispositivo del usuario; DREAM CLOCK no los sube a su servidor.
+
+## Fuente 1 — Animoon
+
+Repositorio: https://github.com/smnandre/animoon
+Archivos utilizados: exportaciones WebP bajo `images/`.
+Licencia declarada por el repositorio: CC0 1.0 Universal.
+Licencia completa: https://creativecommons.org/publicdomain/zero/1.0/
+
+Mascotas incorporadas:
+- Jirafa — `giraffe.webp`
+- Gorila — `gorilla.webp`
+- Hiena — `hyena.webp`
+- Canguro — `kangaroo.webp`
+- Koala — `koala.webp`
+- Leopardo — `leopard.webp`
+- León — `lion.webp`
+- Orca — `orca.webp`
+- Panda — `panda.webp`
+- Pingüino — `penguin.webp`
+- Oso polar — `polar-bear.webp`
+- Panda rojo — `red-panda.webp`
+- Rinoceronte — `rhinoceros.webp`
+- Tucán — `toucan.webp`
+- Lobo — `wolf.webp`
+- Cebra — `zebra.webp`
+
+Se seleccionan 16 archivos; la tortuga se conserva como opción gratuita existente de DREAM CLOCK y por eso no se duplica en el catálogo Premium.
+
+## Fuente 2 — Kitbitz Assets
+
+Repositorio: https://github.com/CaptExcellent/kits-library-assets
+Licencia declarada: CC0 1.0 Universal. Las ilustraciones originales pueden copiarse, modificarse y distribuirse, incluso comercialmente, sin obligación de atribución.
+Licencia completa: https://creativecommons.org/publicdomain/zero/1.0/
+
+Escenarios incorporados desde `kits/example-worlds/`:
+- Naturaleza — `scenes/nature.webp`
+- Galaxia y espacio — `scenes/space.webp`
+- Aventura del oeste — `scenes/western.webp`
+- Reino invernal — `scenes/winter.webp`
+- Isla pirata — `scenes/pirate.webp`
+- Ruinas encantadas — `scenes/ruins.webp`
+- Ciudad nocturna — `scenes/city.webp`
+- Habitación soñada — `scenes/interior.webp`
+
+Accesorios incorporados:
+- Sombrero de aventura — `accessories/pirate-hat.svg` (fuente: `kits/pirate-kit/PirateHat-Textile-V-S-Stone700.svg`)
+- Lazo encantado — `accessories/bow.svg` (fuente: `kits/ruins-kit/Bow.svg`)
+- Atrapasueños — `accessories/dreamcatcher.svg` (fuente: `kits/western-kit/Dreamcatcher 1.svg`)
+- Farol luminoso — `accessories/lantern.svg` (fuente: `kits/western-kit/Lantern 1.svg`)
+- Cristales y amuletos — `accessories/crystal-1.svg` a `crystal-4.svg` (fuente: `kits/dungeon-kit/Crystal 01.svg` a `Crystal 04.svg`)
+
+## Alcance y límites de las licencias
+
+CC0 permite uso comercial, modificación y redistribución de los recursos originales cubiertos por la dedicación. No concede derechos de marca, patente, imagen, privacidad ni derechos sobre materiales de terceros no controlados por el autor. Los recursos se presentan como contenido de terceros con licencia abierta; no se anuncian como creaciones exclusivas de DREAM CLOCK ni como avalados por sus autores.
+
+Conservar este archivo junto con los binarios. Antes de publicar, realizar la revisión visual final de los archivos y confirmar que no hay marcas, nombres o elementos de terceros en los recursos seleccionados.
+
+## Nota de producto
+
+El uso de la colección visual requiere que el entitlement correspondiente esté confirmado por Google Play y el servidor de validación. Mantener las compras desactivadas hasta superar las pruebas de backend, compra de licencia, restauración, cancelación y reembolso. La presencia de recursos en el APK no debe desbloquearlos por sí sola.

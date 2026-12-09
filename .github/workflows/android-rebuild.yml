@@ -256,6 +256,27 @@ jobs:
           grep -q "setExactAndAllowWhileIdle" android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java
           grep -q "APLAZAR 10 MIN" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "APAGAR" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+      - name: Verify bundled Premium catalogue and free video allowance
+        run: |
+          set -euo pipefail
+          PREMIUM=android/app/src/main/assets/premium
+          test -s "$PREMIUM/PREMIUM-CATALOG.json"
+          test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
+          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f -name '*.webp' | wc -l)
+          SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f -name '*.webp' | wc -l)
+          ACCESSORIES=$(find "$PREMIUM/accessories" -maxdepth 1 -type f -name '*.svg' | wc -l)
+          test "$PETS" -eq 16
+          test "$SCENES" -eq 8
+          test "$ACCESSORIES" -eq 8
+          grep -q 'dreamclock_pets_pack' "$PREMIUM/PREMIUM-CATALOG.json"
+          grep -q 'dreamclock_themes_pack' "$PREMIUM/PREMIUM-CATALOG.json"
+          grep -q 'dreamclock_accessories_pack' "$PREMIUM/PREMIUM-CATALOG.json"
+          grep -q 'dreamclock_alarm_video' "$PREMIUM/PREMIUM-CATALOG.json"
+          grep -q 'renderPremiumAssetGrids' android/app/src/main/assets/index.html
+          grep -q 'dreamclock-free-1.mp4' android/app/src/main/assets/index.html
+          grep -q 'dreamclock-free-2.mp4' android/app/src/main/assets/index.html
+          grep -q 'function isDreamVideoUnlocked' android/app/src/main/assets/index.html
+          echo "Premium catalogue verified: $PETS pets, $SCENES scenes, $ACCESSORIES accessories; two included videos remain free."
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD

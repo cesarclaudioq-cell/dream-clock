@@ -1018,6 +1018,20 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .home-ad-slot .ad-preview-tag{flex:none;padding:6px 8px;border-radius:9px;background:#263f67;color:#d8eaff;font-size:9px;font-weight:800}
 @media(max-width:360px){.media-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .media-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px auto;max-width:420px}.media-upload-actions button{margin:0;background:linear-gradient(120deg,#66dabb,#8de7c9);color:#102b38;font-size:15px;padding:16px 12px}.media-upload-actions button+button{background:linear-gradient(120deg,#d6a43b,#f3d078);color:#17233d}
+.premium-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.premium-asset-card{min-width:0;padding:9px;border:1px solid #7db8db55;border-radius:15px;background:linear-gradient(145deg,#18365a,#102743);text-align:left;position:relative;overflow:hidden}
+.premium-asset-card img{display:block;width:100%;height:112px;object-fit:contain;border-radius:10px;background:#0b1c32}
+.premium-asset-card strong{display:block;font-size:13px;line-height:1.25;margin:7px 0;color:#fff}
+.premium-asset-card small{display:block;color:#b9d4e7;font-size:11px;min-height:26px}
+.premium-asset-card button{width:100%;margin:8px 0 0;padding:9px 6px;border-radius:10px;background:linear-gradient(110deg,#69d8bb,#a1e9d3);color:#102b38;font-weight:700;font-size:12px}
+.premium-asset-card.locked button{background:linear-gradient(110deg,#d8a64e,#f0ce85);color:#38230a}
+.premium-asset-lock{position:absolute;top:8px;right:8px;padding:4px 7px;border-radius:9px;background:#08172ddd;color:#ffdf9a;font-size:10px;font-weight:700}
+.premium-scene-image{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;border-radius:inherit}
+#scene.custom-media #premiumSceneBackground,#scene[data-scene="none"] #premiumSceneBackground{display:none!important}
+#scene[data-scene="premium"] .scene-art,#scene[data-scene="premium"] .sky-glow,#scene[data-scene="premium"] .stars,#scene[data-scene="premium"] .shooting-star,#scene[data-scene="premium"] .moon,#scene[data-scene="premium"] .cloud,#scene[data-scene="premium"] .mountain-back,#scene[data-scene="premium"] .mountains,#scene[data-scene="premium"] .ground,#scene[data-scene="premium"] .river,#scene[data-scene="premium"] .water-light,#scene[data-scene="premium"] .tree,#scene[data-scene="premium"] .second-tree,#scene[data-scene="premium"] .dream,#scene[data-scene="premium"] .ball,#scene[data-scene="premium"] .fisherman{display:none!important}
+#scene[data-scene="premium"] .scene-caption{z-index:10;background:#07172fcc;padding:8px 14px;border-radius:18px;bottom:12px}
+.pet-character .premium-pet-image{display:block;width:100%;height:108px;object-fit:contain;object-position:center bottom}
+.pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 </style>
 </head>
 
@@ -1028,6 +1042,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <div class="scene" id="scene" data-scene="lake">
   <img id="sceneMediaImage" class="scene-media-image" alt="Fondo personalizado" />
   <video id="sceneMediaVideo" class="scene-media-video" loop autoplay playsinline preload="metadata"></video>
+  <img id="premiumSceneBackground" class="premium-scene-image" alt="Escenario premium DREAM CLOCK" />
   <img class="scene-art" src="dream-clock-pescador-q32.jpg" alt="Pescador descansando junto a su perro al lado del lago" />
 <header class="dream-header">
   <button type="button" class="dream-menu-button" onclick="toggleToolsMenu()" aria-label="Abrir herramientas">☰</button>
@@ -1205,8 +1220,17 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
       <option value="space" data-premium="dreamclock_themes_pack">🚀 Espacio y planetas 🔒 Premium</option>
       <option value="aurora" data-premium="dreamclock_themes_pack">🌌 Aurora boreal 🔒 Premium</option>
       <option value="underwater" data-premium="dreamclock_themes_pack">🐠 Mundo submarino 🔒 Premium</option>
+      <option value="premium:nature" data-premium="dreamclock_themes_pack" hidden>🌿 Naturaleza 3D · Premium</option>
+      <option value="premium:space" data-premium="dreamclock_themes_pack" hidden>🚀 Galaxia y espacio · Premium</option>
+      <option value="premium:western" data-premium="dreamclock_themes_pack" hidden>🏜️ Aventura del oeste · Premium</option>
+      <option value="premium:winter" data-premium="dreamclock_themes_pack" hidden>❄️ Reino invernal · Premium</option>
+      <option value="premium:pirate" data-premium="dreamclock_themes_pack" hidden>🏴‍☠️ Isla pirata · Premium</option>
+      <option value="premium:ruins" data-premium="dreamclock_themes_pack" hidden>🗿 Ruinas encantadas · Premium</option>
+      <option value="premium:city" data-premium="dreamclock_themes_pack" hidden>🌃 Ciudad nocturna · Premium</option>
+      <option value="premium:interior" data-premium="dreamclock_themes_pack" hidden>🛏️ Habitación soñada · Premium</option>
     </select>
-    <p class="memory-note">5 paisajes gratis para empezar; Premium suma escenarios especiales.</p>
+    <p class="memory-note">5 paisajes gratis para empezar. Premium incorpora 8 escenarios ilustrados completos.</p>
+    <div id="premiumSceneGrid" class="premium-asset-grid" aria-label="Escenarios Premium"></div>
   </details>
   <details class="customize-card" id="petsCard">
     <summary id="pets">🐾 Mascotas <span>Elegí tu compañero</span></summary>
@@ -1225,7 +1249,23 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
       <option value="🐻" data-premium="dreamclock_pets_pack">🐻 Oso 🔒 Premium</option>
       <option value="🦄" data-premium="dreamclock_pets_pack">🦄 Unicornio 🔒 Premium</option>
       <option value="🐉" data-premium="dreamclock_pets_pack">🐉 Dragón 🔒 Premium</option>
+      <option value="🦒" data-premium="dreamclock_pets_pack" hidden>Jirafa Premium</option>
+      <option value="🦍" data-premium="dreamclock_pets_pack" hidden>Gorila Premium</option>
+      <option value="🐾" data-premium="dreamclock_pets_pack" hidden>Hiena Premium</option>
+      <option value="🦘" data-premium="dreamclock_pets_pack" hidden>Canguro Premium</option>
+      <option value="🐨" data-premium="dreamclock_pets_pack" hidden>Koala Premium</option>
+      <option value="🐆" data-premium="dreamclock_pets_pack" hidden>Leopardo Premium</option>
+      <option value="🦁" data-premium="dreamclock_pets_pack" hidden>León Premium</option>
+      <option value="🐋" data-premium="dreamclock_pets_pack" hidden>Orca Premium</option>
+      <option value="🐧" data-premium="dreamclock_pets_pack" hidden>Pingüino Premium</option>
+      <option value="🐻‍❄️" data-premium="dreamclock_pets_pack" hidden>Oso polar Premium</option>
+      <option value="🦝" data-premium="dreamclock_pets_pack" hidden>Panda rojo Premium</option>
+      <option value="🦏" data-premium="dreamclock_pets_pack" hidden>Rinoceronte Premium</option>
+      <option value="🦜" data-premium="dreamclock_pets_pack" hidden>Tucán Premium</option>
+      <option value="🐺" data-premium="dreamclock_pets_pack" hidden>Lobo Premium</option>
+      <option value="🦓" data-premium="dreamclock_pets_pack" hidden>Cebra Premium</option>
     </select>
+    <div id="premiumPetGrid" class="premium-asset-grid" aria-label="Mascotas Premium"></div>
     <label class="customize-check"><input id="showAlarmPet" type="checkbox"> Mostrar esta mascota cuando suene la alarma</label>
     <p class="memory-note">6 compañeros gratis y una colección Premium ampliada.</p>
   </details>
@@ -1242,7 +1282,16 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
       <option value="💫" data-premium="dreamclock_accessories_pack">💫 Brillo mágico 🔒 Premium</option>
       <option value="🪽" data-premium="dreamclock_accessories_pack">🪽 Alas mágicas 🔒 Premium</option>
       <option value="">Sin accesorio</option>
+      <option value="🎩" data-premium="dreamclock_accessories_pack" hidden>Sombrero de aventura Premium</option>
+      <option value="🎗️" data-premium="dreamclock_accessories_pack" hidden>Lazo Premium</option>
+      <option value="🪬" data-premium="dreamclock_accessories_pack" hidden>Amuleto de sueños Premium</option>
+      <option value="🏮" data-premium="dreamclock_accessories_pack" hidden>Farol Premium</option>
+      <option value="💎" data-premium="dreamclock_accessories_pack" hidden>Cristal Premium 1</option>
+      <option value="🔮" data-premium="dreamclock_accessories_pack" hidden>Esfera Premium 2</option>
+      <option value="💠" data-premium="dreamclock_accessories_pack" hidden>Cristal Premium 3</option>
+      <option value="🧿" data-premium="dreamclock_accessories_pack" hidden>Amuleto Premium 4</option>
     </select>
+    <div id="premiumAccessoryGrid" class="premium-asset-grid" aria-label="Accesorios Premium"></div>
   </details>
   <details class="customize-card" id="styleCard">
     <summary id="style">🎨 Estilo <span>Colores y efectos</span></summary>
@@ -1299,7 +1348,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 <section id="tab-store" class="app-tab tool-panel">
 <h2>🛍️ Tienda DREAM CLOCK</h2>
-<p class="muted-note">DREAM CLOCK siempre conserva gratis las funciones esenciales: alarmas, música propia, galería y herramientas del reloj. Los paquetes opcionales agregan mascotas, escenarios y accesorios exclusivos. Son pagos únicos, sin suscripciones.</p>
+<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 16 mascotas ilustradas, 8 escenarios completos, 8 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo.</p>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
 <p>Conectando con Google Play...</p>
 </div>
@@ -1309,6 +1358,112 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 </section>
 
 <script>
+
+// ==================================
+// DREAM CLOCK 5.2.14 — CATÁLOGO PREMIUM INTEGRADO
+// ==================================
+const DREAM_PREMIUM_PETS = [
+  {id:"giraffe",name:"Jirafa",emoji:"🦒",src:"premium/pets/giraffe.webp"},
+  {id:"gorilla",name:"Gorila",emoji:"🦍",src:"premium/pets/gorilla.webp"},
+  {id:"hyena",name:"Hiena",emoji:"🐾",src:"premium/pets/hyena.webp"},
+  {id:"kangaroo",name:"Canguro",emoji:"🦘",src:"premium/pets/kangaroo.webp"},
+  {id:"koala",name:"Koala",emoji:"🐨",src:"premium/pets/koala.webp"},
+  {id:"leopard",name:"Leopardo",emoji:"🐆",src:"premium/pets/leopard.webp"},
+  {id:"lion",name:"León",emoji:"🦁",src:"premium/pets/lion.webp"},
+  {id:"orca",name:"Orca",emoji:"🐋",src:"premium/pets/orca.webp"},
+  {id:"panda",name:"Panda",emoji:"🐼",src:"premium/pets/panda.webp"},
+  {id:"penguin",name:"Pingüino",emoji:"🐧",src:"premium/pets/penguin.webp"},
+  {id:"polar-bear",name:"Oso polar",emoji:"🐻‍❄️",src:"premium/pets/polar-bear.webp"},
+  {id:"red-panda",name:"Panda rojo",emoji:"🦝",src:"premium/pets/red-panda.webp"},
+  {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",src:"premium/pets/rhinoceros.webp"},
+  {id:"toucan",name:"Tucán",emoji:"🦜",src:"premium/pets/toucan.webp"},
+  {id:"wolf",name:"Lobo",emoji:"🐺",src:"premium/pets/wolf.webp"},
+  {id:"zebra",name:"Cebra",emoji:"🦓",src:"premium/pets/zebra.webp"}
+];
+const DREAM_PREMIUM_SCENES = [
+  {id:"nature",value:"premium:nature",name:"Naturaleza",src:"premium/scenes/nature.webp"},
+  {id:"space",value:"premium:space",name:"Galaxia y espacio",src:"premium/scenes/space.webp"},
+  {id:"western",value:"premium:western",name:"Aventura del oeste",src:"premium/scenes/western.webp"},
+  {id:"winter",value:"premium:winter",name:"Reino invernal",src:"premium/scenes/winter.webp"},
+  {id:"pirate",value:"premium:pirate",name:"Isla pirata",src:"premium/scenes/pirate.webp"},
+  {id:"ruins",value:"premium:ruins",name:"Ruinas encantadas",src:"premium/scenes/ruins.webp"},
+  {id:"city",value:"premium:city",name:"Ciudad nocturna",src:"premium/scenes/city.webp"},
+  {id:"interior",value:"premium:interior",name:"Habitación soñada",src:"premium/scenes/interior.webp"}
+];
+const DREAM_PREMIUM_ACCESSORIES = [
+  {id:"pirate-hat",name:"Sombrero de aventura",emoji:"🎩",src:"premium/accessories/pirate-hat.svg"},
+  {id:"bow",name:"Lazo encantado",emoji:"🎗️",src:"premium/accessories/bow.svg"},
+  {id:"dreamcatcher",name:"Atrapasueños",emoji:"🪬",src:"premium/accessories/dreamcatcher.svg"},
+  {id:"lantern",name:"Farol luminoso",emoji:"🏮",src:"premium/accessories/lantern.svg"},
+  {id:"crystal-1",name:"Cristal brillante",emoji:"💎",src:"premium/accessories/crystal-1.svg"},
+  {id:"crystal-2",name:"Esfera mágica",emoji:"🔮",src:"premium/accessories/crystal-2.svg"},
+  {id:"crystal-3",name:"Cristal celeste",emoji:"💠",src:"premium/accessories/crystal-3.svg"},
+  {id:"crystal-4",name:"Amuleto azul",emoji:"🧿",src:"premium/accessories/crystal-4.svg"}
+];
+function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
+  const host = document.getElementById(containerId);
+  if (!host) return;
+  const owned = getDreamEntitlements()[entitlementKey] === true;
+  host.innerHTML = "";
+  items.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "premium-asset-card" + (owned ? "" : " locked");
+    const image = document.createElement("img");
+    image.src = item.src;
+    image.alt = item.name;
+    image.loading = "lazy";
+    const title = document.createElement("strong");
+    title.textContent = item.name;
+    const note = document.createElement("small");
+    note.textContent = owned ? "Incluido en tu Pack Premium" : "Vista previa · Requiere Premium";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = owned ? "Usar este diseño" : "Desbloquear 🔒";
+    button.onclick = () => {
+      if (getDreamEntitlements()[entitlementKey] !== true) {
+        switchClockTab("store");
+        const status = document.getElementById("dreamStoreStatus");
+        if (status) status.textContent = "Comprá el Pack Premium para desbloquear " + item.name + ".";
+        return;
+      }
+      onSelect(item);
+    };
+    if (!owned) {
+      const tag = document.createElement("span");
+      tag.className = "premium-asset-lock";
+      tag.textContent = "PREMIUM";
+      card.appendChild(tag);
+    }
+    card.append(image, title, note, button);
+    host.appendChild(card);
+  });
+}
+function renderPremiumAssetGrids() {
+  renderPremiumGrid("premiumPetGrid", DREAM_PREMIUM_PETS, "dreamclock_pets_pack", item => {
+    document.getElementById("petChoice").value = item.emoji;
+    localStorage.setItem("dreamPremiumPetAsset", item.id);
+    applyPet();
+    savePreferences();
+    const status = document.getElementById("alarmStatus");
+    if (status) status.textContent = "Mascota Premium seleccionada: " + item.name;
+  });
+  renderPremiumGrid("premiumSceneGrid", DREAM_PREMIUM_SCENES, "dreamclock_themes_pack", item => {
+    document.getElementById("sceneChoice").value = item.value;
+    applyScene();
+    applyHeroImage();
+    savePreferences();
+    const status = document.getElementById("alarmStatus");
+    if (status) status.textContent = "Escenario Premium aplicado: " + item.name;
+  });
+  renderPremiumGrid("premiumAccessoryGrid", DREAM_PREMIUM_ACCESSORIES, "dreamclock_accessories_pack", item => {
+    document.getElementById("accessoryChoice").value = item.emoji;
+    localStorage.setItem("dreamPremiumAccessoryAsset", item.id);
+    applyAccessory();
+    savePreferences();
+    const status = document.getElementById("alarmStatus");
+    if (status) status.textContent = "Accesorio Premium seleccionado: " + item.name;
+  });
+}
 
 // ==================================
 // DREAM CLOCK 4.0
@@ -1366,9 +1521,15 @@ function chooseDreamBackground(scene){
   if(!select)return;
   const option=Array.from(select.options).find(item=>item.value===scene);
   if(!option)return;
-  if(option.disabled){alert("Este fondo forma parte del paquete Premium.");return;}
+  if(option.disabled){
+    switchClockTab("store");
+    const status=document.getElementById("dreamStoreStatus");
+    if(status)status.textContent="Desbloqueá los 8 escenarios ilustrados con el Pack Premium.";
+    return;
+  }
   select.value=scene;
   applyScene();
+  applyHeroImage();
   savePreferences();
   const label=option.textContent.replace(/ 🔒/g,"");
   const status=document.getElementById("alarmStatus");
@@ -1595,59 +1756,53 @@ function savePreferences() {
 // ==================================
 
 function applyScene() {
-
   const scene = document.getElementById("sceneChoice").value;
   const sceneElement = document.getElementById("scene");
-  sceneElement.dataset.scene = scene;
-  if (scene === "none") {
-    // Sin tema: deja libre el escenario para la imagen o el video personal.
-    return;
-  }
-
+  const premiumBackground = document.getElementById("premiumSceneBackground");
   const tree = document.getElementById("tree");
   const secondTree = document.getElementById("secondTree");
   const fisherman = document.getElementById("fisherman");
   const caption = document.getElementById("sceneCaption");
-
-  tree.style.display = scene === "space" ? "none" : "block";
-  secondTree.style.display = scene === "space" ? "none" : "block";
-  fisherman.style.display = scene === "space" ? "none" : "block";
-
+  if (premiumBackground) premiumBackground.style.display = "none";
+  if (scene === "none") {
+    sceneElement.dataset.scene = "none";
+    return;
+  }
+  const premiumScene = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
+  if (premiumScene) {
+    if (!getDreamEntitlements().dreamclock_themes_pack) {
+      document.getElementById("sceneChoice").value = "lake";
+      return applyScene();
+    }
+    sceneElement.dataset.scene = "premium";
+    premiumBackground.src = premiumScene.src;
+    premiumBackground.alt = premiumScene.name;
+    premiumBackground.style.display = "block";
+    tree.style.display = "none";
+    secondTree.style.display = "none";
+    fisherman.style.display = "none";
+    caption.textContent = premiumScene.name.toUpperCase();
+    return;
+  }
+  sceneElement.dataset.scene = scene;
   const scenes = {
-    lake: {
-      tree: "🌳",
-      second: "🌲",
-      caption: "LAGO DE LOS SUEÑOS"
-    },
-    forest: {
-      tree: "🌲",
-      second: "🌳",
-      caption: "BOSQUE ENCANTADO"
-    },
-    beach: {
-      tree: "🌴",
-      second: "🌴",
-      caption: "PLAYA NOCTURNA"
-    },
+    lake: { tree: "🌳", second: "🌲", caption: "LAGO DE LOS SUEÑOS" },
+    forest: { tree: "🌲", second: "🌳", caption: "BOSQUE ENCANTADO" },
+    beach: { tree: "🌴", second: "🌴", caption: "PLAYA NOCTURNA" },
     garden: { tree: "🌳", second: "🌷", caption: "JARDÍN MÁGICO" },
     sunrise: { tree: "🌅", second: "🌾", caption: "AMANECER TRANQUILO" },
     aurora: { tree: "🌌", second: "✨", caption: "AURORA BOREAL" },
     underwater: { tree: "🪸", second: "🐠", caption: "MUNDO SUBMARINO" },
-    mountain: {
-      tree: "🏔️",
-      second: "🌲",
-      caption: "MONTAÑAS MÁGICAS"
-    },
-    space: {
-      tree: "🪐",
-      second: "🌟",
-      caption: "AVENTURA ESPACIAL"
-    }
+    mountain: { tree: "🏔️", second: "🌲", caption: "MONTAÑAS MÁGICAS" },
+    space: { tree: "🪐", second: "🌟", caption: "AVENTURA ESPACIAL" }
   };
-
-  tree.textContent = scenes[scene].tree;
-  secondTree.textContent = scenes[scene].second;
-  caption.textContent = scenes[scene].caption;
+  const selected = scenes[scene] || scenes.lake;
+  tree.style.display = scene === "space" ? "none" : "block";
+  secondTree.style.display = scene === "space" ? "none" : "block";
+  fisherman.style.display = scene === "space" ? "none" : "block";
+  tree.textContent = selected.tree;
+  secondTree.textContent = selected.second;
+  caption.textContent = selected.caption;
 }
 
 // ==================================
@@ -1655,17 +1810,41 @@ function applyScene() {
 // ==================================
 
 function applyPet() {
-
   const pet = document.getElementById("petChoice").value;
-
-  document.getElementById("pet").textContent = pet;
+  const petElement = document.getElementById("pet");
+  const selectedId = localStorage.getItem("dreamPremiumPetAsset") || "";
+  const selectedAsset = DREAM_PREMIUM_PETS.find(item => item.id === selectedId && item.emoji === pet);
+  if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
+    petElement.innerHTML = "";
+    const image = document.createElement("img");
+    image.src = selectedAsset.src;
+    image.alt = selectedAsset.name;
+    image.className = "premium-pet-image";
+    image.loading = "lazy";
+    petElement.appendChild(image);
+  } else {
+    if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
+    petElement.textContent = pet;
+  }
   document.getElementById("petArea").dataset.pet = pet;
 }
 
 function applyAccessory() {
-
-  document.getElementById("petAccessory").textContent =
-    document.getElementById("accessoryChoice").value;
+  const value = document.getElementById("accessoryChoice").value;
+  const selectedId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
+  const selectedAsset = DREAM_PREMIUM_ACCESSORIES.find(item => item.id === selectedId && item.emoji === value);
+  const target = document.getElementById("petAccessory");
+  if (selectedAsset && getDreamEntitlements().dreamclock_accessories_pack) {
+    target.innerHTML = "";
+    const image = document.createElement("img");
+    image.src = selectedAsset.src;
+    image.alt = selectedAsset.name;
+    image.className = "premium-accessory-image";
+    target.appendChild(image);
+  } else {
+    if (selectedId) localStorage.removeItem("dreamPremiumAccessoryAsset");
+    target.textContent = value;
+  }
 }
 
 function applyTheme() {
@@ -1808,6 +1987,7 @@ renderGallery();
   });
 }
 applyPremiumLocks();
+renderPremiumAssetGrids();
 document.getElementById("reminderVolume").addEventListener("input", e => {
   document.getElementById("reminderVolumeValue").textContent = e.target.value + "%";
 });
@@ -1852,6 +2032,9 @@ document.getElementById("sceneChoice").addEventListener(
 document.getElementById("petChoice").addEventListener(
   "change",
   () => {
+    const assetId = localStorage.getItem("dreamPremiumPetAsset") || "";
+    const asset = DREAM_PREMIUM_PETS.find(item => item.id === assetId);
+    if (!asset || asset.emoji !== document.getElementById("petChoice").value) localStorage.removeItem("dreamPremiumPetAsset");
     applyPet();
     savePreferences();
   }
@@ -1860,6 +2043,9 @@ document.getElementById("petChoice").addEventListener(
 document.getElementById("accessoryChoice").addEventListener(
   "change",
   () => {
+    const assetId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
+    const asset = DREAM_PREMIUM_ACCESSORIES.find(item => item.id === assetId);
+    if (!asset || asset.emoji !== document.getElementById("accessoryChoice").value) localStorage.removeItem("dreamPremiumAccessoryAsset");
     applyAccessory();
     savePreferences();
   }
@@ -2229,6 +2415,7 @@ function refreshDreamStore(){
  const host=document.getElementById("dreamStoreProducts");
  const status=document.getElementById("dreamStoreStatus");
  if(!host||!status)return;
+ if (typeof renderPremiumAssetGrids === "function") renderPremiumAssetGrids();
  if(!window.DreamClockAndroid||!window.DreamClockAndroid.getStoreProductsJson){
    host.innerHTML="<p>La tienda está disponible únicamente en la aplicación Android.</p>";
    status.textContent="Abrí DREAM CLOCK desde la app Android para consultar Google Play.";
@@ -2263,7 +2450,7 @@ function restoreDreamStorePurchases(){
 
 function returnToMainMenu(){switchClockTab("alarm");document.getElementById("toolsMenu")?.removeAttribute("open");window.scrollTo({top:0,behavior:"smooth"});return true;}
 window.handleDreamClockBack=function(){const active=document.querySelector(".app-tab.active");if(active&&active.id!=="tab-alarm")return returnToMainMenu();const menu=document.getElementById("toolsMenu");if(menu&&menu.open){menu.open=false;return true;}return false;};
-function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();}
+function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();if(name==="alarm"){applyPremiumLocks();renderPremiumAssetGrids();}}
 syncAllAlarmDays();
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
 function editSavedAlarm(a){
