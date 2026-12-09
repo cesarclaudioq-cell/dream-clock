@@ -10,7 +10,7 @@ Este documento es el estado más reciente y prevalece sobre documentos anteriore
 
 - Estable de testers: `dream-clock-5.2.13-final-icon` — no tocar.
 - Rama base de preparación: `dream-clock-release-prep-no-ads`.
-- Rama técnica nueva: `dream-clock-5.2.14-cloudflare-integration`, creada a partir de la preparación 5.2.14 para incorporar el backend y sus verificaciones sin cambiar la rama estable.
+- Rama técnica `dream-clock-5.2.14-cloudflare-integration`: su PR #3 se integró el 9/12/2026 en `dream-clock-release-prep-no-ads` (merge commit `5d460f8b55a035812f79b308c427489a4b851e1c`). La candidata oficial ahora contiene el backend Cloudflare.
 - `main`: solo se actualizó el workflow de despliegue Cloudflare para exigir una confirmación manual explícita; no se cambió la aplicación web ni el contenido servido por Pages.
 
 ## Trabajo confirmado en el repositorio
