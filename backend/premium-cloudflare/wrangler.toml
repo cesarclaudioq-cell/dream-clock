@@ -1,0 +1,15 @@
+name = "dream-clock-premium"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dream-clock-premium"
+database_id = "c31066f5-0472-44f0-9543-6e7daf5d7478"
+migrations_dir = "migrations"
+
+[vars]
+PACKAGE_NAME = "com.cesarclaudioq.dreamclock"
+
+[triggers]
+crons = ["17 3 * * *"]
