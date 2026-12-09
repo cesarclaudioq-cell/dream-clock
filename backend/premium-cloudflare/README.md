@@ -17,6 +17,6 @@ This is an isolated hosting candidate. It does not change the stable Android rel
 
 The Worker implements health, server-side ProductPurchaseV2 verification, purchase acknowledgement, D1 token-hash storage, and authenticated RTDN processing. It is a candidate, not production-ready.
 
-The scheduled voided-purchase reconciliation is deliberately not implemented yet. It must be completed and tested before release. The RTDN OIDC verification currently uses Google's tokeninfo endpoint; validate its claims and operational suitability with real Pub/Sub push test messages. Add automated unit/integration tests and run a Wrangler dry-run before deployment.
+The scheduled trigger now queries Google's voided-purchases API for a rolling 29-day window and revokes matching known token hashes. This still requires real Cloudflare Cron/D1 and Play API integration tests. The RTDN OIDC verification currently uses Google's tokeninfo endpoint; validate its claims and operational suitability with real Pub/Sub push test messages. Add automated unit/integration tests and run a Wrangler dry-run before deployment.
 
 No billing, paid Cloudflare plan, Play Console settings, Android build, or production deployment is changed by these files.
