@@ -188,11 +188,40 @@ async function reconcileVoidedPurchases(env) {
   return { scanned, revoked, pages, windowDays: 29 };
 }
 
+async function readinessHandler(env) {
+  try {
+    if (!env.DB || !env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+      return json({ ok: false, ready: false, error: "SERVICE_CONFIGURATION_INCOMPLETE" }, 503);
+    }
+    const table = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='premium_purchases'"
+    ).first();
+    if (!table) {
+      return json({ ok: false, ready: false, error: "DATABASE_SCHEMA_MISSING" }, 503);
+    }
+    // This confirms the service-account key can mint an OAuth token.
+    // Play Console application permissions still require a real purchase test.
+    await accessToken(env);
+    return json({
+      ok: true,
+      ready: true,
+      checks: { database: "ok", googleServiceAccountOAuth: "ok" },
+      playDeveloperApiPermissions: "not_yet_tested"
+    });
+  } catch (error) {
+    console.error("readiness check failed", error.message);
+    return json({ ok: false, ready: false, error: "SERVICE_NOT_READY" }, 503);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "dream-clock-premium-verifier" });
+    }
+    if (request.method === "GET" && url.pathname === "/ready") {
+      return readinessHandler(env);
     }
     if (request.method === "POST" && url.pathname === "/v1/verify") {
       if (!request.headers.get("content-type")?.includes("application/json")) {
