@@ -271,3 +271,8 @@ jobs:
           name: DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA
           path: android/app/build/outputs/bundle/production/app-production.aab
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA
+          path: android/app/build/outputs/apk/production/app-production.apk
+          retention-days: 14
