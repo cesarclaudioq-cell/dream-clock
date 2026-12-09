@@ -63,7 +63,8 @@ Actualizada: 9 de diciembre de 2026
 - [x] Catálogo incorporado en la candidata: 16 mascotas, 8 escenarios y 8 accesorios; incluye catálogo JSON y documentación de licencias.
 - [ ] Auditar que cada producto desbloquee únicamente su contenido, y que el pack de videos no desbloquee galerías ajenas.
 - [x] Implementado backend inicial en `backend/premium/` y cliente fail-closed que exige verificación remota.\n- [ ] Desplegar backend con Google Play Developer API para verificar `purchaseToken`, package, productId y estado PURCHASED.
-- [x] El Worker persiste SHA-256 del token y procesa anulaciones mediante conciliación diaria de Voided Purchases API.\\n- [ ] Probar reembolso/anulación real; la reconciliación no es instantánea y puede tardar aproximadamente 24 horas.
+- [x] El Worker persiste SHA-256 del token y procesa anulaciones mediante conciliación diaria de Voided Purchases API.
+- [ ] Probar reembolso/anulación real; la reconciliación no es instantánea y puede tardar aproximadamente 24 horas.
 - [x] Cliente cambiado: solo concede entitlements tras respuesta verificada del backend. Endpoint sigue vacío; compras siguen apagadas.
 - [ ] Probar compra aprobada, cancelada, pendiente, restauración, cambio de dispositivo/cuenta, reembolso y revocación con license testers.
 - [ ] Mantener `PURCHASES_ENABLED=false` hasta completar backend y pruebas.
