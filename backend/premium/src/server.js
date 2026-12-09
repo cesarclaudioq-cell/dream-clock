@@ -5,7 +5,7 @@ import { Firestore, FieldValue } from "@google-cloud/firestore";
 import { google } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
 import { createHash } from "node:crypto";
-import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken } from "./catalog.js";
+import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken, isVoidedPurchaseRecord } from "./catalog.js";
 
 const PORT = Number(process.env.PORT || 8080);
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT;
@@ -50,7 +50,7 @@ async function storeVerifiedPurchase(token, purchase, productId) {
     // A trusted Voided Purchase notification is terminal even when it arrived
     // before the first client verification and the tombstone has no productId.
     // Check this before product binding so a later retry can never revive access.
-    if (old.exists && old.get("purchaseState") === "VOIDED") {
+    if (old.exists && isVoidedPurchaseRecord(old.data())) {
       permanentlyVoided = true;
       return;
     }
