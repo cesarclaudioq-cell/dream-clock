@@ -118,8 +118,28 @@ export default {
     return json({ error: "NOT_FOUND" }, 404);
   },
   async scheduled(_event, env, ctx) {
-    // Reconciliation is intentionally a no-op until the Google Play voided-purchase
-    // API paging implementation and RTDN integration are verified in deployment.
-    ctx.waitUntil(Promise.resolve());
+    ctx.waitUntil((async () => {
+      // Google exposes a rolling 30-day voided-purchase window. Reconcile the
+      // latest 29 days and revoke only tokens already known to this service.
+      const startTime = String(Date.now() - 29 * 24 * 60 * 60 * 1000);
+      let pageToken;
+      let pages = 0;
+      do {
+        const query = new URLSearchParams({ startTime, maxResults: "1000", type: "0" });
+        if (pageToken) query.set("token", pageToken);
+        const result = await playRequest(env,
+          "/applications/" + encodeURIComponent(env.PACKAGE_NAME) +
+          "/purchases/voidedpurchases?" + query.toString());
+        for (const item of result.voidedPurchases || []) {
+          if (!validToken(item.purchaseToken)) continue;
+          const hash = await sha256(item.purchaseToken);
+          await env.DB.prepare("UPDATE premium_purchases SET purchase_state='VOIDED',active=0,updated_at=CURRENT_TIMESTAMP,voided_at=CURRENT_TIMESTAMP WHERE token_hash=?")
+            .bind(hash).run();
+        }
+        pageToken = result.tokenPagination?.nextPageToken || undefined;
+        pages += 1;
+      } while (pageToken && pages < 100);
+      if (pageToken) throw new Error("VOIDED_PURCHASE_RECONCILIATION_PAGE_LIMIT");
+    })());
   }
 };
