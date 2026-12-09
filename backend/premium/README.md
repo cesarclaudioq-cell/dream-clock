@@ -31,12 +31,8 @@ Estado: código preparado, **sin desplegar**. El cliente Android ya contiene la 
 9. Crear un job diario de Cloud Scheduler que haga POST OIDC a `/internal/reconcile-voided`, con audiencia `SERVICE_URL`. La ruta consulta la API oficial de Voided Purchases, recorre hasta 100 páginas por ejecución y revoca únicamente tokens ya registrados. Usa una ventana móvil de 29 días porque Google solo expone anulaciones recientes; RTDN sigue siendo el mecanismo inmediato y esta tarea es un respaldo.
 10. Configurar alertas, retención y backups de Firestore. No guardar tokens completos en logs.
 
-## Despliegue (después de autorización)
-Desde `backend/premium`:
-```sh
-gcloud run deploy dream-clock-premium-verifier --source . --region REGION --allow-unauthenticated --set-env-vars GOOGLE_CLOUD_PROJECT=PROJECT_ID,SERVICE_URL=SERVICE_URL,RTDN_SERVICE_ACCOUNT_EMAIL=PUBSUB_PUSH_SA
-```
-La service identity de Cloud Run debe tener permisos mínimos para Firestore y Android Publisher API. No incrustar claves JSON.
+## Despliegue
+Usar el script idempotente anterior; evita omitir las identidades OIDC, roles y suscripciones necesarias. No desplegar manualmente solo el contenedor sin completar Pub/Sub y Scheduler. La identidad runtime usa Application Default Credentials de Cloud Run; no guardar ni incrustar claves JSON.
 
 ## Pruebas
 ```sh
