@@ -1,22 +1,55 @@
-# DREAM CLOCK Premium — Cloudflare Worker (candidate)
+# DREAM CLOCK Premium — Cloudflare Workers + D1
 
-This is an isolated hosting candidate. It does not change the stable Android release or the Cloud Run implementation.
+**Estado: candidato aislado; no desplegado en producción.** No modifica DREAM CLOCK 5.2.13 ni la rama de los testers.
 
-## Important deployment gates
+## Arquitectura elegida para evitar facturación de Google Cloud
 
-- Create a Cloudflare Workers + D1 free account only; do not select a paid plan.
-- Create the D1 database and apply `schema.sql`.
-- Replace the D1 database ID in `wrangler.toml`.
-- Configure secrets `GOOGLE_SERVICE_ACCOUNT_JSON` (service-account JSON with Android Publisher API access). Never commit this secret or paste it into chat.
-- Configure the RTDN push service account email and exact Worker URL audience.
-- Configure the Google Play RTDN Pub/Sub push subscription to target `/v1/rtdn` with OIDC authentication.
-- Grant the service account the required Play Console app permissions.
-- Only after end-to-end tests should Android candidate configuration point to this Worker URL.
+- Cloudflare Worker: endpoints HTTPS `GET /health` y `POST /v1/verify`.
+- Cloudflare D1: almacena el hash SHA-256 del token de compra, el producto y el estado. Nunca guarda el token de compra en claro.
+- Google Play Developer API: el Worker consulta `ProductPurchaseV2` directamente antes de conceder Premium y reconoce la compra después de confirmar `PURCHASED`.
+- Cloudflare Cron Trigger: una vez al día consulta los últimos 29 días de compras anuladas en la API oficial de Google y revoca los tokens conocidos. También crea un registro terminal de anulación si la devolución llega antes de la primera verificación.
 
-## Current implementation status
+No se usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub. Por eso este diseño no requiere habilitar la facturación de Google Cloud para alojar el backend. El proyecto de Google Cloud existente se utiliza solamente para habilitar Google Play Developer API y administrar una cuenta de servicio; no se despliegan recursos de cómputo o bases de datos de Google Cloud.
 
-The Worker implements health, server-side ProductPurchaseV2 verification, purchase acknowledgement, D1 token-hash storage, and authenticated RTDN processing. It is a candidate, not production-ready.
+## Límites y efecto del plan gratuito
 
-The scheduled trigger now queries Google's voided-purchases API for a rolling 29-day window and revokes matching known token hashes. This still requires real Cloudflare Cron/D1 and Play API integration tests. The RTDN OIDC verification currently uses Google's tokeninfo endpoint; validate its claims and operational suitability with real Pub/Sub push test messages. Add automated unit/integration tests and run a Wrangler dry-run before deployment.
+La configuración está pensada para el plan Workers Free:
+- Workers: hasta 100.000 solicitudes por día; el límite gratuito incluye 10 ms de CPU por solicitud.
+- D1 Free: hasta 5 millones de filas leídas por día, 100.000 filas escritas por día y 5 GB de almacenamiento total.
+- Si se exceden los límites diarios gratuitos de D1, sus consultas fallan hasta el reinicio del límite; no se actualiza automáticamente a un plan pago.
 
-No billing, paid Cloudflare plan, Play Console settings, Android build, or production deployment is changed by these files.
+No seleccionar Workers Paid, no agregar un método de pago y no habilitar pagos. Si el uso supera los límites, el servidor puede dejar de responder temporalmente hasta el reinicio diario, en lugar de generar un cargo automático.
+
+## Alcance de las anulaciones
+
+La conciliación automática es diaria, no instantánea: una devolución puede tardar hasta aproximadamente 24 horas en reflejarse en el servidor. Google limita la API de compras anuladas a los últimos 30 días; la tarea usa una ventana móvil de 29 días y recorre las páginas de resultados. Para el Pack Premium no consumible, esta comprobación periódica evita depender de Pub/Sub, pero no ofrece la inmediatez de las notificaciones en tiempo real.
+
+## Preparación de Cloudflare
+
+1. Crear una cuenta Cloudflare y permanecer en el plan **Free**.
+2. Crear una base D1 llamada `dream-clock-premium`.
+3. Copiar el ID real de D1 a `wrangler.toml`.
+4. Aplicar `schema.sql` a esa base.
+5. Guardar el JSON de la cuenta de servicio como secreto `GOOGLE_SERVICE_ACCOUNT_JSON` con Wrangler. Nunca subirlo al repositorio ni pegarlo en el chat.
+6. Ejecutar las pruebas y un `wrangler deploy --dry-run` antes de cualquier despliegue.
+
+## Vinculación con Google Play
+
+La API oficial de Google Play requiere un proyecto de Google Cloud con Android Publisher API habilitada y una cuenta de servicio. La cuenta se agrega como usuario de la aplicación en Play Console y necesita:
+- **Gestionar pedidos y suscripciones** para consultar y reconocer compras.
+- **Ver datos financieros / informes financieros** para consultar compras anuladas.
+
+El archivo JSON de la cuenta se genera y se carga directamente como secreto en Cloudflare; no debe compartirse con terceros. Google documenta este procedimiento en su guía oficial de acceso a Play Developer API.
+
+## Puertas de salida antes de habilitar compras
+
+- Pasar las pruebas automatizadas.
+- Pasar el dry-run de Wrangler.
+- Crear D1 y aplicar el esquema.
+- Cargar el secreto de Google de forma segura.
+- Desplegar y verificar `/health`.
+- Hacer compras de licencia de prueba en Play, comprobar verificación, reconocimiento y restauración.
+- Simular/confirmar una compra anulada y comprobar que se revoca en la conciliación diaria.
+- Solo después configurar la URL HTTPS en una compilación candidata separada y habilitar las compras en esa candidata.
+
+No se cambia el precio del producto de Play Console, no se modifica el APK estable y no se publica automáticamente ninguna versión.
