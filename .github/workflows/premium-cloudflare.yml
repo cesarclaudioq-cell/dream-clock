@@ -31,6 +31,8 @@ jobs:
           cache-dependency-path: backend/premium-cloudflare/package.json
       - name: Install Wrangler
         run: npm install --no-save wrangler@^4.45.0
+      - name: Run Worker unit tests
+        run: node --test
       - name: Check Worker syntax
         run: node --check src/index.js
       - name: Validate Wrangler bundle (dry run only)
