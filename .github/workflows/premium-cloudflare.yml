@@ -1,0 +1,166 @@
+name: DREAM CLOCK Premium Cloudflare Candidate Checks
+
+on:
+  push:
+    branches:
+      - dream-clock-premium-cloudflare
+    paths:
+      - "backend/premium-cloudflare/**"
+      - ".github/workflows/premium-cloudflare.yml"
+  pull_request:
+    paths:
+      - "backend/premium-cloudflare/**"
+      - ".github/workflows/premium-cloudflare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/premium-cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Run Worker unit tests
+        run: node --test
+      - name: Check Worker syntax
+        run: node --check src/index.js
+      - name: Validate Wrangler bundle (dry run only)
+        run: npx wrangler deploy --dry-run --outdir .wrangler-dry-run
+
+  deploy-premium-worker:
+    needs: validate-worker
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dream-clock-premium-cloudflare'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/premium-cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dream-clock-premium-cloudflare
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate required secrets without printing them
+        run: |
+          node --input-type=module <<'NODE'
+          const required = [
+            "CLOUDFLARE_API_TOKEN",
+            "CLOUDFLARE_ACCOUNT_ID",
+            "GOOGLE_SERVICE_ACCOUNT_JSON"
+          ];
+          for (const name of required) {
+            if (!process.env[name]) throw new Error("Missing GitHub Actions secret: " + name);
+          }
+          if (!/^[0-9a-f]{32}$/i.test(process.env.CLOUDFLARE_ACCOUNT_ID)) {
+            throw new Error("CLOUDFLARE_ACCOUNT_ID must be a 32-character account ID.");
+          }
+          const account = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+          if (account.type !== "service_account" || !account.client_email || !account.private_key) {
+            throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON is not a valid service-account key JSON.");
+          }
+          NODE
+      - name: Install Wrangler
+        run: npm install --no-audit --no-fund
+      - name: Find or create D1 database
+        id: d1
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          database_id="$(node --input-type=module <<'NODE'
+          const accountId = process.env.CF_ACCOUNT_ID;
+          const headers = {
+            Authorization: "Bearer " + process.env.CF_API_TOKEN,
+            "Content-Type": "application/json"
+          };
+          const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + accountId + "/d1/database";
+          async function listDatabases() {
+            const response = await fetch(endpoint, { headers });
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+              throw new Error("Cloudflare D1 list failed with HTTP " + response.status);
+            }
+            return data.result || [];
+          }
+          let database = (await listDatabases()).find(x => x.name === "dream-clock-premium");
+          if (!database) {
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ name: "dream-clock-premium" })
+            });
+            const data = await response.json();
+            if (response.ok && data.success) {
+              database = data.result;
+            } else {
+              database = (await listDatabases()).find(x => x.name === "dream-clock-premium");
+              if (!database) throw new Error("Cloudflare could not create the D1 database (HTTP " + response.status + ").");
+            }
+          }
+          if (!database?.uuid) throw new Error("Cloudflare returned no D1 database UUID.");
+          process.stdout.write(database.uuid);
+          NODE
+          )"
+          if [ -z "$database_id" ]; then
+            echo "Cloudflare did not return a D1 database UUID." >&2
+            exit 1
+          fi
+          echo "database_id=$database_id" >> "$GITHUB_OUTPUT"
+      - name: Generate temporary deployment config
+        env:
+          CLOUDFLARE_D1_DATABASE_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const source = fs.readFileSync("wrangler.toml", "utf8");
+          const placeholder = 'database_id = "00000000-0000-0000-0000-000000000000"';
+          if (!source.includes(placeholder)) throw new Error("Expected D1 placeholder not found.");
+          const actual = 'database_id = "' + process.env.CLOUDFLARE_D1_DATABASE_ID + '"';
+          fs.writeFileSync("wrangler.deploy.toml", source.replace(placeholder, actual));
+          NODE
+      - name: Validate deployment bundle
+        run: npx wrangler deploy --dry-run --outdir .wrangler-deploy-check --config wrangler.deploy.toml
+      - name: Apply remote D1 migrations
+        run: npx wrangler d1 migrations apply dream-clock-premium --remote --config wrangler.deploy.toml
+      - name: Deploy Worker candidate
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          deploy_log="$(npx wrangler deploy --config wrangler.deploy.toml 2>&1)"
+          printf '%s\n' "$deploy_log"
+          worker_url="$(printf '%s\n' "$deploy_log" | grep -Eo 'https://[^[:space:]]+\.workers\.dev' | tail -n 1 || true)"
+          if [ -z "$worker_url" ]; then
+            echo "Could not extract the workers.dev URL from Wrangler output." >&2
+            exit 1
+          fi
+          echo "worker_url=$worker_url" >> "$GITHUB_OUTPUT"
+      - name: Upload Google service-account secret
+        run: printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" | npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON --config wrangler.deploy.toml
+      - name: Verify deployed infrastructure readiness
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error "$WORKER_URL/ready"; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Worker deployed but /ready did not pass. Check Cloudflare logs and Google OAuth configuration." >&2
+          exit 1
