@@ -29,11 +29,11 @@ La conciliación de anulaciones es diaria, no instantánea; una devolución podr
 
 En GitHub, abrir el repositorio `cesarclaudioq-cell/dream-clock` y entrar en **Settings → Secrets and variables → Actions → New repository secret**. Crear estos tres secretos:
 
-1. `CLOUDFLARE_API_TOKEN`: token de Cloudflare limitado a la cuenta correspondiente, con permisos de edición de Workers Scripts y D1.
+1. `CLOUDFLARE_API_TOKEN`: token API de Cloudflare limitado a la cuenta del proyecto. El despliegue crea el Worker `dream-clock-premium` si todavía no existe, por lo que el token necesita **Workers product-level Admin** para la creación inicial. Para operar sobre el Worker después de creado, bastaría **Workers Editor**. También necesita **D1 → Edit** para consultar y aplicar la migración remota. No conceder permisos de cuenta global ni de otros productos. Alternativa de menor privilegio: crear primero el Worker desde Cloudflare y luego usar Workers Editor limitado a ese Worker, además de D1 → Edit.
 2. `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare (no es el UUID de D1).
 3. `GOOGLE_SERVICE_ACCOUNT_JSON`: contenido completo del archivo JSON de la cuenta de servicio `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com`.
 
-No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo en logs. El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` que se añadió manualmente al Worker de prueba `withered-haze-a1ee` no configura el Worker correcto; el workflow lo cargará en `dream-clock-premium` desde el secreto de GitHub Actions.
+No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo en logs. El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` que se añadió manualmente al Worker de prueba `withered-haze-a1ee` no configura el Worker correcto; el workflow lo cargará en `dream-clock-premium` desde el secreto de GitHub Actions. Después de confirmar el despliegue correcto, borrar el secreto del Worker de prueba.
 
 ## Validación y despliegue manual
 
@@ -61,6 +61,7 @@ El permiso de gestión de pedidos y suscripciones es necesario para reconocer co
 ## Puertas obligatorias antes de habilitar compras
 
 - Desplegar el Worker y superar `/ready`.
+- Confirmar que Android Publisher API está habilitada en el proyecto Google Cloud.
 - Ejecutar una compra con una cuenta de licencia y confirmar la respuesta del Google Play Developer API.
 - Probar compra aprobada, cancelada, pendiente, restauración, reintentos, token inválido, paquete/producto incorrecto y reembolso/anulación.
 - Confirmar que se reconoce la compra después de validarla y que no se concede premium desde el cliente sin respuesta `verified=true`.
