@@ -6,6 +6,7 @@ import { google } from "googleapis";
 import { OAuth2Client } from "google-auth-library";
 import { createHash } from "node:crypto";
 import { PACKAGE_NAME, PRODUCTS, productForPurchase, stateForPurchase, isValidPurchaseToken, isVoidedPurchaseRecord } from "./catalog.js";
+import { evaluatePurchase, purchaseNeedsAcknowledgement } from "./purchase-policy.js";
 
 const PORT = Number(process.env.PORT || 8080);
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT;
@@ -78,8 +79,7 @@ async function storeVerifiedPurchase(token, purchase, productId) {
 }
 
 async function acknowledgeIfNeeded(token, productId, purchase) {
-  if (stateForPurchase(purchase) !== "PURCHASED") return;
-  if (purchase.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") return;
+  if (!purchaseNeedsAcknowledgement(purchase)) return;
   await publisher.purchases.products.acknowledge({
     packageName: PACKAGE_NAME,
     productId,
@@ -97,14 +97,17 @@ app.post("/v1/verify", async (req, res) => {
   }
   try {
     const purchase = await readPlayPurchase(purchaseToken);
-    if (productForPurchase(purchase) !== productId) {
-      return res.status(403).json({ verified: false, error: "PRODUCT_MISMATCH" });
+    const decision = evaluatePurchase(purchase, productId);
+    if (decision.reason === "PRODUCT_MISMATCH" || decision.reason === "PRODUCT_NOT_ALLOWED") {
+      return res.status(403).json({ verified: false, error: decision.reason });
     }
+    // Acknowledge before persisting an active entitlement. If acknowledgement fails,
+    // fail closed; the client can retry and Google Play will report the pending ack.
+    await acknowledgeIfNeeded(purchaseToken, productId, purchase);
     const result = await storeVerifiedPurchase(purchaseToken, purchase, productId);
     if (!result.verified) {
       return res.status(202).json({ verified: false, state: result.state, entitlements: {} });
     }
-    await acknowledgeIfNeeded(purchaseToken, productId, purchase);
     return res.status(200).json({
       verified: true,
       productId,
@@ -146,6 +149,9 @@ app.post("/v1/rtdn", async (req, res) => {
     const purchaseToken = notification?.purchaseToken ?? voided?.purchaseToken;
     if (!validToken(purchaseToken)) return res.status(204).end();
 
+    // This service handles one-time products only. Ignore subscription voids.
+    if (voided?.purchaseToken && voided.productType !== 2) return res.status(204).end();
+
     // A verified Voided Purchase notification is a revocation signal. Mark the
     // known token inactive immediately; do not rely on the product state endpoint
     // to represent a refund after the fact.
@@ -171,10 +177,18 @@ app.post("/v1/rtdn", async (req, res) => {
       return res.status(204).end();
     }
 
-    // Re-query Play; never trust a notification body as the source of purchase state.
+    // The current RTDN schema calls the product field "sku". Verify it against
+    // the authoritative Play API response; never grant from the notification body.
+    if (notification && ![1, 2].includes(Number(notification.notificationType))) {
+      return res.status(204).end();
+    }
+    // Re-query Play; acknowledge a valid purchase here too, so a device that
+    // loses connectivity cannot leave a successful purchase unacknowledged.
     const purchase = await readPlayPurchase(purchaseToken);
     const productId = productForPurchase(purchase);
     if (!productId) return res.status(204).end();
+    if (notification?.sku && notification.sku !== productId) return res.status(204).end();
+    await acknowledgeIfNeeded(purchaseToken, productId, purchase);
     await storeVerifiedPurchase(purchaseToken, purchase, productId);
     return res.status(204).end();
   } catch (error) {
