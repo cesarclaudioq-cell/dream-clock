@@ -59,7 +59,7 @@ async function verifyRtdn(request, env) {
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(match[1]));
   if (!response.ok) return false;
   const p = await response.json();
-  return p.aud === env.RTDN_AUDIENCE && p.email === env.RTDN_SERVICE_ACCOUNT_EMAIL && p.email_verified === "true";
+  return p.aud === env.RTDN_AUDIENCE && p.email === env.RTDN_SERVICE_ACCOUNT_EMAIL && (p.email_verified === true || p.email_verified === "true");
 }
 async function verifyHandler(request, env) {
   const body = await request.json().catch(() => ({}));
@@ -74,6 +74,8 @@ async function verifyHandler(request, env) {
     if (prior?.purchase_state === "VOIDED") return json({ verified: false, state: "VOIDED", entitlements: {} }, 202);
     await env.DB.prepare("INSERT INTO premium_purchases(token_hash,product_id,package_name,purchase_state,active,order_id,updated_at) VALUES(?,?,?,?,1,?,CURRENT_TIMESTAMP) ON CONFLICT(token_hash) DO UPDATE SET purchase_state=excluded.purchase_state,active=1,order_id=excluded.order_id,updated_at=CURRENT_TIMESTAMP WHERE premium_purchases.purchase_state != 'VOIDED'")
       .bind(hash, productId, env.PACKAGE_NAME, state, data.orderId || null).run();
+    const finalState = await env.DB.prepare("SELECT purchase_state,active FROM premium_purchases WHERE token_hash=?").bind(hash).first();
+    if (!finalState || finalState.purchase_state === "VOIDED" || finalState.active !== 1) return json({ verified: false, state: "VOIDED", entitlements: {} }, 202);
     return json({ verified: true, productId, entitlement: ENTITLEMENTS, entitlements: Object.fromEntries(ENTITLEMENTS.map(x => [x, true])), state });
   } catch (e) {
     console.error("purchase verification failed", e.message);
