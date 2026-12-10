@@ -1,10 +1,18 @@
-# This workflow exists on the default branch only to provide a manually gated
-# deployment entry point. It always checks out the isolated 5.2.14 candidate.
+# This workflow exists on the default branch as a manually gated deployment entry point.
+# The default source is the public-release preparation branch derived from the working 5.2.14 preview.
 name: DREAM CLOCK Premium Cloudflare Safe Deploy
 
 on:
   workflow_dispatch:
     inputs:
+      source_branch:
+        description: "Rama aislada de la candidata DREAM CLOCK que se validará/desplegará."
+        required: true
+        type: choice
+        default: dream-clock-public-release-prep-5.2.14
+        options:
+          - dream-clock-public-release-prep-5.2.14
+          - dream-clock-release-prep-no-ads
       deploy_confirmation:
         description: "Dejá DO_NOT_DEPLOY para validar. Elegí DEPLOY únicamente cuando los tres secretos estén configurados."
         required: true
@@ -30,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dream-clock-release-prep-no-ads
+          ref: ${{ inputs.source_branch }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dream-clock-release-prep-no-ads
+          ref: ${{ inputs.source_branch }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
