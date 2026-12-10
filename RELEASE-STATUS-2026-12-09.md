@@ -47,6 +47,11 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - `PURCHASES_ENABLED=false` permanece intacto: no se pueden iniciar compras nuevas.
 - El cliente solo concede Premium tras recibir `verified=true` y el product ID esperado.
 - Build #487 terminó SUCCESS en [GitHub Actions #487](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447152612). Pasaron firma, identidad del paquete, targetSdk 36, Billing, AdMob/UMP bloqueado, audio, galerías, videos, alarmas, snooze, catálogo Premium y empaquetado de los dos videos gratuitos. Ningún AAB se subió a Play Console.
+- Artefactos de GitHub Actions #487, disponibles hasta el 24/12/2026:
+  - APK vista previa: `DREAM-CLOCK-ANDROID-REBUILD`, artifact ID `16354692418`.
+  - AAB vista previa (no publicar): `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16353953459`.
+  - AAB producción / Play: `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16354267902`.
+  - APK producción: `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16355750556`.
 - No subir el AAB ni activar cobros hasta completar la prueba con una cuenta de licencia.
 
 ### Privacidad
@@ -60,7 +65,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 1. Ejecutar una nueva vez el workflow manual **DREAM CLOCK Premium Cloudflare Safe Deploy**, rama `main`, opción `DEPLOY_DREAM_CLOCK_PREMIUM`, para desplegar la comprobación ampliada de `/ready`. El workflow sigue protegido y requiere confirmación expresa.
 2. Revisar el resultado de `/ready`: permiso API, producto `pack_premium_dream_clock` encontrado y al menos una opción de compra activa/disponible.
 3. Si el producto no aparece o no tiene opciones activas, revisar el producto de compra única, su opción de compra activa y disponibilidad regional en Play Console; no modificar precios sin autorización. Google define `ACTIVE` como disponible al usuario y `AVAILABLE` como disponible en la región. [Documentación oficial de One-Time Products](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts).
-4. Completar el build #487 y comprobar que los artefactos se generan y verifican correctamente.
+4. Build #487 y verificación de los cuatro artefactos: completados. Descargar desde la ejecución #487 cuando el titular lo necesite; no subir el AAB todavía.
 5. Realizar una compra de licencia real en una versión cargada en un canal de prueba y validar compra aprobada, cancelada, pendiente, restauración, reembolso/anulación.
 6. Revisar UMP/consentimiento europeo en AdMob, Families y audiencia mixta antes de habilitar publicidad.
 7. Completar Seguridad de los datos, público objetivo, IARC, permisos y demás declaraciones de Play Console.
@@ -77,4 +82,4 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Conclusión
 
-El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es validar el acceso real al catálogo de Google Play, completar el build Android, efectuar la compra de licencia de prueba y terminar las declaraciones externas. No simular esos resultados ni activar las compras antes de superarlos.
+El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es desplegar la comprobación ampliada de Google Play, validar el catálogo/una opción activa, efectuar la compra de licencia de prueba y terminar las declaraciones externas. No simular esos resultados ni activar las compras antes de superarlos.
