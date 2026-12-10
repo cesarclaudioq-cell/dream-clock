@@ -23,6 +23,8 @@ El workflow `.github/workflows/android-billing-test-only.yml` compila solo el AP
 
 El workflow **no** carga APK/AAB en Play Console ni crea releases. El artefacto expira a los 14 días.
 
+Compilación terminada: [GitHub Actions #1](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630), SUCCESS. Artefacto: `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`, ID `16419071728`, disponible hasta el 24/12/2026. El APK fue verificado con firma v2, paquete oficial, versionCode 21, versionName `5.2.14-billing-test`, targetSdk 36, catálogo Premium y los dos videos gratuitos.
+
 ## Pasos necesarios antes de instalar
 
 1. La cuenta propietaria de Play Console se considera automáticamente **License Tester** según la ayuda oficial de Google; no hace falta crear otra cuenta ni activar permisos de administrador. Si se usa otra cuenta Google, agregarla en Play Console → Configuración de monetización → Pruebas de licencia.
