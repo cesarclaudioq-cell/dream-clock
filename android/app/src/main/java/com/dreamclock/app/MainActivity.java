@@ -614,7 +614,15 @@ public class MainActivity extends Activity {
             java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
             java.io.File[] files = dir.listFiles();
             if (files != null) for (java.io.File file : files) {
-                if (!file.isFile() || !file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) continue;
+                String lower = file.getName().toLowerCase(java.util.Locale.ROOT);
+                if (!file.isFile() || !lower.endsWith(".mp4")) continue;
+                // Los videos incluidos ya aparecen una vez en la sección gratuita.
+                // Ocultar sus copias privadas (y sus nombres históricos duplicados)
+                // de la lista de archivos personales, sin borrarlas: la alarma las usa.
+                if ("dreamclock-free-1.mp4".equals(lower)
+                        || "dreamclock-free-2.mp4".equals(lower)
+                        || "dream_clock_video_vertical_ajustado.mp4".equals(lower)
+                        || "images.mp4".equals(lower)) continue;
                 try {
                     org.json.JSONObject item = new org.json.JSONObject();
                     item.put("name", file.getName());
