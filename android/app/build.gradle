@@ -52,7 +52,7 @@ android {
         minSdk 24
         targetSdk 36
         // Recovery build: preserve known-good behavior; includes the free-video picker fix and keeps package/signature.
-        versionCode 24
+        versionCode 25
         versionName '5.2.14'
     }
 }
