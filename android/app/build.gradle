@@ -17,6 +17,7 @@ configurations.configureEach {
 android {
     namespace 'com.dreamclock.app'
     compileSdk 36
+    buildFeatures { buildConfig true }
     signingConfigs {
         release {
             def ks = System.getenv('DREAMCLOCK_KEYSTORE_FILE')
@@ -35,6 +36,9 @@ android {
             versionNameSuffix '-preview'
             signingConfig signingConfigs.release
             minifyEnabled false
+            // La app preview conserva el package .preview2 y no inicia compras reales.
+            buildConfigField 'boolean', 'PURCHASES_ENABLED', 'false'
+            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'false'
         }
         production {
             // Variante destinada al canal de prueba de Google Play.
@@ -44,6 +48,9 @@ android {
             versionNameSuffix ''
             signingConfig signingConfigs.release
             minifyEnabled false
+            // Variante oficial firmada para pruebas de Billing en Play Console; no subir a producción hasta cerrar la auditoría.
+            buildConfigField 'boolean', 'PURCHASES_ENABLED', 'true'
+            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'false'
         }
     }
     defaultConfig {
@@ -51,7 +58,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 20
+        versionCode 21
         versionName '5.2.14'
     }
 }
