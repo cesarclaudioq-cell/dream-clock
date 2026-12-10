@@ -111,8 +111,27 @@ jobs:
           PREVIEW=android/app/build/outputs/apk/release/app-release.apk
           PRODUCTION=android/app/build/outputs/apk/production/app-production.apk
           for APK in "$PREVIEW" "$PRODUCTION"; do
-            unzip -Z1 "$APK" | grep -Fxq 'assets/premium/PREMIUM-CATALOG.json'
-            PETS=$(unzip -Z1 "$APK" | grep -Ec '^assets/premium/pets/.*\.webp        run: |
+            FILES=$(unzip -Z1 "$APK")
+            printf '%s\n' "$FILES" | grep -Fxq 'assets/premium/PREMIUM-CATALOG.json'
+            PETS=$(printf '%s\n' "$FILES" | grep 'assets/premium/pets/' | grep -c '.webp' || true)
+            SCENES=$(printf '%s\n' "$FILES" | grep 'assets/premium/scenes/' | grep -c '.webp' || true)
+            ACCESSORIES=$(printf '%s\n' "$FILES" | grep 'assets/premium/accessories/' | grep -c '.svg' || true)
+            VIDEOS=$(printf '%s\n' "$FILES" | grep -c '.mp4' || true)
+            test "$PETS" -eq 16
+            test "$SCENES" -eq 8
+            test "$ACCESSORIES" -eq 8
+            test "$VIDEOS" -eq 2
+            printf '%s\n' "$FILES" | grep -Fxq 'assets/dream-gallery/dreamclock-free-1.mp4'
+            printf '%s\n' "$FILES" | grep -Fxq 'assets/dream-gallery/dreamclock-free-2.mp4'
+            ! printf '%s\n' "$FILES" | grep -q 'DREAM_CLOCK_video_vertical_ajustado.mp4'
+            ! printf '%s\n' "$FILES" | grep -q 'images.mp4'
+          done
+          SOURCE_VIDEOS=$(find android/app/src/main/assets -type f -name '*.mp4' | wc -l)
+          test "$SOURCE_VIDEOS" -eq 2
+          echo "OK: 16 mascotas, 8 escenarios, 8 accesorios Premium y exactamente dos videos gratuitos, sin copias duplicadas."
+
+      - name: Verify Google Play Billing integration
+        run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
           grep -q "android.permission.INTERNET" android/app/src/main/AndroidManifest.xml
           grep -q "class DreamClockBilling" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
@@ -132,6 +151,7 @@ jobs:
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+
       - name: Verify gated AdMob banner preparation
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
