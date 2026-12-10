@@ -24,15 +24,13 @@ import com.google.android.ump.UserMessagingPlatform;
  * Banner and consent management for DREAM CLOCK.
  *
  * Production safety defaults:
- * - Under-13 and unknown/declined age bands never request ads.
- * - Teen requests use TFAT TEEN; adult requests use UNSPECIFIED.
+ * - Only adults (18+) can request ads. Under-18 and unknown/declined age bands never request ads.
  * - Google UMP is refreshed on launch and gates ad requests.
- * - Owner gate remains false. Owner-provided production IDs are configured, but no ad requests are sent until explicitly enabled after policy and device validation.
+ * - Owner gate remains false until the AdMob privacy message and production-device checks are completed.
  * - AlarmActivity never contains an ad view.
  */
 public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
-    private static final String KEY_ADS_ENABLED = "ads_enabled";
     private static final String KEY_AGE_GROUP = "age_group";
     private static final boolean ADS_ENABLED_BY_OWNER = false;
     private static final String BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
@@ -59,20 +57,13 @@ public final class DreamClockAds {
         return activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Ads remain off until the owner configures AdMob and explicitly enables the ads preference. */
-    public static void setAdsEnabled(Context context, boolean enabled) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_ADS_ENABLED, enabled).apply();
-    }
-
+    /** Only adults (18+) are eligible for banners. Minors and unknown ages never receive ads. */
     private boolean ageAllowsAds() {
-        String age = prefs().getString(KEY_AGE_GROUP, "unset");
-        return "teen".equals(age) || "adult".equals(age);
+        return "adult".equals(prefs().getString(KEY_AGE_GROUP, "unset"));
     }
 
     private boolean mayRequestAds() {
-        return ADS_ENABLED_BY_OWNER && ageAllowsAds()
-            && prefs().getBoolean(KEY_ADS_ENABLED, false);
+        return ADS_ENABLED_BY_OWNER && ageAllowsAds();
     }
 
     public static boolean setAgeGroup(Context context, String ageGroup) {
@@ -178,10 +169,8 @@ public final class DreamClockAds {
         initializing = true;
 
         String age = prefs().getString(KEY_AGE_GROUP, "unset");
-        AgeRestrictedTreatment treatment = "teen".equals(age)
-            ? AgeRestrictedTreatment.TEEN : AgeRestrictedTreatment.UNSPECIFIED;
         RequestConfiguration configuration = new RequestConfiguration.Builder()
-            .setAgeRestrictedTreatment(treatment)
+            .setAgeRestrictedTreatment(AgeRestrictedTreatment.UNSPECIFIED)
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
             .build();
         MobileAds.setRequestConfiguration(configuration);
