@@ -25,13 +25,14 @@ El workflow **no** carga APK/AAB en Play Console ni crea releases. El artefacto 
 
 ## Pasos necesarios antes de instalar
 
-1. En Play Console, añadir la cuenta Google que usará la compra a **License Testing** (no hace falta hacer administrador de la cuenta).
-2. Confirmar que esa cuenta inició sesión en Play Store en el dispositivo y que el producto `pack_premium_dream_clock` está disponible en la región elegida. Se puede usar Play Billing Lab para probar una región elegible, si hace falta.
-3. Instalar el APK de esta rama solo en un dispositivo de prueba. Usa el package ID definitivo; al instalarlo sobre la app 5.2.13 de ese mismo teléfono, actualizará esa instalación local a versionCode 21. No lo instales en el dispositivo que quieras conservar para revisar la 5.2.13.
-4. En la compra, comprobar que Google Play muestra el aviso de compra de prueba y un método de pago de prueba. No seguir adelante con un método de pago real.
-5. Probar compra aprobada, cancelada y pendiente; cerrar y reabrir la app para restaurar; probar reembolso/anulación si Play Console/Play Billing Lab lo permite.
-6. Revisar que el servidor devuelva `verified=true` solo para la compra completada y que la app desbloquee los cuatro paquetes Premium.
-7. Cuando termine la prueba, no publicar este APK. La rama normal 5.2.14 mantiene `PURCHASES_ENABLED=false` hasta que se valide el flujo completo y se prepare un nuevo artefacto de publicación.
+1. La cuenta propietaria de Play Console se considera automáticamente **License Tester** según la ayuda oficial de Google; no hace falta crear otra cuenta ni activar permisos de administrador. Si se usa otra cuenta Google, agregarla en Play Console → Configuración de monetización → Pruebas de licencia.
+2. En el teléfono, comprobar que Google Play Store usa la misma cuenta propietaria que inició sesión en Play Console. Si hay varias cuentas, Google puede usar la cuenta con la que se descargó la app; verificar la cuenta en el diálogo de compra.
+3. Confirmar que el producto `pack_premium_dream_clock` está activo para la región de prueba. La verificación del Worker confirma una opción activa en al menos una región, no necesariamente Argentina. Play Billing Lab permite cambiar la región de prueba para una cuenta licenciada si hace falta.
+4. Instalar el APK de esta rama solo en un dispositivo de prueba. Usa el package ID definitivo; al instalarlo sobre la app 5.2.13 de ese mismo teléfono, actualizará esa instalación local a versionCode 21. No lo instales en el dispositivo que quieras conservar para revisar la 5.2.13.
+5. En el diálogo de compra, continuar solo si Google Play indica expresamente que es una **compra de prueba** y muestra un método de pago de prueba. Si aparece un método de pago real o un importe real, cancelar inmediatamente.
+6. Probar compra aprobada, cancelada y pendiente; cerrar y reabrir la app para restaurar; probar reembolso/anulación si Play Console/Play Billing Lab lo permite.
+7. Revisar que el servidor devuelva `verified=true` solo para la compra completada y que la app desbloquee los cuatro paquetes Premium.
+8. Cuando termine la prueba, no publicar este APK. La rama normal 5.2.14 mantiene `PURCHASES_ENABLED=false` hasta que se valide el flujo completo y se prepare un nuevo artefacto de publicación.
 
 ## Reglas de seguridad
 
