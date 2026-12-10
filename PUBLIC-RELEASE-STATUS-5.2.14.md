@@ -103,3 +103,8 @@ El manifiesto usa `allowBackup=true`; mantener la declaración de copias de segu
 ## Criterio de publicación
 
 La 5.2.14 es la candidata pública basada en la versión que funciona. El AAB de producción ya se generó y pasó las comprobaciones automatizadas del build #513. DREAM CLOCK todavía no debe marcarse como lista para lanzamiento público: faltan validaciones externas de compras, consentimiento/anuncios, formularios de Play Console, elegibilidad del test cerrado y coincidencia de la clave de subida. La compilación exitosa por sí sola no es aprobación de Google Play ni una prueba real de compras.
+
+
+### Backend candidate validation
+
+GitHub Actions #64, run ID `48651686840`, on this release-preparation branch completed successfully. The Worker candidate passed 16/16 automated tests, JavaScript syntax validation and Wrangler dry-run. The deployment job was skipped intentionally because this run was triggered by a push; the live Worker remains on the previously deployed revision until its manual, explicitly gated deployment is run.
