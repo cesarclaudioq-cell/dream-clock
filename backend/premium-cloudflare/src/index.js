@@ -208,6 +208,13 @@ async function readinessHandler(env) {
     const premiumProduct = products.find(item => item?.productId === PRODUCT_ID) || null;
     const purchaseOptions = Array.isArray(premiumProduct?.purchaseOptions)
       ? premiumProduct.purchaseOptions : [];
+    const activeBuyOptions = purchaseOptions.filter(option => {
+      if (option?.state !== "ACTIVE" || !option?.buyOption) return false;
+      const regionalAvailability = Array.isArray(option.regionalPricingAndAvailabilityConfigs)
+        && option.regionalPricingAndAvailabilityConfigs.some(region => region?.availability === "AVAILABLE");
+      const newRegionAvailability = option.newRegionsConfig?.availability === "AVAILABLE";
+      return regionalAvailability || newRegionAvailability;
+    }).length;
 
     return json({
       ok: true,
@@ -220,7 +227,8 @@ async function readinessHandler(env) {
       premiumProduct: {
         id: PRODUCT_ID,
         found: Boolean(premiumProduct),
-        purchaseOptions: purchaseOptions.length
+        purchaseOptions: purchaseOptions.length,
+        activeBuyOptions
       },
       licensedPurchaseVerification: "not_yet_tested"
     });
