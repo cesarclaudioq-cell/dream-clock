@@ -55,6 +55,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - Se creó una rama separada `dream-clock-5.2.14-billing-test-only` con `PURCHASES_ENABLED=true` exclusivamente para License Testing; no se modificó la candidata ni la rama 5.2.13.
 - APK de prueba firmado y verificado: [GitHub Actions #1 — Billing License Test Only](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630). Artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`, ID `16419071728`, disponible hasta 24/12/2026. Package oficial `com.cesarclaudioq.dreamclock`, versionCode 21, versionName `5.2.14-billing-test`.
 - Este APK no se publicó ni se subió a Play Console. No compartirlo ni usarlo fuera de License Testing.
+- La cuenta propietaria de Play Console es automáticamente License Tester según Google; no hace falta crear otra cuenta. Para la prueba el teléfono debe usar esa misma cuenta en Play Store. La documentación oficial confirma que el propietario se considera tester licenciado y que las pruebas usan métodos de pago que no cobran al tester.
 
 ### Privacidad
 
@@ -64,7 +65,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Pendientes reales
 
-1. Usar la cuenta propietaria de Play Console como License Tester: Google la considera automáticamente tester licenciado. Iniciar sesión con esa misma cuenta en Play Store del dispositivo. No hace falta crear otro usuario ni dar permisos de administrador.
+1. La cuenta propietaria de Play Console es automáticamente License Tester según Google; iniciar sesión con esa misma cuenta en Play Store del dispositivo. No hace falta crear otro usuario ni dar permisos de administrador.
 2. Descargar el APK de prueba desde [GitHub Actions #1](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630), artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`. Instalarlo solo en un dispositivo de prueba. Comparte el package ID oficial y versionCode 21; al instalarlo en un teléfono que tenga 5.2.13, actualiza únicamente esa instalación local. Para preservar tu copia de 5.2.13, usá otro teléfono o no instales este APK en el dispositivo que necesitás conservar.
 3. En el diálogo de compra, continuar solo si Google Play indica expresamente que es una compra de prueba y muestra un método de pago de prueba; si aparece método o cargo real, cancelar inmediatamente.
 4. Probar compra aprobada, cancelada, pendiente y restauración. Confirmar que solo se concede Premium tras `verified=true` del backend. El reembolso/anulación se comprueba aparte; su conciliación es diaria.
