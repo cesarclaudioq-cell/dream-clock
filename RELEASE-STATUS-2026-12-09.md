@@ -29,9 +29,9 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
 - D1 existente `dream-clock-premium`, binding `DB`; migración aplicada correctamente.
 - El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` se instaló en el Worker desde GitHub Actions.
-- Despliegue real: [GitHub Actions #53](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48442306627), resultado SUCCESS.
+- Primer despliegue real: [GitHub Actions #53](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48442306627), SUCCESS. Actualización posterior de `/ready`: [run #60](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48569591609), SUCCESS.
 - `/health` y `/ready` originales respondieron correctamente: tabla D1 y OAuth de Google verificados.
-- Se reforzó `/ready` para consultar en modo solo lectura el catálogo de One-Time Products de Google Play, identificar `pack_premium_dream_clock` y contar opciones de compra activas y disponibles. Esta comprobación ampliada está validada en CI, pero todavía requiere el siguiente despliegue manual para ejecutarse en Cloudflare.
+- Se reforzó `/ready` para consultar en modo solo lectura el catálogo de One-Time Products de Google Play. Despliegue actualizado confirmado en [GitHub Actions #60](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48569591609), SUCCESS. La comprobación real devuelve `googlePlayDeveloperApiRead=ok`, producto `pack_premium_dream_clock` encontrado, 1 opción de compra y 1 opción activa/disponible.
 - Las pruebas unitarias, sintaxis y Wrangler dry-run pasaron en [run #59](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447497162), SUCCESS.
 
 ### Credenciales y permisos
@@ -39,7 +39,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - Los tres GitHub Actions Secrets están creados: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON`. Sus valores no están en el repositorio ni en el chat.
 - La cuenta `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com` está activa.
 - En Play Console se guardaron los permisos de DREAM CLOCK: ver información de la aplicación, ver datos financieros y gestionar pedidos/suscripciones; el permiso de administrador permanece desactivado.
-- La consulta real a Google Play Developer API debe confirmarse con la nueva comprobación de `/ready`.
+- Consulta real de solo lectura a Google Play Developer API confirmada: `googlePlayDeveloperApiRead=ok`. El producto único existe y tiene una opción activa. La verificación de un token de compra real permanece pendiente.
 
 ### Android 5.2.14
 
@@ -62,14 +62,14 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Pendientes reales
 
-1. Ejecutar una nueva vez el workflow manual **DREAM CLOCK Premium Cloudflare Safe Deploy**, rama `main`, opción `DEPLOY_DREAM_CLOCK_PREMIUM`, para desplegar la comprobación ampliada de `/ready`. El workflow sigue protegido y requiere confirmación expresa.
-2. Revisar el resultado de `/ready`: permiso API, producto `pack_premium_dream_clock` encontrado y al menos una opción de compra activa/disponible.
-3. Si el producto no aparece o no tiene opciones activas, revisar el producto de compra única, su opción de compra activa y disponibilidad regional en Play Console; no modificar precios sin autorización. Google define `ACTIVE` como disponible al usuario y `AVAILABLE` como disponible en la región. [Documentación oficial de One-Time Products](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts).
-4. Build #487 y verificación de los cuatro artefactos: completados. Descargar desde la ejecución #487 cuando el titular lo necesite; no subir el AAB todavía.
-5. Realizar una compra de licencia real en una versión cargada en un canal de prueba y validar compra aprobada, cancelada, pendiente, restauración, reembolso/anulación.
-6. Revisar UMP/consentimiento europeo en AdMob, Families y audiencia mixta antes de habilitar publicidad.
-7. Completar Seguridad de los datos, público objetivo, IARC, permisos y demás declaraciones de Play Console.
-8. Confirmar el estado de los 12 testers y los 14 días si ese requisito aplica a la cuenta.
+1. Configurar una cuenta de licencia de Google Play y un canal de prueba aislado para la 5.2.14; no modificar la versión 5.2.13 de los 12 testers.
+2. Cargar el AAB #487 en un canal de prueba después de habilitar las compras en una build de prueba controlada; no usar aún el AAB de producción que conserva `PURCHASES_ENABLED=false`.
+3. Probar compra aprobada, cancelada, pendiente, restauración y reembolso/anulación. Confirmar que solo se concede Premium tras `verified=true` del backend.
+4. Confirmar la disponibilidad regional del producto para el país de la cuenta de prueba. `/ready` confirma 1 opción activa en al menos una región; no informa si Argentina está incluida.
+5. Completar en Play Console la declaración de `USE_FULL_SCREEN_INTENT` (la app es de alarma) y revisar la autorización de alarmas exactas. El APK declara `SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`.
+6. Revisar UMP/consentimiento europeo en AdMob, política Families y audiencia mixta antes de habilitar publicidad.
+7. Completar Seguridad de los datos, público objetivo, IARC, declaración de anuncios y demás declaraciones de Play Console con información consistente con los SDK y la versión enviada.
+8. Confirmar el estado de los 12 testers y los 14 días, si ese requisito aplica a la cuenta.
 9. Confirmar el perfil de pagos/comerciante cuando Google termine su revisión.
 
 ## Controles obligatorios
@@ -82,4 +82,4 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Conclusión
 
-El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es desplegar la comprobación ampliada de Google Play, validar el catálogo/una opción activa, efectuar la compra de licencia de prueba y terminar las declaraciones externas. No simular esos resultados ni activar las compras antes de superarlos.
+El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es cargar una build de prueba de la 5.2.14 con compras habilitadas solo para pruebas, completar una compra de licencia real y finalizar las declaraciones externas de Play Console/AdMob. El backend y el catálogo de producto ya fueron comprobados. No simular esos resultados ni activar las compras antes de superarlos.
