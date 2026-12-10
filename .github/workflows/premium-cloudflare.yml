@@ -9,8 +9,9 @@ on:
         description: "Rama aislada de la candidata DREAM CLOCK que se validará/desplegará."
         required: true
         type: choice
-        default: dream-clock-public-release-prep-5.2.14
+        default: dream-clock-5.2.14-premium-expanded
         options:
+          - dream-clock-5.2.14-premium-expanded
           - dream-clock-public-release-prep-5.2.14
           - dream-clock-release-prep-no-ads
       deploy_confirmation:
