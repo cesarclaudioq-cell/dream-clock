@@ -61,7 +61,7 @@ El permiso de gestión de pedidos y suscripciones es necesario para reconocer co
 
 ## Estado de la integración Android
 
-En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. Aunque el Worker ya está desplegado, no se habilitan compras ni se conecta el cliente hasta completar la prueba de acceso a Google Play, configurar la URL HTTPS en la candidata y realizar una compra de licencia.
+En la rama candidata 5.2.14, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y apunta a `https://dream-clock-premium.cesar-claudio-q.workers.dev`. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. La URL está configurada, pero las compras nuevas siguen bloqueadas hasta superar la comprobación de lectura de Google Play y realizar una compra de licencia.
 
 El Worker devuelve `premium_pets`, `premium_themes`, `premium_accessories` y `custom_alarm_videos`; el cliente conserva sus claves locales `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`. No se debe confiar en el JSON local para conceder Premium: la ruta de concesión Android solo se ejecuta después de una respuesta remota verificada.
 
