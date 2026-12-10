@@ -24,6 +24,7 @@ on:
     paths:
       - "android/**"
       - "*.mp3"
+      - ".github/workflows/android-rebuild.yml"
   workflow_dispatch:
 concurrency:
   group: dream-clock-android-${{ github.ref }}
