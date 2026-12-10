@@ -58,6 +58,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
+        // Build de actualización de la vista previa existente (package .preview2).
         versionCode 22
         versionName '5.2.14'
         // Debug y release preview nunca abren cobros ni envían anuncios.
