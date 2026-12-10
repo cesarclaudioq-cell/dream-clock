@@ -119,3 +119,8 @@ El archivo LICENSE.md del repositorio dedica los recursos originales cubiertos p
 - Jardín de cristales — `crystal-shrub.svg`
 
 Se guardan en `accessories/kitbitz/`. Se conserva la separación por fuente y no se utilizan nombres o marcas de terceros como contenido del producto.
+
+
+## Publicidad segura para la candidata 5.2.14 ampliada
+
+La publicidad permanece desactivada por la compuerta del titular hasta publicar el mensaje de consentimiento de AdMob y completar una prueba en producción. La elegibilidad se limita a personas de 18 años o más; menores y edades desconocidas no reciben anuncios. Las compilaciones debug y la variante `.preview2` usan el identificador de banner de prueba oficial de Google; el identificador del editor se reserva para la variante `production`. La pantalla nativa de alarma no contiene banners.

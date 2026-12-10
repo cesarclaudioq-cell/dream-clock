@@ -75,3 +75,8 @@ Se integró Kenney Animal Pack Remastered, variante Round, con licencia CC0. El 
 ### Ampliación de accesorios — 8 recursos adicionales
 
 Se agregaron cuatro flores de distintos colores, una luna, estrellas y dos elementos de cristal procedentes de Kitbitz Assets, cuyo repositorio publica licencia CC0 1.0. Se integraron en el mismo selector y entitlement de accesorios Premium.
+
+
+## Publicidad en la app
+
+La candidata separa los anuncios de prueba de los anuncios de producción. Solo las personas que indiquen 18 años o más pueden recibir banners; menores de edad y edades no declaradas no reciben anuncios. Los banners se colocan en la actividad principal, nunca en la pantalla nativa de alarma. La compuerta del titular permanece apagada hasta publicar el mensaje de consentimiento de AdMob y probar el flujo de privacidad y anuncios.

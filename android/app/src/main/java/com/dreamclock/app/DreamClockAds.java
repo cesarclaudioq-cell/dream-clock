@@ -33,7 +33,16 @@ public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
     private static final String KEY_AGE_GROUP = "age_group";
     private static final boolean ADS_ENABLED_BY_OWNER = false;
-    private static final String BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
+    private static final String TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
+    private static final String PRODUCTION_BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
+
+    private String getBannerAdUnitId() {
+        boolean debugBuild = (activity.getApplicationInfo().flags
+            & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        boolean previewBuild = activity.getPackageName().endsWith(".preview2");
+        return (debugBuild || previewBuild)
+            ? TEST_BANNER_AD_UNIT_ID : PRODUCTION_BANNER_AD_UNIT_ID;
+    }
 
     private final Activity activity;
     private final FrameLayout host;
@@ -189,7 +198,7 @@ public final class DreamClockAds {
                 / host.getResources().getDisplayMetrics().density));
 
         adView = new AdView(activity);
-        adView.setAdUnitId(BANNER_AD_UNIT_ID);
+        adView.setAdUnitId(getBannerAdUnitId());
         adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
             activity, widthDp));
         adView.setAdListener(new AdListener() {

@@ -143,6 +143,8 @@ jobs:
           grep -q "18 años o más" android/app/src/main/assets/index.html
           grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
           grep -q "ca-app-pub-6618967415887389/3299718110" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389~3975660489" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
