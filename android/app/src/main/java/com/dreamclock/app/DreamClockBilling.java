@@ -19,11 +19,11 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     public interface Callback { void onChanged(); }
 
     private static final String PREFS = "dream_clock_store";
-    // Mantener desactivadas las compras hasta configurar productos reales y validar
-    // el flujo completo (incluida la verificación de compra) en Google Play.
+    // The preview2 application ID is not registered as the Play listing, so checkout
+    // stays disabled in the sideloaded preview. The official production variant enables
+    // this gate after Play Console distributes the app under its registered package ID.
     private static final boolean PURCHASES_ENABLED = BuildConfig.PURCHASES_ENABLED;
-    // HTTPS Worker deployed for the isolated 5.2.14 candidate.
-    // Purchase entry remains disabled until a real Play license purchase is verified.
+    // HTTPS Worker deployed for the official DREAM CLOCK package and one-time Premium pack.
     private static final String PREMIUM_BACKEND_URL =
         "https://dream-clock-premium.cesar-claudio-q.workers.dev";
     // One non-consumable Play Console product unlocks every Premium entitlement.
