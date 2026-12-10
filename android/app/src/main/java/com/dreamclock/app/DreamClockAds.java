@@ -34,7 +34,7 @@ public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
     private static final String KEY_ADS_ENABLED = "ads_enabled";
     private static final String KEY_AGE_GROUP = "age_group";
-    private static final boolean ADS_ENABLED_BY_OWNER = false;
+    private static final boolean ADS_ENABLED_BY_OWNER = BuildConfig.ADS_ENABLED_BY_OWNER;
     private static final String BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
 
     private final Activity activity;
