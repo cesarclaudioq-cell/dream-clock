@@ -1,14 +1,14 @@
 # DREAM CLOCK Premium — origen y licencias de recursos
 
-Fecha de incorporación: 9 de diciembre de 2026.
+Fecha de incorporación inicial: 9 de diciembre de 2026. Ampliación CC0: 10 de diciembre de 2026.
 Rama de trabajo: dream-clock-release-prep-no-ads.
 Estado: recursos integrados en la candidata; todavía requieren prueba visual y funcional en Android antes de publicar.
 
 ## Contenido incorporado
 
-- 16 mascotas ilustradas en WebP bajo `pets/`.
-- 8 fondos ilustrados de escenarios en WebP bajo `scenes/`.
-- 8 accesorios decorativos SVG bajo `accessories/`.
+- 38 mascotas Premium: 16 ilustraciones WebP existentes y 22 retratos PNG CC0 nuevos bajo `pets/`.
+- 19 escenarios Premium: 8 fondos WebP existentes y 11 fondos PNG CC0 nuevos bajo `scenes/`.
+- 108 accesorios Premium: 8 SVG existentes y 100 gemas PNG transparentes CC0 nuevas bajo `accessories/gems/`.
 - Los dos videos incluidos de DREAM CLOCK siguen siendo gratuitos y no se reemplazaron.
 - La importación de videos personales sigue siendo una función Premium y los videos seleccionados se almacenan en el dispositivo del usuario; DREAM CLOCK no los sube a su servidor.
 
