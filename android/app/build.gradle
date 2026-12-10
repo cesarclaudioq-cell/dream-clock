@@ -51,7 +51,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        // Recovery build based on the previously tested 5.2.14-preview; same package/signature.
+        // Recovery build: restore the previously tested 5.2.14-preview behavior; same package/signature.
         versionCode 23
         versionName '5.2.14'
     }
