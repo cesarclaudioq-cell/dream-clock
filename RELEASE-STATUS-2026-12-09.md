@@ -1,82 +1,80 @@
 # DREAM CLOCK — Estado técnico de cierre al 9 de diciembre de 2026
 
-## Resumen ejecutivo
+## Resumen
 
-La versión 5.2.14 es la candidata para público. La 5.2.13 estable y su canal de testers deben permanecer intactos. El catálogo Premium ya está incorporado en la candidata; el backend elegido es Cloudflare Workers + D1. Las compras y los anuncios continúan deliberadamente desactivados.
-
-Este documento es el estado más reciente y prevalece sobre documentos anteriores que describen Cloud Run/Firestore como arquitectura elegida.
+La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de testers permanece intacta. El catálogo Premium está integrado. El backend Cloudflare Workers + D1 se desplegó correctamente el 9/12/2026 (hora de Argentina). Las compras y los anuncios siguen deshabilitados mientras faltan las pruebas reales y las declaraciones finales de Play Console.
 
 ## Ramas y protección
 
-- Estable de testers: `dream-clock-5.2.13-final-icon` — no tocar.
-- Rama base de preparación: `dream-clock-release-prep-no-ads`.
-- Rama técnica `dream-clock-5.2.14-cloudflare-integration`: su PR #3 se integró el 9/12/2026 en `dream-clock-release-prep-no-ads` (merge commit `5d460f8b55a035812f79b308c427489a4b851e1c`). La candidata oficial ahora contiene el backend Cloudflare.
-- `main`: solo se actualizó el workflow de despliegue Cloudflare para exigir una confirmación manual explícita; no se cambió la aplicación web ni el contenido servido por Pages.
+- Estable de testers: `dream-clock-5.2.13-final-icon` — SHA verificado sin cambios: `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
+- Candidata técnica: `dream-clock-release-prep-no-ads`.
+- PR #3 integró el backend Cloudflare en la candidata 5.2.14.
+- El Worker antiguo de prueba `withered-haze-a1ee` no se reemplazó ni eliminó.
+- No se actualizaron testers ni se subió un AAB a Play Console.
 
-## Trabajo confirmado en el repositorio
+## Trabajo terminado
 
 ### Aplicación y catálogo
 
-- Candidata Android: 5.2.14 / versionCode 20 / targetSdk 36.
-- Catálogo incorporado: 16 mascotas, 8 escenarios y 8 accesorios.
-- Catálogo JSON y documentación de fuentes/licencias incluidos.
-- Los dos videos incluidos siguen gratuitos.
-- Se agregaron comprobaciones para verificar que el APK y el AAB contienen todos los recursos Premium y los dos videos gratuitos.
-- Se conserva el selector nativo de música, imágenes y videos, las alarmas, el formato 24 horas, el temporizador, cronómetro y posponer.
+- Versión candidata: 5.2.14, versionCode 20, targetSdk 36.
+- 16 mascotas, 8 escenarios y 8 accesorios Premium presentes en el repositorio.
+- Los dos videos incluidos siguen siendo gratuitos.
+- Los videos personales adicionales siguen bloqueados detrás de Premium.
+- Se conservan alarmas, música, galería, video de alarma, formato 24 horas, temporizador, cronómetro y posponer.
+- Se mantiene la publicidad apagada mediante `ADS_ENABLED_BY_OWNER=false`.
 
-### Backend Premium
+### Backend Cloudflare Premium
 
-- Integrado el código Cloudflare Workers + D1 en `backend/premium-cloudflare/`.
-- Worker: `dream-clock-premium`.
-- Base D1 existente configurada en `wrangler.toml`; el workflow no crea ni reemplaza bases.
-- Verificación contra Google Play Developer API.
-- El token de compra se almacena como hash SHA-256, no en claro.
-- Reconciliación diaria de compras anuladas. No es instantánea y puede tardar aproximadamente 24 horas.
-- Pruebas unitarias, sintaxis y Wrangler dry-run aprobados en [GitHub Actions run 48386618467](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386618467) y nuevamente en la rama candidata integrada, [run 48388119533](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48388119533) — run #50, SUCCESS.
-- El job de despliegue se omitió intencionalmente: requiere secretos del titular y selección manual de `DEPLOY_DREAM_CLOCK_PREMIUM`.
+- Worker creado y desplegado: `dream-clock-premium`.
+- URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
+- D1 existente `dream-clock-premium`, binding `DB`; migración aplicada correctamente.
+- El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` se instaló en el Worker desde GitHub Actions.
+- Despliegue real: [GitHub Actions #53](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48442306627), resultado SUCCESS.
+- `/health` y `/ready` originales respondieron correctamente: tabla D1 y OAuth de Google verificados.
+- Se reforzó `/ready` para consultar en modo solo lectura el catálogo de One-Time Products de Google Play, identificar `pack_premium_dream_clock` y contar opciones de compra activas y disponibles. Esta comprobación ampliada está validada en CI, pero todavía requiere el siguiente despliegue manual para ejecutarse en Cloudflare.
+- Las pruebas unitarias, sintaxis y Wrangler dry-run pasaron en [run #59](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447497162), SUCCESS.
 
-### Protecciones de despliegue
+### Credenciales y permisos
 
-- El workflow de la rama candidata solo valida automáticamente; no despliega por push.
-- El workflow de entrada en `main` solo se ejecuta por `workflow_dispatch` y ahora hace checkout de `dream-clock-release-prep-no-ads`, la candidata ya integrada.
-- Su opción predeterminada es `DO_NOT_DEPLOY`.
-- El despliegue requiere la confirmación manual `DEPLOY_DREAM_CLOCK_PREMIUM`.
-- Se verifica que la configuración apunte al Worker y la D1 existentes; no se crea una base nueva.
-- La app Android mantiene las compras desactivadas y la URL del backend vacía hasta superar las pruebas reales.
+- Los tres GitHub Actions Secrets están creados: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON`. Sus valores no están en el repositorio ni en el chat.
+- La cuenta `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com` está activa.
+- En Play Console se guardaron los permisos de DREAM CLOCK: ver información de la aplicación, ver datos financieros y gestionar pedidos/suscripciones; el permiso de administrador permanece desactivado.
+- La consulta real a Google Play Developer API debe confirmarse con la nueva comprobación de `/ready`.
 
-## Compilación Android de la candidata
+### Android 5.2.14
 
-La compilación Android de la rama técnica terminó con éxito en [GitHub Actions run 48386687936](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48386687936), build #475, sobre el commit `4db0bce558d064d82d8875040e5949fb8baa37f0`. Pasaron firma, identidad de paquete, API objetivo, Billing, AdMob/UMP, audio, galerías, videos, alarmas, snooze y empaquetado de recursos Premium.
+- `DreamClockBilling.java` apunta al Worker HTTPS anterior.
+- `PURCHASES_ENABLED=false` permanece intacto: no se pueden iniciar compras nuevas.
+- El cliente solo concede Premium tras recibir `verified=true` y el product ID esperado.
+- Build #487 está generando el APK de vista previa, el AAB de vista previa y el APK/AAB de producción; todavía no se debe dar por terminado hasta que GitHub marque el workflow como SUCCESS.
+- No subir el AAB ni activar cobros hasta completar la prueba con una cuenta de licencia.
 
-Artefactos disponibles hasta el 23/12/2026 en el run #475:
-- `DREAM-CLOCK-ANDROID-REBUILD` (APK preview): artifact ID `16326754269`.
-- `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`: artifact ID `16326734426`.
-- `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA` (AAB producción): artifact ID `16325739385`.
-- `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`: artifact ID `16325679528`.
+### Privacidad
 
-El workflow comprobó que las 16 mascotas, 8 escenarios, 8 accesorios y los dos videos gratuitos están dentro del APK y del AAB de producción. Ningún AAB se subió a Play Console.
+- La política pública `privacy.html` de GitHub Pages se actualizó en `main` el 9/12/2026 para describir Google Play Billing, el backend Cloudflare, el hash del token de compra, el order ID y la compuerta actual de anuncios/compras.
+- La misma actualización está en la rama candidata.
+- La declaración de Seguridad de los datos de Play Console debe coincidir con la versión que finalmente se publique.
 
-## Bloqueos que requieren al titular
+## Pendientes reales
 
-1. Cargar en GitHub Actions los secretos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON`. Nunca pegarlos en el chat ni guardarlos en archivos del repositorio.
-2. Confirmar que la cuenta de servicio tiene permisos mínimos para consultar compras de DREAM CLOCK en Play Console.
-3. Revisar los secretos y ejecutar el workflow manual de Cloudflare. Mantener Workers Free y D1 Free; detenerse si Cloudflare pide aceptar un plan pago o agregar un método de pago.
-4. Confirmar `/health` y `/ready` y realizar una compra de licencia real. `/ready` no valida por sí solo los permisos de compra de Play Console.
-5. Ejecutar las pruebas de compra aprobada, cancelación, pendiente, restauración y reembolso/anulación.
-6. Publicar los mensajes europeos/UMP en AdMob y revisar la audiencia mixta, Families y las declaraciones requeridas.
-7. Completar Seguridad de los datos, público objetivo, anuncios, IARC y permisos especiales en Play Console.
-8. Confirmar en Play Console los testers Android y el período de prueba de 14 días, si aplica a la cuenta.
-9. Verificar el perfil de pagos/comerciante cuando Google termine su revisión.
+1. Ejecutar una nueva vez el workflow manual **DREAM CLOCK Premium Cloudflare Safe Deploy**, rama `main`, opción `DEPLOY_DREAM_CLOCK_PREMIUM`, para desplegar la comprobación ampliada de `/ready`. El workflow sigue protegido y requiere confirmación expresa.
+2. Revisar el resultado de `/ready`: permiso API, producto `pack_premium_dream_clock` encontrado y al menos una opción de compra activa/disponible.
+3. Si el producto no aparece o no tiene opciones activas, revisar el producto de compra única y sus regiones/precio en Play Console; no modificar precios sin autorización.
+4. Completar el build #487 y comprobar que los artefactos se generan y verifican correctamente.
+5. Realizar una compra de licencia real en una versión cargada en un canal de prueba y validar compra aprobada, cancelada, pendiente, restauración, reembolso/anulación.
+6. Revisar UMP/consentimiento europeo en AdMob, Families y audiencia mixta antes de habilitar publicidad.
+7. Completar Seguridad de los datos, público objetivo, IARC, permisos y demás declaraciones de Play Console.
+8. Confirmar el estado de los 12 testers y los 14 días si ese requisito aplica a la cuenta.
+9. Confirmar el perfil de pagos/comerciante cuando Google termine su revisión.
 
-## Controles que no deben abrirse todavía
+## Controles obligatorios
 
-- `PURCHASES_ENABLED=false`.
-- `PREMIUM_BACKEND_URL=""`.
-- `ADS_ENABLED_BY_OWNER=false`.
-- No subir el AAB a Play Console.
-- No actualizar la 5.2.13 ni los testers.
-- No publicar sin aprobación de Google y autorización expresa del titular.
+- Mantener `PURCHASES_ENABLED=false` hasta terminar la prueba de licencia.
+- Mantener `ADS_ENABLED_BY_OWNER=false` hasta finalizar consentimiento y revisión de políticas.
+- No modificar `dream-clock-5.2.13-final-icon` ni el canal de testers.
+- No subir el AAB ni publicar sin las pruebas, las declaraciones y autorización final del titular.
+- Mantener Cloudflare Workers Free y D1 Free; no agregar una forma de pago ni aceptar upgrade pago.
 
 ## Conclusión
 
-El trabajo que puede hacerse solo con el repositorio quedó avanzado: catálogo integrado, backend candidato incorporado, workflows protegidos y verificaciones reforzadas. La activación real de cobros y anuncios no se puede completar sin los secretos, permisos y pruebas dentro de las cuentas del titular. No se debe simular esa parte ni habilitarla antes de verificarla.
+El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es validar el acceso real al catálogo de Google Play, completar el build Android, efectuar la compra de licencia de prueba y terminar las declaraciones externas. No simular esos resultados ni activar las compras antes de superarlos.
