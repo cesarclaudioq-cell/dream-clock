@@ -10,6 +10,7 @@ Esta lista no autoriza publicar ni cambiar la rama estable 5.2.13.
 - GitHub Actions #60 terminó SUCCESS. Validó secretos, Worker, D1, migración, despliegue y health/readiness.
 - Respuesta real de `/ready`: base D1 OK, OAuth de la cuenta de servicio OK, lectura Google Play Developer API OK, producto `pack_premium_dream_clock` encontrado, 1 opción de compra y 1 opción activa/disponible.
 - La verificación de un token de compra real todavía no se ha probado.
+- Existe un APK de prueba de facturación aislado, firmado y validado: [GitHub Actions #1](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630), artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK` (ID `16419071728`, versionCode 21). No está publicado ni subido a Play Console.
 - Cuenta de servicio activa y permisos de DREAM CLOCK guardados: ver información de aplicación, ver datos financieros y gestionar pedidos/suscripciones. Administrador desactivado.
 - Android candidato 5.2.14, versionCode 20, targetSdk 36. Build #487 SUCCESS y cuatro artefactos generados.
 - `PURCHASES_ENABLED=false` y `ADS_ENABLED_BY_OWNER=false` siguen activos. No se habilitan cobros ni anuncios hasta completar las pruebas.
@@ -18,13 +19,14 @@ Esta lista no autoriza publicar ni cambiar la rama estable 5.2.13.
 
 ## A. Prueba de facturación — bloquea la activación de compras
 
-1. En Play Console, configurar al menos una cuenta en **License Testing**. Usar una cuenta de Google distinta de la cuenta titular si conviene; esa misma cuenta debe poder descargar la app del canal de prueba.
-2. Confirmar que el país de la cuenta de prueba está disponible en la opción de compra de `pack_premium_dream_clock`. La comprobación `/ready` solo confirma que existe al menos una región disponible; no informa si Argentina está incluida. La configuración de producto en Play Console es la fuente para revisar regiones.
-3. Crear una versión aislada de prueba de la 5.2.14 con la compuerta de compra habilitada solo para el test. No usar la build #487 de producción para intentar comprar: conserva `PURCHASES_ENABLED=false`.
-4. Subir la build de prueba a un canal **interno** separado. No reemplazar ni actualizar el canal cerrado que usa 5.2.13. La carga del AAB requiere acción del titular en Play Console.
-5. Probar los estados: compra aprobada, compra pendiente, cancelación, restauración después de reinstalar/iniciar sesión y anulación/reembolso. La respuesta del backend debe ser `verified=true` únicamente para compra completada y el product ID esperado.
-6. Confirmar que el servidor reconoce la compra y que la app desbloquea mascotas, escenarios, accesorios y videos personales. Confirmar que un token inválido, producto distinto o compra pendiente no desbloquea Premium.
-7. La reconciliación de anulaciones es diaria mediante Cron; no es instantánea. Después de una anulación, comprobar que el servidor termine revocando el derecho.
+1. La cuenta propietaria de Play Console es automáticamente **License Tester** según Google; no necesita invitarse a sí misma ni recibir permisos de administrador. Usar esa misma cuenta en Google Play Store del teléfono. Si se utiliza otra cuenta, añadirla en License Testing.
+2. Confirmar la disponibilidad regional de `pack_premium_dream_clock`. `/ready` confirma una opción activa en al menos una región, pero no revela si Argentina está incluida. Play Billing Lab permite probar regiones elegibles con una cuenta de prueba licenciada.
+3. Descargar el APK aislado desde [GitHub Actions #1](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630), artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK` (ID `16419071728`). Está firmado, con package oficial y versionCode 21. No usar la build #487 de producción para comprar: conserva `PURCHASES_ENABLED=false`.
+4. Instalarlo solo en un teléfono de prueba. Si el dispositivo contiene 5.2.13, la instalación actualiza únicamente esa copia local a versionCode 21; no cambia el canal cerrado ni los otros 12 testers. Para conservar la copia local 5.2.13, usar otro dispositivo.
+5. En el diálogo de compra, continuar únicamente si se muestra la indicación de **compra de prueba** y un método de pago de prueba. Si aparece un método de pago real, cancelar inmediatamente. Google indica que las License Testers usan métodos que no cobran dinero real.
+6. Probar compra aprobada, cancelada, pendiente y restauración. La respuesta del backend debe ser `verified=true` únicamente para la compra completada y el product ID esperado.
+7. Confirmar que la app desbloquea mascotas, escenarios, accesorios y videos personales; un token inválido, producto distinto o compra pendiente no debe desbloquear Premium.
+8. La conciliación de anulaciones es diaria mediante Cron; no es instantánea. Después de una anulación, comprobar que el servidor termine revocando el derecho.
 
 ## B. Permisos Android y declaraciones de Play Console
 
