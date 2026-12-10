@@ -1,0 +1,81 @@
+name: DREAM CLOCK 5.2.14 Billing License Test Only
+
+on:
+  push:
+    branches:
+      - dream-clock-5.2.14-billing-test-only
+    paths:
+      - "android/**"
+      - ".github/workflows/android-billing-test-only.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dream-clock-billing-license-test-only
+  cancel-in-progress: true
+
+jobs:
+  build-license-test-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Decode permanent signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          DREAMCLOCK_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          DREAMCLOCK_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          DREAMCLOCK_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$DREAMCLOCK_KEYSTORE_PASSWORD"
+          test -n "$DREAMCLOCK_KEY_ALIAS"
+          test -n "$DREAMCLOCK_KEY_PASSWORD"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dream-clock-upload.jks"
+          echo "DREAMCLOCK_KEYSTORE_FILE=$RUNNER_TEMP/dream-clock-upload.jks" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEYSTORE_PASSWORD=$DREAMCLOCK_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEY_ALIAS=$DREAMCLOCK_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DREAMCLOCK_KEY_PASSWORD=$DREAMCLOCK_KEY_PASSWORD" >> "$GITHUB_ENV"
+      - name: Build signed production-package APK for License Testing only
+        run: gradle --no-daemon -p android :app:assembleProduction
+      - name: Verify test-only billing gate, package, signature and assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/production/app-production.apk
+          test -s "$APK"
+          grep -q 'PURCHASES_ENABLED = true' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q 'ADS_ENABLED_BY_OWNER = false' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q 'PREMIUM_BACKEND_URL' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          ! grep -q 'DREAM_VIDEO_TEST_UNLOCK = true' android/app/src/main/assets/index.html
+          BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
+          echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
+          echo "$BADGING" | grep -q "versionCode='21'"
+          echo "$BADGING" | grep -q "versionName='5.2.14-billing-test'"
+          echo "$BADGING" | grep -q "targetSdkVersion:'36'"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          unzip -t "$APK"
+          unzip -Z1 "$APK" | grep -Fxq 'assets/premium/PREMIUM-CATALOG.json'
+          unzip -Z1 "$APK" | grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md'
+          unzip -Z1 "$APK" | grep -Fxq 'assets/dream-gallery/dreamclock-free-1.mp4'
+          unzip -Z1 "$APK" | grep -Fxq 'assets/dream-gallery/dreamclock-free-2.mp4'
+          echo "OK: test-only billing build, package identity, signature, catalogue and free videos verified."
+          echo "IMPORTANT: do not publish this APK or share it outside Google Play License Testing."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK
+          path: android/app/build/outputs/apk/production/app-production.apk
+          if-no-files-found: error
+          retention-days: 14
