@@ -52,7 +52,7 @@ android {
         minSdk 24
         targetSdk 36
         // Recovery build: restore the previously tested 5.2.14-preview behavior; same package/signature.
-        versionCode 23
+        versionCode 24
         versionName '5.2.14'
     }
 }
