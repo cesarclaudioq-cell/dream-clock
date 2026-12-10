@@ -1,11 +1,11 @@
 {
   "pack": "pack_premium_dream_clock",
   "version": "5.2.14",
-  "status": "candidate_pending_device_tests_and_purchase_verification",
+  "status": "expanded_cc0_assets_import_pending_ci_and_device_visual_tests",
   "counts": {
-    "pets": 16,
-    "scenes": 8,
-    "accessories": 8,
+    "pets": 38,
+    "scenes": 19,
+    "accessories": 108,
     "freeIncludedVideos": 2
   },
   "entitlements": {
@@ -126,6 +126,160 @@
       "path": "premium/pets/zebra.webp",
       "license": "CC0-1.0",
       "source": "https://github.com/smnandre/animoon"
+    },
+    {
+      "id": "kenney-bear",
+      "name": "Oso",
+      "path": "premium/pets/kenney_bear.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-buffalo",
+      "name": "Búfalo",
+      "path": "premium/pets/kenney_buffalo.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-chick",
+      "name": "Pollito",
+      "path": "premium/pets/kenney_chick.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-chicken",
+      "name": "Gallina",
+      "path": "premium/pets/kenney_chicken.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-cow",
+      "name": "Vaca",
+      "path": "premium/pets/kenney_cow.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-crocodile",
+      "name": "Cocodrilo",
+      "path": "premium/pets/kenney_crocodile.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-duck",
+      "name": "Pato",
+      "path": "premium/pets/kenney_duck.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-elephant",
+      "name": "Elefante",
+      "path": "premium/pets/kenney_elephant.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-frog",
+      "name": "Rana",
+      "path": "premium/pets/kenney_frog.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-goat",
+      "name": "Cabra",
+      "path": "premium/pets/kenney_goat.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-hippo",
+      "name": "Hipopótamo",
+      "path": "premium/pets/kenney_hippo.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-horse",
+      "name": "Caballo",
+      "path": "premium/pets/kenney_horse.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-monkey",
+      "name": "Mono",
+      "path": "premium/pets/kenney_monkey.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-moose",
+      "name": "Alce",
+      "path": "premium/pets/kenney_moose.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-narwhal",
+      "name": "Narval",
+      "path": "premium/pets/kenney_narwhal.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-owl",
+      "name": "Búho",
+      "path": "premium/pets/kenney_owl.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-parrot",
+      "name": "Loro tropical",
+      "path": "premium/pets/kenney_parrot.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-pig",
+      "name": "Cerdito",
+      "path": "premium/pets/kenney_pig.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-sloth",
+      "name": "Perezoso",
+      "path": "premium/pets/kenney_sloth.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-snake",
+      "name": "Serpiente",
+      "path": "premium/pets/kenney_snake.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-walrus",
+      "name": "Morsa",
+      "path": "premium/pets/kenney_walrus.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
+    },
+    {
+      "id": "kenney-whale",
+      "name": "Ballena",
+      "path": "premium/pets/kenney_whale.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/animal-pack-redux"
     }
   ],
   "scenes": [
@@ -184,6 +338,83 @@
       "path": "premium/scenes/interior.webp",
       "license": "CC0-1.0",
       "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "kenney-castles",
+      "name": "Castillos y torres",
+      "path": "premium/scenes/kenney-castles.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-desert-color",
+      "name": "Desierto dorado",
+      "path": "premium/scenes/kenney-desert-color.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-autumn",
+      "name": "Bosque otoñal",
+      "path": "premium/scenes/kenney-autumn.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-forest-color",
+      "name": "Bosque de colores",
+      "path": "premium/scenes/kenney-forest-color.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-grass-color",
+      "name": "Pradera verde",
+      "path": "premium/scenes/kenney-grass-color.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-desert",
+      "name": "Desierto ilustrado",
+      "path": "premium/scenes/kenney-desert.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-forest",
+      "name": "Bosque ilustrado",
+      "path": "premium/scenes/kenney-forest.png",
+      "license": "CC0",
+      "source": "https://kenney.nl/assets/background-elements-remastered"
+    },
+    {
+      "id": "kenney-sample-castle",
+      "name": "Castillo de colores",
+      "path": "premium/scenes/kenney-sample-castle.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/background-elements"
+    },
+    {
+      "id": "kenney-sample-desert",
+      "name": "Dunas de colores",
+      "path": "premium/scenes/kenney-sample-desert.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/background-elements"
+    },
+    {
+      "id": "kenney-sample-forest",
+      "name": "Bosque encantado",
+      "path": "premium/scenes/kenney-sample-forest.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/background-elements"
+    },
+    {
+      "id": "kenney-sample-talltrees",
+      "name": "Bosque de árboles gigantes",
+      "path": "premium/scenes/kenney-sample-talltrees.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/background-elements"
     }
   ],
   "accessories": [
@@ -242,6 +473,706 @@
       "path": "premium/accessories/crystal-4.svg",
       "license": "CC0-1.0",
       "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "kenney-gem-001",
+      "name": "Gema 001",
+      "path": "premium/accessories/gems/gem-001.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-002",
+      "name": "Gema 002",
+      "path": "premium/accessories/gems/gem-002.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-003",
+      "name": "Gema 003",
+      "path": "premium/accessories/gems/gem-003.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-004",
+      "name": "Gema 004",
+      "path": "premium/accessories/gems/gem-004.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-005",
+      "name": "Gema 005",
+      "path": "premium/accessories/gems/gem-005.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-006",
+      "name": "Gema 006",
+      "path": "premium/accessories/gems/gem-006.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-007",
+      "name": "Gema 007",
+      "path": "premium/accessories/gems/gem-007.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-008",
+      "name": "Gema 008",
+      "path": "premium/accessories/gems/gem-008.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-009",
+      "name": "Gema 009",
+      "path": "premium/accessories/gems/gem-009.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-010",
+      "name": "Gema 010",
+      "path": "premium/accessories/gems/gem-010.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-011",
+      "name": "Gema 011",
+      "path": "premium/accessories/gems/gem-011.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-012",
+      "name": "Gema 012",
+      "path": "premium/accessories/gems/gem-012.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-013",
+      "name": "Gema 013",
+      "path": "premium/accessories/gems/gem-013.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-014",
+      "name": "Gema 014",
+      "path": "premium/accessories/gems/gem-014.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-015",
+      "name": "Gema 015",
+      "path": "premium/accessories/gems/gem-015.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-016",
+      "name": "Gema 016",
+      "path": "premium/accessories/gems/gem-016.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-017",
+      "name": "Gema 017",
+      "path": "premium/accessories/gems/gem-017.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-018",
+      "name": "Gema 018",
+      "path": "premium/accessories/gems/gem-018.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-019",
+      "name": "Gema 019",
+      "path": "premium/accessories/gems/gem-019.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-020",
+      "name": "Gema 020",
+      "path": "premium/accessories/gems/gem-020.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-021",
+      "name": "Gema 021",
+      "path": "premium/accessories/gems/gem-021.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-022",
+      "name": "Gema 022",
+      "path": "premium/accessories/gems/gem-022.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-023",
+      "name": "Gema 023",
+      "path": "premium/accessories/gems/gem-023.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-024",
+      "name": "Gema 024",
+      "path": "premium/accessories/gems/gem-024.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-025",
+      "name": "Gema 025",
+      "path": "premium/accessories/gems/gem-025.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-026",
+      "name": "Gema 026",
+      "path": "premium/accessories/gems/gem-026.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-027",
+      "name": "Gema 027",
+      "path": "premium/accessories/gems/gem-027.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-028",
+      "name": "Gema 028",
+      "path": "premium/accessories/gems/gem-028.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-029",
+      "name": "Gema 029",
+      "path": "premium/accessories/gems/gem-029.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-030",
+      "name": "Gema 030",
+      "path": "premium/accessories/gems/gem-030.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-031",
+      "name": "Gema 031",
+      "path": "premium/accessories/gems/gem-031.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-032",
+      "name": "Gema 032",
+      "path": "premium/accessories/gems/gem-032.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-033",
+      "name": "Gema 033",
+      "path": "premium/accessories/gems/gem-033.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-034",
+      "name": "Gema 034",
+      "path": "premium/accessories/gems/gem-034.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-035",
+      "name": "Gema 035",
+      "path": "premium/accessories/gems/gem-035.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-036",
+      "name": "Gema 036",
+      "path": "premium/accessories/gems/gem-036.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-037",
+      "name": "Gema 037",
+      "path": "premium/accessories/gems/gem-037.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-038",
+      "name": "Gema 038",
+      "path": "premium/accessories/gems/gem-038.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-039",
+      "name": "Gema 039",
+      "path": "premium/accessories/gems/gem-039.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-040",
+      "name": "Gema 040",
+      "path": "premium/accessories/gems/gem-040.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-041",
+      "name": "Gema 041",
+      "path": "premium/accessories/gems/gem-041.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-042",
+      "name": "Gema 042",
+      "path": "premium/accessories/gems/gem-042.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-043",
+      "name": "Gema 043",
+      "path": "premium/accessories/gems/gem-043.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-044",
+      "name": "Gema 044",
+      "path": "premium/accessories/gems/gem-044.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-045",
+      "name": "Gema 045",
+      "path": "premium/accessories/gems/gem-045.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-046",
+      "name": "Gema 046",
+      "path": "premium/accessories/gems/gem-046.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-047",
+      "name": "Gema 047",
+      "path": "premium/accessories/gems/gem-047.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-048",
+      "name": "Gema 048",
+      "path": "premium/accessories/gems/gem-048.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-049",
+      "name": "Gema 049",
+      "path": "premium/accessories/gems/gem-049.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-050",
+      "name": "Gema 050",
+      "path": "premium/accessories/gems/gem-050.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-051",
+      "name": "Gema 051",
+      "path": "premium/accessories/gems/gem-051.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-052",
+      "name": "Gema 052",
+      "path": "premium/accessories/gems/gem-052.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-053",
+      "name": "Gema 053",
+      "path": "premium/accessories/gems/gem-053.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-054",
+      "name": "Gema 054",
+      "path": "premium/accessories/gems/gem-054.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-055",
+      "name": "Gema 055",
+      "path": "premium/accessories/gems/gem-055.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-056",
+      "name": "Gema 056",
+      "path": "premium/accessories/gems/gem-056.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-057",
+      "name": "Gema 057",
+      "path": "premium/accessories/gems/gem-057.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-058",
+      "name": "Gema 058",
+      "path": "premium/accessories/gems/gem-058.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-059",
+      "name": "Gema 059",
+      "path": "premium/accessories/gems/gem-059.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-060",
+      "name": "Gema 060",
+      "path": "premium/accessories/gems/gem-060.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-061",
+      "name": "Gema 061",
+      "path": "premium/accessories/gems/gem-061.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-062",
+      "name": "Gema 062",
+      "path": "premium/accessories/gems/gem-062.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-063",
+      "name": "Gema 063",
+      "path": "premium/accessories/gems/gem-063.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-064",
+      "name": "Gema 064",
+      "path": "premium/accessories/gems/gem-064.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-065",
+      "name": "Gema 065",
+      "path": "premium/accessories/gems/gem-065.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-066",
+      "name": "Gema 066",
+      "path": "premium/accessories/gems/gem-066.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-067",
+      "name": "Gema 067",
+      "path": "premium/accessories/gems/gem-067.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-068",
+      "name": "Gema 068",
+      "path": "premium/accessories/gems/gem-068.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-069",
+      "name": "Gema 069",
+      "path": "premium/accessories/gems/gem-069.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-070",
+      "name": "Gema 070",
+      "path": "premium/accessories/gems/gem-070.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-071",
+      "name": "Gema 071",
+      "path": "premium/accessories/gems/gem-071.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-072",
+      "name": "Gema 072",
+      "path": "premium/accessories/gems/gem-072.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-073",
+      "name": "Gema 073",
+      "path": "premium/accessories/gems/gem-073.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-074",
+      "name": "Gema 074",
+      "path": "premium/accessories/gems/gem-074.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-075",
+      "name": "Gema 075",
+      "path": "premium/accessories/gems/gem-075.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-076",
+      "name": "Gema 076",
+      "path": "premium/accessories/gems/gem-076.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-077",
+      "name": "Gema 077",
+      "path": "premium/accessories/gems/gem-077.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-078",
+      "name": "Gema 078",
+      "path": "premium/accessories/gems/gem-078.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-079",
+      "name": "Gema 079",
+      "path": "premium/accessories/gems/gem-079.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-080",
+      "name": "Gema 080",
+      "path": "premium/accessories/gems/gem-080.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-081",
+      "name": "Gema 081",
+      "path": "premium/accessories/gems/gem-081.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-082",
+      "name": "Gema 082",
+      "path": "premium/accessories/gems/gem-082.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-083",
+      "name": "Gema 083",
+      "path": "premium/accessories/gems/gem-083.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-084",
+      "name": "Gema 084",
+      "path": "premium/accessories/gems/gem-084.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-085",
+      "name": "Gema 085",
+      "path": "premium/accessories/gems/gem-085.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-086",
+      "name": "Gema 086",
+      "path": "premium/accessories/gems/gem-086.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-087",
+      "name": "Gema 087",
+      "path": "premium/accessories/gems/gem-087.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-088",
+      "name": "Gema 088",
+      "path": "premium/accessories/gems/gem-088.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-089",
+      "name": "Gema 089",
+      "path": "premium/accessories/gems/gem-089.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-090",
+      "name": "Gema 090",
+      "path": "premium/accessories/gems/gem-090.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-091",
+      "name": "Gema 091",
+      "path": "premium/accessories/gems/gem-091.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-092",
+      "name": "Gema 092",
+      "path": "premium/accessories/gems/gem-092.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-093",
+      "name": "Gema 093",
+      "path": "premium/accessories/gems/gem-093.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-094",
+      "name": "Gema 094",
+      "path": "premium/accessories/gems/gem-094.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-095",
+      "name": "Gema 095",
+      "path": "premium/accessories/gems/gem-095.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-096",
+      "name": "Gema 096",
+      "path": "premium/accessories/gems/gem-096.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-097",
+      "name": "Gema 097",
+      "path": "premium/accessories/gems/gem-097.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-098",
+      "name": "Gema 098",
+      "path": "premium/accessories/gems/gem-098.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-099",
+      "name": "Gema 099",
+      "path": "premium/accessories/gems/gem-099.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
+    },
+    {
+      "id": "kenney-gem-100",
+      "name": "Gema 100",
+      "path": "premium/accessories/gems/gem-100.png",
+      "license": "CC0",
+      "source": "https://opengameart.org/content/gems-jewels"
     }
   ],
   "freeVideos": [
@@ -256,6 +1187,48 @@
   ],
   "notes": [
     "Los videos personales se desbloquean con dreamclock_alarm_video y permanecen locales en el dispositivo.",
-    "Los recursos visuales no conceden Premium por sí solos; requieren la verificación de compra."
+    "Los recursos visuales no conceden Premium por sí solos; requieren la verificación de compra.",
+    "Los recursos CC0 ampliados se descargan en el workflow de Android desde los paquetes originales; solo se incluyen archivos seleccionados, no los ZIP completos.",
+    "El desbloqueo sigue dependiendo de la verificación de Google Play y del servidor; la presencia local de imágenes nunca concede derechos Premium."
+  ],
+  "sources": [
+    {
+      "name": "Animal Pack Redux",
+      "author": "Kenney",
+      "license": "CC0",
+      "url": "https://opengameart.org/content/animal-pack-redux",
+      "downloadCountAtReview": 3677,
+      "favoritesAtReview": 47,
+      "itemsImported": 22,
+      "assetStyle": "Round PNG animal portraits"
+    },
+    {
+      "name": "Background Elements",
+      "author": "Kenney",
+      "license": "CC0",
+      "url": "https://opengameart.org/content/background-elements",
+      "downloadCountAtReview": 11408,
+      "favoritesAtReview": 115,
+      "itemsImported": 4,
+      "assetStyle": "1024x1024 colored sample backdrops"
+    },
+    {
+      "name": "Background Elements Remastered",
+      "author": "Kenney",
+      "license": "CC0",
+      "url": "https://kenney.nl/assets/background-elements-remastered",
+      "itemsImported": 7,
+      "assetStyle": "Ready-to-use illustrated background PNGs"
+    },
+    {
+      "name": "Gems & Jewels",
+      "author": "Cethiel",
+      "license": "CC0",
+      "url": "https://opengameart.org/content/gems-jewels",
+      "downloadCountAtReview": 1354,
+      "favoritesAtReview": 25,
+      "itemsImported": 100,
+      "assetStyle": "128x128 transparent gem icons"
+    }
   ]
 }

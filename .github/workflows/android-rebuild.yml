@@ -21,6 +21,7 @@ on:
       - dream-clock-release-prep-no-ads
       - dream-clock-restore-known-good-5.2.14
       - dream-clock-5.2.14-cloudflare-integration
+      - dream-clock-premium-expanded-5.2.14
     paths:
       - "android/**"
       - "*.mp3"
@@ -30,12 +31,24 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Import reviewed CC0 Premium collections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/import-premium-cc0-assets.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/app/src/main/assets/premium
+          if ! git diff --cached --quiet; then
+            git commit -m "Import curated CC0 assets for expanded Premium pack"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -289,12 +302,15 @@ jobs:
           AAB=android/app/build/outputs/bundle/production/app-production.aab
           test -s "$PREMIUM/PREMIUM-CATALOG.json"
           test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
-          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f -name '*.webp' | wc -l)
-          SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f -name '*.webp' | wc -l)
-          ACCESSORIES=$(find "$PREMIUM/accessories" -maxdepth 1 -type f -name '*.svg' | wc -l)
-          test "$PETS" -eq 16
-          test "$SCENES" -eq 8
-          test "$ACCESSORIES" -eq 8
+          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f \\( -name '*.webp' -o -name '*.png' \\) | wc -l)
+          SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f \\( -name '*.webp' -o -name '*.png' \\) | wc -l)
+          ACCESSORIES=$(find "$PREMIUM/accessories" -type f \\( -name '*.svg' -o -name '*.png' \\) | wc -l)
+          test "$PETS" -eq 38
+          test "$SCENES" -eq 19
+          test "$ACCESSORIES" -eq 108
+          test "$(find "$PREMIUM/pets" -maxdepth 1 -type f -name 'kenney_*.png' | wc -l)" -eq 22
+          test "$(find "$PREMIUM/scenes" -maxdepth 1 -type f -name 'kenney-*.png' | wc -l)" -eq 11
+          test "$(find "$PREMIUM/accessories/gems" -maxdepth 1 -type f -name 'gem-*.png' | wc -l)" -eq 100
           grep -q 'dreamclock_pets_pack' "$PREMIUM/PREMIUM-CATALOG.json"
           grep -q 'dreamclock_themes_pack' "$PREMIUM/PREMIUM-CATALOG.json"
           grep -q 'dreamclock_accessories_pack' "$PREMIUM/PREMIUM-CATALOG.json"
@@ -307,7 +323,7 @@ jobs:
           APK_FILES="$(unzip -Z1 "$APK")"
           grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
           grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/pets/*.png "$PREMIUM"/scenes/*.webp "$PREMIUM"/scenes/*.png "$PREMIUM"/accessories/*.svg "$PREMIUM"/accessories/gems/*.png; do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "assets/$relative" <<< "$APK_FILES"
           done
@@ -318,7 +334,7 @@ jobs:
           grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/pets/*.png "$PREMIUM"/scenes/*.webp "$PREMIUM"/scenes/*.png "$PREMIUM"/accessories/*.svg "$PREMIUM"/accessories/gems/*.png; do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "base/assets/$relative" <<< "$AAB_FILES"
           done
