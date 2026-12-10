@@ -27,7 +27,7 @@ import com.google.android.ump.UserMessagingPlatform;
  * - Under-13 and unknown/declined age bands never request ads.
  * - Teen requests use TFAT TEEN; adult requests use UNSPECIFIED.
  * - Google UMP is refreshed on launch and gates ad requests.
- * - Owner gate remains false. Owner-provided production IDs are configured, but no ad requests are sent until explicitly enabled after policy and device validation.
+ * - Owner gate is enabled for the preview and public candidate. Requests still require an eligible age group and valid UMP consent.
  * - AlarmActivity never contains an ad view.
  */
 public final class DreamClockAds {
