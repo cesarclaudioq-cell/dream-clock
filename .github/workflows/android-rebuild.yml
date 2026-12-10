@@ -75,7 +75,7 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview2'"
-          echo "$BADGING" | grep -q "versionCode='21'"
+          echo "$BADGING" | grep -q "versionCode='22'"
           echo "$BADGING" | grep -q "versionName='5.2.14-preview'"
           echo "$BADGING" | grep -q "targetSdkVersion:'36'"
           echo "OK: actualización 5.2.14-preview en el mismo paquete preview2 y API 36."
@@ -125,7 +125,7 @@ jobs:
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-      - name: Verify gated AdMob banner preparation
+      - name: Verify enabled consent-gated AdMob banner
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
           grep -q "com.google.android.ump:user-messaging-platform:4.0.0" android/app/build.gradle
@@ -134,7 +134,7 @@ jobs:
           grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.ADS_ENABLED_BY_OWNER" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'false'" android/app/build.gradle
+          grep -q "buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'true'" android/app/build.gradle
           grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "setAgeRestrictedTreatment" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ageAllowsAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -179,6 +179,16 @@ jobs:
           grep -q "getGalleryImagesJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+      - name: Verify bundled free videos are not listed as personal uploads
+        run: |
+          grep -q "getBundledGalleryVideoPath" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q '"dreamclock-free-1.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q '"dreamclock-free-2.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getBundledGalleryVideoPath" android/app/src/main/assets/index.html
+          grep -q "resolveBundledGalleryVideoPath" android/app/src/main/assets/index.html
+          grep -q 'fileName:"dreamclock-free-1.mp4"' android/app/src/main/assets/index.html
+          grep -q 'fileName:"dreamclock-free-2.mp4"' android/app/src/main/assets/index.html
+          echo "OK: the two free videos appear once and keep their private MediaPlayer files for lock-screen playback."
       - name: Verify native MP4 alarm gallery and lock-screen playback
         run: |
           grep -q "PICK_GALLERY_VIDEO" android/app/src/main/java/com/dreamclock/app/MainActivity.java
@@ -196,7 +206,7 @@ jobs:
           grep -q "No se encontró el archivo de video guardado" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "ELEGIR VIDEO DE FONDO"
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
-      - name: Verify isolated media studio and no-ads launch interface
+      - name: Verify media studio and main-screen-only ad boundary
         run: |
           HTML=android/app/src/main/assets/index.html
           grep -q 'id="galleryPanel"' "$HTML"
