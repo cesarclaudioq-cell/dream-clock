@@ -37,7 +37,8 @@ jobs:
     env:
       PREMIUM_BACKEND_URL: ${{ vars.PREMIUM_BACKEND_URL }}
       DREAM_CLOCK_PURCHASES_ENABLED: ${{ vars.DREAM_CLOCK_PURCHASES_ENABLED }}
-      DREAM_CLOCK_ADS_ENABLED: ${{ vars.DREAM_CLOCK_ADS_ENABLED }}
+      # Habilitado en la candidata: el código nativo exige grupo adulto y consentimiento UMP.
+      DREAM_CLOCK_ADS_ENABLED: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
