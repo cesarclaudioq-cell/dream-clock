@@ -44,7 +44,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 ### Android 5.2.14
 
 - `DreamClockBilling.java` apunta al Worker HTTPS anterior.
-- `PURCHASES_ENABLED=false` permanece intacto: no se pueden iniciar compras nuevas.
+- `PURCHASES_ENABLED=false` permanece en la candidata normal: no se pueden iniciar compras nuevas desde el futuro build de publicación.
 - El cliente solo concede Premium tras recibir `verified=true` y el product ID esperado.
 - Build #487 terminó SUCCESS en [GitHub Actions #487](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447152612). Pasaron firma, identidad del paquete, targetSdk 36, Billing, AdMob/UMP bloqueado, audio, galerías, videos, alarmas, snooze, catálogo Premium y empaquetado de los dos videos gratuitos. Ningún AAB se subió a Play Console.
 - Artefactos de GitHub Actions #487, disponibles hasta el 24/12/2026:
@@ -52,7 +52,9 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
   - AAB vista previa (no publicar): `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16353953459`.
   - AAB producción / Play: `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16354267902`.
   - APK producción: `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16355750556`.
-- No subir el AAB ni activar cobros hasta completar la prueba con una cuenta de licencia.
+- Se creó una rama separada `dream-clock-5.2.14-billing-test-only` con `PURCHASES_ENABLED=true` exclusivamente para License Testing; no se modificó la candidata ni la rama 5.2.13.
+- APK de prueba firmado y verificado: [GitHub Actions #1 — Billing License Test Only](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630). Artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`, ID `16419071728`, disponible hasta 24/12/2026. Package oficial `com.cesarclaudioq.dreamclock`, versionCode 21, versionName `5.2.14-billing-test`.
+- Este APK no se publicó ni se subió a Play Console. No compartirlo ni usarlo fuera de License Testing.
 
 ### Privacidad
 
@@ -62,10 +64,11 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Pendientes reales
 
-1. Configurar una cuenta de licencia de Google Play y un canal de prueba aislado para la 5.2.14; no modificar la versión 5.2.13 de los 12 testers.
-2. Cargar el AAB #487 en un canal de prueba después de habilitar las compras en una build de prueba controlada; no usar aún el AAB de producción que conserva `PURCHASES_ENABLED=false`.
-3. Probar compra aprobada, cancelada, pendiente, restauración y reembolso/anulación. Confirmar que solo se concede Premium tras `verified=true` del backend.
-4. Confirmar la disponibilidad regional del producto para el país de la cuenta de prueba. `/ready` confirma 1 opción activa en al menos una región; no informa si Argentina está incluida.
+1. Usar la cuenta propietaria de Play Console como License Tester: Google la considera automáticamente tester licenciado. Iniciar sesión con esa misma cuenta en Play Store del dispositivo. No hace falta crear otro usuario ni dar permisos de administrador.
+2. Descargar el APK de prueba desde [GitHub Actions #1](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630), artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`. Instalarlo solo en un dispositivo de prueba. Comparte el package ID oficial y versionCode 21; al instalarlo en un teléfono que tenga 5.2.13, actualiza únicamente esa instalación local. Para preservar tu copia de 5.2.13, usá otro teléfono o no instales este APK en el dispositivo que necesitás conservar.
+3. En el diálogo de compra, continuar solo si Google Play indica expresamente que es una compra de prueba y muestra un método de pago de prueba; si aparece método o cargo real, cancelar inmediatamente.
+4. Probar compra aprobada, cancelada, pendiente y restauración. Confirmar que solo se concede Premium tras `verified=true` del backend. El reembolso/anulación se comprueba aparte; su conciliación es diaria.
+5. Confirmar la disponibilidad regional del producto para la cuenta de prueba. `/ready` confirma 1 opción activa en al menos una región; no informa si Argentina está incluida. Play Billing Lab permite probar una región elegible con la cuenta licenciada.
 5. Completar en Play Console la declaración de `USE_FULL_SCREEN_INTENT` (la app es de alarma) y revisar la autorización de alarmas exactas. El APK declara `SCHEDULE_EXACT_ALARM`, no `USE_EXACT_ALARM`.
 6. Revisar UMP/consentimiento europeo en AdMob, política Families y audiencia mixta antes de habilitar publicidad.
 7. Completar Seguridad de los datos, público objetivo, IARC, declaración de anuncios y demás declaraciones de Play Console con información consistente con los SDK y la versión enviada.
@@ -82,4 +85,4 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 ## Conclusión
 
-El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es cargar una build de prueba de la 5.2.14 con compras habilitadas solo para pruebas, completar una compra de licencia real y finalizar las declaraciones externas de Play Console/AdMob. El backend y el catálogo de producto ya fueron comprobados. No simular esos resultados ni activar las compras antes de superarlos.
+El catálogo y el backend base ya están preparados; los secretos y permisos están configurados y el Worker ya está desplegado. La etapa restante es instalar el APK aislado de License Testing y completar la primera compra de prueba, verificar restauración/anulación y finalizar las declaraciones externas de Play Console/AdMob. El backend y el producto ya fueron comprobados; la candidata normal y la 5.2.13 siguen con sus compuertas cerradas. No simular esos resultados ni activar las compras antes de superarlos.
