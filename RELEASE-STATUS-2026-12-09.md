@@ -21,7 +21,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - Los dos videos incluidos siguen siendo gratuitos.
 - Los videos personales adicionales siguen bloqueados detrás de Premium.
 - Se conservan alarmas, música, galería, video de alarma, formato 24 horas, temporizador, cronómetro y posponer.
-- Se mantiene la publicidad apagada mediante `ADS_ENABLED_BY_OWNER=false`.
+- Los anuncios están preparados para mostrarse solo a adolescentes/adultos elegibles después de UMP y consentimiento; menores de 13 años y grupo desconocido no reciben solicitudes. La variante preview build #506 lleva esta compuerta habilitada de forma condicionada. La publicación de mensajes CMP y declaraciones de Play Console sigue siendo requisito externo.
 
 ### Backend Cloudflare Premium
 
@@ -44,15 +44,18 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 ### Android 5.2.14
 
 - `DreamClockBilling.java` apunta al Worker HTTPS anterior.
-- `PURCHASES_ENABLED=false` permanece en la candidata normal: no se pueden iniciar compras nuevas desde el futuro build de publicación.
+- La variante preview2 mantiene `PURCHASES_ENABLED=false` porque no usa el identificador registrado en la ficha de Google Play; la variante `production` usa el package oficial y `PURCHASES_ENABLED=true` para el AAB de Play.
 - El cliente solo concede Premium tras recibir `verified=true` y el product ID esperado.
-- Build #487 terminó SUCCESS en [GitHub Actions #487](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447152612). Pasaron firma, identidad del paquete, targetSdk 36, Billing, AdMob/UMP bloqueado, audio, galerías, videos, alarmas, snooze, catálogo Premium y empaquetado de los dos videos gratuitos. Ningún AAB se subió a Play Console.
+- Build #487 fue la última base conocida que el titular probó en el teléfono.
+- Build #506 terminó SUCCESS en [GitHub Actions #506](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48583810009). Generó la actualización firmada de vista previa `com.cesarclaudioq.dreamclock.preview2`, versión `5.2.14-preview`, versionCode 22, targetSdk 36. Se verificaron firma, identidad de paquete, Billing, AdMob/UMP con compuerta de edad y consentimiento, selector de audio, galería, video en pantalla bloqueada, alarmas múltiples, temporizador, snooze, catálogo Premium y los dos videos sin duplicados. El APK preview se generó como artefacto `DREAM-CLOCK-ANDROID-REBUILD`, ID `16423727872`, disponible hasta 24/12/2026.
+- Las clases nativas `AlarmReceiver`, `AlarmScheduler`, `AlarmActivity`, `AlarmSoundService`, `AlarmStore`, `AlarmBootReceiver` y `AlarmSnoozeReceiver` son idénticas al baseline probado de build #487. La única lógica nativa añadida relacionada con video resuelve los dos MP4 incluidos y los excluye de la lista de videos personales, sin cambiar su reproducción por la alarma.
+- Build #506 también generó el AAB oficial de Play (artefacto `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, ID `16423223132`) y el APK producción (ID `16423836526`). No se subió ningún AAB a Play Console ni se publicó una versión.
 - Artefactos de GitHub Actions #487, disponibles hasta el 24/12/2026:
   - APK vista previa: `DREAM-CLOCK-ANDROID-REBUILD`, artifact ID `16354692418`.
   - AAB vista previa (no publicar): `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16353953459`.
   - AAB producción / Play: `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16354267902`.
   - APK producción: `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16355750556`.
-- Se creó una rama separada `dream-clock-5.2.14-billing-test-only` con `PURCHASES_ENABLED=true` exclusivamente para License Testing; no se modificó la candidata ni la rama 5.2.13.
+- Se creó una rama separada de billing test durante la depuración; no usar su APK de package oficial para actualizar la app preview2. El APK de preview actualizable de la #506 es el que corresponde a la app instalada.
 - APK de prueba firmado y verificado: [GitHub Actions #1 — Billing License Test Only](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48574607630). Artefacto `DREAM-CLOCK-5.2.14-BILLING-LICENSE-TEST-ONLY-APK`, ID `16419071728`, disponible hasta 24/12/2026. Package oficial `com.cesarclaudioq.dreamclock`, versionCode 21, versionName `5.2.14-billing-test`.
 - Este APK no se publicó ni se subió a Play Console. No compartirlo ni usarlo fuera de License Testing.
 - La cuenta propietaria de Play Console es automáticamente License Tester según Google; no hace falta crear otra cuenta. Para la prueba el teléfono debe usar esa misma cuenta en Play Store. La documentación oficial confirma que el propietario se considera tester licenciado y que las pruebas usan métodos de pago que no cobran al tester.
