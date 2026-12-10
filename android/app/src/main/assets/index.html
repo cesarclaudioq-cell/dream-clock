@@ -1686,7 +1686,12 @@ function renderGallery(){
       card.append(preview,name,choose);videoGrid.appendChild(card);
     });
     if(!dreamGalleryVideos.length){
-      videoGrid.innerHTML+='<div class="gallery-empty">Los 2 videos gratuitos ya están incluidos. Para agregar videos propios, necesitás el acceso correspondiente al Pack Premium.</div>';
+      // No usar innerHTML += aquí: vuelve a crear los nodos y borra
+      // los listeners de los botones gratuitos que acabamos de agregar.
+      const emptyState=document.createElement("div");
+      emptyState.className="gallery-empty";
+      emptyState.textContent="Los 2 videos gratuitos ya están incluidos. Para agregar videos propios, necesitás el acceso correspondiente al Pack Premium.";
+      videoGrid.appendChild(emptyState);
     }
     dreamGalleryVideos.forEach(item=>{
       const card=document.createElement("div");
@@ -2501,6 +2506,13 @@ window.handleDreamClockBack=function(){const active=document.querySelector(".app
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();if(name==="alarm"){applyPremiumLocks();renderPremiumAssetGrids();}}
 syncAllAlarmDays();
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
+function normalizeGalleryVideoPath(path){
+  const value=String(path||"");
+  const fileName=value.substring(value.lastIndexOf("/") + 1);
+  if(fileName==="dreamclock-free-1.mp4") return "asset:dreamclock-free-1.mp4";
+  if(fileName==="dreamclock-free-2.mp4") return "asset:dreamclock-free-2.mp4";
+  return value;
+}
 function editSavedAlarm(a){
   editingAlarmId=Number(a.id);
   const time=String(a.time||"").split(":");
@@ -2519,7 +2531,7 @@ function editSavedAlarm(a){
   document.getElementById("accessoryChoice").value=a.accessory||"";
   document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
   selectedGalleryImagePath=a.galleryImagePath||"";
-  selectedGalleryVideoPath=a.galleryVideoPath||"";
+  selectedGalleryVideoPath=normalizeGalleryVideoPath(a.galleryVideoPath);
   document.querySelector(".save-alarm-top").textContent="✓ Guardar cambios";
   const d=document.getElementById("alarmSetup");if(d)d.open=true;
   d?.scrollIntoView({behavior:"smooth",block:"start"});
