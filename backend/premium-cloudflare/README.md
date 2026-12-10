@@ -1,6 +1,6 @@
 # DREAM CLOCK Premium — Cloudflare Workers + D1
 
-**Estado:** backend integrado en una rama técnica de la candidata 5.2.14. Las pruebas automáticas se ejecutan en GitHub Actions; el Worker aún no está desplegado y las ventas siguen deshabilitadas. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
+**Estado:** backend DREAM CLOCK Premium desplegado el 9 de diciembre de 2026 (Argentina) mediante GitHub Actions #53. Worker `dream-clock-premium` y D1 existentes activos; migración `0001_create_premium_purchases.sql` aplicada; secreto Google instalado en el Worker; `/health` y `/ready` OAuth/D1 aprobados. La ampliación de `/ready` para comprobar lectura de Google Play y existencia del producto está en validación en la rama candidata. Las compras y anuncios siguen deshabilitados. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
 
 ## Componentes existentes (no recrear)
 
@@ -10,6 +10,8 @@
 - El UUID real de D1 ya está escrito en `wrangler.toml`.
 - Migración existente: `migrations/0001_create_premium_purchases.sql`, que crea `premium_purchases` con `CREATE TABLE IF NOT EXISTS`.
 - Código del Worker: `src/index.js`; endpoints `GET /health`, `GET /ready`, `POST /v1/verify`.
+- URL desplegada: `https://dream-clock-premium.cesar-claudio-q.workers.dev`.
+- Despliegue confirmado: GitHub Actions run #53 (`48442306627`), con ambos jobs en éxito.
 - Producto permitido: `pack_premium_dream_clock`.
 - Package permitido: `com.cesarclaudioq.dreamclock`.
 
@@ -43,7 +45,7 @@ El despliegue manual se inicia desde **GitHub Actions → DREAM CLOCK Premium Cl
 
 El despliegue reutiliza el UUID D1 existente de `wrangler.toml`. No crea ni reemplaza bases. Comprueba el historial remoto de migraciones, aplica las pendientes, despliega el Worker `dream-clock-premium`, carga el JSON como secreto y consulta `/ready`.
 
-`/ready` comprueba que exista la tabla y que la cuenta de servicio pueda obtener un token OAuth. **No prueba por sí solo los permisos de Google Play Console**; eso requiere probar la verificación de una compra de licencia.
+`/ready` confirma la tabla D1 y la autenticación de la cuenta de servicio. La siguiente versión de esta comprobación también hace una consulta de solo lectura a `monetization.onetimeproducts.list` para confirmar los permisos de lectura de Google Play y reportar si existe `pack_premium_dream_clock`. Esto no sustituye una compra de licencia real, que sigue siendo obligatoria antes de habilitar cobros.
 
 No ejecutar el despliegue hasta que los tres secretos de GitHub Actions estén cargados y el workflow de validación esté verde.
 
@@ -59,13 +61,13 @@ El permiso de gestión de pedidos y suscripciones es necesario para reconocer co
 
 ## Estado de la integración Android
 
-En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. El Worker devuelve esos campos, pero no debe conectarse hasta completar despliegue, `/ready`, permisos de Google Play y compra de licencia.
+En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. Aunque el Worker ya está desplegado, no se habilitan compras ni se conecta el cliente hasta completar la prueba de acceso a Google Play, configurar la URL HTTPS en la candidata y realizar una compra de licencia.
 
 El Worker devuelve `premium_pets`, `premium_themes`, `premium_accessories` y `custom_alarm_videos`; el cliente conserva sus claves locales `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`. No se debe confiar en el JSON local para conceder Premium: la ruta de concesión Android solo se ejecuta después de una respuesta remota verificada.
 
 ## Puertas obligatorias antes de habilitar compras
 
-- Desplegar el Worker y superar `/ready`.
+- Worker desplegado y D1 migrada (run #53); superar la comprobación ampliada de `/ready`.
 - Confirmar que Android Publisher API está habilitada en el proyecto Google Cloud.
 - Ejecutar una compra con una cuenta de licencia y confirmar la respuesta del Google Play Developer API.
 - Probar compra aprobada, cancelada, pendiente, restauración, reintentos, token inválido, paquete/producto incorrecto y reembolso/anulación.
