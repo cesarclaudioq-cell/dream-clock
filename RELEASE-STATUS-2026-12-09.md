@@ -46,7 +46,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 - `DreamClockBilling.java` apunta al Worker HTTPS anterior.
 - `PURCHASES_ENABLED=false` permanece intacto: no se pueden iniciar compras nuevas.
 - El cliente solo concede Premium tras recibir `verified=true` y el product ID esperado.
-- Build #487 está generando el APK de vista previa, el AAB de vista previa y el APK/AAB de producción; todavía no se debe dar por terminado hasta que GitHub marque el workflow como SUCCESS.
+- Build #487 terminó SUCCESS en [GitHub Actions #487](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48447152612). Pasaron firma, identidad del paquete, targetSdk 36, Billing, AdMob/UMP bloqueado, audio, galerías, videos, alarmas, snooze, catálogo Premium y empaquetado de los dos videos gratuitos. Ningún AAB se subió a Play Console.
 - No subir el AAB ni activar cobros hasta completar la prueba con una cuenta de licencia.
 
 ### Privacidad
@@ -59,7 +59,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 1. Ejecutar una nueva vez el workflow manual **DREAM CLOCK Premium Cloudflare Safe Deploy**, rama `main`, opción `DEPLOY_DREAM_CLOCK_PREMIUM`, para desplegar la comprobación ampliada de `/ready`. El workflow sigue protegido y requiere confirmación expresa.
 2. Revisar el resultado de `/ready`: permiso API, producto `pack_premium_dream_clock` encontrado y al menos una opción de compra activa/disponible.
-3. Si el producto no aparece o no tiene opciones activas, revisar el producto de compra única y sus regiones/precio en Play Console; no modificar precios sin autorización.
+3. Si el producto no aparece o no tiene opciones activas, revisar el producto de compra única, su opción de compra activa y disponibilidad regional en Play Console; no modificar precios sin autorización. Google define `ACTIVE` como disponible al usuario y `AVAILABLE` como disponible en la región. [Documentación oficial de One-Time Products](https://developers.google.com/android-publisher/api-ref/rest/v3/monetization.onetimeproducts).
 4. Completar el build #487 y comprobar que los artefactos se generan y verifican correctamente.
 5. Realizar una compra de licencia real en una versión cargada en un canal de prueba y validar compra aprobada, cancelada, pendiente, restauración, reembolso/anulación.
 6. Revisar UMP/consentimiento europeo en AdMob, Families y audiencia mixta antes de habilitar publicidad.
@@ -71,7 +71,7 @@ La versión 5.2.14 es la candidata para público. La rama estable 5.2.13 de test
 
 - Mantener `PURCHASES_ENABLED=false` hasta terminar la prueba de licencia.
 - Mantener `ADS_ENABLED_BY_OWNER=false` hasta finalizar consentimiento y revisión de políticas.
-- No modificar `dream-clock-5.2.13-final-icon` ni el canal de testers.
+- No modificar `dream-clock-5.2.13-final-icon` ni el canal de testers. La rama estable conserva el SHA `4bdd4cecc8a6fc72e5e590d4df81c1f925a12e14`.
 - No subir el AAB ni publicar sin las pruebas, las declaraciones y autorización final del titular.
 - Mantener Cloudflare Workers Free y D1 Free; no agregar una forma de pago ni aceptar upgrade pago.
 
