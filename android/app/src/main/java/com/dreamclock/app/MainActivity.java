@@ -1,5 +1,7 @@
 package com.dreamclock.app;
 
+// DREAM CLOCK 5.2.14 preview build 22: preserve the validated native alarm pipeline.
+
 import android.app.*;
 import android.content.pm.PackageManager;
 import android.content.*;
