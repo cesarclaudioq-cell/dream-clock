@@ -103,7 +103,15 @@ test("ready endpoint verifies D1, OAuth, Google Play API read access and Premium
   const env = baseEnv();
   const mock = installGoogleMock({
     purchase: {},
-    oneTimeProducts: [{ productId: PRODUCT, purchaseOptions: [{ purchaseOptionId: "buy" }] }]
+    oneTimeProducts: [{
+      productId: PRODUCT,
+      purchaseOptions: [{
+        purchaseOptionId: "buy",
+        state: "ACTIVE",
+        buyOption: { legacyCompatible: true },
+        regionalPricingAndAvailabilityConfigs: [{ regionCode: "US", availability: "AVAILABLE" }]
+      }]
+    }]
   });
   try {
     const response = await worker.fetch(
@@ -118,7 +126,7 @@ test("ready endpoint verifies D1, OAuth, Google Play API read access and Premium
         googleServiceAccountOAuth: "ok",
         googlePlayDeveloperApiRead: "ok"
       },
-      premiumProduct: { id: PRODUCT, found: true, purchaseOptions: 1 },
+      premiumProduct: { id: PRODUCT, found: true, purchaseOptions: 1, activeBuyOptions: 1 },
       licensedPurchaseVerification: "not_yet_tested"
     });
     assert.equal(mock.calls.filter(x => x.url === "https://oauth2.googleapis.com/token").length, 1);
@@ -137,7 +145,33 @@ test("ready endpoint reports when the Premium one-time product is not configured
     assert.equal(response.status, 200);
     assert.equal(body.checks.googlePlayDeveloperApiRead, "ok");
     assert.deepEqual(body.premiumProduct, {
-      id: PRODUCT, found: false, purchaseOptions: 0
+      id: PRODUCT, found: false, purchaseOptions: 0, activeBuyOptions: 0
+    });
+  } finally { mock.restore(); }
+});
+
+test("ready endpoint distinguishes an existing draft product from an active purchasable option", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({
+    purchase: {},
+    oneTimeProducts: [{
+      productId: PRODUCT,
+      purchaseOptions: [{
+        purchaseOptionId: "buy",
+        state: "DRAFT",
+        buyOption: { legacyCompatible: true },
+        regionalPricingAndAvailabilityConfigs: [{ regionCode: "US", availability: "AVAILABLE" }]
+      }]
+    }]
+  });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/ready"), env
+    );
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.deepEqual(body.premiumProduct, {
+      id: PRODUCT, found: true, purchaseOptions: 1, activeBuyOptions: 0
     });
   } finally { mock.restore(); }
 });
