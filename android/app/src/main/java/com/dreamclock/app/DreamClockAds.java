@@ -32,7 +32,6 @@ import com.google.android.ump.UserMessagingPlatform;
  */
 public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
-    private static final String KEY_ADS_ENABLED = "ads_enabled";
     private static final String KEY_AGE_GROUP = "age_group";
     private static final boolean ADS_ENABLED_BY_OWNER = BuildConfig.ADS_ENABLED_BY_OWNER;
     private static final String BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
@@ -59,20 +58,16 @@ public final class DreamClockAds {
         return activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Ads remain off until the owner configures AdMob and explicitly enables the ads preference. */
-    public static void setAdsEnabled(Context context, boolean enabled) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putBoolean(KEY_ADS_ENABLED, enabled).apply();
-    }
-
+    /** Ads are controlled by the build's owner gate, age band, and current UMP consent. */
     private boolean ageAllowsAds() {
         String age = prefs().getString(KEY_AGE_GROUP, "unset");
         return "teen".equals(age) || "adult".equals(age);
     }
 
     private boolean mayRequestAds() {
-        return ADS_ENABLED_BY_OWNER && ageAllowsAds()
-            && prefs().getBoolean(KEY_ADS_ENABLED, false);
+        // No extra hidden preference is required: once the owner enables the
+        // production build, eligible ages may receive ads only after UMP consent.
+        return ADS_ENABLED_BY_OWNER && ageAllowsAds();
     }
 
     public static boolean setAgeGroup(Context context, String ageGroup) {
