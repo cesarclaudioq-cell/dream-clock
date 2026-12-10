@@ -57,7 +57,7 @@ class FakeD1 {
   }
 }
 
-function installGoogleMock({ purchase, voidedPages = [] }) {
+function installGoogleMock({ purchase, voidedPages = [], oneTimeProducts = [{ productId: PRODUCT, purchaseOptions: [] }], catalogStatus = 200 }) {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, options = {}) => {
@@ -65,6 +65,9 @@ function installGoogleMock({ purchase, voidedPages = [] }) {
     calls.push({ url, options });
     if (url === "https://oauth2.googleapis.com/token") {
       return new Response(JSON.stringify({ access_token: "test-access-token" }), { status: 200 });
+    }
+    if (url.includes("/oneTimeProducts?")) {
+      return new Response(JSON.stringify({ oneTimeProducts }), { status: catalogStatus });
     }
     if (url.includes("/purchases/productsv2/tokens/")) {
       return new Response(JSON.stringify(purchase), { status: 200 });
@@ -96,9 +99,12 @@ test("health endpoint reports service identity without secrets", async () => {
   assert.deepEqual(await response.json(), { ok: true, service: "dream-clock-premium-verifier" });
 });
 
-test("ready endpoint checks D1 schema and Google service-account OAuth", async () => {
+test("ready endpoint verifies D1, OAuth, Google Play API read access and Premium product", async () => {
   const env = baseEnv();
-  const mock = installGoogleMock({ purchase: {} });
+  const mock = installGoogleMock({
+    purchase: {},
+    oneTimeProducts: [{ productId: PRODUCT, purchaseOptions: [{ purchaseOptionId: "buy" }] }]
+  });
   try {
     const response = await worker.fetch(
       new Request("https://example.workers.dev/ready"), env
@@ -107,10 +113,46 @@ test("ready endpoint checks D1 schema and Google service-account OAuth", async (
     assert.deepEqual(await response.json(), {
       ok: true,
       ready: true,
-      checks: { database: "ok", googleServiceAccountOAuth: "ok" },
-      playDeveloperApiPermissions: "not_yet_tested"
+      checks: {
+        database: "ok",
+        googleServiceAccountOAuth: "ok",
+        googlePlayDeveloperApiRead: "ok"
+      },
+      premiumProduct: { id: PRODUCT, found: true, purchaseOptions: 1 },
+      licensedPurchaseVerification: "not_yet_tested"
     });
     assert.equal(mock.calls.filter(x => x.url === "https://oauth2.googleapis.com/token").length, 1);
+    assert.equal(mock.calls.filter(x => x.url.includes("/oneTimeProducts?pageSize=1000")).length, 1);
+  } finally { mock.restore(); }
+});
+
+test("ready endpoint reports when the Premium one-time product is not configured yet", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({ purchase: {}, oneTimeProducts: [] });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/ready"), env
+    );
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.checks.googlePlayDeveloperApiRead, "ok");
+    assert.deepEqual(body.premiumProduct, {
+      id: PRODUCT, found: false, purchaseOptions: 0
+    });
+  } finally { mock.restore(); }
+});
+
+test("ready endpoint fails closed when Google Play rejects the service-account permission", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({
+    purchase: {}, catalogStatus: 403, oneTimeProducts: []
+  });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/ready"), env
+    );
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error, "GOOGLE_PLAY_READINESS_FAILED");
   } finally { mock.restore(); }
 });
 
