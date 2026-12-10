@@ -302,9 +302,9 @@ jobs:
           AAB=android/app/build/outputs/bundle/production/app-production.aab
           test -s "$PREMIUM/PREMIUM-CATALOG.json"
           test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
-          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f \\( -name '*.webp' -o -name '*.png' \\) | wc -l)
-          SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f \\( -name '*.webp' -o -name '*.png' \\) | wc -l)
-          ACCESSORIES=$(find "$PREMIUM/accessories" -type f \\( -name '*.svg' -o -name '*.png' \\) | wc -l)
+          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f \( -name '*.webp' -o -name '*.png' \) | wc -l)
+          SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f \( -name '*.webp' -o -name '*.png' \) | wc -l)
+          ACCESSORIES=$(find "$PREMIUM/accessories" -type f \( -name '*.svg' -o -name '*.png' \) | wc -l)
           test "$PETS" -eq 38
           test "$SCENES" -eq 19
           test "$ACCESSORIES" -eq 108
