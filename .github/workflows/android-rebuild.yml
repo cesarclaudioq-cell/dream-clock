@@ -116,6 +116,8 @@ jobs:
           grep -q "enableAutoServiceReconnection" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "BuildConfig.DREAM_CLOCK_PURCHASES_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "BuildConfig.PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.DEBUG" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q '"com.cesarclaudioq.dreamclock".equals(BuildConfig.APPLICATION_ID)' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "DREAM_CLOCK_PURCHASES_ENABLED" android/app/build.gradle
           grep -q "PREMIUM_BACKEND_URL" android/app/build.gradle
           grep -q "launchBillingFlow" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
