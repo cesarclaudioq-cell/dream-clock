@@ -609,12 +609,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getSelectedGalleryVideoPath() {
             return getSharedPreferences(PREFS, MODE_PRIVATE).getString("selected_gallery_video_path", "");
         }
+        /**
+         * Return the private on-device copy used by AlarmActivity for the two bundled
+         * free videos. These files are intentionally kept in app storage so lock-screen
+         * playback can open them with MediaPlayer, but they are not personal uploads and
+         * must not be listed a second time in the user's gallery.
+         */
+        @JavascriptInterface public String getBundledGalleryVideoPath(String name) {
+            if (!"dreamclock-free-1.mp4".equals(name)
+                    && !"dreamclock-free-2.mp4".equals(name)) return "";
+            try {
+                java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+                java.io.File target = new java.io.File(dir, name).getCanonicalFile();
+                if (!target.getParentFile().equals(dir) || !target.isFile() || target.length() <= 0) return "";
+                return target.getAbsolutePath();
+            } catch (Exception e) {
+                android.util.Log.w("DREAMCLOCK_VIDEO", "No se encontró la copia local del video gratuito: " + name, e);
+                return "";
+            }
+        }
         @JavascriptInterface public String getGalleryVideosJson() {
             org.json.JSONArray result = new org.json.JSONArray();
             java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
             java.io.File[] files = dir.listFiles();
             if (files != null) for (java.io.File file : files) {
-                if (!file.isFile() || !file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) continue;
+                String lower = file.getName().toLowerCase(java.util.Locale.ROOT);
+                if (!file.isFile() || !lower.endsWith(".mp4")) continue;
+                // Los dos MP4 incluidos se muestran únicamente en la sección de videos gratis.
+                // No borrar las copias privadas: AlarmActivity las necesita para el bloqueo.
+                if ("dreamclock-free-1.mp4".equals(lower) || "dreamclock-free-2.mp4".equals(lower)) continue;
                 try {
                     org.json.JSONObject item = new org.json.JSONObject();
                     item.put("name", file.getName());
