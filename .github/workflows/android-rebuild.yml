@@ -19,6 +19,7 @@ on:
       - dream-clock-5.2.11-experimento-fondos-publicidad
       - dream-clock-5.2.13-final-icon
       - dream-clock-release-prep-no-ads
+      - dream-clock-restore-known-good-5.2.14
       - dream-clock-5.2.14-cloudflare-integration
     paths:
       - "android/**"
@@ -174,6 +175,19 @@ jobs:
           grep -q "getGalleryImagesJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+      - name: Verify bundled free videos are not repeated as personal uploads
+        run: |
+          set -euo pipefail
+          grep -q '"dreamclock-free-1.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q '"dreamclock-free-2.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q '"dream_clock_video_vertical_ajustado.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q '"images.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          COUNT=$(find android/app/src/main/assets -type f -name '*.mp4' | wc -l)
+          test "$COUNT" -eq 2
+          grep -q 'dreamclock-free-1.mp4' android/app/src/main/assets/index.html
+          grep -q 'dreamclock-free-2.mp4' android/app/src/main/assets/index.html
+          echo "OK: quedan solo dos videos gratuitos; sus copias internas no vuelven a aparecer como archivos personales."
+
       - name: Verify native MP4 alarm gallery and lock-screen playback
         run: |
           grep -q "PICK_GALLERY_VIDEO" android/app/src/main/java/com/dreamclock/app/MainActivity.java
