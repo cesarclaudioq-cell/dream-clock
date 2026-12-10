@@ -1310,6 +1310,14 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
       <option value="🔮" data-premium="dreamclock_accessories_pack" hidden>Esfera Premium 2</option>
       <option value="💠" data-premium="dreamclock_accessories_pack" hidden>Cristal Premium 3</option>
       <option value="🧿" data-premium="dreamclock_accessories_pack" hidden>Amuleto Premium 4</option>
+       <option value="🌺" data-premium="dreamclock_accessories_pack" hidden>Flor rosa Premium</option>
+       <option value="🌼" data-premium="dreamclock_accessories_pack" hidden>Flor naranja Premium</option>
+       <option value="🌹" data-premium="dreamclock_accessories_pack" hidden>Flor roja Premium</option>
+       <option value="💐" data-premium="dreamclock_accessories_pack" hidden>Flor blanca Premium</option>
+       <option value="🌙" data-premium="dreamclock_accessories_pack" hidden>Luna plateada Premium</option>
+       <option value="✨" data-premium="dreamclock_accessories_pack" hidden>Lluvia de estrellas Premium</option>
+       <option value="🔷" data-premium="dreamclock_accessories_pack" hidden>Cristal flotante Premium</option>
+       <option value="🔹" data-premium="dreamclock_accessories_pack" hidden>Jardín de cristales Premium</option>
     </select>
     <div id="premiumAccessoryGrid" class="premium-asset-grid" aria-label="Accesorios Premium"></div>
   </details>
@@ -1368,7 +1376,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 <section id="tab-store" class="app-tab tool-panel">
 <h2>🛍️ Tienda DREAM CLOCK</h2>
-<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 8 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo.</p>
+<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo.</p>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
 <p>Conectando con Google Play...</p>
 </div>
@@ -1440,7 +1448,15 @@ const DREAM_PREMIUM_ACCESSORIES = [
   {id:"crystal-1",name:"Cristal brillante",emoji:"💎",src:"premium/accessories/crystal-1.svg"},
   {id:"crystal-2",name:"Esfera mágica",emoji:"🔮",src:"premium/accessories/crystal-2.svg"},
   {id:"crystal-3",name:"Cristal celeste",emoji:"💠",src:"premium/accessories/crystal-3.svg"},
-  {id:"crystal-4",name:"Amuleto azul",emoji:"🧿",src:"premium/accessories/crystal-4.svg"}
+  {id:"crystal-4",name:"Amuleto azul",emoji:"🧿",src:"premium/accessories/crystal-4.svg"},
+  {id:"flower-pink",name:"Flor rosa",emoji:"🌺",src:"premium/accessories/kitbitz/flower-pink.svg"},
+  {id:"flower-orange",name:"Flor naranja",emoji:"🌼",src:"premium/accessories/kitbitz/flower-orange.svg"},
+  {id:"flower-red",name:"Flor roja",emoji:"🌹",src:"premium/accessories/kitbitz/flower-red.svg"},
+  {id:"flower-white",name:"Flor blanca",emoji:"💐",src:"premium/accessories/kitbitz/flower-white.svg"},
+  {id:"moon",name:"Luna plateada",emoji:"🌙",src:"premium/accessories/kitbitz/moon.svg"},
+  {id:"stars",name:"Lluvia de estrellas",emoji:"✨",src:"premium/accessories/kitbitz/stars.svg"},
+  {id:"floating-crystal",name:"Cristal flotante",emoji:"🔷",src:"premium/accessories/kitbitz/floating-crystal.svg"},
+  {id:"crystal-shrub",name:"Jardín de cristales",emoji:"🔹",src:"premium/accessories/kitbitz/crystal-shrub.svg"}
 ];
 function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
   const host = document.getElementById(containerId);

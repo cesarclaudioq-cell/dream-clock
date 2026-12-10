@@ -5,7 +5,7 @@
   "counts": {
     "pets": 38,
     "scenes": 8,
-    "accessories": 8,
+    "accessories": 16,
     "freeIncludedVideos": 2
   },
   "entitlements": {
@@ -396,6 +396,62 @@
       "path": "premium/accessories/crystal-4.svg",
       "license": "CC0-1.0",
       "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "flower-pink",
+      "name": "Flor rosa",
+      "path": "premium/accessories/kitbitz/flower-pink.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "flower-orange",
+      "name": "Flor naranja",
+      "path": "premium/accessories/kitbitz/flower-orange.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "flower-red",
+      "name": "Flor roja",
+      "path": "premium/accessories/kitbitz/flower-red.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "flower-white",
+      "name": "Flor blanca",
+      "path": "premium/accessories/kitbitz/flower-white.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "moon",
+      "name": "Luna plateada",
+      "path": "premium/accessories/kitbitz/moon.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "stars",
+      "name": "Lluvia de estrellas",
+      "path": "premium/accessories/kitbitz/stars.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "floating-crystal",
+      "name": "Cristal flotante",
+      "path": "premium/accessories/kitbitz/floating-crystal.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
+    },
+    {
+      "id": "crystal-shrub",
+      "name": "Jardín de cristales",
+      "path": "premium/accessories/kitbitz/crystal-shrub.svg",
+      "license": "CC0-1.0",
+      "source": "https://github.com/CaptExcellent/kits-library-assets"
     }
   ],
   "freeVideos": [
@@ -411,6 +467,7 @@
   "notes": [
     "Los videos personales se desbloquean con dreamclock_alarm_video y permanecen locales en el dispositivo.",
     "Los recursos visuales no conceden Premium por sí solos; requieren la verificación de compra.",
-    "Se añadieron 22 ilustraciones PNG de Kenney Animal Pack Remastered (variante Round), licencia CC0-1.0; oso y búho completan opciones Premium que ya existían en el selector."
+    "Se añadieron 22 ilustraciones PNG de Kenney Animal Pack Remastered (variante Round), licencia CC0-1.0; oso y búho completan opciones Premium que ya existían en el selector.",
+    "Se añadieron 8 elementos decorativos SVG de Kitbitz Assets: cuatro flores, luna, estrellas y dos cristales. El repositorio declara CC0 1.0; se guardaron separados en premium/accessories/kitbitz."
   ]
 }

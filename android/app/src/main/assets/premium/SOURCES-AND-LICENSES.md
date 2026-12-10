@@ -103,3 +103,19 @@ Archivos incorporados bajo `pets/kenney/`:
 - Ballena — `whale.png`
 
 Crédito de cortesía: “Kenney — Animal Pack Remastered (CC0)”. La atribución no es obligatoria según la página oficial de Kenney.
+
+
+## Fuente 4 — Kitbitz Assets (accesorios decorativos)
+
+Repositorio y licencia: https://github.com/CaptExcellent/kits-library-assets  
+El archivo LICENSE.md del repositorio dedica los recursos originales cubiertos por los titulares al dominio público mediante CC0 1.0 Universal y permite uso comercial, modificación y redistribución sin atribución obligatoria. Los SVG incorporados son:
+- Flor rosa — `flower-pink.svg`
+- Flor naranja — `flower-orange.svg`
+- Flor roja — `flower-red.svg`
+- Flor blanca — `flower-white.svg`
+- Luna plateada — `moon.svg`
+- Lluvia de estrellas — `stars.svg`
+- Cristal flotante — `floating-crystal.svg`
+- Jardín de cristales — `crystal-shrub.svg`
+
+Se guardan en `accessories/kitbitz/`. Se conserva la separación por fuente y no se utilizan nombres o marcas de terceros como contenido del producto.

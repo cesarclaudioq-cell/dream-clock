@@ -70,3 +70,8 @@ La rama estable `dream-clock-5.2.13-final-icon` y sus testers no se modifican.
 ### Ampliación de mascotas — 22 recursos adicionales
 
 Se integró Kenney Animal Pack Remastered, variante Round, con licencia CC0. El pack oficial informa 240 archivos 2D y CC0. La selección incorporada agrega oso, búfalo, pollito, gallina, vaca, cocodrilo, pato, elefante, rana, cabra, hipopótamo, caballo, mono, alce, narval, búho, loro, cerdito, perezoso, serpiente, morsa y ballena. Los elementos oso y búho completan opciones Premium preexistentes; las otras veinte especies se agregan también al selector de mascotas.
+
+
+### Ampliación de accesorios — 8 recursos adicionales
+
+Se agregaron cuatro flores de distintos colores, una luna, estrellas y dos elementos de cristal procedentes de Kitbitz Assets, cuyo repositorio publica licencia CC0 1.0. Se integraron en el mismo selector y entitlement de accesorios Premium.
