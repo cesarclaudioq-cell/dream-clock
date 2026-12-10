@@ -199,18 +199,34 @@ async function readinessHandler(env) {
     if (!table) {
       return json({ ok: false, ready: false, error: "DATABASE_SCHEMA_MISSING" }, 503);
     }
-    // This confirms the service-account key can mint an OAuth token.
-    // Play Console application permissions still require a real purchase test.
-    await accessToken(env);
+
+    // Read-only Google Play Developer API call: confirms both OAuth and app-level permissions.
+    const path = "/applications/" + encodeURIComponent(env.PACKAGE_NAME)
+      + "/oneTimeProducts?pageSize=1000";
+    const catalog = await playRequest(env, path);
+    const products = Array.isArray(catalog?.oneTimeProducts) ? catalog.oneTimeProducts : [];
+    const premiumProduct = products.find(item => item?.productId === PRODUCT_ID) || null;
+    const purchaseOptions = Array.isArray(premiumProduct?.purchaseOptions)
+      ? premiumProduct.purchaseOptions : [];
+
     return json({
       ok: true,
       ready: true,
-      checks: { database: "ok", googleServiceAccountOAuth: "ok" },
-      playDeveloperApiPermissions: "not_yet_tested"
+      checks: {
+        database: "ok",
+        googleServiceAccountOAuth: "ok",
+        googlePlayDeveloperApiRead: "ok"
+      },
+      premiumProduct: {
+        id: PRODUCT_ID,
+        found: Boolean(premiumProduct),
+        purchaseOptions: purchaseOptions.length
+      },
+      licensedPurchaseVerification: "not_yet_tested"
     });
   } catch (error) {
     console.error("readiness check failed", error.message);
-    return json({ ok: false, ready: false, error: "SERVICE_NOT_READY" }, 503);
+    return json({ ok: false, ready: false, error: "GOOGLE_PLAY_READINESS_FAILED" }, 503);
   }
 }
 
