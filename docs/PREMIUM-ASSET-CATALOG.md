@@ -80,3 +80,8 @@ Se agregaron cuatro flores de distintos colores, una luna, estrellas y dos eleme
 ## Publicidad en la app
 
 La candidata separa los anuncios de prueba de los anuncios de producción. Solo las personas que indiquen 18 años o más pueden recibir banners; menores de edad y edades no declaradas no reciben anuncios. Los banners se colocan en la actividad principal, nunca en la pantalla nativa de alarma. La compuerta del titular permanece apagada hasta publicar el mensaje de consentimiento de AdMob y probar el flujo de privacidad y anuncios.
+
+
+## Variables de publicación
+
+La rama usa las variables de GitHub Actions `PREMIUM_BACKEND_URL`, `DREAM_CLOCK_PURCHASES_ENABLED` y `DREAM_CLOCK_ADS_ENABLED`. Los valores seguros por defecto son URL vacía y ambos interruptores en `false`. Para habilitar compras, primero hay que desplegar el Worker y verificar una compra real de prueba con la API de Google Play. Para anuncios, primero hay que publicar y probar el mensaje UMP de AdMob. No se incluyen claves privadas ni secretos en el APK.

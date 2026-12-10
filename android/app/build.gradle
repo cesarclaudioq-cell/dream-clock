@@ -17,6 +17,9 @@ configurations.configureEach {
 android {
     namespace 'com.dreamclock.app'
     compileSdk 36
+    buildFeatures {
+        buildConfig true
+    }
     signingConfigs {
         release {
             def ks = System.getenv('DREAMCLOCK_KEYSTORE_FILE')
@@ -53,6 +56,19 @@ android {
         targetSdk 36
         versionCode 20
         versionName '5.2.14'
+
+        def premiumBackendUrl = System.getenv('PREMIUM_BACKEND_URL')?.trim() ?: ''
+        if (premiumBackendUrl && !(premiumBackendUrl ==~ /^https:\/\/[A-Za-z0-9.-]+\.workers\.dev$/)) {
+            throw new GradleException('PREMIUM_BACKEND_URL must be the HTTPS origin of the DREAM CLOCK Cloudflare Worker.')
+        }
+        def purchasesEnabled = (System.getenv('DREAM_CLOCK_PURCHASES_ENABLED') ?: 'false').toBoolean()
+        def adsEnabled = (System.getenv('DREAM_CLOCK_ADS_ENABLED') ?: 'false').toBoolean()
+        if (purchasesEnabled && !premiumBackendUrl) {
+            throw new GradleException('Purchases cannot be enabled without PREMIUM_BACKEND_URL.')
+        }
+        buildConfigField 'String', 'PREMIUM_BACKEND_URL', '"' + premiumBackendUrl + '"'
+        buildConfigField 'boolean', 'DREAM_CLOCK_PURCHASES_ENABLED', purchasesEnabled.toString()
+        buildConfigField 'boolean', 'DREAM_CLOCK_ADS_ENABLED', adsEnabled.toString()
     }
 }
 

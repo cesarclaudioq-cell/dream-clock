@@ -34,6 +34,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PREMIUM_BACKEND_URL: ${{ vars.PREMIUM_BACKEND_URL }}
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ vars.DREAM_CLOCK_PURCHASES_ENABLED }}
+      DREAM_CLOCK_ADS_ENABLED: ${{ vars.DREAM_CLOCK_ADS_ENABLED }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -110,7 +114,10 @@ jobs:
           grep -q "class DreamClockBilling" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableOneTimeProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableAutoServiceReconnection" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
-          grep -q "PURCHASES_ENABLED = false" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.DREAM_CLOCK_PURCHASES_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "DREAM_CLOCK_PURCHASES_ENABLED" android/app/build.gradle
+          grep -q "PREMIUM_BACKEND_URL" android/app/build.gradle
           grep -q "launchBillingFlow" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "setOfferToken" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "En preparación" android/app/src/main/assets/index.html
@@ -130,7 +137,10 @@ jobs:
           grep -q "loadAndShowConsentFormIfRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "ADS_ENABLED_BY_OWNER = false" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "DREAM_CLOCK_ADS_ENABLED" android/app/build.gradle
+          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q 'return "adult".equals(prefs().getString(KEY_AGE_GROUP, "unset"));' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           ! grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "setAgeRestrictedTreatment" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java

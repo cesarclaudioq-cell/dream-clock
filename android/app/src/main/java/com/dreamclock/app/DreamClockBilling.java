@@ -21,9 +21,9 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     private static final String PREFS = "dream_clock_store";
     // Mantener desactivadas las compras hasta configurar productos reales y validar
     // el flujo completo (incluida la verificación de compra) en Google Play.
-    private static final boolean PURCHASES_ENABLED = false;
+    private static final boolean PURCHASES_ENABLED = BuildConfig.DREAM_CLOCK_PURCHASES_ENABLED;
     // Set only after deploying and testing backend/premium. Never point this at an untrusted host.
-    private static final String PREMIUM_BACKEND_URL = "";
+    private static final String PREMIUM_BACKEND_URL = BuildConfig.PREMIUM_BACKEND_URL;
     // One non-consumable Play Console product unlocks every Premium entitlement.
     private static final String[] IDS = { "pack_premium_dream_clock" };
     private static final String[] ENTITLEMENTS = {
@@ -131,8 +131,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        if (!PURCHASES_ENABLED) {
-            setStatus("Las compras se habilitarán después de configurar y validar los productos premium.");
+        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL.trim().isEmpty()) {
+            setStatus("Las compras están en preparación: falta habilitar el servidor seguro y validar el producto en Google Play.");
             return false;
         }
         if (!client.isReady()) {

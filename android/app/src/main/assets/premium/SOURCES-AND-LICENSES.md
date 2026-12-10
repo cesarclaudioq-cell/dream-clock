@@ -124,3 +124,13 @@ Se guardan en `accessories/kitbitz/`. Se conserva la separación por fuente y no
 ## Publicidad segura para la candidata 5.2.14 ampliada
 
 La publicidad permanece desactivada por la compuerta del titular hasta publicar el mensaje de consentimiento de AdMob y completar una prueba en producción. La elegibilidad se limita a personas de 18 años o más; menores y edades desconocidas no reciben anuncios. Las compilaciones debug y la variante `.preview2` usan el identificador de banner de prueba oficial de Google; el identificador del editor se reserva para la variante `production`. La pantalla nativa de alarma no contiene banners.
+
+
+## Configuración final de monetización
+
+La candidata lee tres variables de repositorio de GitHub Actions (no secretos):
+- `PREMIUM_BACKEND_URL`: origen HTTPS exacto del Worker, sin barra final. Las compras no compilan como habilitadas si falta.
+- `DREAM_CLOCK_PURCHASES_ENABLED`: permanece `false` hasta desplegar el Worker, conceder al service account acceso a Play Console, crear y activar el producto único y completar una compra de prueba verificada.
+- `DREAM_CLOCK_ADS_ENABLED`: permanece `false` hasta publicar el mensaje UMP/Privacy & Messaging de AdMob y comprobar el flujo de consentimiento.
+
+Si las variables no existen, la compilación usa valores seguros por defecto. Las compras tampoco abren la hoja de pago si el endpoint está vacío. Los anuncios se limitan a mayores de 18; debug y preview usan el ID de prueba oficial de Google.

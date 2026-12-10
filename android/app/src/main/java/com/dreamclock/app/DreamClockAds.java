@@ -32,7 +32,7 @@ import com.google.android.ump.UserMessagingPlatform;
 public final class DreamClockAds {
     private static final String PREFS = "dream_clock_ads";
     private static final String KEY_AGE_GROUP = "age_group";
-    private static final boolean ADS_ENABLED_BY_OWNER = false;
+    private static final boolean ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED;
     private static final String TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111";
     private static final String PRODUCTION_BANNER_AD_UNIT_ID = "ca-app-pub-6618967415887389/3299718110";
 

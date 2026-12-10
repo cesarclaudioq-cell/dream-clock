@@ -7,12 +7,13 @@ on:
       - dream-clock-release-prep-no-ads
       - dream-clock-5.2.14-premium-expanded
       - dream-clock-premium-cloudflare
-      - dream-clock-5.2.14-premium-expanded
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
+
   pull_request:
     branches:
+      - dream-clock-5.2.14-premium-expanded
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-release-prep-no-ads
     paths:
