@@ -16,11 +16,11 @@ La carpeta de recursos está en `android/app/src/main/assets/premium/`. Su manif
 
 ## Contenido incluido
 
-### Mascotas — 16 imágenes WebP
+### Mascotas — 38 imágenes (16 WebP + 22 PNG)
 
 Jirafa, gorila, hiena, canguro, koala, leopardo, león, orca, panda, pingüino, oso polar, panda rojo, rinoceronte, tucán, lobo y cebra.
 
-Fuente: [Animoon](https://github.com/smnandre/animoon), licencia CC0 1.0 Universal. La tortuga se conserva como opción gratuita ya existente y no se duplica en Premium.
+Fuentes: [Animoon](https://github.com/smnandre/animoon) (16 archivos CC0) y [Kenney Animal Pack Remastered](https://kenney.nl/assets/animal-pack-remastered) (22 archivos CC0). La tortuga se conserva como opción gratuita ya existente y no se duplica en Premium.
 
 ### Escenarios — 8 fondos WebP
 
@@ -65,3 +65,8 @@ Ver `android/app/src/main/assets/premium/SOURCES-AND-LICENSES.md` para el invent
 5. Mantener `PURCHASES_ENABLED=false` y anuncios apagados hasta superar esas pruebas.
 
 La rama estable `dream-clock-5.2.13-final-icon` y sus testers no se modifican.
+
+
+### Ampliación de mascotas — 22 recursos adicionales
+
+Se integró Kenney Animal Pack Remastered, variante Round, con licencia CC0. El pack oficial informa 240 archivos 2D y CC0. La selección incorporada agrega oso, búfalo, pollito, gallina, vaca, cocodrilo, pato, elefante, rana, cabra, hipopótamo, caballo, mono, alce, narval, búho, loro, cerdito, perezoso, serpiente, morsa y ballena. Los elementos oso y búho completan opciones Premium preexistentes; las otras veinte especies se agregan también al selector de mascotas.

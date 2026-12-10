@@ -20,6 +20,7 @@ on:
       - dream-clock-5.2.13-final-icon
       - dream-clock-release-prep-no-ads
       - dream-clock-5.2.14-cloudflare-integration
+      - dream-clock-5.2.14-premium-expanded
     paths:
       - "android/**"
       - "*.mp3"
@@ -273,10 +274,10 @@ jobs:
           AAB=android/app/build/outputs/bundle/production/app-production.aab
           test -s "$PREMIUM/PREMIUM-CATALOG.json"
           test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
-          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f -name '*.webp' | wc -l)
+          PETS=$(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \) | wc -l)
           SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f -name '*.webp' | wc -l)
           ACCESSORIES=$(find "$PREMIUM/accessories" -maxdepth 1 -type f -name '*.svg' | wc -l)
-          test "$PETS" -eq 16
+          test "$PETS" -eq 38
           test "$SCENES" -eq 8
           test "$ACCESSORIES" -eq 8
           grep -q 'dreamclock_pets_pack' "$PREMIUM/PREMIUM-CATALOG.json"
@@ -291,7 +292,7 @@ jobs:
           APK_FILES="$(unzip -Z1 "$APK")"
           grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
           grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "assets/$relative" <<< "$APK_FILES"
           done
@@ -302,7 +303,7 @@ jobs:
           grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "base/assets/$relative" <<< "$AAB_FILES"
           done

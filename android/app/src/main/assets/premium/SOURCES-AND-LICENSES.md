@@ -6,7 +6,7 @@ Estado: recursos integrados en la candidata; todavía requieren prueba visual y 
 
 ## Contenido incorporado
 
-- 16 mascotas ilustradas en WebP bajo `pets/`.
+- 38 mascotas ilustradas: 16 imágenes WebP de Animoon y 22 PNG de Kenney Animal Pack Remastered bajo `pets/`.
 - 8 fondos ilustrados de escenarios en WebP bajo `scenes/`.
 - 8 accesorios decorativos SVG bajo `accessories/`.
 - Los dos videos incluidos de DREAM CLOCK siguen siendo gratuitos y no se reemplazaron.
@@ -71,3 +71,35 @@ Conservar este archivo junto con los binarios. Antes de publicar, realizar la re
 ## Nota de producto
 
 El uso de la colección visual requiere que el entitlement correspondiente esté confirmado por Google Play y el servidor de validación. Mantener las compras desactivadas hasta superar las pruebas de backend, compra de licencia, restauración, cancelación y reembolso. La presencia de recursos en el APK no debe desbloquearlos por sí sola.
+
+
+## Fuente 3 — Kenney Animal Pack Remastered
+
+Página oficial: https://kenney.nl/assets/animal-pack-remastered  
+Licencia indicada por Kenney: Creative Commons CC0. El pack oficial declara 240 archivos 2D y licencia CC0; permite uso comercial, modificación y redistribución. Se incluyen únicamente recursos de la variante Round, sin usar logos ni marcas.
+
+Archivos incorporados bajo `pets/kenney/`:
+- Oso — `bear.png`
+- Búfalo — `buffalo.png`
+- Pollito — `chick.png`
+- Gallina — `chicken.png`
+- Vaca — `cow.png`
+- Cocodrilo — `crocodile.png`
+- Pato — `duck.png`
+- Elefante — `elephant.png`
+- Rana — `frog.png`
+- Cabra — `goat.png`
+- Hipopótamo — `hippo.png`
+- Caballo — `horse.png`
+- Mono — `monkey.png`
+- Alce — `moose.png`
+- Narval — `narwhal.png`
+- Búho — `owl.png`
+- Loro — `parrot.png`
+- Cerdito — `pig.png`
+- Perezoso — `sloth.png`
+- Serpiente — `snake.png`
+- Morsa — `walrus.png`
+- Ballena — `whale.png`
+
+Crédito de cortesía: “Kenney — Animal Pack Remastered (CC0)”. La atribución no es obligatoria según la página oficial de Kenney.

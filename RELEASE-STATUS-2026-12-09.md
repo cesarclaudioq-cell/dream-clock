@@ -18,7 +18,7 @@ Este documento es el estado más reciente y prevalece sobre documentos anteriore
 ### Aplicación y catálogo
 
 - Candidata Android: 5.2.14 / versionCode 20 / targetSdk 36.
-- Catálogo incorporado: 16 mascotas, 8 escenarios y 8 accesorios.
+- Catálogo incorporado: 38 mascotas, 8 escenarios y 8 accesorios.
 - Catálogo JSON y documentación de fuentes/licencias incluidos.
 - Los dos videos incluidos siguen gratuitos.
 - Se agregaron comprobaciones para verificar que el APK y el AAB contienen todos los recursos Premium y los dos videos gratuitos.
@@ -72,3 +72,8 @@ La compilación Android de la rama `dream-clock-5.2.14-cloudflare-integration` s
 ## Conclusión
 
 El trabajo que puede hacerse solo con el repositorio quedó avanzado: catálogo integrado, backend candidato incorporado, workflows protegidos y verificaciones reforzadas. La activación real de cobros y anuncios no se puede completar sin los secretos, permisos y pruebas dentro de las cuentas del titular. No se debe simular esa parte ni habilitarla antes de verificarla.
+
+
+## Actualización de catálogo — 10 de diciembre de 2026
+
+Rama de trabajo adicional: `dream-clock-5.2.14-premium-expanded`, separada de `dream-clock-5.2.14-cloudflare-integration`. Se agregan 22 recursos de mascotas Kenney CC0 y el catálogo queda con 38 mascotas, 8 escenarios y 8 accesorios. Esta ampliación no activa compras ni anuncios y no modifica la versión estable 5.2.13 ni el canal de testers.

@@ -27,7 +27,7 @@ Los dos videos incluidos no se mueven detrás de un pago. Los archivos auxiliare
 
 ## Catálogo incorporado en 5.2.14
 
-- 16 mascotas.
+- 38 mascotas.
 - 8 escenarios.
 - 8 accesorios.
 - 2 videos incluidos gratuitos.
@@ -104,3 +104,8 @@ No activar la compra ni conectar el endpoint hasta:
 ## Protección de producción
 
 No modificar `dream-clock-5.2.13-final-icon`, no actualizar los testers, no activar anuncios, no cambiar `PURCHASES_ENABLED`, no publicar ni subir el AAB sin autorización expresa del titular.
+
+
+## Ampliación del catálogo — 10 de diciembre de 2026
+
+La rama `dream-clock-5.2.14-premium-expanded` agrega 22 imágenes de mascotas Kenney CC0, amplía el catálogo a 38 mascotas y actualiza el selector y las verificaciones de empaquetado. No se modifican el flujo nativo de alarma, la rama 5.2.13, los permisos de compra ni el estado de anuncios.
