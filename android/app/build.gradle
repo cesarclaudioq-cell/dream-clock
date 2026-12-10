@@ -38,7 +38,7 @@ android {
             minifyEnabled false
             // La app preview conserva el package .preview2 y no inicia compras reales.
             buildConfigField 'boolean', 'PURCHASES_ENABLED', 'false'
-            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'false'
+            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'true'
         }
         production {
             // Variante destinada al canal de prueba de Google Play.
@@ -50,7 +50,7 @@ android {
             minifyEnabled false
             // Variante oficial firmada para pruebas de Billing en Play Console; no subir a producción hasta cerrar la auditoría.
             buildConfigField 'boolean', 'PURCHASES_ENABLED', 'true'
-            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'false'
+            buildConfigField 'boolean', 'ADS_ENABLED_BY_OWNER', 'true'
         }
     }
     defaultConfig {
@@ -58,7 +58,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 21
+        versionCode 22
         versionName '5.2.14'
         // Debug y release preview nunca abren cobros ni envían anuncios.
         // La variante production sobrescribe solo la compuerta de compras.
