@@ -111,8 +111,10 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                             + (unfetched.isEmpty()
                                 ? "Revisá la disponibilidad y el país de la cuenta de Google Play."
                                 : unfetched));
-                    } else {
+                    } else if (PURCHASES_ENABLED) {
                         setStatus("Google Play devolvió el producto y el precio. La tienda está lista para una compra de prueba.");
+                    } else {
+                        setStatus("Google Play devolvió el producto y el precio. Las compras permanecen desactivadas hasta completar la verificación del servidor seguro.");
                     }
                 }
             } else {
