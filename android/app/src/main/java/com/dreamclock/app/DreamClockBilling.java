@@ -87,30 +87,76 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         client.queryProductDetailsAsync(params, (result, response) -> {
             products.clear();
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && response != null) {
-                for (ProductDetails detail : response.getProductDetailsList()) {
-                    if (Arrays.asList(IDS).contains(detail.getProductId())) {
-                        products.put(detail.getProductId(), detail);
+                List<ProductDetails> fetched = response.getProductDetailsList();
+                if (fetched != null) {
+                    for (ProductDetails detail : fetched) {
+                        if (Arrays.asList(IDS).contains(detail.getProductId())) {
+                            products.put(detail.getProductId(), detail);
+                        }
                     }
                 }
+                String unfetched = describeUnfetchedProducts(response);
                 if (products.isEmpty()) {
                     setStatus("Google Play Billing respondió correctamente, pero no devolvió la ficha de "
-                        + IDS[0] + ". El producto está confirmado como activo en Play Console. "
-                        + "Comprobá que DREAM CLOCK esté instalada desde Google Play (prueba interna), "
-                        + "con el paquete oficial com.cesarclaudioq.dreamclock y la cuenta que aceptó la prueba.");
+                        + IDS[0] + ". " + (unfetched.isEmpty()
+                            ? "No llegó un motivo detallado. Verificá que la app esté instalada desde Google Play, en Alpha, con la cuenta inscrita."
+                            : unfetched));
                 } else {
                     ProductDetails detail = products.get(IDS[0]);
-                    if (getOffer(detail) == null) {
-                        setStatus("Google Play devolvió " + IDS[0]
-                            + ", pero no informó una opción de compra disponible para esta cuenta.");
+                    if (detail == null) {
+                        setStatus("Google Play devolvió una ficha distinta del producto solicitado. " + unfetched);
+                    } else if (!"com.cesarclaudioq.dreamclock".equals(detail.getPackageName())) {
+                        setStatus("Google Play devolvió el producto para otro paquete: "
+                            + detail.getPackageName() + ". Se bloqueó la compra por seguridad.");
+                        products.clear();
+                    } else if (getOffer(detail) == null) {
+                        setStatus("Google Play encontró " + IDS[0]
+                            + " pero no devolvió una opción de compra con precio para esta cuenta. "
+                            + (unfetched.isEmpty()
+                                ? "Revisá la disponibilidad y el país de la cuenta de Google Play."
+                                : unfetched));
                     } else {
                         setStatus("Google Play devolvió el producto y el precio. La tienda está lista para una compra de prueba.");
                     }
                 }
             } else {
-                setStatus("Google Play Billing error " + result.getResponseCode()
+                setStatus("Google Play Billing devolvió código " + result.getResponseCode()
                     + ": " + result.getDebugMessage());
             }
         });
+    }
+
+    /** Return the reason Google Play gives when a requested product could not be fetched. */
+    private String describeUnfetchedProducts(QueryProductDetailsResult response) {
+        List<UnfetchedProduct> missing = response.getUnfetchedProductList();
+        if (missing == null || missing.isEmpty()) return "";
+        StringBuilder detail = new StringBuilder("Diagnóstico de Google Play: ");
+        for (UnfetchedProduct item : missing) {
+            if (detail.length() > 24) detail.append("; ");
+            int code = item.getStatusCode();
+            String reason;
+            switch (code) {
+                case 2: reason = "formato de ID de producto inválido"; break;
+                case 3: reason = "producto no encontrado o aún no propagado"; break;
+                case 4: reason = "no hay una opción de compra elegible para esta cuenta o región"; break;
+                case 5: reason = "producto no habilitado para venta cruzada"; break;
+                default: reason = "motivo desconocido"; break;
+            }
+            detail.append(item.getProductId()).append(": ").append(reason)
+                .append(" (código ").append(code).append(")");
+        }
+        return detail.toString();
+    }
+
+    /** Re-query product details when the user opens the store or requests a refresh. */
+    public void refreshProducts() {
+        if (client.isReady()) {
+            setStatus("Actualizando el precio y la disponibilidad en Google Play...");
+            queryProducts();
+        } else {
+            setStatus("Reconectando con Google Play para consultar el precio...");
+            connect();
+        }
     }
 
     private ProductDetails.OneTimePurchaseOfferDetails getOffer(ProductDetails detail) {
@@ -148,7 +194,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL.trim().isEmpty()) {
+        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL == null || PREMIUM_BACKEND_URL.trim().isEmpty()) {
             setStatus("Las compras están en preparación: falta habilitar el servidor seguro y validar el producto en Google Play.");
             return false;
         }
