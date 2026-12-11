@@ -47,6 +47,7 @@ public final class DreamClockAds {
     private final Activity activity;
     private final FrameLayout host;
     private final ConsentInformation consentInformation;
+    private final Runnable privacyOptionsStateListener;
     private AdView adView;
     private boolean initializing;
     private boolean initialized;
@@ -55,11 +56,23 @@ public final class DreamClockAds {
     private boolean consentStarted;
     private boolean consentReady;
 
-    public DreamClockAds(Activity activity, FrameLayout host) {
+    public DreamClockAds(Activity activity, FrameLayout host, Runnable privacyOptionsStateListener) {
         this.activity = activity;
         this.host = host;
+        this.privacyOptionsStateListener = privacyOptionsStateListener;
         this.consentInformation = UserMessagingPlatform.getConsentInformation(activity);
         host.setVisibility(View.GONE);
+    }
+
+    private void notifyPrivacyOptionsStateChanged() {
+        if (privacyOptionsStateListener != null) {
+            activity.runOnUiThread(privacyOptionsStateListener);
+        }
+    }
+
+    public boolean isPrivacyOptionsRequired() {
+        return consentInformation.getPrivacyOptionsRequirementStatus()
+            == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
 
     private SharedPreferences prefs() {
@@ -100,8 +113,8 @@ public final class DreamClockAds {
     public void onResume() {
         if (destroyed) return;
         // Do not initialize advertising consent flows before an age band is
-        // selected, or for under-13/unknown users who are never eligible for ads.
-        // Teen/adult users may complete UMP even while the owner keeps ads off.
+        // selected, or for anyone under 18 / unknown who never receives ad requests.
+        // Only users who declare 18+ can proceed to UMP and an eligible banner.
         if (!ageAllowsAds()) {
             host.setVisibility(View.GONE);
             return;
@@ -140,6 +153,7 @@ public final class DreamClockAds {
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> {
                 if (destroyed || activity.isFinishing()) return;
                 consentReady = consentInformation.canRequestAds();
+                notifyPrivacyOptionsStateChanged();
                 if (consentReady) onResume();
                 else host.setVisibility(View.GONE);
             }),
@@ -147,6 +161,7 @@ public final class DreamClockAds {
                 if (destroyed || activity.isFinishing()) return;
                 // UMP may retain a valid previous-session consent choice after a network error.
                 consentReady = consentInformation.canRequestAds();
+                notifyPrivacyOptionsStateChanged();
                 if (consentReady) onResume();
                 else host.setVisibility(View.GONE);
             }
@@ -164,6 +179,7 @@ public final class DreamClockAds {
         UserMessagingPlatform.showPrivacyOptionsForm(activity, formError -> {
             if (destroyed) return;
             consentReady = consentInformation.canRequestAds();
+            notifyPrivacyOptionsStateChanged();
             if (consentReady && mayRequestAds()) refresh();
             else {
                 destroyAdView();
