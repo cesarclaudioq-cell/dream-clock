@@ -6,6 +6,7 @@ on:
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-release-prep-no-ads
       - dream-clock-premium-cloudflare
+      - dream-clock-5.2.14-alpha-monetization-source
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
