@@ -2503,21 +2503,22 @@ function refreshDreamStore(){
    const title=labels[p.id]||p.title||"Contenido premium";
    const price=p.price||"Precio todavía no informado por Google Play";
    const disabled=!p.available||!p.canPurchase||owned;
+   const billingDiagnostic=p.diagnostic||entitlements.status||"Google Play todavía está consultando el producto.";
    const explanation=owned
      ? "El Pack Premium ya está desbloqueado."
      : !p.available
-       ? "Google Play todavía no devuelve el producto ni su precio. En Play Console debe estar activo el producto único pack_premium_dream_clock y disponible para el canal de prueba."
+       ? "Google Play Billing todavía no entregó la ficha ni el precio a esta instalación. "+billingDiagnostic
        : !p.canPurchase
-         ? "El producto aparece en Google Play, pero las compras siguen bloqueadas hasta completar y probar la verificación segura."
+         ? billingDiagnostic+" El contenido no se desbloquea hasta verificar la compra."
          : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
    return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><p class="muted-note">'+explanation+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
  }).join("")||"<p>Google Play todavía no informa productos disponibles para esta aplicación.</p>";
  const missingProduct=products.some(p=>!p.available);
  const gatedPurchase=products.some(p=>p.available&&!p.canPurchase&&!entitlements[p.id]);
  status.textContent=missingProduct
-   ? "Falta activar o publicar el producto pack_premium_dream_clock en Google Play Console. Por eso todavía no aparece un precio."
+   ? (products.find(p=>!p.available)?.diagnostic||"Google Play Billing no devolvió ProductDetails para pack_premium_dream_clock. El producto ya fue verificado en Play Console; falta revisar por qué Billing no lo entrega a esta cuenta/instalación.")
    : gatedPurchase
-     ? "El producto está encontrado, pero falta terminar las pruebas del servidor seguro antes de aceptar cobros."
+     ? (entitlements.status||"El producto está encontrado, pero falta terminar las pruebas del servidor seguro antes de aceptar cobros.")
      : entitlements.status||"La tienda se está conectando.";
 }
 function buyDreamStoreProduct(id){
