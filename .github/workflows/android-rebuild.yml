@@ -178,6 +178,16 @@ jobs:
         run: |
           gradle --no-daemon -p android :app:assembleProduction
           gradle --no-daemon -p android :app:bundleProduction
+      - name: Verify production BuildConfig purchase and ad modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_CONFIG="$(find android/app/build/generated/source/buildConfig -path '*/production/com/dreamclock/app/BuildConfig.java' -print -quit)"
+          test -n "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_PURCHASES_ENABLED = $DREAM_CLOCK_PURCHASES_ENABLED" "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_ADS_ENABLED = true" "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_ADS_TEST_MODE = $DREAM_CLOCK_ADS_TEST_MODE" "$BUILD_CONFIG"
+          echo "OK: production BuildConfig has purchases=$DREAM_CLOCK_PURCHASES_ENABLED, ads=true, adTestMode=$DREAM_CLOCK_ADS_TEST_MODE."
       - name: Verify production package identity
         run: |
           APK=android/app/build/outputs/apk/production/app-production.apk
