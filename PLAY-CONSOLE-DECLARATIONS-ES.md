@@ -77,6 +77,8 @@ La pantalla de edad debe permanecer neutral y no presentar una opción como reco
 - **Contains ads / Contiene anuncios:** Sí. La app incluye integración de Google Mobile Ads y un banner.
 - Los anuncios se solicitan solamente si la categoría de edad local calculada indica 18 años o más y UMP permite solicitarlos.
 - No se solicitan anuncios a menores de 18, grupo desconocido o edad no indicada.
+- En el manifiesto fusionado del AAB anterior se detectó el proveedor de inicialización automática MobileAdsInitProvider. La candidata actual elimina ese proveedor mediante la regla de manifest merger para que el SDK no se inicialice antes de la selección neutral de edad y del flujo UMP. La inicialización manual de MobileAds permanece dentro de DreamClockAds y solo se ejecuta para el grupo adulto después de que UMP indique que pueden solicitarse anuncios.
+- El permiso AD_ID sigue en el manifiesto fusionado porque es necesario para las sesiones publicitarias adultas. Debe comprobarse que no hay transmisión de Advertising ID desde menores o usuarios de edad desconocida; la pantalla neutral y la barrera de inicialización son parte de ese control.
 - No hay anuncios en la pantalla de alarma.
 - Los builds normales de prueba usan el identificador de banner de prueba de Google. La versión comercial debe construirse con el modo LIVE solo después de publicar y probar los mensajes de consentimiento de AdMob/UMP para las regiones aplicables.
 
