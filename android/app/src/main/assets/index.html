@@ -1348,7 +1348,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
 </section>
 
-<footer>DREAM CLOCK © 2026<br><button type="button" class="age-settings-button" onclick="openDreamAgeSettings()">Cambiar grupo de edad</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.showAdPrivacyOptions){DreamClockAndroid.showAdPrivacyOptions();}else{alert('Las opciones de privacidad publicitaria están disponibles en la aplicación Android.');}">Opciones de privacidad publicitaria</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.openPrivacyPolicy){DreamClockAndroid.openPrivacyPolicy();}else{window.open('https://cesarclaudioq-cell.github.io/dream-clock/privacy.html','_blank');}">Política de privacidad</button></footer>
+<footer>DREAM CLOCK © 2026<br><button type="button" class="age-settings-button" onclick="openDreamAgeSettings()">Cambiar grupo de edad</button><br><button id="adPrivacyOptionsButton" type="button" class="age-settings-button" style="display:none" disabled onclick="if(window.DreamClockAndroid&&DreamClockAndroid.showAdPrivacyOptions){DreamClockAndroid.showAdPrivacyOptions();}">Opciones de privacidad publicitaria</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.openPrivacyPolicy){DreamClockAndroid.openPrivacyPolicy();}else{window.open('https://cesarclaudioq-cell.github.io/dream-clock/privacy.html','_blank');}">Política de privacidad</button></footer>
 
 
 
@@ -1360,13 +1360,13 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 <section id="tab-store" class="app-tab tool-panel">
 <h2>🛍️ Tienda DREAM CLOCK</h2>
-<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 16 mascotas ilustradas, 8 escenarios completos, 8 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo.</p>
+<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo. Las compras se procesan por Google Play; los menores deben realizarlas con autorización y supervisión de un adulto.</p>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
 <p>Conectando con Google Play...</p>
 </div>
 <p id="dreamStoreStatus" class="muted-note" role="status" aria-live="polite">Consultando disponibilidad de la tienda.</p>
 <div class="tool-actions"><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
-<p class="muted-note">Las compras estarán disponibles cuando DREAM CLOCK esté publicada en una versión de prueba de Google Play y los productos estén configurados.</p>
+<p class="muted-note">La compra única se habilitará cuando Google Play devuelva el precio del producto y el servidor seguro confirme las compras. No se realizará ningún cobro mientras figure “En preparación”.</p>
 </section>
 
 <script>
@@ -1390,7 +1390,29 @@ const DREAM_PREMIUM_PETS = [
   {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",src:"premium/pets/rhinoceros.webp"},
   {id:"toucan",name:"Tucán",emoji:"🦜",src:"premium/pets/toucan.webp"},
   {id:"wolf",name:"Lobo",emoji:"🐺",src:"premium/pets/wolf.webp"},
-  {id:"zebra",name:"Cebra",emoji:"🦓",src:"premium/pets/zebra.webp"}
+  {id:"zebra",name:"Cebra",emoji:"🦓",src:"premium/pets/zebra.webp"},
+  {id:"bear",name:"Oso",emoji:"🐻",src:"premium/pets/kenney/bear.png"},
+  {id:"buffalo",name:"Búfalo",emoji:"🦬",src:"premium/pets/kenney/buffalo.png"},
+  {id:"chick",name:"Pollito",emoji:"🐤",src:"premium/pets/kenney/chick.png"},
+  {id:"chicken",name:"Gallina",emoji:"🐔",src:"premium/pets/kenney/chicken.png"},
+  {id:"cow",name:"Vaca",emoji:"🐮",src:"premium/pets/kenney/cow.png"},
+  {id:"crocodile",name:"Cocodrilo",emoji:"🐊",src:"premium/pets/kenney/crocodile.png"},
+  {id:"duck",name:"Pato",emoji:"🦆",src:"premium/pets/kenney/duck.png"},
+  {id:"elephant",name:"Elefante",emoji:"🐘",src:"premium/pets/kenney/elephant.png"},
+  {id:"frog",name:"Rana",emoji:"🐸",src:"premium/pets/kenney/frog.png"},
+  {id:"goat",name:"Cabra",emoji:"🐐",src:"premium/pets/kenney/goat.png"},
+  {id:"hippo",name:"Hipopótamo",emoji:"🦛",src:"premium/pets/kenney/hippo.png"},
+  {id:"horse",name:"Caballo",emoji:"🐴",src:"premium/pets/kenney/horse.png"},
+  {id:"monkey",name:"Mono",emoji:"🐒",src:"premium/pets/kenney/monkey.png"},
+  {id:"moose",name:"Alce",emoji:"🫎",src:"premium/pets/kenney/moose.png"},
+  {id:"narwhal",name:"Narval",emoji:"🔱",src:"premium/pets/kenney/narwhal.png"},
+  {id:"owl",name:"Búho",emoji:"🦉",src:"premium/pets/kenney/owl.png"},
+  {id:"parrot",name:"Loro",emoji:"🦜",src:"premium/pets/kenney/parrot.png"},
+  {id:"pig",name:"Cerdito",emoji:"🐷",src:"premium/pets/kenney/pig.png"},
+  {id:"sloth",name:"Perezoso",emoji:"🦥",src:"premium/pets/kenney/sloth.png"},
+  {id:"snake",name:"Serpiente",emoji:"🐍",src:"premium/pets/kenney/snake.png"},
+  {id:"walrus",name:"Morsa",emoji:"🦭",src:"premium/pets/kenney/walrus.png"},
+  {id:"whale",name:"Ballena",emoji:"🐳",src:"premium/pets/kenney/whale.png"}
 ];
 const DREAM_PREMIUM_SCENES = [
   {id:"nature",value:"premium:nature",name:"Naturaleza",src:"premium/scenes/nature.webp"},
@@ -1410,7 +1432,15 @@ const DREAM_PREMIUM_ACCESSORIES = [
   {id:"crystal-1",name:"Cristal brillante",emoji:"💎",src:"premium/accessories/crystal-1.svg"},
   {id:"crystal-2",name:"Esfera mágica",emoji:"🔮",src:"premium/accessories/crystal-2.svg"},
   {id:"crystal-3",name:"Cristal celeste",emoji:"💠",src:"premium/accessories/crystal-3.svg"},
-  {id:"crystal-4",name:"Amuleto azul",emoji:"🧿",src:"premium/accessories/crystal-4.svg"}
+  {id:"crystal-4",name:"Amuleto azul",emoji:"🧿",src:"premium/accessories/crystal-4.svg"},
+  {id:"flower-pink",name:"Flor rosa",emoji:"🌺",src:"premium/accessories/kitbitz/flower-pink.svg"},
+  {id:"flower-orange",name:"Flor naranja",emoji:"🌼",src:"premium/accessories/kitbitz/flower-orange.svg"},
+  {id:"flower-red",name:"Flor roja",emoji:"🌹",src:"premium/accessories/kitbitz/flower-red.svg"},
+  {id:"flower-white",name:"Flor blanca",emoji:"💐",src:"premium/accessories/kitbitz/flower-white.svg"},
+  {id:"moon",name:"Luna plateada",emoji:"🌙",src:"premium/accessories/kitbitz/moon.svg"},
+  {id:"stars",name:"Lluvia de estrellas",emoji:"✨",src:"premium/accessories/kitbitz/stars.svg"},
+  {id:"floating-crystal",name:"Cristal flotante",emoji:"🔷",src:"premium/accessories/kitbitz/floating-crystal.svg"},
+  {id:"crystal-shrub",name:"Jardín de cristales",emoji:"🔹",src:"premium/accessories/kitbitz/crystal-shrub.svg"}
 ];
 function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
   const host = document.getElementById(containerId);
@@ -2483,11 +2513,31 @@ function refreshDreamStore(){
      ? ["dreamclock_pets_pack","dreamclock_themes_pack","dreamclock_accessories_pack","dreamclock_alarm_video"].every(key=>entitlements[key]===true)
      : !!entitlements[p.id];
    const title=labels[p.id]||p.title||"Contenido premium";
-   const price=p.price||"Precio próximamente";
+   const price=p.price||"Precio todavía no informado por Google Play";
    const disabled=!p.available||!p.canPurchase||owned;
-   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
- }).join("")||"<p>Los productos aparecerán cuando estén configurados en Google Play Console.</p>";
- status.textContent=entitlements.status||"La tienda se está conectando.";
+   const explanation=owned
+     ? "El Pack Premium ya está desbloqueado."
+     : p.purchaseEnabled===false
+       ? "Esta instalación Preview tiene las compras desactivadas. Para comprar, instalá DREAM CLOCK desde el canal de prueba de Google Play con el paquete oficial."
+       : !p.available
+         ? (p.diagnostic||"Google Play Billing no devolvió la ficha del producto. Comprobá que instalaste desde Google Play con la cuenta que aceptó la prueba.")
+         : p.billingClientReady===false
+           ? "Conectando con Google Play. Volvé a abrir la tienda en unos segundos."
+           : !p.canPurchase
+             ? (p.diagnostic||"El producto está disponible, pero falta completar la verificación segura de compras.")
+             : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
+   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><p class="muted-note">'+explanation+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
+ }).join("")||"<p>Google Play todavía no informa productos disponibles para esta aplicación.</p>";
+ const previewInstall=products.some(p=>p.purchaseEnabled===false);
+ const missingProduct=products.some(p=>!p.available);
+ const gatedPurchase=products.some(p=>p.available&&!p.canPurchase&&!entitlements[p.id]);
+ status.textContent=previewInstall
+   ? "Esta es una instalación Preview. Las compras solo están habilitadas en la versión oficial instalada desde Google Play."
+   : missingProduct
+     ? (products.find(p=>!p.available)?.diagnostic||entitlements.status||"Google Play Billing todavía no devolvió la ficha del producto.")
+     : gatedPurchase
+       ? (entitlements.status||products[0]?.diagnostic||"El producto está encontrado, pero falta completar las pruebas del servidor seguro.")
+       : entitlements.status||"La tienda se está conectando.";
 }
 function buyDreamStoreProduct(id){
  if(!window.DreamClockAndroid||!DreamClockAndroid.buyStoreProduct)return;
@@ -2572,19 +2622,18 @@ function saveSleepSchedule(){let bed=document.getElementById("sleepBed").value,w
 #dreamAgeGate p{color:#d2e2f3;line-height:1.5}
 #dreamAgeGate .age-choice{display:block;width:100%;margin:11px 0;padding:16px 12px;border:1px solid #789bc2;border-radius:16px;background:#203e65;color:#fff;font-size:17px}
 #dreamAgeGate .age-choice:focus{outline:3px solid #91e9d0;outline-offset:2px}
-#dreamAgeGate .age-unknown{background:#102440;color:#d6e5f5;font-size:15px}
 .age-settings-button{background:transparent!important;border:1px solid #6688aa!important;color:#d8e9f7!important;font-size:13px!important;padding:8px 14px!important}
 body.dream-age-locked{overflow:hidden}
 </style>
 <section id="dreamAgeGate" role="dialog" aria-modal="true" aria-labelledby="dreamAgeTitle" aria-describedby="dreamAgeDescription">
   <div class="age-card">
     <h2 id="dreamAgeTitle">Bienvenido a DREAM CLOCK</h2>
-    <p id="dreamAgeDescription">Elegí tu grupo de edad para adaptar la publicidad. No pedimos tu fecha de nacimiento. Todas las funciones principales están disponibles para todos.</p>
+    <p id="dreamAgeDescription">Elegí tu grupo de edad. Solo las personas de 18 años o más pueden ver banners; niños, adolescentes y edades no declaradas no reciben anuncios. No pedimos tu fecha de nacimiento. Todas las funciones principales están disponibles para todos.</p>
     <button type="button" class="age-choice" onclick="chooseDreamAge('under13')">Menor de 13 años</button>
     <button type="button" class="age-choice" onclick="chooseDreamAge('teen')">De 13 a 17 años</button>
     <button type="button" class="age-choice" onclick="chooseDreamAge('adult')">18 años o más</button>
-    <button type="button" class="age-choice age-unknown" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo · Sin anuncios</button>
-    <p class="memory-note">Podés cambiar esta elección desde el menú inferior. Si no indicás una edad, no se mostrarán anuncios.</p>
+    <button type="button" class="age-choice" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo</button>
+    <p class="memory-note">Podés cambiar esta elección desde el menú inferior. Los menores de 18 años y quienes no indiquen edad no verán anuncios.</p>
   </div>
 </section>
 <script>
@@ -2634,6 +2683,24 @@ body.dream-age-locked{overflow:hidden}
   window.openDreamAgeSettings=function(){showGate();};
   if(readAge()==="unset")showGate();
 })();
+</script>
+
+<script>
+window.refreshDreamPrivacyOptionsButton = function() {
+  const button = document.getElementById("adPrivacyOptionsButton");
+  if (!button) return;
+  let required = false;
+  try {
+    required = !!(window.DreamClockAndroid &&
+      window.DreamClockAndroid.isAdPrivacyOptionsRequired &&
+      window.DreamClockAndroid.isAdPrivacyOptionsRequired());
+  } catch (error) {
+    required = false;
+  }
+  button.disabled = !required;
+  button.style.display = required ? "inline-block" : "none";
+};
+window.refreshDreamPrivacyOptionsButton();
 </script>
 
 </body>
