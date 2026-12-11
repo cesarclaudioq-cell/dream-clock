@@ -2492,20 +2492,27 @@ function refreshDreamStore(){
    const disabled=!p.available||!p.canPurchase||owned;
    const explanation=owned
      ? "El Pack Premium ya está desbloqueado."
-     : !p.available
-       ? "Google Play todavía no devuelve el producto ni su precio. En Play Console debe estar activo el producto único pack_premium_dream_clock y disponible para el canal de prueba."
-       : !p.canPurchase
-         ? "El producto aparece en Google Play, pero las compras siguen bloqueadas hasta completar y probar la verificación segura."
-         : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
+     : p.purchaseEnabled===false
+       ? "Esta instalación Preview tiene las compras desactivadas. Para comprar, instalá DREAM CLOCK desde el canal de prueba de Google Play con el paquete oficial."
+       : !p.available
+         ? (p.diagnostic||"Google Play Billing no devolvió la ficha del producto. Comprobá que instalaste desde Google Play con la cuenta que aceptó la prueba.")
+         : p.billingClientReady===false
+           ? "Conectando con Google Play. Volvé a abrir la tienda en unos segundos."
+           : !p.canPurchase
+             ? (p.diagnostic||"El producto está disponible, pero falta completar la verificación segura de compras.")
+             : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
    return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><p class="muted-note">'+explanation+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
  }).join("")||"<p>Google Play todavía no informa productos disponibles para esta aplicación.</p>";
+ const previewInstall=products.some(p=>p.purchaseEnabled===false);
  const missingProduct=products.some(p=>!p.available);
  const gatedPurchase=products.some(p=>p.available&&!p.canPurchase&&!entitlements[p.id]);
- status.textContent=missingProduct
-   ? "Falta activar o publicar el producto pack_premium_dream_clock en Google Play Console. Por eso todavía no aparece un precio."
-   : gatedPurchase
-     ? "El producto está encontrado, pero falta terminar las pruebas del servidor seguro antes de aceptar cobros."
-     : entitlements.status||"La tienda se está conectando.";
+ status.textContent=previewInstall
+   ? "Esta es una instalación Preview. Las compras solo están habilitadas en la versión oficial instalada desde Google Play."
+   : missingProduct
+     ? (products.find(p=>!p.available)?.diagnostic||entitlements.status||"Google Play Billing todavía no devolvió la ficha del producto.")
+     : gatedPurchase
+       ? (entitlements.status||products[0]?.diagnostic||"El producto está encontrado, pero falta completar las pruebas del servidor seguro.")
+       : entitlements.status||"La tienda se está conectando.";
 }
 function buyDreamStoreProduct(id){
  if(!window.DreamClockAndroid||!DreamClockAndroid.buyStoreProduct)return;
