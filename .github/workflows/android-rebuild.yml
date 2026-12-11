@@ -193,6 +193,13 @@ jobs:
           grep -q "requestConsentInfoUpdate" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "loadAndShowConsentFormIfRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -Fq "private synchronized ConsentInformation consentInfo()" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -Fq "if (!ageAllowsAds() || consentInformation == null) return false;" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          test "$(grep -Fc 'UserMessagingPlatform.getConsentInformation(activity)' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java)" -eq 1
+          ! grep -Fq 'this.consentInformation = UserMessagingPlatform.getConsentInformation(activity);' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          AGE_GATE_LINE="$(grep -nF 'if (!ageAllowsAds())' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java | head -n 1 | cut -d: -f1)"
+          UMP_GATE_LINE="$(grep -nF 'consentInfo();' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java | head -n 1 | cut -d: -f1)"
+          test -n "$AGE_GATE_LINE" && test -n "$UMP_GATE_LINE" && test "$UMP_GATE_LINE" -gt "$AGE_GATE_LINE"
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "DREAM_CLOCK_ADS_ENABLED" android/app/build.gradle
