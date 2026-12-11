@@ -1376,7 +1376,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 <section id="tab-store" class="app-tab tool-panel">
 <h2>🛍️ Tienda DREAM CLOCK</h2>
-<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo.</p>
+<p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo. Las compras se procesan por Google Play; los menores deben realizarlas con autorización y supervisión de un adulto.</p>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
 <p>Conectando con Google Play...</p>
 </div>
@@ -2590,7 +2590,6 @@ function saveSleepSchedule(){let bed=document.getElementById("sleepBed").value,w
 #dreamAgeGate p{color:#d2e2f3;line-height:1.5}
 #dreamAgeGate .age-choice{display:block;width:100%;margin:11px 0;padding:16px 12px;border:1px solid #789bc2;border-radius:16px;background:#203e65;color:#fff;font-size:17px}
 #dreamAgeGate .age-choice:focus{outline:3px solid #91e9d0;outline-offset:2px}
-#dreamAgeGate .age-unknown{background:#102440;color:#d6e5f5;font-size:15px}
 .age-settings-button{background:transparent!important;border:1px solid #6688aa!important;color:#d8e9f7!important;font-size:13px!important;padding:8px 14px!important}
 body.dream-age-locked{overflow:hidden}
 </style>
@@ -2601,7 +2600,7 @@ body.dream-age-locked{overflow:hidden}
     <button type="button" class="age-choice" onclick="chooseDreamAge('under13')">Menor de 13 años</button>
     <button type="button" class="age-choice" onclick="chooseDreamAge('teen')">De 13 a 17 años</button>
     <button type="button" class="age-choice" onclick="chooseDreamAge('adult')">18 años o más</button>
-    <button type="button" class="age-choice age-unknown" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo · Sin anuncios</button>
+    <button type="button" class="age-choice" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo</button>
     <p class="memory-note">Podés cambiar esta elección desde el menú inferior. Los menores de 18 años y quienes no indiquen edad no verán anuncios.</p>
   </div>
 </section>
