@@ -167,11 +167,9 @@ test("product check reports missing Play Console product without pretending it i
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
       ok: true,
-      productExists: true,
+      productExists: false,
       productId: PRODUCT,
-      activePurchaseOptionCount: 0,
-      activeLegacyCompatiblePurchase: false,
-      pricedRegions: []
+      error: "PRODUCT_NOT_FOUND"
     });
   } finally { mock.restore(); }
 });
