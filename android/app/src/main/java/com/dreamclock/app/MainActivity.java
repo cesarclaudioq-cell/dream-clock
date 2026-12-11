@@ -693,6 +693,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
         @JavascriptInterface public String getStoreProductsJson() { return billing == null ? "[]" : billing.productsJson(); }
+        @JavascriptInterface public void refreshStoreProducts() { if (billing != null) billing.refreshProducts(); }
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
