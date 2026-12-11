@@ -62,12 +62,14 @@ jobs:
   deploy-premium-worker:
     needs: validate-worker
     if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (github.ref == 'refs/heads/dream-clock-5.2.14-cloudflare-integration' ||
-       github.ref == 'refs/heads/dream-clock-release-prep-no-ads' ||
-       github.ref == 'refs/heads/dream-clock-premium-cloudflare' ||
-       github.ref == 'refs/heads/dream-clock-5.2.14-premium-expanded') &&
-      inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM'
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/dream-clock-5.2.14-premium-expanded') ||
+      (github.event_name == 'workflow_dispatch' &&
+       (github.ref == 'refs/heads/dream-clock-5.2.14-cloudflare-integration' ||
+        github.ref == 'refs/heads/dream-clock-release-prep-no-ads' ||
+        github.ref == 'refs/heads/dream-clock-premium-cloudflare' ||
+        github.ref == 'refs/heads/dream-clock-5.2.14-premium-expanded') &&
+       inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM')
     runs-on: ubuntu-latest
     defaults:
       run:
