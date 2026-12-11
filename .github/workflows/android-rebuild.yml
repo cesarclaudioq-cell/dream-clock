@@ -146,6 +146,16 @@ jobs:
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
           echo "OK: AAB de Play con el identificador definitivo."
+      - name: Verify exact alarm and full-screen permission declarations
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>' "$MANIFEST"
+          grep -q '<uses-permission android:name="android.permission.USE_EXACT_ALARM"/>' "$MANIFEST"
+          grep -q '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>' "$MANIFEST"
+          grep -q '<service android:name=".AlarmSoundService" android:exported="false"' "$MANIFEST"
+          grep -q 'android:foregroundServiceType="mediaPlayback"' "$MANIFEST"
+          grep -q 'canScheduleExactAlarms()' android/app/src/main/java/com/dreamclock/app/AlarmScheduler.java
+          echo "OK: Android 12 and earlier retain user-granted SCHEDULE_EXACT_ALARM; Android 13+ use USE_EXACT_ALARM for the core alarm/timer feature; full-screen and media playback declarations remain present."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
