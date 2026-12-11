@@ -193,3 +193,28 @@ El workflow Android ahora bloquea las compras por defecto en cada push. Una comp
 ## Registro de acciones del titular — 11/12/2026
 
 El titular confirma en la conversación que las tres GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` ya fueron creadas/configuradas. **No volver a solicitar que las cree ni que repita esa comprobación.** Continuar desde la etapa siguiente: validar el Worker activo y ejecutar las comprobaciones protegidas. No se guardan ni se reproducen valores secretos en este documento.
+
+## Auditoría de ingeniería y bloqueos reales — 11/12/2026, revisión posterior a build #591
+
+### Verificaciones de código realizadas en esta revisión
+
+- La candidata Android usa la carpeta correcta de recursos WebView: `android/app/src/main/assets/index.html`; no confundirla con el `index.html` raíz del sitio GitHub Pages.
+- El permiso de alarmas exactas **sí está contemplado**: `AlarmScheduler.scheduleNext()` comprueba `canScheduleExactAlarms()` en Android 12+ y MainActivity guía al usuario a los ajustes cuando hace falta. No hay que agregar ese permiso otra vez.
+- Los dos videos gratuitos existen dentro de `android/app/src/main/assets/dream-gallery/`. `MainActivity.copyBundledGalleryImages()` los copia al almacenamiento privado y `resolveGalleryVideoPathForAlarm()` convierte los alias `asset:dreamclock-free-1.mp4` y `asset:dreamclock-free-2.mp4` en rutas de archivo válidas al guardar/editar alarmas. La galería WebView ya crea botones con manejadores de selección y vuelve a renderizar al seleccionar. **No se encontró una conversión de ruta faltante en esta revisión**; sí falta la prueba manual de tocar ambos videos y verificar reproducción en la candidata instalada en Android. No modificar esta ruta sin un fallo reproducible.
+- El motor nativo de alarmas está protegido por el workflow contra cambios accidentales respecto de la base estable. Mantener esa protección.
+- El build Android #591 valida compilación, manifiesto, modo de compras/publicidad, selector de audio, galería, medios, alarmas y catálogo mediante controles estáticos/compilación. No es una prueba de ejecución física ni de compra real.
+
+### Backend: resultado real de los workflows
+
+- Cloudflare workflow #82, run ID `48836144016`: unit tests, sintaxis y Wrangler dry-run finalizaron correctamente. El job `deploy-premium-worker` quedó `skipped`, no falló por claves ausentes.
+- Motivo del bloqueo: `.github/workflows/premium-cloudflare.yml` solo despliega tras una ejecución manual (`workflow_dispatch`) desde la rama de preparación y el valor explícito `DEPLOY_DREAM_CLOCK_PREMIUM`. El flujo comprueba secretos sin imprimirlos, valida la D1 existente, aplica migraciones pendientes, despliega el Worker, carga el secreto de Google y comprueba `/ready` y `/play-product-check`.
+- Las tres GitHub Actions secrets están confirmadas por el titular en esta conversación. No volver a pedir su creación o verificación. Esta revisión no dispone de una acción GitHub para enviar `workflow_dispatch` ni de acceso de red al endpoint del Worker; por eso no debe afirmarse que el Worker fue actualizado o probado en vivo.
+
+### Siguiente secuencia, sin reiniciar configuraciones
+
+1. Ejecutar una sola vez el workflow manual de Cloudflare desde la rama `dream-clock-5.2.14-release-readiness`, con `DEPLOY_DREAM_CLOCK_PREMIUM`. No recrear Worker ni D1 y no aceptar Workers Paid.
+2. Exigir que los pasos `/ready` y `/play-product-check` terminen correctamente, incluido producto activo y precio AR.
+3. Después compilar explícitamente Android para License Tester, habilitando compras solo con la opción protegida del workflow; probar compra, restauración y revocación con el tester de licencia, sin cobrar una compra comercial.
+4. Mantener anuncios en TEST hasta publicar y probar UMP en AdMob; completar las declaraciones de Play y el video demostrativo de mediaPlayback antes de solicitar producción.
+
+**Corrección de diagnóstico:** una nota anterior de esta conversación sugirió que faltaba convertir el alias `asset:` de los videos gratuitos a una ruta de archivo. La inspección directa de `MainActivity.java` confirma que `resolveGalleryVideoPathForAlarm()` ya realiza esa conversión. No tratarlo como una falla confirmada.
