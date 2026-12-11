@@ -107,9 +107,32 @@ La función principal de la app sí es establecer alarmas y temporizadores. USE_
 8. Verificar en Play Console los testers Android y la duración de la prueba cerrada que corresponde a esta cuenta.
 9. Después de que las comprobaciones pasen, producir y revisar el AAB final, solicitar acceso a producción si corresponde y esperar la revisión de Google.
 
-## Estado de compilación
+## Estado de compilación y validación automática — evidencia del 11/12/2026
 
-Los commits recientes están guardados en GitHub, pero no se pudo obtener desde el conector un resultado de GitHub Actions asociado a esos commits durante esta revisión. Por eso no se marca como compilada ni aprobada la versión posterior a los cambios de Billing y workflows. El workflow de Android sigue configurado para ejecutarse al recibir cambios en la rama de preparación.
+**Android build #580:** SUCCESS, GitHub Actions run ID `48833048867`. La compilación se ejecutó después de la corrección de Billing y de las nuevas aserciones CI. Pasaron todos los pasos del workflow:
+- Firma de APK preview y validación de paquete preview.
+- AAB preview y verificación.
+- APK y AAB de producción generados y verificados con paquete `com.cesarclaudioq.dreamclock`, versionCode 29 y versionName 5.2.14.
+- Verificaciones Billing, AdMob/UMP, política y opciones de privacidad.
+- Selector nativo de audio, siete MP3, galería de imágenes, videos gratuitos/propios, reproducción en alarma bloqueada.
+- Selector 24 horas, alarmas múltiples, menú compacto, countdown, snooze.
+- Catálogo incluido: 38 mascotas, 8 escenarios, 16 accesorios y los dos MP4 gratuitos.
+- Protección CI del motor nativo de alarmas completada.
+
+Artefactos del run #580 (retención hasta **25/12/2026 UTC**):
+- `DREAM-CLOCK-ANDROID-REBUILD`, artifact ID `16550446234` (APK de paquete preview; no es actualización de la app oficial).
+- `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16547597944` (no subir a Play).
+- `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16548772524` (AAB de paquete público para el canal cerrado; no ha sido subido).
+- `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16549222137` (APK firmado de producción; no instalar como actualización sin comprobar firma e identidad).
+
+**Cloudflare Worker validation #81:** SUCCESS, run ID `48834423592`. Pasaron:
+- pruebas unitarias del Worker;
+- `node --check` de sintaxis;
+- validación de bundle mediante Wrangler `--dry-run).
+
+El job `deploy-premium-worker` quedó **SKIPPED** intencionalmente. Por tanto, esta ejecución no desplegó código, no migró D1, no verificó credenciales reales, no comprobó permisos efectivos de Google Play y no hizo una compra.
+
+Los builds son compilaciones y verificaciones automatizadas; no sustituyen una prueba real en dispositivo, consentimiento UMP por región, compra con License Tester ni revisión de Google Play. Ningún AAB se ha subido a Play Console.
 
 ## Protección de producción
 
