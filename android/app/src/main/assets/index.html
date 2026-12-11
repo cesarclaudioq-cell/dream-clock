@@ -2544,6 +2544,14 @@ function buyDreamStoreProduct(id){
  const ok=DreamClockAndroid.buyStoreProduct(id);
  document.getElementById("dreamStoreStatus").textContent=ok?"Abriendo Google Play para completar la compra.":"El producto todavía no está disponible para comprar.";
 }
+function refreshDreamStorePrice(){
+ if(!window.DreamClockAndroid||!DreamClockAndroid.refreshStoreProducts){
+   document.getElementById("dreamStoreStatus").textContent="No se pudo conectar con Google Play Billing.";
+   return;
+ }
+ document.getElementById("dreamStoreStatus").textContent="Consultando de nuevo el precio y la disponibilidad en Google Play...";
+ DreamClockAndroid.refreshStoreProducts();
+}
 function restoreDreamStorePurchases(){
  if(window.DreamClockAndroid&&DreamClockAndroid.restoreStorePurchases){
    DreamClockAndroid.restoreStorePurchases();
