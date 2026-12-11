@@ -614,7 +614,12 @@ public class MainActivity extends Activity {
             java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
             java.io.File[] files = dir.listFiles();
             if (files != null) for (java.io.File file : files) {
-                if (!file.isFile() || !file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) continue;
+                String name = file.getName().toLowerCase(java.util.Locale.ROOT);
+                // These two MP4s are built-in free presets, already shown in the
+                // "VIDEO GRATIS" section. Do not list their private copies as
+                // user-imported videos a second time.
+                if ("dreamclock-free-1.mp4".equals(name) || "dreamclock-free-2.mp4".equals(name)) continue;
+                if (!file.isFile() || !name.endsWith(".mp4")) continue;
                 try {
                     org.json.JSONObject item = new org.json.JSONObject();
                     item.put("name", file.getName());
@@ -679,7 +684,30 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
+        @JavascriptInterface public String getAlarmDiagnostic() {
+            AlarmManager manager = (AlarmManager)getSystemService(ALARM_SERVICE);
+            NotificationManager notifications = getSystemService(NotificationManager.class);
+            boolean exact = Build.VERSION.SDK_INT < 31 || (manager != null && manager.canScheduleExactAlarms());
+            boolean notificationPermission = Build.VERSION.SDK_INT < 33
+                || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            boolean fullScreen = Build.VERSION.SDK_INT < 34 || (notifications != null && notifications.canUseFullScreenIntent());
+            int alarmChannelImportance = -1;
+            if (Build.VERSION.SDK_INT >= 26 && notifications != null) {
+                NotificationChannel channel = notifications.getNotificationChannel("dream_alarm");
+                if (channel != null) alarmChannelImportance = channel.getImportance();
+            }
+            android.media.AudioManager audio = (android.media.AudioManager)getSystemService(AUDIO_SERVICE);
+            int alarmVolume = audio == null ? -1 : audio.getStreamVolume(android.media.AudioManager.STREAM_ALARM);
+            int alarmMaxVolume = audio == null ? -1 : audio.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
+            return "PERMISOS Y AUDIO ANDROID"
+                + "\nAlarmas exactas: " + (exact ? "AUTORIZADAS" : "FALTA AUTORIZAR")
+                + "\nNotificaciones: " + (notificationPermission ? "AUTORIZADAS" : "FALTA AUTORIZAR")
+                + "\nPantalla completa: " + (fullScreen ? "AUTORIZADA" : "FALTA AUTORIZAR")
+                + "\nCanal de alarma (importancia): " + alarmChannelImportance
+                + "\nVolumen de alarma del teléfono: " + alarmVolume + "/" + alarmMaxVolume
+                + "\n\nREGISTRO DE ALARMA"
+                + "\n" + AlarmDiagnostics.get(MainActivity.this);
+        }
         @JavascriptInterface public String getStoreProductsJson() { return billing == null ? "[]" : billing.productsJson(); }
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
