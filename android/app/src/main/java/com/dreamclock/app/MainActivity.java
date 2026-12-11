@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         copyBundledGalleryImages();
+        migrateBundledVideoSelection();
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -148,6 +149,23 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 android.util.Log.w("DREAMCLOCK", "Imagen incluida pendiente de agregar: " + name, e);
             }
+        }
+    }
+
+    private void migrateBundledVideoSelection() {
+        try {
+            android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            String selected = prefs.getString("selected_gallery_video_path", "");
+            if (selected == null || selected.isEmpty() || selected.startsWith("asset:")) return;
+            java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+            java.io.File file = new java.io.File(selected).getCanonicalFile();
+            if (!file.getParentFile().equals(dir)) return;
+            String name = file.getName();
+            if ("dreamclock-free-1.mp4".equals(name) || "dreamclock-free-2.mp4".equals(name)) {
+                prefs.edit().putString("selected_gallery_video_path", "asset:" + name).apply();
+            }
+        } catch (Exception e) {
+            android.util.Log.w("DREAMCLOCK_VIDEO", "No se pudo migrar el video gratuito seleccionado", e);
         }
     }
 
