@@ -1,6 +1,6 @@
 # DREAM CLOCK Premium — Cloudflare Workers + D1
 
-**Estado:** backend DREAM CLOCK Premium desplegado el 9 de diciembre de 2026 (Argentina) mediante GitHub Actions #53. Worker `dream-clock-premium` y D1 existentes activos; migración `0001_create_premium_purchases.sql` aplicada; secreto Google instalado en el Worker; `/health` y `/ready` OAuth/D1 aprobados. La ampliación de `/ready` para comprobar lectura de Google Play y existencia del producto está en validación en la rama candidata. Las compras y anuncios siguen deshabilitados. No modifica DREAM CLOCK 5.2.13 ni el canal de testers.
+**Estado:** Worker `dream-clock-premium` y D1 existentes continúan desplegados. La versión Alpha 5.2.14-preview código 27 fue publicada. La rama de corrección código 28 agrega diagnóstico de productos no cargados de Play Billing y refresco de precio, más reintentos/logs del banner de prueba. El Worker en esta rama también alinea los nombres de derechos Premium con Android; ese cambio requiere el despliegue manual protegido para llegar al servicio activo. No recrear D1 ni modificar la app estable.
 
 ## Componentes existentes (no recrear)
 
@@ -63,7 +63,7 @@ El permiso de gestión de pedidos y suscripciones es necesario para reconocer co
 
 En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. Aunque el Worker ya está desplegado, no se habilitan compras ni se conecta el cliente hasta completar la prueba de acceso a Google Play, configurar la URL HTTPS en la candidata y realizar una compra de licencia.
 
-El Worker devuelve `premium_pets`, `premium_themes`, `premium_accessories` y `custom_alarm_videos`; el cliente conserva sus claves locales `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`. No se debe confiar en el JSON local para conceder Premium: la ruta de concesión Android solo se ejecuta después de una respuesta remota verificada.
+El Worker de esta rama devuelve `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`, coincidiendo con Android. El Worker actualmente desplegado conserva el contrato anterior hasta que se ejecute el despliegue manual protegido. Android no concede Premium desde el cliente: solo después de respuesta remota `verified=true` y el productId correcto.
 
 ## Puertas obligatorias antes de habilitar compras
 
