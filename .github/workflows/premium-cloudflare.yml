@@ -14,6 +14,7 @@ on:
           - dream-clock-5.2.14-premium-expanded
           - dream-clock-public-release-prep-5.2.14
           - dream-clock-release-prep-no-ads
+          - dream-clock-5.2.14-monetization-fix-28
       deploy_confirmation:
         description: "Dejá DO_NOT_DEPLOY para validar. Elegí DEPLOY únicamente cuando los tres secretos estén configurados."
         required: true
@@ -98,17 +99,17 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from "node:fs";
           const source = fs.readFileSync("wrangler.toml", "utf8");
-          const worker = source.match(/^name\s*=\s*"([^"]+)"/m)?.[1];
-          const binding = source.match(/^\s*binding\s*=\s*"([^"]+)"/m)?.[1];
-          const databaseName = source.match(/^\s*database_name\s*=\s*"([^"]+)"/m)?.[1];
-          const databaseId = source.match(/^\s*database_id\s*=\s*"([^"]+)"/m)?.[1];
+          const worker = source.match(/^name\\s*=\\s*"([^"]+)"/m)?.[1];
+          const binding = source.match(/^\\s*binding\\s*=\\s*"([^"]+)"/m)?.[1];
+          const databaseName = source.match(/^\\s*database_name\\s*=\\s*"([^"]+)"/m)?.[1];
+          const databaseId = source.match(/^\\s*database_id\\s*=\\s*"([^"]+)"/m)?.[1];
           if (worker !== "dream-clock-premium" || binding !== "DB" ||
               databaseName !== "dream-clock-premium" ||
               !/^[0-9a-f-]{36}$/i.test(databaseId || "") ||
               databaseId === "00000000-0000-0000-0000-000000000000") {
             throw new Error("The existing DREAM CLOCK Worker/D1 configuration is incomplete or unexpected.");
           }
-          process.stdout.write("Existing Worker and D1 configuration verified.\n");
+          process.stdout.write("Existing Worker and D1 configuration verified.\\n");
           NODE
       - name: Install Wrangler
         run: npm install --no-audit --no-fund
@@ -124,8 +125,8 @@ jobs:
         run: |
           set -euo pipefail
           deploy_log="$(npx wrangler deploy 2>&1)"
-          printf '%s\n' "$deploy_log"
-          worker_url="$(printf '%s\n' "$deploy_log" | grep -Eo 'https://[^[:space:]]+\.workers\.dev' | tail -n 1 || true)"
+          printf '%s\\n' "$deploy_log"
+          worker_url="$(printf '%s\\n' "$deploy_log" | grep -Eo 'https://[^[:space:]]+\\.workers\\.dev' | tail -n 1 || true)"
           if [ -z "$worker_url" ]; then
             echo "Deployment completed but Wrangler did not print a workers.dev URL. Check Cloudflare before continuing." >&2
             exit 1
@@ -133,7 +134,7 @@ jobs:
           echo "worker_url=$worker_url" >> "$GITHUB_OUTPUT"
       - name: Upload Google Play service-account JSON as a Worker secret
         run: printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" | npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
-      - name: Check Worker health and readiness
+      - name: Check Worker health, readiness, and Play product availability
         env:
           WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
         run: |
@@ -142,4 +143,21 @@ jobs:
           echo
           curl --fail --silent --show-error "$WORKER_URL/ready"
           echo
-          echo "Readiness passed. Google Play purchase permissions still require a licensed purchase verification test."
+          product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
+          printf '%s\\n' "$product_check"
+          PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
+          const check = JSON.parse(process.env.PRODUCT_CHECK_JSON);
+          if (check.ok !== true) throw new Error("Google Play product check failed.");
+          if (check.productExists !== true) {
+            throw new Error("The Worker can reach Google Play, but pack_premium_dream_clock was not found.");
+          }
+          if (check.activeLegacyCompatiblePurchase !== true) {
+            throw new Error("Premium product exists, but it has no active legacy-compatible purchase option.");
+          }
+          const regions = Array.isArray(check.pricedRegions) ? check.pricedRegions : [];
+          if (!regions.includes("AR")) {
+            console.warn("WARNING: Argentina (AR) is not among the priced/available regions. Testers in Argentina may not be eligible to purchase.");
+          }
+          console.log("Google Play Premium product and active purchase option verified.");
+          NODE
+          echo "Worker checks passed. A real licensed purchase test is still required."
