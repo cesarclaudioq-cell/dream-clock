@@ -157,7 +157,22 @@ El AAB de canal cerrado se descargó y verificó directamente:
 - `com.google.android.gms.ads.MobileAdsInitProvider` ausente del manifiesto fusionado, por lo que GMA no se inicia automáticamente antes del control de edad.
 - Firma de AAB: SHA-256 `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06`; SHA-1 `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`. Confirmar la coincidencia con **Upload key certificate** en Play Console antes de subir.
 
-**Control adicional de compilación #591:** en curso tras agregar una aserción que inspecciona el `BuildConfig.java` generado de la variante production y compara `DREAM_CLOCK_PURCHASES_ENABLED`, `DREAM_CLOCK_ADS_ENABLED` y `DREAM_CLOCK_ADS_TEST_MODE` con los flags reales del workflow. No marcar ese control como pasado hasta el resultado de #591.
+**Android build #591:** SUCCESS, run ID `48840673446`, 40/40 pasos. Incluye el control adicional de producción que abre el `BuildConfig.java` generado y verifica los tres flags:
+- `DREAM_CLOCK_PURCHASES_ENABLED=false`.
+- `DREAM_CLOCK_ADS_ENABLED=true`.
+- `DREAM_CLOCK_ADS_TEST_MODE=true`.
+
+Artefactos del build #591 (retención hasta **25/12/2026 UTC**):
+- AAB para canal cerrado: artifact ID `16553324380`, `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`.
+- APK Preview: artifact ID `16552804696`, `DREAM-CLOCK-ANDROID-REBUILD`.
+- AAB Preview: artifact ID `16554351432`, `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`.
+- APK producción: artifact ID `16554356369`, `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`.
+
+El AAB del build #591 se descargó e inspeccionó directamente. Es un ZIP válido, el manifiesto fusionado contiene el paquete público, conserva los permisos exact alarm/full-screen/mediaPlayback, mantiene App ID/AD_ID para el flujo de anuncios adultos, no contiene `MobileAdsInitProvider`, y el certificado coincide con las huellas registradas arriba. SHA-256 del archivo AAB: `d2e60a69cd73760c4d0660f25a942a2f3c0a7579198e1443d346133cf97bf77c`.
+
+La comprobación extra de BuildConfig demuestra que las compras están bloqueadas en el AAB normal de esta ejecución; el precio puede consultarse, pero no se inicia una compra. Para probar compra, primero hay que desplegar y validar Cloudflare; luego ejecutar manualmente el workflow con `ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED` y usar Play License Tester.
+
+El AAB del build #591 no se subió a Google Play. La verificación externa de `/ready` y `/play-product-check` del Worker no pudo hacerse desde esta sesión; ambos endpoints siguen siendo una puerta obligatoria antes de activar compras.
 
 El AAB #590 no se subió a Google Play. Las pruebas automáticas no reemplazan una compra con License Tester, la prueba física final ni la revisión de Google.
 
