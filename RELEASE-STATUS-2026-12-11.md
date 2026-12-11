@@ -111,38 +111,22 @@ La función principal de la app sí es establecer alarmas y temporizadores. USE_
 
 ## Estado de compilación y validación automática — evidencia del 11/12/2026
 
-**Android build #580:** SUCCESS, GitHub Actions run ID `48833048867`. La compilación se ejecutó después de la corrección de Billing y de las nuevas aserciones CI. Pasaron todos los pasos del workflow:
-- Firma de APK preview y validación de paquete preview.
-- AAB preview y verificación.
-- APK y AAB de producción generados y verificados con paquete `com.cesarclaudioq.dreamclock`, versionCode 29 y versionName 5.2.14.
-- Verificaciones Billing, AdMob/UMP, política y opciones de privacidad.
-- Selector nativo de audio, siete MP3, galería de imágenes, videos gratuitos/propios, reproducción en alarma bloqueada.
-- Selector 24 horas, alarmas múltiples, menú compacto, countdown, snooze.
-- Catálogo incluido: 38 mascotas, 8 escenarios, 16 accesorios y los dos MP4 gratuitos.
-- Protección CI del motor nativo de alarmas completada.
+**Android build #582 — última candidata**, SUCCESS, run ID `48835217133`. Pasaron las 37 etapas del workflow tras eliminar el proveedor de inicio automático de AdMob. Se volvieron a generar:
+- `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16552027523` (AAB con paquete oficial para canal cerrado; aún no subido).
+- `DREAM-CLOCK-ANDROID-REBUILD`, artifact ID `16551311974` (APK preview; no es actualización de la app oficial).
+- `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16551047840` (no subir a Play).
+- `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16551021933` (APK firmado de producción).
 
-Artefactos del run #580 (retención hasta **25/12/2026 UTC**):
-- `DREAM-CLOCK-ANDROID-REBUILD`, artifact ID `16550446234` (APK de paquete preview; no es actualización de la app oficial).
-- `DREAM-CLOCK-AAB-PREVIEW-NO-PUBLICAR`, artifact ID `16547597944` (no subir a Play).
-- `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16548772524` (AAB de paquete público para el canal cerrado; no ha sido subido).
-- `DREAM-CLOCK-APK-PRODUCCION-NO-INSTALAR-SIN-COMPROBAR-FIRMA`, artifact ID `16549222137` (APK firmado de producción; no instalar como actualización sin comprobar firma e identidad).
+Los artefactos del run #582 se conservan hasta **25/12/2026 UTC**.
 
-**Cloudflare Worker validation #81:** SUCCESS, run ID `48834423592`. Pasaron:
-- pruebas unitarias del Worker;
-- `node --check` de sintaxis;
-- validación de bundle mediante Wrangler `--dry-run).
+**Verificación adicional del AAB #582 realizada fuera de CI:**
+- El manifiesto binario contiene el paquete `com.cesarclaudioq.dreamclock`.
+- Conserva `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, el App ID de AdMob y `AD_ID` / `ACCESS_ADSERVICES_AD_ID`.
+- El proveedor `com.google.android.gms.ads.MobileAdsInitProvider` **no aparece** en el manifiesto final. La app conserva la inicialización manual de `MobileAds` después de la selección adulta y UMP.
+- El certificado de firma del AAB tiene SHA-256 `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06` y SHA-1 `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`. El titular debe comparar esa huella con **Upload key certificate** en Play Console antes de subirlo; la validez de firma no demuestra por sí sola que la clave coincida con la registrada por Google.
+- `jarsigner` reportó `jar verified`; su salida también advierte que el certificado es autofirmado y que hay metadatos específicos de AAB que no son visibles por streaming `JarInputStream`. La comprobación de firma propia del workflow para APKs fue exitosa.
 
-El job `deploy-premium-worker` quedó **SKIPPED** intencionalmente. Por tanto, esta ejecución no desplegó código, no migró D1, no verificó credenciales reales, no comprobó permisos efectivos de Google Play y no hizo una compra.
-
-El certificado de firma del AAB de producción del run #580 se extrajo y verificó localmente:
-- SHA-256: `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06`.
-- SHA-1: `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`.
-- Emisor/titular del certificado: DREAM CLOCK, Buenos Aires, AR.
-- El AAB está firmado con RSA 3072 / SHA384withRSA y `jarsigner` confirmó su integridad.
-
-**Control del titular antes de subir:** comparar esta huella con el apartado **Upload key certificate** de Play Console (no con App signing key certificate). La firma criptográfica válida no demuestra por sí sola que la clave coincida con la registrada en la cuenta. Si no coincide, detener la carga y resolver primero la clave de subida.
-
-Los builds son compilaciones y verificaciones automatizadas; no sustituyen una prueba real en dispositivo, consentimiento UMP por región, compra con License Tester ni revisión de Google Play. Ningún AAB se ha subido a Play Console.
+**Android build #580**, SUCCESS, run ID `48833048867`, fue la build anterior a la protección del proveedor automático. No usar su AAB en lugar del #582.
 
 ## Protección de producción
 
