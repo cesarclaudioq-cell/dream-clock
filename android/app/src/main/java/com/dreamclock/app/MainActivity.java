@@ -91,13 +91,21 @@ public class MainActivity extends Activity {
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT));
         setContentView(appRoot);
-        dreamAds = new DreamClockAds(this, adHost);
+        dreamAds = new DreamClockAds(this, adHost, this::refreshAdPrivacyOptionsButton);
         web.loadUrl("file:///android_asset/index.html?build=picker-native-3");
         billing = new DreamClockBilling(this, () -> runOnUiThread(() -> {
             if (web != null) web.evaluateJavascript("if(window.applyPremiumLocks){applyPremiumLocks();}if(window.refreshDreamStore){refreshDreamStore();}", null);
         }));
         createChannels();
         requestAlarmPermissions();
+    }
+
+    private void refreshAdPrivacyOptionsButton() {
+        if (web == null) return;
+        web.post(() -> web.evaluateJavascript(
+            "if(window.refreshDreamPrivacyOptionsButton){window.refreshDreamPrivacyOptionsButton();}",
+            null
+        ));
     }
 
     /**
@@ -522,6 +530,9 @@ public class MainActivity extends Activity {
                 if (dreamAds != null) dreamAds.refresh();
             });
             return saved;
+        }
+        @JavascriptInterface public boolean isAdPrivacyOptionsRequired() {
+            return dreamAds != null && dreamAds.isPrivacyOptionsRequired();
         }
         @JavascriptInterface public void showAdPrivacyOptions() {
             runOnUiThread(() -> {
