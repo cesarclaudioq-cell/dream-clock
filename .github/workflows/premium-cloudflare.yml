@@ -154,4 +154,7 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error "$WORKER_URL/ready"
           echo
-          echo "Readiness passed. Play Console Developer API permissions still require a licensed purchase verification test."
+          echo "Play one-time product availability (safe diagnostic; does not enable purchases):"
+          curl --fail --silent --show-error "$WORKER_URL/play-product-check"
+          echo
+          echo "Readiness passed. A licensed purchase verification test is still required before sales can be enabled."
