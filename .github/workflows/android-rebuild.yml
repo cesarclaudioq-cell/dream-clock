@@ -24,6 +24,7 @@ on:
       - dream-clock-5.2.14-working-app-monetization
       - dream-clock-5.2.14-alpha-monetization-source
       - dream-clock-5.2.14-monetization-fix-28
+      - dream-clock-5.2.14-release-readiness
     paths:
       - "android/**"
       - "*.mp3"
@@ -144,12 +145,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='28'"
-          echo "$BADGING" | grep -q "versionName='5.2.14-preview'"
+          echo "$BADGING" | grep -q "versionCode='29'"
+          echo "$BADGING" | grep -q "versionName='5.2.14'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB de Play con el identificador definitivo."
+          echo "OK: AAB de Play con identificador definitivo, versionCode 29 y versionName público 5.2.14."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -224,7 +225,9 @@ jobs:
           test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 4
           ! grep -q "age-unknown" android/app/src/main/assets/index.html
           grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
-          echo "OK: la política coincide con el código; las cuatro opciones de edad son neutrales y UMP controla su botón de privacidad."
+          grep -q 'Para configurar correctamente tu experiencia y las opciones de privacidad' android/app/src/main/assets/index.html
+          ! grep -q 'Solo las personas de 18 años o más pueden ver banners' android/app/src/main/assets/index.html
+          echo "OK: la política coincide con el código; selector de edad neutral y UMP controla su botón de privacidad."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
