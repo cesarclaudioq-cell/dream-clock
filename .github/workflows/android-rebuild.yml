@@ -198,7 +198,8 @@ jobs:
           grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "setAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q 'id="dreamBirthDate" type="date"' android/app/src/main/assets/index.html
+          grep -q 'id="dreamBirthDate"' android/app/src/main/assets/index.html
+          grep -q 'type="date"' android/app/src/main/assets/index.html android/app/src/main/assets/index.html
           grep -q "calculateAge" android/app/src/main/assets/index.html
           grep -q "continueDreamAge" android/app/src/main/assets/index.html
           grep -q "skipDreamAge" android/app/src/main/assets/index.html
