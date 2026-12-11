@@ -3,6 +3,8 @@ package com.dreamclock.app;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.Toast;
@@ -56,6 +58,23 @@ public final class DreamClockAds {
     private boolean adLoaded;
     private boolean consentStarted;
     private boolean consentReady;
+    private boolean activityResumed;
+    private boolean retryScheduled;
+    private int adLoadAttempts;
+    private static final int MAX_AD_LOAD_ATTEMPTS = 3;
+    private static final long AD_RETRY_DELAY_MS = 15000L;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable retryBannerLoad = new Runnable() {
+        @Override public void run() {
+            retryScheduled = false;
+            if (destroyed || !activityResumed || adView == null || adLoaded
+                    || !mayRequestAds() || !consentReady || !consentInformation.canRequestAds()
+                    || adLoadAttempts >= MAX_AD_LOAD_ATTEMPTS) return;
+            adLoadAttempts++;
+            android.util.Log.i("DREAMCLOCK_ADS", "Retrying eligible test/production banner request, attempt " + adLoadAttempts);
+            adView.loadAd(new AdRequest.Builder().build());
+        }
+    };
 
     public DreamClockAds(Activity activity, FrameLayout host, Runnable privacyOptionsStateListener) {
         this.activity = activity;
@@ -112,6 +131,7 @@ public final class DreamClockAds {
     }
 
     public void onResume() {
+        activityResumed = true;
         if (destroyed) return;
         // Do not initialize advertising consent flows before an age band is
         // selected, or for anyone under 18 / unknown who never receives ad requests.
@@ -139,6 +159,7 @@ public final class DreamClockAds {
         if (adView != null) {
             adView.resume();
             host.setVisibility(adLoaded ? View.VISIBLE : View.GONE);
+            if (!adLoaded) scheduleBannerRetry(1000L);
             return;
         }
         initializeAndLoad();
@@ -154,6 +175,7 @@ public final class DreamClockAds {
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> {
                 if (destroyed || activity.isFinishing()) return;
                 consentReady = consentInformation.canRequestAds();
+                android.util.Log.i("DREAMCLOCK_ADS", "UMP consent update completed; ads eligible by consent=" + consentReady);
                 notifyPrivacyOptionsStateChanged();
                 if (consentReady) onResume();
                 else host.setVisibility(View.GONE);
@@ -162,6 +184,9 @@ public final class DreamClockAds {
                 if (destroyed || activity.isFinishing()) return;
                 // UMP may retain a valid previous-session consent choice after a network error.
                 consentReady = consentInformation.canRequestAds();
+                android.util.Log.w("DREAMCLOCK_ADS", "UMP consent update failed: "
+                    + requestError.getErrorCode() + " " + requestError.getMessage()
+                    + "; using prior consent state, ads eligible=" + consentReady);
                 notifyPrivacyOptionsStateChanged();
                 if (consentReady) onResume();
                 else host.setVisibility(View.GONE);
@@ -213,13 +238,20 @@ public final class DreamClockAds {
             host.getResources().getDisplayMetrics().widthPixels
                 / host.getResources().getDisplayMetrics().density));
 
+        adLoadAttempts = 1;
         adView = new AdView(activity);
         adView.setAdUnitId(getBannerAdUnitId());
+        android.util.Log.i("DREAMCLOCK_ADS", "Requesting anchored adaptive banner with configured ad unit; testMode="
+            + BuildConfig.DREAM_CLOCK_ADS_TEST_MODE);
         adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
             activity, widthDp));
         adView.setAdListener(new AdListener() {
             @Override public void onAdLoaded() {
                 adLoaded = true;
+                adLoadAttempts = 0;
+                retryScheduled = false;
+                mainHandler.removeCallbacks(retryBannerLoad);
+                android.util.Log.i("DREAMCLOCK_ADS", "Banner loaded successfully.");
                 if (!destroyed && mayRequestAds() && consentInformation.canRequestAds()) {
                     host.setVisibility(View.VISIBLE);
                 }
@@ -227,6 +259,10 @@ public final class DreamClockAds {
             @Override public void onAdFailedToLoad(LoadAdError error) {
                 adLoaded = false;
                 host.setVisibility(View.GONE);
+                android.util.Log.w("DREAMCLOCK_ADS", "Banner failed to load: code="
+                    + error.getCode() + ", domain=" + error.getDomain()
+                    + ", message=" + error.getMessage());
+                scheduleBannerRetry(AD_RETRY_DELAY_MS);
             }
         });
         host.removeAllViews();
@@ -238,22 +274,36 @@ public final class DreamClockAds {
         initialized = true;
     }
 
+    private void scheduleBannerRetry(long delayMs) {
+        if (retryScheduled || destroyed || !activityResumed || adLoaded
+                || adLoadAttempts >= MAX_AD_LOAD_ATTEMPTS) return;
+        retryScheduled = true;
+        mainHandler.postDelayed(retryBannerLoad, delayMs);
+    }
+
     private void destroyAdView() {
+        mainHandler.removeCallbacks(retryBannerLoad);
+        retryScheduled = false;
         if (adView != null) {
             host.removeView(adView);
             adView.destroy();
             adView = null;
         }
         adLoaded = false;
+        adLoadAttempts = 0;
         host.setVisibility(View.GONE);
     }
 
     public void onPause() {
+        activityResumed = false;
+        mainHandler.removeCallbacks(retryBannerLoad);
+        retryScheduled = false;
         if (adView != null) adView.pause();
         host.setVisibility(View.GONE);
     }
 
     public void destroy() {
+        activityResumed = false;
         destroyed = true;
         destroyAdView();
         host.removeAllViews();
