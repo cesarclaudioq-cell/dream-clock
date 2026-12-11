@@ -1,3 +1,5 @@
+> **AVISO — plan histórico del 7/12:** la estrategia de anuncios descrita en este archivo (13–17 con TFAT TEEN y publicidad bloqueada por ADS_ENABLED_BY_OWNER=false) no coincide con la candidata code 29. El código actual permite solicitudes publicitarias solo para adultos 18+ después de UMP; los builds normales usan anuncios de prueba. Usar [RELEASE-STATUS-2026-12-11.md](RELEASE-STATUS-2026-12-11.md) como referencia vigente.
+
 # DREAM CLOCK — Plan de cierre de monetización y publicación
 
 Fecha: 7 de diciembre de 2026
