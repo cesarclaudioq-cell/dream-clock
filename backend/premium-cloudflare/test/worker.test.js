@@ -57,7 +57,17 @@ class FakeD1 {
   }
 }
 
-function installGoogleMock({ purchase, voidedPages = [] }) {
+function installGoogleMock({ purchase, voidedPages = [], product = {
+  productId: PRODUCT,
+  purchaseOptions: [{
+    purchaseOptionId: "buy-once",
+    state: "ACTIVE",
+    buyOption: { legacyCompatible: true },
+    regionalPricingAndAvailabilityConfigs: [
+      { regionCode: "AR", availability: "AVAILABLE", price: { currencyCode: "ARS", units: "999", nanos: 0 } }
+    ]
+  }]
+} }) {
   const calls = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, options = {}) => {
@@ -65,6 +75,9 @@ function installGoogleMock({ purchase, voidedPages = [] }) {
     calls.push({ url, options });
     if (url === "https://oauth2.googleapis.com/token") {
       return new Response(JSON.stringify({ access_token: "test-access-token" }), { status: 200 });
+    }
+    if (url.includes("/oneTimeProducts/")) {
+      return new Response(JSON.stringify(product), { status: 200 });
     }
     if (url.includes("/purchases/productsv2/tokens/")) {
       return new Response(JSON.stringify(purchase), { status: 200 });
@@ -122,6 +135,45 @@ test("ready endpoint fails closed if the Google service secret is missing", asyn
   );
   assert.equal(response.status, 503);
   assert.equal((await response.json()).ready, false);
+});
+
+test("product check confirms an active legacy-compatible one-time purchase with regional price", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({ purchase: {} });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/play-product-check"), env
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      ok: true,
+      productExists: true,
+      productId: PRODUCT,
+      activePurchaseOptionCount: 1,
+      activeLegacyCompatiblePurchase: true,
+      pricedRegions: ["AR"]
+    });
+    assert.equal(mock.calls.some(x => x.url.includes("/oneTimeProducts/" + PRODUCT)), true);
+  } finally { mock.restore(); }
+});
+
+test("product check reports missing Play Console product without pretending it is purchasable", async () => {
+  const env = baseEnv();
+  const mock = installGoogleMock({ purchase: {}, product: {} });
+  try {
+    const response = await worker.fetch(
+      new Request("https://example.workers.dev/play-product-check"), env
+    );
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      ok: true,
+      productExists: true,
+      productId: PRODUCT,
+      activePurchaseOptionCount: 0,
+      activeLegacyCompatiblePurchase: false,
+      pricedRegions: []
+    });
+  } finally { mock.restore(); }
 });
 
 test("unknown routes and methods are rejected", async () => {
