@@ -88,6 +88,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                 if (videoPath == null || videoPath.isEmpty()) {
                     videoPath = prefs.getString("selected_gallery_video_path", "");
                 }
+                if (videoPath != null && videoPath.startsWith("asset:")) {
+                    String assetName = videoPath.substring("asset:".length());
+                    if ("dreamclock-free-1.mp4".equals(assetName) || "dreamclock-free-2.mp4".equals(assetName)) {
+                        java.io.File bundledDir = new java.io.File(c.getFilesDir(), "dream-gallery");
+                        videoPath = new java.io.File(bundledDir, assetName).getAbsolutePath();
+                    } else {
+                        videoPath = "";
+                    }
+                }
                 java.io.File selectedVideo = videoPath == null ? null : new java.io.File(videoPath);
                 if (selectedVideo == null || !selectedVideo.isFile() || selectedVideo.length() <= 0) videoPath = "";
                 AlarmDiagnostics.add(c, "ALARM_SCREEN_VIDEO id=" + id + " path=" + videoPath);
