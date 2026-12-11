@@ -41,10 +41,10 @@ android {
         }
         production {
             // Variante destinada al canal de prueba de Google Play.
-            // Usa el identificador definitivo, sin sufijo preview.
+            // Usa el identificador definitivo de Google Play y conserva la etiqueta 5.2.14-preview.
             initWith release
             applicationIdSuffix ''
-            versionNameSuffix ''
+            versionNameSuffix '-preview'
             signingConfig signingConfigs.release
             minifyEnabled false
         }
