@@ -109,3 +109,12 @@ El código comercial preparado bloquea todos los anuncios a menores de 18 años 
 - No habilitar ventas públicas antes de la compra de licencia y la validación integral.
 - No aceptar planes pagos de Cloudflare.
 - Nunca declarar una compra, un despliegue o una aprobación como exitosa sin evidencia de la comprobación.
+
+## 6. Compras para menores y controles familiares
+
+DREAM CLOCK no implementa un PIN parental propio ni intenta reemplazar la autenticación de Google Play. Las compras se procesan exclusivamente mediante Google Play Billing. Para cuentas infantiles/supervisadas, el adulto responsable debe configurar la aprobación de compras en Family Link o los controles parentales de Google Play, por ejemplo la opción de exigir aprobación para compras dentro de aplicaciones. Google indica que estas aprobaciones se aplican a compras realizadas mediante el sistema de facturación de Google Play.
+
+El texto de la tienda de DREAM CLOCK recuerda que los menores necesitan autorización y supervisión de un adulto. Esto no configura Family Link automáticamente: el titular debe mantener esa explicación en la app y los padres deben activar las aprobaciones en la cuenta/dispositivo correspondiente.
+
+Guía oficial: https://support.google.com/googleplay/answer/7039872
+
