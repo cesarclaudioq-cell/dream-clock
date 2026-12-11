@@ -189,3 +189,7 @@ El AAB #590 no se subió a Google Play. Las pruebas automáticas no reemplazan u
 ## Protección adicional contra cobros prematuros — 11/12/2026
 
 El workflow Android ahora bloquea las compras por defecto en cada push. Una compilación con compras habilitadas solo puede generarse mediante dispatch manual y después de que el Worker activo supere /ready y /play-product-check (producto de compra única activo y precio disponible para AR). Este control evita que un AAB nuevo permita iniciar una compra mientras la implementación Cloudflare candidata no esté desplegada y verificada. La prueba de extremo a extremo con Play License Tester sigue siendo obligatoria antes de habilitar ventas reales.
+
+## Registro de acciones del titular — 11/12/2026
+
+El titular confirma en la conversación que las tres GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` ya fueron creadas/configuradas. **No volver a solicitar que las cree ni que repita esa comprobación.** Continuar desde la etapa siguiente: validar el Worker activo y ejecutar las comprobaciones protegidas. No se guardan ni se reproducen valores secretos en este documento.
