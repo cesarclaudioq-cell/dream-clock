@@ -86,6 +86,62 @@ async function readPlayPurchase(env, purchaseToken) {
   return { data, ...parsePlayPurchase(data) };
 }
 
+async function readPlayProduct(env) {
+  const path = "/applications/" + encodeURIComponent(env.PACKAGE_NAME)
+    + "/oneTimeProducts/" + encodeURIComponent(PRODUCT_ID);
+  return playRequest(env, path);
+}
+
+async function productCheckHandler(env) {
+  try {
+    const product = await readPlayProduct(env);
+    if (!product || product.productId !== PRODUCT_ID) {
+      return json({
+        ok: true,
+        productExists: false,
+        productId: PRODUCT_ID,
+        error: "PRODUCT_NOT_FOUND"
+      });
+    }
+    const purchaseOptions = Array.isArray(product.purchaseOptions) ? product.purchaseOptions : [];
+    const activeLegacyBuyOptions = purchaseOptions.filter(option =>
+      option.state === "ACTIVE" && option.buyOption?.legacyCompatible === true
+    );
+    const pricedRegions = [...new Set(activeLegacyBuyOptions.flatMap(option =>
+      (option.regionalPricingAndAvailabilityConfigs || [])
+        .filter(region => region.availability === "AVAILABLE" && region.price)
+        .map(region => region.regionCode)
+    ))];
+    return json({
+      ok: true,
+      productExists: true,
+      productId: product.productId || PRODUCT_ID,
+      activePurchaseOptionCount: purchaseOptions.filter(option => option.state === "ACTIVE").length,
+      activeLegacyCompatiblePurchase: activeLegacyBuyOptions.length > 0,
+      pricedRegions
+    });
+  } catch (error) {
+    if (error.message === "PLAY_API_404") {
+      return json({
+        ok: true,
+        productExists: false,
+        productId: PRODUCT_ID,
+        error: "PRODUCT_NOT_FOUND"
+      });
+    }
+    if (error.message === "PLAY_API_403") {
+      return json({
+        ok: false,
+        productExists: null,
+        error: "PLAY_API_PERMISSION_DENIED"
+      }, 403);
+    }
+    console.error("Play product check failed", error.message);
+    return json({ ok: false, productExists: null, error: "PRODUCT_CHECK_FAILED" }, 503);
+  }
+}
+
+
 async function acknowledgeIfNeeded(env, purchaseToken, productId, data) {
   if (data.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") return;
   const token = await accessToken(env);
@@ -199,34 +255,18 @@ async function readinessHandler(env) {
     if (!table) {
       return json({ ok: false, ready: false, error: "DATABASE_SCHEMA_MISSING" }, 503);
     }
-
-    // Read-only Google Play Developer API call: confirms both OAuth and app-level permissions.
-    const path = "/applications/" + encodeURIComponent(env.PACKAGE_NAME)
-      + "/oneTimeProducts?pageSize=1000";
-    const catalog = await playRequest(env, path);
-    const products = Array.isArray(catalog?.oneTimeProducts) ? catalog.oneTimeProducts : [];
-    const premiumProduct = products.find(item => item?.productId === PRODUCT_ID) || null;
-    const purchaseOptions = Array.isArray(premiumProduct?.purchaseOptions)
-      ? premiumProduct.purchaseOptions : [];
-
+    // This confirms the service-account key can mint an OAuth token.
+    // Play Console application permissions still require a real purchase test.
+    await accessToken(env);
     return json({
       ok: true,
       ready: true,
-      checks: {
-        database: "ok",
-        googleServiceAccountOAuth: "ok",
-        googlePlayDeveloperApiRead: "ok"
-      },
-      premiumProduct: {
-        id: PRODUCT_ID,
-        found: Boolean(premiumProduct),
-        purchaseOptions: purchaseOptions.length
-      },
-      licensedPurchaseVerification: "not_yet_tested"
+      checks: { database: "ok", googleServiceAccountOAuth: "ok" },
+      playDeveloperApiPermissions: "not_yet_tested"
     });
   } catch (error) {
     console.error("readiness check failed", error.message);
-    return json({ ok: false, ready: false, error: "GOOGLE_PLAY_READINESS_FAILED" }, 503);
+    return json({ ok: false, ready: false, error: "SERVICE_NOT_READY" }, 503);
   }
 }
 
@@ -238,6 +278,9 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/ready") {
       return readinessHandler(env);
+    }
+    if (request.method === "GET" && url.pathname === "/play-product-check") {
+      return productCheckHandler(env);
     }
     if (request.method === "POST" && url.pathname === "/v1/verify") {
       if (!request.headers.get("content-type")?.includes("application/json")) {
