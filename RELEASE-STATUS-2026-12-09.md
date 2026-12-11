@@ -1,4 +1,6 @@
-# DREAM CLOCK — Estado técnico de cierre al 9 de diciembre de 2026
+# DREAM CLOCK — Estado técnico histórico al 9 de diciembre de 2026
+
+> Documento histórico. Para el estado actual de la rama 5.2.14 y las pruebas pendientes, consultar [RELEASE-STATUS-2026-12-10-CLOSEOUT.md](RELEASE-STATUS-2026-12-10-CLOSEOUT.md).
 
 ## Resumen ejecutivo
 
