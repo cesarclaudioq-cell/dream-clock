@@ -154,4 +154,24 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error "$WORKER_URL/ready"
           echo
-          echo "Readiness passed. Play Console Developer API permissions still require a licensed purchase verification test."
+      - name: Verify Google Play Premium product and Argentina availability
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
+          printf '%s\\n' "$product_check"
+          PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
+          const check = JSON.parse(process.env.PRODUCT_CHECK_JSON || "{}");
+          if (check.ok !== true) {
+            throw new Error("Google Play product check failed: " + (check.error || "unknown error"));
+          }
+          if (check.productExists !== true || check.activeLegacyCompatiblePurchase !== true) {
+            throw new Error("The Premium one-time product is missing or has no active legacy-compatible purchase option.");
+          }
+          if (!Array.isArray(check.pricedRegions) || !check.pricedRegions.includes("AR")) {
+            throw new Error("The Premium product has no active regional price for Argentina.");
+          }
+          process.stdout.write("OK: Premium product exists, has an active purchase option and is priced for Argentina.\\n");
+          NODE
+          echo "Backend deployment checks passed. A licensed end-to-end purchase is still required before commercial release."
