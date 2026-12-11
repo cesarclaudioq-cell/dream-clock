@@ -36,8 +36,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      PREMIUM_BACKEND_URL: ${{ vars.PREMIUM_BACKEND_URL }}
-      DREAM_CLOCK_PURCHASES_ENABLED: ${{ vars.DREAM_CLOCK_PURCHASES_ENABLED }}
+      PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
+      # No aceptar pagos hasta verificar el producto y una compra de licencia con Google Play.
+      DREAM_CLOCK_PURCHASES_ENABLED: 'false'
       # Habilitado en la candidata: el código nativo exige grupo adulto y consentimiento UMP.
       DREAM_CLOCK_ADS_ENABLED: 'true'
     steps:
