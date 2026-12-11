@@ -85,6 +85,8 @@ La pantalla de edad debe permanecer neutral y no presentar una opción como reco
 
 La declaración «Contiene anuncios» sigue siendo **Sí**, aunque un build de prueba use el ID de prueba de Google. No marcar «sin anuncios».
 
+**Audiencia mixta / Families:** la candidata usa GMA `play-services-ads:25.5.0`. La lista oficial de Google Play muestra Google AdMob `play-services-ads` desde la versión 19.0.0 como SDK de anuncios autocertificado para Families y enlaza al SDK Index para comprobar el estado de cada versión. La versión 25.5.0 es posterior a ese umbral, pero antes de publicar hay que confirmar que 25.5.0 aparece con estado compatible en el SDK Index vigente. De todos modos, la lógica de DREAM CLOCK no solicita anuncios a menores de 18 años ni a usuarios de edad desconocida/no indicada; no se solicita tratamiento publicitario ni se inicializa UMP/GMA para esos grupos. La audiencia objetivo en Play Console debe incluir todos los rangos que realmente promociona y para los que fue diseñada la app. Si se incluyen niños menores de 13 años, se aplican los requisitos de Families al conjunto de la app, no solo a los anuncios.
+
 **Pendiente dentro de AdMob:** en Privacy & messaging, configurar, publicar y probar los mensajes de consentimiento requeridos para el EEE/Reino Unido y otras regiones aplicables. La integración UMP en el código no publica automáticamente esos mensajes en la cuenta.
 
 ## 7. Seguridad de los datos — base para completar el formulario
