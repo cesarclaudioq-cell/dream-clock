@@ -160,7 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
-          printf '%s\\n' "$product_check"
+          printf '%s\n' "$product_check"
           PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
           const check = JSON.parse(process.env.PRODUCT_CHECK_JSON || "{}");
           if (check.ok !== true) {
@@ -172,6 +172,6 @@ jobs:
           if (!Array.isArray(check.pricedRegions) || !check.pricedRegions.includes("AR")) {
             throw new Error("The Premium product has no active regional price for Argentina.");
           }
-          process.stdout.write("OK: Premium product exists, has an active purchase option and is priced for Argentina.\\n");
+          process.stdout.write("OK: Premium product exists, has an active purchase option and is priced for Argentina.\n");
           NODE
           echo "Backend deployment checks passed. A licensed end-to-end purchase is still required before commercial release."
