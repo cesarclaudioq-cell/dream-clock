@@ -1997,6 +1997,20 @@ function loadPreferences() {
 }
 
 loadPreferences();
+// Migración: si una versión anterior guardó el video gratuito como archivo MP4
+// importado, convertirlo a su referencia de preset para que no aparezca duplicado.
+(function migrateBundledFreeVideoPreference(){
+  const fileName=String(selectedGalleryVideoPath||"").split(/[\\/]/).pop();
+  if(fileName==="dreamclock-free-1.mp4"||fileName==="dreamclock-free-2.mp4"){
+    selectedGalleryVideoPath="asset:"+fileName;
+    try{
+      if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+        window.DreamClockAndroid.setSelectedGalleryVideo(selectedGalleryVideoPath);
+      }
+      savePreferences();
+    }catch(e){console.warn("No se pudo migrar la selección del video gratuito:",e);}
+  }
+})();
 // Migración visual única: la pantalla de inicio vuelve al paisaje oficial del pescador.
 // La galería y sus imágenes permanecen guardadas; el usuario puede elegir otro fondo nuevamente.
 if(localStorage.getItem("dreamClockHomeReferenceV2")!=="1"){
