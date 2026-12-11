@@ -7,7 +7,9 @@
 - targetSdk: **36**.
 - Paquete público: com.cesarclaudioq.dreamclock.
 - Rama aislada de preparación: dream-clock-5.2.14-release-readiness.
-- La rama estable 5.2.13 y la pista de testers no se modifican.
+- La versión que tienen los testers es **DREAM CLOCK 5.2.14 (versionCode 27)**, registrada en la rama `dream-clock-5.2.14-alpha-monetization-source`, build de GitHub Actions **#563** (SUCCESS, 11/12/2026). Su AAB de prueba cerrada es artifact ID `16485925571`.
+- La candidata de preparación actual también se llama **5.2.14**, pero tiene **versionCode 29**. Es una compilación posterior y todavía no se subió a Play Console.
+- No modificar la rama Alpha de testers ni reemplazar su AAB con los artefactos de preparación hasta que se complete la verificación y el titular autorice el cambio.
 - No subir AAB, no modificar Alpha y no publicar automáticamente.
 
 Este documento sustituye como referencia operativa a descripciones anteriores de la 5.2.14 que indicaban versionCode 20/25, compras desactivadas o anuncios completamente apagados. Esos datos pertenecían a candidatas previas o a builds locales con valores por defecto.
@@ -178,7 +180,8 @@ El AAB #590 no se subió a Google Play. Las pruebas automáticas no reemplazan u
 
 ## Protección de producción
 
-- No modificar dream-clock-5.2.13-final-icon ni la versión de los testers.
+- No modificar `dream-clock-5.2.14-alpha-monetization-source` (versión de testers 5.2.14 / versionCode 27) ni su pista Alpha.
+- La rama `dream-clock-5.2.14-release-readiness` genera candidatas 5.2.14 / versionCode 29; no confundirla con la build 27 que usan los testers.
 - No cambiar el canal Alpha ni subir un nuevo AAB sin instrucción expresa.
 - No seleccionar el modo LIVE de AdMob antes de publicar y probar los mensajes UMP.
 - No declarar como exitosa una compra, un despliegue o una aprobación que no haya sido comprobada.
