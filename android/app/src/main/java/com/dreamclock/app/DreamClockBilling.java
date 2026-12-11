@@ -174,6 +174,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
                 item.put("available", available);
+                boolean officialPackage = "com.cesarclaudioq.dreamclock".equals(BuildConfig.APPLICATION_ID);
+                item.put("testBuild", BuildConfig.DEBUG || !officialPackage);
                 item.put("purchaseEnabled", PURCHASES_ENABLED);
                 item.put("billingClientReady", client.isReady());
                 item.put("canPurchase", PURCHASES_ENABLED && available && client.isReady());
