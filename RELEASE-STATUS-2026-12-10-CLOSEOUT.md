@@ -69,3 +69,35 @@ No crear otro Worker, D1, producto o arquitectura. Mantener Cloudflare Workers F
 ## Regla
 
 No declarar DREAM CLOCK lista para público hasta que la compra de licencia, UMP/AdMob y las pruebas físicas de alarma se hayan completado. No modificar el motor de alarmas para resolver monetización.
+
+## Addendum de avance — 11 de diciembre de 2026
+
+### Permisos y compilación
+
+- Se preparó la variante de permisos de alarma exacta en esta rama candidata, sin tocar `dream-clock-5.2.13-final-icon` ni actualizar a los testers:
+  - `SCHEDULE_EXACT_ALARM` con `maxSdkVersion=32` para Android 12 y anteriores.
+  - `USE_EXACT_ALARM` para Android 13 y posteriores, por ser DREAM CLOCK una app cuya función principal es alarma/temporizador. Es un permiso restringido y requiere declaración/revisión de Google Play.
+- Se conservan `USE_FULL_SCREEN_INTENT`, `POST_NOTIFICATIONS` y el servicio de audio en primer plano `mediaPlayback`.
+- Se añadió una verificación a CI de estos permisos y del tipo de servicio.
+- GitHub Actions run [48822271129](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48822271129), run #576, finalizó **SUCCESS**. Pasaron las verificaciones del motor de alarma, permisos, paquete oficial, Billing, AdMob/UMP, audio, galería, video, catálogo Premium y AAB de producción.
+- Artefacto AAB de Play de esta candidata: `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`, artifact ID `16542332476`. APK Preview y AAB Preview son artefactos de prueba, no reemplazan el AAB oficial.
+- La candidata sigue siendo versión 5.2.14 / versionCode 23 / target API 36. El AAB todavía no se subió ni se envió a revisión en Play Console.
+
+### Backend y documentos
+
+- Cloudflare Worker `dream-clock-premium` y D1 `dream-clock-premium` quedaron desplegados en la ejecución [48679614198](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48679614198). El código del Worker de esta rama coincide por SHA con el código de la rama desde la que se desplegó.
+- La consulta de producto confirmó `pack_premium_dream_clock` y la opción regional activa de Argentina ($5.000 ARS). Esto no demuestra que una compra real/de prueba haya completado la verificación.
+- Se incorporó `PLAY-CONSOLE-DECLARATIONS-ES.md` con respuestas preparadas para alarmas exactas, pantalla completa, servicio mediaPlayback, público objetivo, anuncios y Seguridad de los datos.
+- Se actualizó `privacy.html` en esta rama candidata para describir los permisos de alarma, el servicio de audio y el posible respaldo administrado por Android. La copia del archivo en esta rama todavía no publica por sí sola la política de GitHub Pages.
+- Se actualizó `backend/premium-cloudflare/README.md` para reflejar el despliegue real y distinguirlo de la compra de licencia aún pendiente.
+
+### Pendientes del titular antes de producción
+
+1. En Play Console, enviar las declaraciones de `USE_EXACT_ALARM` (función alarm/timer), `USE_FULL_SCREEN_INTENT` (setting an alarm) y el servicio en primer plano `mediaPlayback`. Google puede pedir una grabación real de la app mostrando cómo el usuario programa, recibe y apaga una alarma.
+2. Completar público objetivo/Families, «Contiene anuncios» (Sí), Seguridad de los datos e IARC para la versión comercial concreta.
+3. Publicar y comprobar mensajes UMP/Privacy & messaging de AdMob para el EEE/Reino Unido y demás regiones aplicables. Los builds normales siguen usando el identificador de prueba; no publicar ese build como monetización comercial.
+4. Instalar el AAB desde Google Play con una cuenta añadida como License tester y completar compra aprobada, respuesta del Worker, desbloqueo de los cuatro grupos Premium y restauración. Para la primera prueba, usar el instrumento de test de Google para que no se cobre dinero real.
+5. Probar en un Android físico notificaciones, pantalla completa, alarma bloqueada/desbloqueada, audio, música, videos, galería, posponer y reinicio. CI no sustituye estas pruebas.
+6. Publicar la política de privacidad candidata en la URL pública solo después de revisar su contenido y confirmar que coincide con el AAB que se enviará.
+
+**Regla vigente:** la candidata está compilada y el backend está desplegado, pero DREAM CLOCK no está lista para publicación pública hasta completar las declaraciones de la cuenta, la prueba real de compra con License tester, UMP/AdMob y las pruebas físicas.
