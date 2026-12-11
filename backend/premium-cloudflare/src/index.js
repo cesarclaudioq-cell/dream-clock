@@ -86,6 +86,54 @@ async function readPlayPurchase(env, purchaseToken) {
   return { data, ...parsePlayPurchase(data) };
 }
 
+async function readPlayProduct(env) {
+  const path = "/applications/" + encodeURIComponent(env.PACKAGE_NAME)
+    + "/oneTimeProducts/" + encodeURIComponent(PRODUCT_ID);
+  return playRequest(env, path);
+}
+
+async function productCheckHandler(env) {
+  try {
+    const product = await readPlayProduct(env);
+    const purchaseOptions = Array.isArray(product.purchaseOptions) ? product.purchaseOptions : [];
+    const activeLegacyBuyOptions = purchaseOptions.filter(option =>
+      option.state === "ACTIVE" && option.buyOption?.legacyCompatible === true
+    );
+    const pricedRegions = [...new Set(activeLegacyBuyOptions.flatMap(option =>
+      (option.regionalPricingAndAvailabilityConfigs || [])
+        .filter(region => region.availability === "AVAILABLE" && region.price)
+        .map(region => region.regionCode)
+    ))];
+    return json({
+      ok: true,
+      productExists: true,
+      productId: product.productId || PRODUCT_ID,
+      activePurchaseOptionCount: purchaseOptions.filter(option => option.state === "ACTIVE").length,
+      activeLegacyCompatiblePurchase: activeLegacyBuyOptions.length > 0,
+      pricedRegions
+    });
+  } catch (error) {
+    if (error.message === "PLAY_API_404") {
+      return json({
+        ok: true,
+        productExists: false,
+        productId: PRODUCT_ID,
+        error: "PRODUCT_NOT_FOUND"
+      });
+    }
+    if (error.message === "PLAY_API_403") {
+      return json({
+        ok: false,
+        productExists: null,
+        error: "PLAY_API_PERMISSION_DENIED"
+      }, 403);
+    }
+    console.error("Play product check failed", error.message);
+    return json({ ok: false, productExists: null, error: "PRODUCT_CHECK_FAILED" }, 503);
+  }
+}
+
+
 async function acknowledgeIfNeeded(env, purchaseToken, productId, data) {
   if (data.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED") return;
   const token = await accessToken(env);
@@ -222,6 +270,9 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/ready") {
       return readinessHandler(env);
+    }
+    if (request.method === "GET" && url.pathname === "/play-product-check") {
+      return productCheckHandler(env);
     }
     if (request.method === "POST" && url.pathname === "/v1/verify") {
       if (!request.headers.get("content-type")?.includes("application/json")) {
