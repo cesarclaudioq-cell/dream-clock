@@ -21,6 +21,7 @@ on:
       - dream-clock-release-prep-no-ads
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-5.2.14-premium-expanded
+      - dream-clock-5.2.14-working-app-monetization
     paths:
       - "android/**"
       - "*.mp3"
