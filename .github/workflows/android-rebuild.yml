@@ -143,7 +143,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='26'"
+          echo "$BADGING" | grep -q "versionCode='27'"
           echo "$BADGING" | grep -q "versionName='5.2.14-preview'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
@@ -183,7 +183,7 @@ jobs:
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "DREAM_CLOCK_ADS_ENABLED" android/app/build.gradle
-          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q 'return "adult".equals(prefs().getString(KEY_AGE_GROUP, "unset"));' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           ! grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -197,7 +197,7 @@ jobs:
           grep -q "18 años o más" android/app/src/main/assets/index.html
           grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
           grep -q "ca-app-pub-6618967415887389/3299718110" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389~3975660489" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
