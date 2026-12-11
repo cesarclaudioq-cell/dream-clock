@@ -1,5 +1,5 @@
 const PRODUCT_ID = "pack_premium_dream_clock";
-const ENTITLEMENTS = ["premium_pets", "premium_themes", "premium_accessories", "custom_alarm_videos"];
+const ENTITLEMENTS = ["dreamclock_pets_pack", "dreamclock_themes_pack", "dreamclock_accessories_pack", "dreamclock_alarm_video"];
 const PLAY_SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const PLAY_API = "https://androidpublisher.googleapis.com/androidpublisher/v3";
