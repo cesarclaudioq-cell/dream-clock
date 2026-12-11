@@ -198,10 +198,11 @@ jobs:
           grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "setAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q "Menor de 13 años" android/app/src/main/assets/index.html
-          grep -q "De 13 a 17 años" android/app/src/main/assets/index.html
-          grep -q "18 años o más" android/app/src/main/assets/index.html
-          grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
+          grep -q 'id="dreamBirthDate" type="date"' android/app/src/main/assets/index.html
+          grep -q "calculateAge" android/app/src/main/assets/index.html
+          grep -q "continueDreamAge" android/app/src/main/assets/index.html
+          grep -q "skipDreamAge" android/app/src/main/assets/index.html
+          grep -q 'age_group_verified_v2' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389/3299718110" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -214,7 +215,7 @@ jobs:
           echo "OK: anuncios limitados a mayores de 18, menores y edades desconocidas sin anuncios; UMP, calificación G y gate del titular apagado."
       - name: Verify privacy notice and UMP privacy-options behavior
         run: |
-          grep -qi "solo las personas que declaran tener 18 años o más" privacy.html
+          grep -qi "La fecha completa no se guarda ni se envía a ningún servidor" privacy.html
           grep -q "No se generan solicitudes de anuncios para menores de 18 años" privacy.html
           grep -q "Cloudflare D1" privacy.html
           grep -q "hash SHA-256" privacy.html
@@ -222,12 +223,14 @@ jobs:
           grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
           grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
-          test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 4
+          test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 2
           ! grep -q "age-unknown" android/app/src/main/assets/index.html
           grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
-          grep -q 'Para configurar correctamente tu experiencia y las opciones de privacidad' android/app/src/main/assets/index.html
+          grep -q 'Para configurar correctamente tu experiencia, ingresá tu fecha de nacimiento' android/app/src/main/assets/index.html
+          ! grep -q 'No solicitamos tu fecha de nacimiento' android/app/src/main/assets/index.html
+          ! grep -q 'localStorage.setItem("dreamClockBirthDate"' android/app/src/main/assets/index.html
           ! grep -q 'Solo las personas de 18 años o más pueden ver banners' android/app/src/main/assets/index.html
-          echo "OK: la política coincide con el código; selector de edad neutral y UMP controla su botón de privacidad."
+          echo "OK: la política coincide con el código; pantalla de edad neutral basada en fecha de nacimiento; solo se guarda la categoría y UMP controla su botón de privacidad."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
