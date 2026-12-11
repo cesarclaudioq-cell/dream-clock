@@ -91,19 +91,21 @@ El código comercial preparado bloquea todos los anuncios a menores de 18 años 
 
 ## 5. Orden para cerrar las cuentas
 
-1. Confirmar los tres secretos de GitHub Actions y los permisos mínimos de la cuenta de servicio.
-2. Revisar la configuración de Cloudflare y, cuando esté todo listo, ejecutar el despliegue protegido.
-3. Comprobar /ready y /play-product-check.
-4. Ejecutar la compra y restauración con License Tester.
-5. Configurar/publicar mensajes UMP en AdMob y mantener primero los IDs de prueba.
-6. Completar Contenido de la aplicación en Play Console: público objetivo, contiene anuncios, Seguridad de los datos, IARC, acceso a la app y permisos especiales.
-7. Adjuntar un video real para la declaración del servicio mediaPlayback.
-8. Confirmar el período y la participación de los testers Android que muestra Play Console.
-9. Preparar y revisar el AAB final. Solicitar producción solo cuando el panel habilite la acción y los requisitos estén completos.
+**Estado confirmado por el titular:** los tres GitHub Actions secrets ya están creados. No volver a pedir que se creen ni pedir que se envíen sus valores.
+
+1. Ejecutar el workflow manual de Cloudflare desde la rama `dream-clock-5.2.14-release-readiness` con `DEPLOY_DREAM_CLOCK_PREMIUM`. No crear ni reemplazar Worker/D1; mantener Workers Free y D1 Free.
+2. Confirmar que la ejecución despliega el Worker y supera `/ready` y `/play-product-check`, con producto activo y precio AR.
+3. Generar la candidata Android para License Tester mediante el dispatch protegido, solo después del punto 2.
+4. Instalar esa candidata desde el canal de prueba de Google Play y validar compra, restauración y que una compra pendiente/anulada no otorgue derechos. La primera prueba no debe usar dinero real.
+5. Configurar/publicar mensajes UMP en AdMob y mantener TEST hasta que estén probados.
+6. Completar en Play Console: público objetivo, contiene anuncios, Seguridad de los datos, IARC, acceso a la app y declaraciones de permisos especiales.
+7. Adjuntar el video real que muestra cómo se inicia la reproducción de audio/video para declarar `mediaPlayback`.
+8. Confirmar en Play Console los requisitos del período de prueba cerrada de Android.
+9. Revisar el AAB final, comparar su certificado de carga con Play Console y solicitar producción solo cuando estén completos los controles anteriores.
 
 ## Protección de producción
 
-- No modificar dream-clock-5.2.13-final-icon ni la versión de los testers.
+- No modificar `dream-clock-5.2.14-alpha-monetization-source` ni la versión de los testers 5.2.14 / versionCode 27.
 - No subir un AAB a Play Console ni actualizar Alpha sin autorización expresa.
 - No publicar anuncios comerciales antes de la prueba UMP y la revisión de política.
 - No habilitar ventas públicas antes de la compra de licencia y la validación integral.
@@ -121,3 +123,11 @@ Guía oficial: https://support.google.com/googleplay/answer/7039872
 ## Registro de acciones del titular — 11/12/2026
 
 El titular confirma en la conversación que las tres GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` ya fueron creadas/configuradas. **No volver a solicitar que las cree ni que repita esa comprobación.** Continuar desde la etapa siguiente: validar el Worker activo y ejecutar las comprobaciones protegidas. No se guardan ni se reproducen valores secretos en este documento.
+
+
+## Auditoría de continuidad — 11/12/2026
+
+- Las tres GitHub Actions secrets ya están confirmadas por el titular. No volver a solicitar su creación.
+- La ejecución Cloudflare #82 validó pruebas, sintaxis y dry-run, pero el deploy fue omitido porque requiere dispatch manual con `DEPLOY_DREAM_CLOCK_PREMIUM`. El bloqueo actual es ejecutar esa etapa, no configurar otra vez las claves.
+- La candidata Android 5.2.14 / versionCode 29 compila; el build #591 tiene compras deshabilitadas y anuncios de prueba. No está subida a Play.
+- La rama Alpha de testers sigue siendo 5.2.14 / versionCode 27 y debe permanecer intacta.
