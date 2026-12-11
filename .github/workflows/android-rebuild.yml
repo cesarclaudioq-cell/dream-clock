@@ -224,7 +224,7 @@ jobs:
           grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
           grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
-          test "$(grep -o 'class="age-choice"' android/app/src/main/assets/index.html | wc -l)" -eq 2
+          test "$(grep -o 'class="age-choice[^"]*"' android/app/src/main/assets/index.html | wc -l)" -eq 2
           ! grep -q "age-unknown" android/app/src/main/assets/index.html
           grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
           grep -q 'Para configurar correctamente tu experiencia, ingresá tu fecha de nacimiento' android/app/src/main/assets/index.html
