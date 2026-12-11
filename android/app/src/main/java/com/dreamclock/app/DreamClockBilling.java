@@ -21,11 +21,11 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     private static final String PREFS = "dream_clock_store";
     // Mantener desactivadas las compras hasta configurar productos reales y validar
     // el flujo completo (incluida la verificación de compra) en Google Play.
-    private static final boolean PURCHASES_ENABLED = false;
-    // HTTPS Worker deployed for the isolated 5.2.14 candidate.
-    // Purchase entry remains disabled until a real Play license purchase is verified.
-    private static final String PREMIUM_BACKEND_URL =
-        "https://dream-clock-premium.cesar-claudio-q.workers.dev";
+    private static final boolean PURCHASES_ENABLED = BuildConfig.DREAM_CLOCK_PURCHASES_ENABLED
+        && !BuildConfig.DEBUG
+        && "com.cesarclaudioq.dreamclock".equals(BuildConfig.APPLICATION_ID);
+    // Set only after deploying and testing backend/premium. Never point this at an untrusted host.
+    private static final String PREMIUM_BACKEND_URL = BuildConfig.PREMIUM_BACKEND_URL;
     // One non-consumable Play Console product unlocks every Premium entitlement.
     private static final String[] IDS = { "pack_premium_dream_clock" };
     private static final String[] ENTITLEMENTS = {
@@ -92,11 +92,23 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                         products.put(detail.getProductId(), detail);
                     }
                 }
-                setStatus(products.isEmpty()
-                    ? "Tienda preparada; faltan activar los productos en Google Play Console."
-                    : "Catálogo de Google Play consultado. Las compras siguen en preparación.");
+                if (products.isEmpty()) {
+                    setStatus("Google Play Billing respondió correctamente, pero no devolvió la ficha de "
+                        + IDS[0] + ". El producto está confirmado como activo en Play Console. "
+                        + "Comprobá que DREAM CLOCK esté instalada desde Google Play (prueba interna), "
+                        + "con el paquete oficial com.cesarclaudioq.dreamclock y la cuenta que aceptó la prueba.");
+                } else {
+                    ProductDetails detail = products.get(IDS[0]);
+                    if (getOffer(detail) == null) {
+                        setStatus("Google Play devolvió " + IDS[0]
+                            + ", pero no informó una opción de compra disponible para esta cuenta.");
+                    } else {
+                        setStatus("Google Play devolvió el producto y el precio. La tienda está lista para una compra de prueba.");
+                    }
+                }
             } else {
-                setStatus("No se pudieron cargar los productos: " + result.getDebugMessage());
+                setStatus("Google Play Billing error " + result.getResponseCode()
+                    + ": " + result.getDebugMessage());
             }
         });
     }
@@ -120,7 +132,10 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
                 item.put("available", available);
+                item.put("purchaseEnabled", PURCHASES_ENABLED);
+                item.put("billingClientReady", client.isReady());
                 item.put("canPurchase", PURCHASES_ENABLED && available && client.isReady());
+                item.put("diagnostic", prefs().getString("billing_status", ""));
                 if (detail != null) {
                     item.put("name", detail.getName());
                     item.put("description", detail.getDescription());
@@ -133,8 +148,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        if (!PURCHASES_ENABLED) {
-            setStatus("Las compras se habilitarán después de configurar y validar los productos premium.");
+        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL.trim().isEmpty()) {
+            setStatus("Las compras están en preparación: falta habilitar el servidor seguro y validar el producto en Google Play.");
             return false;
         }
         if (!client.isReady()) {
@@ -280,9 +295,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 if (purchases != null) {
                     for (Purchase purchase : purchases) process(purchase);
                 }
-                if (purchases == null || purchases.isEmpty()) {
-                    setStatus("No hay compras anteriores para restaurar.");
-                }
+                // No previous purchase is normal for a first-time tester.
+                // Preserve the product-query diagnostic instead of overwriting it.
             } else {
                 setStatus("No se pudieron restaurar las compras: " + result.getDebugMessage());
             }
