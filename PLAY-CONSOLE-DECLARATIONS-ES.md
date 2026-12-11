@@ -111,7 +111,7 @@ Antes de enviar a revisión, confirmar que esa URL pública muestra la última v
 2. Completar Target audience and content, Families cuando corresponda, Contains ads, Data safety e IARC según el producto que se publicará.
 3. Publicar y comprobar los mensajes de privacidad UMP de la cuenta AdMob y confirmar que los anuncios comerciales se sirven.
 4. Proporcionar la grabación real de demostración del servicio de reproducción de alarma si Play Console la solicita.
-5. Instalar la candidata desde Google Play con una cuenta añadida como License tester y completar la compra de prueba, verificación del Worker, desbloqueo y restauración. El CI y la consulta del producto no sustituyen esa prueba física.
+5. Instalar la candidata desde Google Play con una cuenta añadida como License tester y completar la compra de prueba, verificación del Worker, desbloqueo y restauración. Para la primera prueba, usar el instrumento de prueba de Google Play: los License testers disponen de métodos de prueba que no cobran dinero real. No hace falta que el tester pague $5.000 reales para comprobar el flujo. El CI y la consulta del producto no sustituyen esa prueba física.
 
 ## Referencias oficiales
 
