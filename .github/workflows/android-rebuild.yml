@@ -222,6 +222,7 @@ jobs:
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -Fq 'item.put("testBuild", BuildConfig.DEBUG || !officialPackage);' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "Las compras permanecen desactivadas hasta completar la verificación del servidor seguro." android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -Fq 'p.testBuild===true' android/app/src/main/assets/index.html
           grep -Fq 'purchaseGate=products.some(p=>p.testBuild!==true&&p.available&&p.purchaseEnabled===false' android/app/src/main/assets/index.html
           # Protect the Premium restore behavior: transient backend failures must not erase
