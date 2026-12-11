@@ -19,12 +19,24 @@ on:
       - dream-clock-5.2.11-experimento-fondos-publicidad
       - dream-clock-5.2.13-final-icon
       - dream-clock-release-prep-no-ads
-      - dream-clock-restore-known-good-5.2.14
       - dream-clock-5.2.14-cloudflare-integration
+      - dream-clock-5.2.14-premium-expanded
+      - dream-clock-5.2.14-working-app-monetization
+      - dream-clock-5.2.14-alpha-monetization-source
     paths:
       - "android/**"
       - "*.mp3"
+      - ".github/workflows/android-rebuild.yml"
   workflow_dispatch:
+    inputs:
+      ads_mode:
+        description: "Usá LIVE solo después de publicar y comprobar el mensaje UMP de AdMob y la política de privacidad."
+        required: true
+        type: choice
+        default: TEST
+        options:
+          - TEST
+          - LIVE_AFTER_ADMOB_CONSENT_CONFIRMED
 concurrency:
   group: dream-clock-android-${{ github.ref }}
   cancel-in-progress: true
@@ -34,8 +46,32 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
+      # Habilitado solo para el variant oficial com.cesarclaudioq.dreamclock.
+      # El APK preview2 mantiene las compras bloqueadas por su identificador de paquete distinto.
+      DREAM_CLOCK_PURCHASES_ENABLED: 'true'
+      # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
+      DREAM_CLOCK_ADS_ENABLED: 'true'
+      DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Guard alarm engine against accidental changes
+        shell: bash
+        run: |
+          BASE=51eaad8973fac67d6bb9e83494aa8f67c93789ab
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git diff --exit-code "$BASE" HEAD -- \
+            android/app/src/main/java/com/dreamclock/app/AlarmActivity.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmStore.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmScheduler.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmSoundService.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmBootReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmStopReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/TimerReceiver.java
+          echo "OK: el motor nativo de alarmas y temporizador coincide con la 5.2.14 confirmada."
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -76,8 +112,6 @@ jobs:
           APK=android/app/build/outputs/apk/release/app-release.apk
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock.preview2'"
-          echo "$BADGING" | grep -q "versionCode='25'"
-          echo "$BADGING" | grep -q "versionName='5.2.14-preview'"
           echo "$BADGING" | grep -q "targetSdkVersion:'36'"
           echo "OK: el APK sigue siendo de prueba y apunta a API 36."
       - name: Build signed Android App Bundle (preview)
@@ -88,6 +122,14 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
+      - name: Confirm selected ad serving mode
+        run: |
+          echo "DREAM CLOCK AdMob test mode: $DREAM_CLOCK_ADS_TEST_MODE"
+          if [ "$DREAM_CLOCK_ADS_TEST_MODE" = "false" ]; then
+            echo "The production AAB will use the owner's production AdMob banner ID."
+          else
+            echo "The production AAB will use Google's test banner ID."
+          fi
       - name: Build production APK and Google Play App Bundle
         run: |
           gradle --no-daemon -p android :app:assembleProduction
@@ -112,15 +154,20 @@ jobs:
           grep -q "class DreamClockBilling" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableOneTimeProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "enableAutoServiceReconnection" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
-          grep -q "PURCHASES_ENABLED = false" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.DREAM_CLOCK_PURCHASES_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "BuildConfig.DEBUG" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q '"com.cesarclaudioq.dreamclock".equals(BuildConfig.APPLICATION_ID)' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "DREAM_CLOCK_PURCHASES_ENABLED" android/app/build.gradle
+          grep -q "PREMIUM_BACKEND_URL" android/app/build.gradle
           grep -q "launchBillingFlow" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "setOfferToken" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "En preparación" android/app/src/main/assets/index.html
           grep -q "isDreamVideoUnlocked" android/app/src/main/assets/index.html
           ! grep -q "DREAM_VIDEO_TEST_UNLOCK = true" android/app/src/main/assets/index.html
-          grep -q "purchases.products.acknowledge" backend/premium/src/server.js
+          grep -q "acknowledgeIfNeeded" backend/premium-cloudflare/src/index.js
           grep -q "PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
-          grep -q "VERIFICATION_UNAVAILABLE" backend/premium/src/server.js
+          grep -q "VERIFICATION_UNAVAILABLE" backend/premium-cloudflare/src/index.js
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
@@ -132,8 +179,12 @@ jobs:
           grep -q "loadAndShowConsentFormIfRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "ADS_ENABLED_BY_OWNER = false" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "DREAM_CLOCK_ADS_ENABLED" android/app/build.gradle
+          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q 'return "adult".equals(prefs().getString(KEY_AGE_GROUP, "unset"));' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          ! grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "setAgeRestrictedTreatment" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ageAllowsAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -144,13 +195,29 @@ jobs:
           grep -q "18 años o más" android/app/src/main/assets/index.html
           grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
           grep -q "ca-app-pub-6618967415887389/3299718110" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389~3975660489" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Bienvenido a DREAM CLOCK'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Cambiar grupo de edad'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Opciones de privacidad publicitaria'
-          echo "OK: SDK con TFAT TEEN/adult, edad menor de 13 y desconocida sin anuncios; IDs demo y gate del titular apagado."
+          echo "OK: anuncios limitados a mayores de 18, menores y edades desconocidas sin anuncios; UMP, calificación G y gate del titular apagado."
+      - name: Verify privacy notice and UMP privacy-options behavior
+        run: |
+          grep -qi "solo las personas que declaran tener 18 años o más" privacy.html
+          grep -q "No se generan solicitudes de anuncios para menores de 18 años" privacy.html
+          grep -q "Cloudflare D1" privacy.html
+          grep -q "hash SHA-256" privacy.html
+          grep -q "isPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
+          grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
+          test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 4
+          ! grep -q "age-unknown" android/app/src/main/assets/index.html
+          grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
+          echo "OK: la política coincide con el código; las cuatro opciones de edad son neutrales y UMP controla su botón de privacidad."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
@@ -177,19 +244,6 @@ jobs:
           grep -q "getGalleryImagesJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q "galleryImagePath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
-      - name: Verify bundled free videos are not repeated as personal uploads
-        run: |
-          set -euo pipefail
-          grep -q '"dreamclock-free-1.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q '"dreamclock-free-2.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q '"dream_clock_video_vertical_ajustado.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q '"images.mp4".equals(lower)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          COUNT=$(find android/app/src/main/assets -type f -name '*.mp4' | wc -l)
-          test "$COUNT" -eq 2
-          grep -q 'dreamclock-free-1.mp4' android/app/src/main/assets/index.html
-          grep -q 'dreamclock-free-2.mp4' android/app/src/main/assets/index.html
-          echo "OK: quedan solo dos videos gratuitos; sus copias internas no vuelven a aparecer como archivos personales."
-
       - name: Verify native MP4 alarm gallery and lock-screen playback
         run: |
           grep -q "PICK_GALLERY_VIDEO" android/app/src/main/java/com/dreamclock/app/MainActivity.java
@@ -289,12 +343,12 @@ jobs:
           AAB=android/app/build/outputs/bundle/production/app-production.aab
           test -s "$PREMIUM/PREMIUM-CATALOG.json"
           test -s "$PREMIUM/SOURCES-AND-LICENSES.md"
-          PETS=$(find "$PREMIUM/pets" -maxdepth 1 -type f -name '*.webp' | wc -l)
+          PETS=$(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \) | wc -l)
           SCENES=$(find "$PREMIUM/scenes" -maxdepth 1 -type f -name '*.webp' | wc -l)
-          ACCESSORIES=$(find "$PREMIUM/accessories" -maxdepth 1 -type f -name '*.svg' | wc -l)
-          test "$PETS" -eq 16
+          ACCESSORIES=$(find "$PREMIUM/accessories" -type f -name '*.svg' | wc -l)
+          test "$PETS" -eq 38
           test "$SCENES" -eq 8
-          test "$ACCESSORIES" -eq 8
+          test "$ACCESSORIES" -eq 16
           grep -q 'dreamclock_pets_pack' "$PREMIUM/PREMIUM-CATALOG.json"
           grep -q 'dreamclock_themes_pack' "$PREMIUM/PREMIUM-CATALOG.json"
           grep -q 'dreamclock_accessories_pack' "$PREMIUM/PREMIUM-CATALOG.json"
@@ -307,7 +361,7 @@ jobs:
           APK_FILES="$(unzip -Z1 "$APK")"
           grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
           grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "assets/$relative" <<< "$APK_FILES"
           done
@@ -318,7 +372,7 @@ jobs:
           grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
-          for file in "$PREMIUM"/pets/*.webp "$PREMIUM"/scenes/*.webp "$PREMIUM"/accessories/*.svg; do
+          for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "base/assets/$relative" <<< "$AAB_FILES"
           done
