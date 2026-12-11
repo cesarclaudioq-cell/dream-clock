@@ -92,11 +92,22 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                         products.put(detail.getProductId(), detail);
                     }
                 }
-                setStatus(products.isEmpty()
-                    ? "Tienda preparada; faltan activar los productos en Google Play Console."
-                    : "Catálogo de Google Play consultado. Las compras siguen en preparación.");
+                if (products.isEmpty()) {
+                    setStatus("Google Play Billing respondió OK, pero devolvió 0 fichas de producto para "
+                        + IDS[0] + ". Revisá que la cuenta tester haya aceptado la prueba interna y que "
+                        + "la app instalada provenga de Google Play. Play Console ya confirmó que el SKU existe.");
+                } else {
+                    ProductDetails detail = products.get(IDS[0]);
+                    if (getOffer(detail) == null) {
+                        setStatus("Google Play devolvió el producto " + IDS[0]
+                            + ", pero no una oferta de compra compatible para esta instalación.");
+                    } else {
+                        setStatus("Google Play devolvió el producto y su precio. La tienda está lista para una compra de prueba.");
+                    }
+                }
             } else {
-                setStatus("No se pudieron cargar los productos: " + result.getDebugMessage());
+                setStatus("Google Play Billing error " + result.getResponseCode()
+                    + ": " + result.getDebugMessage());
             }
         });
     }
@@ -121,6 +132,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 item.put("title", labels[i]);
                 item.put("available", available);
                 item.put("canPurchase", PURCHASES_ENABLED && available && client.isReady());
+                item.put("diagnostic", prefs().getString("billing_status", ""));
                 if (detail != null) {
                     item.put("name", detail.getName());
                     item.put("description", detail.getDescription());
@@ -280,9 +292,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 if (purchases != null) {
                     for (Purchase purchase : purchases) process(purchase);
                 }
-                if (purchases == null || purchases.isEmpty()) {
-                    setStatus("No hay compras anteriores para restaurar.");
-                }
+                // No previous purchase is normal for a first-time tester.
+                // Do not overwrite the more useful Google Play product-query diagnostic.
             } else {
                 setStatus("No se pudieron restaurar las compras: " + result.getDebugMessage());
             }
