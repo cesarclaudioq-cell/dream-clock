@@ -131,6 +131,28 @@ Los artefactos del run #582 se conservan hasta **25/12/2026 UTC**.
 
 **Android build #580**, SUCCESS, run ID `48833048867`, fue la build anterior a la protección del proveedor automático. No usar su AAB en lugar del #582.
 
+## Última compilación con compras bloqueadas — 11/12/2026
+
+**Android build #590:** SUCCESS, run ID `48839723206`, 39/39 pasos. El workflow se ejecutó con `DREAM_CLOCK_PURCHASES_ENABLED=false`; el paso de consulta del Worker quedó SKIPPED, como corresponde para una compilación que no habilita compras. Anuncios: unidad de prueba de Google.
+
+Artefactos (retención hasta **25/12/2026 UTC**):
+- AAB para canal cerrado: artifact ID `16553263157`, nombre `DREAM-CLOCK-AAB-PLAY-PRUEBA-CERRADA`.
+- APK Preview: artifact ID `16553353017`.
+- APK producción: artifact ID `16553113185`.
+- AAB Preview: artifact ID `16552683561`.
+
+El AAB de canal cerrado se descargó y verificó directamente:
+- ZIP interno válido.
+- Paquete visible en manifiesto fusionado: `com.cesarclaudioq.dreamclock`.
+- Permisos de alarma exacta, pantalla completa y servicio `mediaPlayback` presentes.
+- App ID de AdMob y permisos de identificadores publicitarios presentes para la experiencia elegible de adultos.
+- `com.google.android.gms.ads.MobileAdsInitProvider` ausente del manifiesto fusionado, por lo que GMA no se inicia automáticamente antes del control de edad.
+- Firma de AAB: SHA-256 `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06`; SHA-1 `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`. Confirmar la coincidencia con **Upload key certificate** en Play Console antes de subir.
+
+**Control adicional de compilación #591:** en curso tras agregar una aserción que inspecciona el `BuildConfig.java` generado de la variante production y compara `DREAM_CLOCK_PURCHASES_ENABLED`, `DREAM_CLOCK_ADS_ENABLED` y `DREAM_CLOCK_ADS_TEST_MODE` con los flags reales del workflow. No marcar ese control como pasado hasta el resultado de #591.
+
+El AAB #590 no se subió a Google Play. Las pruebas automáticas no reemplazan una compra con License Tester, la prueba física final ni la revisión de Google.
+
 ## Protección de producción
 
 - No modificar dream-clock-5.2.13-final-icon ni la versión de los testers.
