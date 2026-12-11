@@ -1364,7 +1364,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <p class="memory-note">💾 Las imágenes se guardan dentro de DREAM CLOCK y siguen disponibles al cerrar la aplicación.</p>
 </section>
 
-<footer>DREAM CLOCK © 2026<br><button type="button" class="age-settings-button" onclick="openDreamAgeSettings()">Cambiar grupo de edad</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.showAdPrivacyOptions){DreamClockAndroid.showAdPrivacyOptions();}else{alert('Las opciones de privacidad publicitaria están disponibles en la aplicación Android.');}">Opciones de privacidad publicitaria</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.openPrivacyPolicy){DreamClockAndroid.openPrivacyPolicy();}else{window.open('https://cesarclaudioq-cell.github.io/dream-clock/privacy.html','_blank');}">Política de privacidad</button></footer>
+<footer>DREAM CLOCK © 2026<br><button type="button" class="age-settings-button" onclick="openDreamAgeSettings()">Cambiar grupo de edad</button><br><button id="adPrivacyOptionsButton" type="button" class="age-settings-button" style="display:none" disabled onclick="if(window.DreamClockAndroid&&DreamClockAndroid.showAdPrivacyOptions){DreamClockAndroid.showAdPrivacyOptions();}">Opciones de privacidad publicitaria</button><br><button type="button" class="age-settings-button" onclick="if(window.DreamClockAndroid&&DreamClockAndroid.openPrivacyPolicy){DreamClockAndroid.openPrivacyPolicy();}else{window.open('https://cesarclaudioq-cell.github.io/dream-clock/privacy.html','_blank');}">Política de privacidad</button></footer>
 
 
 
@@ -2652,6 +2652,23 @@ body.dream-age-locked{overflow:hidden}
   window.openDreamAgeSettings=function(){showGate();};
   if(readAge()==="unset")showGate();
 })();
+</script>
+<script>
+window.refreshDreamPrivacyOptionsButton = function() {
+  const button = document.getElementById("adPrivacyOptionsButton");
+  if (!button) return;
+  let required = false;
+  try {
+    required = !!(window.DreamClockAndroid &&
+      window.DreamClockAndroid.isAdPrivacyOptionsRequired &&
+      window.DreamClockAndroid.isAdPrivacyOptionsRequired());
+  } catch (error) {
+    required = false;
+  }
+  button.disabled = !required;
+  button.style.display = required ? "inline-block" : "none";
+};
+window.refreshDreamPrivacyOptionsButton();
 </script>
 
 </body>
