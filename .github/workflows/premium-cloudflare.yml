@@ -8,6 +8,7 @@ on:
       - dream-clock-premium-cloudflare
       - dream-clock-5.2.14-alpha-monetization-source
       - dream-clock-5.2.14-monetization-fix-28
+      - dream-clock-5.2.14-release-readiness
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
@@ -15,6 +16,7 @@ on:
     branches:
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-release-prep-no-ads
+      - dream-clock-5.2.14-release-readiness
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
@@ -65,7 +67,8 @@ jobs:
       (github.ref == 'refs/heads/dream-clock-5.2.14-cloudflare-integration' ||
        github.ref == 'refs/heads/dream-clock-release-prep-no-ads' ||
        github.ref == 'refs/heads/dream-clock-premium-cloudflare' ||
-       github.ref == 'refs/heads/dream-clock-5.2.14-monetization-fix-28') &&
+       github.ref == 'refs/heads/dream-clock-5.2.14-monetization-fix-28' ||
+       github.ref == 'refs/heads/dream-clock-5.2.14-release-readiness') &&
       inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM'
     runs-on: ubuntu-latest
     defaults:
