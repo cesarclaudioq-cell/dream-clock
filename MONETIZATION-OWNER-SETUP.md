@@ -118,3 +118,6 @@ El texto de la tienda de DREAM CLOCK recuerda que los menores necesitan autoriza
 
 Guía oficial: https://support.google.com/googleplay/answer/7039872
 
+## Registro de acciones del titular — 11/12/2026
+
+El titular confirma en la conversación que las tres GitHub Actions secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` y `GOOGLE_SERVICE_ACCOUNT_JSON` ya fueron creadas/configuradas. **No volver a solicitar que las cree ni que repita esa comprobación.** Continuar desde la etapa siguiente: validar el Worker activo y ejecutar las comprobaciones protegidas. No se guardan ni se reproducen valores secretos en este documento.
