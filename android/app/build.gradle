@@ -54,7 +54,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 20
+        versionCode 21
         versionName '5.2.14'
 
         def premiumBackendUrl = System.getenv('PREMIUM_BACKEND_URL')?.trim() ?: ''
