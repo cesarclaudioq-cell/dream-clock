@@ -1948,7 +1948,9 @@ function loadPreferences() {
 
     if (!saved) {
       if (window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
-        selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
+        selectedGalleryVideoPath = normalizeGalleryVideoPath(
+          window.DreamClockAndroid.getSelectedGalleryVideoPath() || ""
+        );
       }
       return;
     }
@@ -1976,9 +1978,15 @@ function loadPreferences() {
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
-    if (typeof p.galleryVideoPath === "string") selectedGalleryVideoPath = p.galleryVideoPath;
+    if (typeof p.galleryVideoPath === "string") {
+      // Migrar rutas absolutas guardadas por versiones anteriores a los alias
+      // estables de los dos MP4 incluidos, para mantener sincronizada la galería.
+      selectedGalleryVideoPath = normalizeGalleryVideoPath(p.galleryVideoPath);
+    }
     if (!selectedGalleryVideoPath && window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
-      selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
+      selectedGalleryVideoPath = normalizeGalleryVideoPath(
+        window.DreamClockAndroid.getSelectedGalleryVideoPath() || ""
+      );
     }
     selectedGalleryImageUri = "";
 
