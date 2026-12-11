@@ -26,7 +26,8 @@ import com.google.android.ump.UserMessagingPlatform;
  * Production safety defaults:
  * - Only adults (18+) can request ads. Under-18 and unknown/declined age bands never request ads.
  * - Google UMP is refreshed on launch and gates ad requests.
- * - Owner gate remains false until the AdMob privacy message and production-device checks are completed.
+ * - BuildConfig controls serving; CI defaults to Google's test banner ID.
+ * - UMP consent and the adult-only age gate are checked before each eligible ad request.
  * - AlarmActivity never contains an ad view.
  */
 public final class DreamClockAds {
@@ -193,7 +194,6 @@ public final class DreamClockAds {
                 || !consentInformation.canRequestAds() || !mayRequestAds()) return;
         initializing = true;
 
-        String age = prefs().getString(KEY_AGE_GROUP, "unset");
         RequestConfiguration configuration = new RequestConfiguration.Builder()
             .setAgeRestrictedTreatment(AgeRestrictedTreatment.UNSPECIFIED)
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
