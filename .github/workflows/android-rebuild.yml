@@ -27,6 +27,15 @@ on:
       - "*.mp3"
       - ".github/workflows/android-rebuild.yml"
   workflow_dispatch:
+    inputs:
+      ads_mode:
+        description: "Usá LIVE solo después de publicar y comprobar el mensaje UMP de AdMob y la política de privacidad."
+        required: true
+        type: choice
+        default: TEST
+        options:
+          - TEST
+          - LIVE_AFTER_ADMOB_CONSENT_CONFIRMED
 concurrency:
   group: dream-clock-android-${{ github.ref }}
   cancel-in-progress: true
@@ -41,9 +50,9 @@ jobs:
       # Habilitado solo para el variant oficial com.cesarclaudioq.dreamclock.
       # El APK preview2 mantiene las compras bloqueadas por su identificador de paquete distinto.
       DREAM_CLOCK_PURCHASES_ENABLED: 'true'
-      # Anuncios habilitados en modo de prueba para no generar clics ni ingresos reales durante QA.
+      # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
-      DREAM_CLOCK_ADS_TEST_MODE: 'true'
+      DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -96,6 +105,14 @@ jobs:
           test -s "$AAB"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
+      - name: Confirm selected ad serving mode
+        run: |
+          echo "DREAM CLOCK AdMob test mode: $DREAM_CLOCK_ADS_TEST_MODE"
+          if [ "$DREAM_CLOCK_ADS_TEST_MODE" = "false" ]; then
+            echo "The production AAB will use the owner's production AdMob banner ID."
+          else
+            echo "The production AAB will use Google's test banner ID."
+          fi
       - name: Build production APK and Google Play App Bundle
         run: |
           gradle --no-daemon -p android :app:assembleProduction
