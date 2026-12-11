@@ -929,7 +929,11 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .alarm-list>div .alarm-edit{display:none!important}
 .alarm-list>div .alarm-toggle{grid-column:2!important;grid-row:1!important;align-self:start!important;margin:10px 0 0!important;width:72px!important;min-width:72px!important;height:42px!important}
 .alarm-list>div .alarm-options{grid-column:3!important;grid-row:1!important;align-self:start!important;margin:10px 0 0!important;min-width:28px!important;width:28px!important}
-#alarmDashboard .next-alarm-title,#alarmDashboard #nextAlarmCountdown,#stopAlarmManual,#alarmStatus,.alarm-diagnostic{display:none!important}
+#alarmDashboard .next-alarm-title,#alarmDashboard #nextAlarmCountdown,#stopAlarmManual{display:none!important}
+#alarmDashboard #alarmStatus{display:block!important;margin:10px 4px!important;padding:9px 11px!important;border:1px solid #527eae!important;border-radius:12px!important;background:#0a2442!important;color:#e8f4ff!important;font-size:13px!important;line-height:1.35!important}
+#alarmDashboard .alarm-diagnostic{display:block!important;margin:10px 4px!important;padding:8px!important;border:1px solid #527eae!important;border-radius:12px!important;background:#0a2442!important;color:#e8f4ff!important}
+#alarmDashboard .alarm-diagnostic summary{color:#bfe9ff!important}
+
 #alarmSetup:not([open]){display:none!important}
 #alarmSetup[open]{display:block!important;margin-top:14px!important;padding:14px!important}
 #personalizeHome{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:14px!important;width:calc(100% - 64px)!important;max-width:560px!important;margin:26px auto 30px!important;padding:17px 12px!important;border:1px solid #8ab9e8!important;border-radius:28px!important;background:linear-gradient(110deg,#171c3b,#123653)!important;color:#fff!important;box-shadow:0 0 20px #4caeff33,0 5px 16px #0007!important}
@@ -2065,12 +2069,19 @@ applyHeroImage();
 refreshAlarmList();
 setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000);
 
-// Mostrar el último resultado nativo de Android al volver a abrir la app.
-if (window.DreamClockAndroid && window.DreamClockAndroid.getAlarmDiagnostic) {
-  const nativeAlarmDiagnostic = window.DreamClockAndroid.getAlarmDiagnostic();
+// Mostrar permisos reales de Android y los últimos eventos de entrega/audio.
+function refreshNativeAlarmDiagnostic(){
+  if (!window.DreamClockAndroid || !window.DreamClockAndroid.getAlarmDiagnostic) return;
   const diagnosticElement = document.getElementById("nativeAlarmDiagnostic");
-  if (diagnosticElement) diagnosticElement.textContent = "DIAGNÓSTICO ANDROID\n" + (nativeAlarmDiagnostic || "Todavía no hay eventos.");
+  if (!diagnosticElement) return;
+  try{
+    const value = window.DreamClockAndroid.getAlarmDiagnostic();
+    diagnosticElement.textContent = "DIAGNÓSTICO ANDROID\n" + (value || "Todavía no hay eventos.");
+  }catch(error){
+    diagnosticElement.textContent = "No se pudo leer el diagnóstico de Android: " + error;
+  }
 }
+refreshNativeAlarmDiagnostic();
 
 document.getElementById("volumeValue").textContent =
   document.getElementById("alarmVolume").value + "%";
@@ -2275,7 +2286,9 @@ function setDreamAlarm() {
       if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
       document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     }
-    refreshAlarmList();return;
+    refreshAlarmList();
+    refreshNativeAlarmDiagnostic();
+    return;
   }
   dreamAlarm=time;alarmFired="";if(alarmTimer)clearInterval(alarmTimer);
   alarmTimer=setInterval(checkDreamAlarm,1000);
