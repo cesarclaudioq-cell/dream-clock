@@ -8,6 +8,8 @@ AAB de referencia: GitHub Actions Android build #582, artifact `DREAM-CLOCK-AAB-
 
 Este documento deriva del código de la candidata y de las declaraciones oficiales de los SDK. No sustituye la comprobación de tráfico real del AAB ni las respuestas finales del titular. Google Play exige incluir datos transmitidos fuera del dispositivo por la aplicación o por SDKs, aunque se envíen directamente a un tercero; los datos gestionados exclusivamente en el dispositivo no se consideran recopilados por la app bajo esa definición. El desarrollador es responsable de verificar toda la cadena de SDKs y servicios.
 
+**Nota de compilación:** el AAB #582 citado arriba precede al último bloqueo seguro de compras. En la fuente actual, los builds automáticos dejan la compra deshabilitada; la compilación con Billing habilitado requiere un dispatch manual y pasa primero las comprobaciones del Worker. Este borrador describe el conjunto de datos del producto comercial previsto (AdMob para adultos y verificación Premium), no una afirmación de que el AAB #582 ya esté listo para venta pública.
+
 ## 1. Resumen ejecutivo
 
 La candidata utiliza tres flujos distintos:
