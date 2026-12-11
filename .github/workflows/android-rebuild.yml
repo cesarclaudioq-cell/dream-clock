@@ -39,6 +39,14 @@ on:
         options:
           - TEST
           - LIVE_AFTER_ADMOB_CONSENT_CONFIRMED
+      purchases_mode:
+        description: "Dejá DISABLED. Elegí ENABLE_FOR_LICENSE_TEST solo después de desplegar Cloudflare y comprobar /ready y /play-product-check."
+        required: true
+        type: choice
+        default: DISABLED
+        options:
+          - DISABLED
+          - ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED
 concurrency:
   group: dream-clock-android-${{ github.ref }}
   cancel-in-progress: true
@@ -50,9 +58,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
-      # Habilitado solo para el variant oficial com.cesarclaudioq.dreamclock.
-      # El APK preview2 mantiene las compras bloqueadas por su identificador de paquete distinto.
-      DREAM_CLOCK_PURCHASES_ENABLED: 'true'
+      # Compras bloqueadas por defecto. Solo un dispatch explícito puede habilitarlas
+      # después de desplegar y comprobar el Worker de Cloudflare.
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true' || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -84,6 +92,40 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Guard Premium purchase mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "DREAM CLOCK Premium purchase mode: $DREAM_CLOCK_PURCHASES_ENABLED"
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$DREAM_CLOCK_PURCHASES_ENABLED" != "false" ]; then
+            echo "ERROR: purchases must remain disabled for push builds." >&2
+            exit 1
+          fi
+          if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "false" ]; then
+            echo "OK: Premium price may be queried, but the Buy action remains disabled until backend validation."
+          else
+            echo "Explicit License Tester build requested; checking the deployed Worker before compiling an enabled purchase flow."
+          fi
+      - name: Verify Cloudflare Premium readiness before enabling purchases
+        if: env.DREAM_CLOCK_PURCHASES_ENABLED == 'true'
+        env:
+          WORKER_URL: ${{ env.PREMIUM_BACKEND_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$WORKER_URL/ready"
+          echo
+          product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
+          printf '%s\\n' "$product_check"
+          PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
+          const check = JSON.parse(process.env.PRODUCT_CHECK_JSON || "{}");
+          if (check.ok !== true || check.productExists !== true ||
+              check.activeLegacyCompatiblePurchase !== true ||
+              !Array.isArray(check.pricedRegions) || !check.pricedRegions.includes("AR")) {
+            throw new Error("Cloudflare/Google Play Premium readiness failed. Purchases remain unverified.");
+          }
+          process.stdout.write("OK: Worker ready; Premium product and Argentina price are active. Use a Play License Tester for the first purchase.\\n");
+          NODE
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Decode permanent signing key
