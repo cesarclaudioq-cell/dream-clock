@@ -1382,7 +1382,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 </div>
 <p id="dreamStoreStatus" class="muted-note" role="status" aria-live="polite">Consultando disponibilidad de la tienda.</p>
 <div class="tool-actions"><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
-<p class="muted-note">Las compras estarán disponibles cuando DREAM CLOCK esté publicada en una versión de prueba de Google Play y los productos estén configurados.</p>
+<p class="muted-note">La compra única se habilitará cuando Google Play devuelva el precio del producto y el servidor seguro confirme las compras. No se realizará ningún cobro mientras figure “En preparación”.</p>
 </section>
 
 <script>
@@ -2488,11 +2488,24 @@ function refreshDreamStore(){
      ? ["dreamclock_pets_pack","dreamclock_themes_pack","dreamclock_accessories_pack","dreamclock_alarm_video"].every(key=>entitlements[key]===true)
      : !!entitlements[p.id];
    const title=labels[p.id]||p.title||"Contenido premium";
-   const price=p.price||"Precio próximamente";
+   const price=p.price||"Precio todavía no informado por Google Play";
    const disabled=!p.available||!p.canPurchase||owned;
-   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
- }).join("")||"<p>Los productos aparecerán cuando estén configurados en Google Play Console.</p>";
- status.textContent=entitlements.status||"La tienda se está conectando.";
+   const explanation=owned
+     ? "El Pack Premium ya está desbloqueado."
+     : !p.available
+       ? "Google Play todavía no devuelve el producto ni su precio. En Play Console debe estar activo el producto único pack_premium_dream_clock y disponible para el canal de prueba."
+       : !p.canPurchase
+         ? "El producto aparece en Google Play, pero las compras siguen bloqueadas hasta completar y probar la verificación segura."
+         : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
+   return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><p class="muted-note">'+explanation+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
+ }).join("")||"<p>Google Play todavía no informa productos disponibles para esta aplicación.</p>";
+ const missingProduct=products.some(p=>!p.available);
+ const gatedPurchase=products.some(p=>p.available&&!p.canPurchase&&!entitlements[p.id]);
+ status.textContent=missingProduct
+   ? "Falta activar o publicar el producto pack_premium_dream_clock en Google Play Console. Por eso todavía no aparece un precio."
+   : gatedPurchase
+     ? "El producto está encontrado, pero falta terminar las pruebas del servidor seguro antes de aceptar cobros."
+     : entitlements.status||"La tienda se está conectando.";
 }
 function buyDreamStoreProduct(id){
  if(!window.DreamClockAndroid||!DreamClockAndroid.buyStoreProduct)return;
