@@ -1,62 +1,84 @@
-# DREAM CLOCK — Lista de cierre para publicación (ES)
+# DREAM CLOCK 5.2.14 — Preparación para publicación pública
 
-Actualizado: 9 de diciembre de 2026
+Actualizado: 11 de diciembre de 2026. Documento de trabajo; no sustituye asesoramiento legal ni la revisión final de Google Play.
 
-## Protecciones del proyecto
-- No modificar la rama estable `dream-clock-5.2.13-final-icon`.
-- No actualizar la prueba cerrada ni publicar una versión sin autorización expresa del titular.
-- La rama de trabajo es `dream-clock-release-prep-no-ads`.
-- Cualquier APK de esta rama debe identificarse por su package name antes de instalarlo.
-- No habilitar anuncios ni compras mientras falten los servicios y declaraciones externas.
+## Estado comprobado en la rama de preparación
 
-## Estado comprobado en el código
-- Variante de producción: package `com.cesarclaudioq.dreamclock`, versionCode 20, versionName 5.2.14.
-- Variante paralela de prueba: package `com.cesarclaudioq.dreamclock.preview2`; no reemplaza la aplicación principal.
-- Se compila APK de producción y AAB de producción; CI verifica package name, estructura y firma.
-- Google Play Billing está integrado, pero `PURCHASES_ENABLED=false`.
-- El producto único `pack_premium_dream_clock` está previsto como compra única no consumible.
-- La verificación de compras requiere el backend; `PREMIUM_BACKEND_URL` está vacío.
-- AdMob y UMP están integrados, pero `ADS_ENABLED_BY_OWNER=false`; por tanto no se solicitan anuncios.
-- El backend Premium tiene pruebas automatizadas; aún no está desplegado.
-- El flujo de selección de edad está implementado. La configuración de anuncios y la clasificación de contenido deben terminarse en AdMob y Play Console antes de activar anuncios.
-- Los videos personales se guardan localmente en el dispositivo; no se suben al servidor DREAM CLOCK.
+- [x] Paquete de producción: `com.cesarclaudioq.dreamclock`.
+- [x] `versionCode 28`; `targetSdk 36`; `compileSdk 36`; `minSdk 24`.
+- [x] Permisos declarados: INTERNET, SCHEDULE_EXACT_ALARM, RECEIVE_BOOT_COMPLETED, USE_FULL_SCREEN_INTENT, POST_NOTIFICATIONS, WAKE_LOCK, VIBRATE, FOREGROUND_SERVICE y FOREGROUND_SERVICE_MEDIA_PLAYBACK.
+- [x] La app solicita notificaciones y guía al usuario a los ajustes de pantalla completa y alarmas exactas cuando son necesarios.
+- [x] El selector nativo de Android permite elegir audio, imágenes y videos; no se declara acceso general al almacenamiento.
+- [x] Google Play Billing integrado para una compra única y verificación mediante Cloudflare.
+- [x] Google Mobile Ads SDK y UMP integrados. Las compilaciones ordinarias de CI siguen usando anuncios de prueba.
+- [x] No se requiere crear una cuenta propia de DREAM CLOCK.
+- [x] El motor nativo de alarmas, temporizador y receptores está protegido por una comprobación del workflow.
+- [x] El texto del selector de edad se ajustó para no sugerir que una respuesta obtiene ventajas publicitarias.
 
-## Pasos que requieren acceso y decisiones del titular
+## Declaraciones que requieren completar en Google Play Console
 
-### Google Cloud (compras Premium)
-- [ ] Elegir/crear el proyecto Google Cloud del titular.
-- [ ] Confirmar facturación y región de Firestore.
-- [ ] Habilitar Cloud Run, Firestore, Pub/Sub, Cloud Scheduler y Android Publisher API.
-- [ ] Crear identidades de servicio con permisos mínimos y vincular la identidad runtime a Play Console para consultar/confirmar compras.
-- [ ] Desplegar `backend/premium` en Cloud Run y configurar las variables documentadas en `backend/premium/README.md`.
-- [ ] Configurar Pub/Sub RTDN con autenticación OIDC y Cloud Scheduler para conciliación de anulaciones/reembolsos.
-- [ ] Configurar `PREMIUM_BACKEND_URL` en el cliente y ejecutar pruebas reales de compra, restauración, reembolso y anulación con usuarios de licencia.
-- [ ] Solo después de superar las pruebas, cambiar `PURCHASES_ENABLED` a true y volver a compilar.
+Ruta: **Política y programas > Contenido de la aplicación**.
 
-### AdMob y consentimiento
-- [ ] Confirmar que la cuenta AdMob y la app DREAM CLOCK son del titular y que los IDs integrados corresponden a esa app.
-- [ ] Completar la información de la app, clasificación de contenido y configuración de anuncios en AdMob.
-- [ ] Publicar los mensajes UMP/consentimiento requeridos para las regiones donde se distribuirá, incluyendo EEE/Reino Unido/Suiza cuando corresponda.
-- [ ] Revisar el flujo de privacidad y la opción de cambiar las preferencias de consentimiento.
-- [ ] Revisar política de familias/menores y tratamiento de edad. No habilitar anuncios para menores de 13 años ni para edad desconocida.
-- [ ] Mantener `ADS_ENABLED_BY_OWNER=false` hasta completar todos los puntos y verificar en un dispositivo de prueba.
-- [ ] Después de autorizarlo, activar el gate y validar que ningún anuncio interrumpa la alarma.
+### 1. Información de la aplicación
 
-### Google Play Console
-- [ ] Completar ficha de tienda: descripción, capturas, icono, categoría y datos de contacto.
-- [ ] Revisar URL de política de privacidad: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html
-- [ ] Completar Seguridad de los datos según el comportamiento real de la versión final y los SDK activos.
-- [ ] Completar público objetivo, contenido dirigido a niños/familias, clasificación IARC y declaraciones de anuncios.
-- [ ] Verificar permisos declarados, acceso a fotos/videos/audio, notificaciones y alarmas exactas según la política vigente.
-- [ ] Confirmar firma de Play App Signing y que la clave de carga de CI coincide con la registrada en Play Console.
-- [ ] No subir ni lanzar versionCode 20 a la prueba cerrada hasta que el titular confirme que corresponde actualizar a los testers.
-- [ ] Después de finalizar el período de prueba y verificar requisitos de acceso a producción, solicitar/realizar el lanzamiento solo con autorización expresa.
+- [ ] **Política de privacidad:** URL https://cesarclaudioq-cell.github.io/dream-clock/privacy.html. La versión revisada de esta rama debe publicarse en GitHub Pages y verificarse públicamente antes de enviar a revisión.
+- [ ] **Anuncios:** declarar que la aplicación contiene anuncios. La integración de AdMob existe; que los anuncios estén limitados a mayores de 18 años no significa que la app esté libre de anuncios.
+- [ ] **Público objetivo:** el producto se diseñó para niños, adolescentes y adultos. Declarar los rangos que realmente se pretende admitir. Incluir niños activa los requisitos de Families.
+- [ ] **Clasificación de contenido (IARC):** completar el cuestionario según las funciones y el contenido reales.
+- [ ] **Acceso a la aplicación:** indicar que no hace falta iniciar sesión ni una cuenta para probar las funciones principales.
+- [ ] **USE_FULL_SCREEN_INTENT:** declarar que la función principal es configurar y mostrar alarmas; justificar que la pantalla completa muestra la alarma y sus controles cuando suena.
+- [ ] **Servicios en primer plano:** si Play Console muestra una declaración para `mediaPlayback`, explicar que reproduce el sonido de la alarma en segundo plano o con el dispositivo bloqueado.
 
-## Descargas y firma
-- El APK `preview2` instala una segunda aplicación y no actualiza la instalada.
-- El APK de producción tiene el package name correcto, pero una instalación manual sobre una app instalada desde Play puede fallar si la firma de CI no coincide con la clave de firma de Play App Signing. Comparar huellas de certificado antes de intentar actualizar por APK.
-- El AAB de producción es el archivo para Play Console; no se instala directamente en Android.
-- No compartir ni subir keystores, contraseñas, JSON de cuentas de servicio ni tokens.
+### 2. Seguridad de los datos
 
-## Criterio de cierre
-DREAM CLOCK no debe considerarse lista para publicación pública hasta completar los pasos externos anteriores, probar compras y restauración reales, validar consentimiento/anuncios, revisar declaraciones de Play Console y probar la versión final en dispositivos reales. La compilación exitosa por sí sola no equivale a aprobación de publicación.
+- [ ] Completar el formulario según el AAB final y todos los SDK, no solo el código propio.
+- [ ] La guía de Google Mobile Ads indica que el SDK puede recopilar dirección IP, interacciones con la app, diagnósticos e identificadores de dispositivo/cuenta (Advertising ID y App Set ID).
+- [ ] Declarar finalidades reales: publicidad, medición/analítica, prevención de fraude, funcionamiento y verificación de compras, según corresponda.
+- [ ] Revisar datos de compra enviados al backend: paquete, producto, token recibido para verificación, hash del token guardado, estado y referencia de pedido cuando Google la devuelve.
+- [ ] Indicar correctamente el cifrado en tránsito (HTTPS/TLS).
+- [ ] No declarar datos de tarjeta si la app nunca accede a ellos y Google Play procesa el pago.
+- [ ] Indicar el mecanismo de solicitud de acceso/eliminación por correo si el formulario lo requiere. DREAM CLOCK no crea cuentas propias.
+
+### 3. Permisos y alarmas
+
+- [ ] Justificar USE_FULL_SCREEN_INTENT como permiso esencial para la función de alarma.
+- [ ] Justificar SCHEDULE_EXACT_ALARM: las alarmas y temporizadores deben activarse a la hora elegida; Android solicita acceso especial cuando corresponde.
+- [ ] Probar en Android 13 o posterior el permiso de notificaciones y el funcionamiento de la alarma cuando se concede.
+- [ ] Probar en Android 14 o posterior el permiso de pantalla completa y alarmas exactas.
+- [ ] Verificar sonido, pantalla de alarma y controles con el teléfono bloqueado.
+- [ ] Verificar que nunca se muestre el banner en la pantalla de alarma.
+
+### 4. AdMob y protección de menores
+
+- [ ] Confirmar en AdMob que DREAM CLOCK está registrada con el App ID integrado.
+- [ ] Crear/publicar los mensajes de privacidad y consentimiento UMP para las regiones aplicables, incluyendo EEE/Reino Unido/Suiza.
+- [ ] Confirmar el punto de entrada de opciones de privacidad cuando UMP lo requiera.
+- [ ] Mantener anuncios desactivados para menores y edades no declaradas, según la implementación actual.
+- [ ] Si se incluyen niños en el público objetivo, revisar la política Families y la lista vigente de SDK de anuncios autocertificados. No activar anuncios comerciales hasta validar esta configuración.
+- [ ] No cambiar a anuncios comerciales desde GitHub Actions hasta revisar mensajes UMP, público objetivo y declaraciones de Play Console.
+
+### 5. Ficha de Play Store y publicación
+
+- [ ] Revisar nombre, descripción breve y completa, categoría, icono, capturas y gráfico promocional.
+- [ ] Confirmar correo de soporte y sitio web/contacto.
+- [ ] Revisar países, precio de la app (gratuita) y producto Premium de compra única.
+- [ ] Completar prueba cerrada y prueba de compra antes de producción.
+- [ ] Subir el AAB de producción correcto, con paquete definitivo y firma de carga correcta.
+- [ ] Resolver advertencias y errores de Play Console; enviar a revisión cuando no queden declaraciones obligatorias pendientes.
+
+## Acciones que requieren al titular de la cuenta
+
+1. Confirmar las declaraciones legales y de público en Play Console.
+2. Publicar o confirmar mensajes de consentimiento en AdMob.
+3. Confirmar datos de contacto, pagos, impuestos y países.
+4. Autorizar el envío a revisión y la publicación pública.
+
+## Fuentes oficiales
+
+- API objetivo: https://support.google.com/googleplay/android-developer/answer/11926878
+- Preparar app para revisión: https://support.google.com/googleplay/android-developer/answer/9859455
+- Política de datos del usuario: https://support.google.com/googleplay/android-developer/answer/10144311
+- Política Families: https://support.google.com/googleplay/android-developer/answer/9893335
+- Alarmas exactas y pantalla completa: https://support.google.com/googleplay/android-developer/answer/16558241
+- UMP: https://developers.google.com/admob/android/privacy
+- Divulgación de datos de Google Mobile Ads: https://developers.google.com/admob/android/privacy/play-data-disclosure
