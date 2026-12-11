@@ -179,6 +179,13 @@ jobs:
           grep -q "describeUnfetchedProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          # Protect the Premium restore behavior: transient backend failures must not erase
+          # an entitlement already verified by the server while Play still reports PURCHASED.
+          grep -Fq "private void clearEntitlements()" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "hasActivePremiumPurchase" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "if (!hasActivePremiumPurchase) clearEntitlements();" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "code == HttpURLConnection.HTTP_ACCEPTED" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq '"VOIDED".equals(response.optString("state", ""))' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
       - name: Verify gated AdMob banner preparation
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
