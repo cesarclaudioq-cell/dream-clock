@@ -37,10 +37,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
-      # No aceptar pagos hasta verificar el producto y una compra de licencia con Google Play.
-      DREAM_CLOCK_PURCHASES_ENABLED: 'false'
-      # Habilitado en la candidata: el código nativo exige grupo adulto y consentimiento UMP.
+      # Habilitado solo para el variant oficial com.cesarclaudioq.dreamclock.
+      # El APK preview2 mantiene las compras bloqueadas por su identificador de paquete distinto.
+      DREAM_CLOCK_PURCHASES_ENABLED: 'true'
+      # Anuncios habilitados en modo de prueba para no generar clics ni ingresos reales durante QA.
       DREAM_CLOCK_ADS_ENABLED: 'true'
+      DREAM_CLOCK_ADS_TEST_MODE: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
