@@ -217,10 +217,19 @@ jobs:
           grep -q "ca-app-pub-6618967415887389~3975660489" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q 'tools:node="remove"' android/app/src/main/AndroidManifest.xml
+          grep -q "com.google.android.gms.ads.MobileAdsInitProvider" android/app/src/main/AndroidManifest.xml
+          grep -q "MobileAds.initialize" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          AAB=android/app/build/outputs/bundle/production/app-production.aab
+          if unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -aFq 'com.google.android.gms.ads.MobileAdsInitProvider'; then
+            echo "ERROR: AdMob auto-initialization provider is still present before the age/consent gate." >&2
+            exit 1
+          fi
+          echo "OK: AdMob initialization remains manual and is gated behind adult age selection and UMP consent."
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Bienvenido a DREAM CLOCK'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Cambiar grupo de edad'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Opciones de privacidad publicitaria'
-          echo "OK: anuncios limitados a mayores de 18, menores y edades desconocidas sin anuncios; UMP, calificación G y gate del titular apagado."
+          echo "OK: anuncios solo para adultos con UMP; menores y edades desconocidas sin solicitudes."
       - name: Verify privacy notice and UMP privacy-options behavior
         run: |
           grep -qi "La fecha completa no se guarda ni se envía a ningún servidor" privacy.html
