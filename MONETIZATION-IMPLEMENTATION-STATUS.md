@@ -1,3 +1,5 @@
+> **AVISO — documento histórico:** varias secciones reflejan una candidata anterior (7–9/12, Cloud Run/Firestore, versionCode 20 y compras/anuncios desactivados). No usar esas secciones como estado operativo de la candidata actual. Para 5.2.14 versionCode 29, configuraciones de producción, backend Cloudflare y pendientes reales, consultar [RELEASE-STATUS-2026-12-11.md](RELEASE-STATUS-2026-12-11.md) y [MONETIZATION-OWNER-SETUP.md](MONETIZATION-OWNER-SETUP.md).
+
 # DREAM CLOCK — Estado real de cierre y monetización
 
 > Documento histórico actualizado de forma parcial. El estado vigente del 9/12/2026 está en [RELEASE-STATUS-2026-12-09.md](RELEASE-STATUS-2026-12-09.md). La arquitectura Cloud Run/Firestore mencionada en secciones anteriores fue sustituida por Cloudflare Workers + D1; no seguir las instrucciones antiguas de Cloud Run.
