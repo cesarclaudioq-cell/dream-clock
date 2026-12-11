@@ -1,6 +1,6 @@
 # DREAM CLOCK — Estado real de cierre y monetización
 
-> Documento histórico actualizado de forma parcial. El estado vigente del 9/12/2026 está en [RELEASE-STATUS-2026-12-09.md](RELEASE-STATUS-2026-12-09.md). La arquitectura Cloud Run/Firestore mencionada en secciones anteriores fue sustituida por Cloudflare Workers + D1; no seguir las instrucciones antiguas de Cloud Run.
+> Documento histórico. El estado vigente del cierre 5.2.14 está en [RELEASE-STATUS-2026-12-10-CLOSEOUT.md](RELEASE-STATUS-2026-12-10-CLOSEOUT.md). La arquitectura actual es Cloudflare Workers + D1; no seguir las instrucciones históricas de Cloud Run/Firestore.
 
 ## Decisión funcional confirmada: videos incluidos y videos personales
 - El titular entregó dos MP4 para incluir en DREAM CLOCK como contenido gratuito seleccionable.
