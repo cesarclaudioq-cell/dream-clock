@@ -2630,18 +2630,23 @@ function saveSleepSchedule(){let bed=document.getElementById("sleepBed").value,w
 #dreamAgeGate p{color:#d2e2f3;line-height:1.5}
 #dreamAgeGate .age-choice{display:block;width:100%;margin:11px 0;padding:16px 12px;border:1px solid #789bc2;border-radius:16px;background:#203e65;color:#fff;font-size:17px}
 #dreamAgeGate .age-choice:focus{outline:3px solid #91e9d0;outline-offset:2px}
+#dreamAgeGate .age-date-label{display:block;margin:18px 0 8px;text-align:left;font-weight:700;color:#fff}
+#dreamAgeGate .age-date{display:block;width:100%;min-height:54px;padding:12px 14px;border:1px solid #789bc2;border-radius:14px;background:#fff;color:#17243a;font-size:18px}
+#dreamAgeGate .age-error{margin:8px 0;color:#ffd0c8;font-size:14px}
+#dreamAgeGate .age-skip{background:transparent;border-color:#789bc2}
 .age-settings-button{background:transparent!important;border:1px solid #6688aa!important;color:#d8e9f7!important;font-size:13px!important;padding:8px 14px!important}
 body.dream-age-locked{overflow:hidden}
 </style>
 <section id="dreamAgeGate" role="dialog" aria-modal="true" aria-labelledby="dreamAgeTitle" aria-describedby="dreamAgeDescription">
   <div class="age-card">
     <h2 id="dreamAgeTitle">Bienvenido a DREAM CLOCK</h2>
-    <p id="dreamAgeDescription">Para configurar correctamente tu experiencia y las opciones de privacidad, seleccioná el rango de edad que corresponda. No solicitamos tu fecha de nacimiento. Todas las funciones principales están disponibles para todos.</p>
-    <button type="button" class="age-choice" onclick="chooseDreamAge('under13')">Menor de 13 años</button>
-    <button type="button" class="age-choice" onclick="chooseDreamAge('teen')">De 13 a 17 años</button>
-    <button type="button" class="age-choice" onclick="chooseDreamAge('adult')">18 años o más</button>
-    <button type="button" class="age-choice" onclick="chooseDreamAge('unknown')">Prefiero no indicarlo</button>
-    <p class="memory-note">Podés revisar esta configuración desde el menú inferior. Elegí la opción que corresponda a tu situación.</p>
+    <p id="dreamAgeDescription">Para configurar correctamente tu experiencia, ingresá tu fecha de nacimiento. La fecha se procesa solamente en este dispositivo: no se guarda ni se envía a DREAM CLOCK. Todas las funciones principales están disponibles para todos.</p>
+    <label for="dreamBirthDate" class="age-date-label">Fecha de nacimiento</label>
+    <input id="dreamBirthDate" class="age-date" type="date" inputmode="numeric" autocomplete="bday" aria-describedby="dreamBirthError">
+    <p id="dreamBirthError" class="age-error" role="alert" aria-live="polite" style="display:none"></p>
+    <button type="button" class="age-choice" onclick="continueDreamAge()">Continuar</button>
+    <button type="button" class="age-choice age-skip" onclick="skipDreamAge()">Prefiero no indicarlo</button>
+    <p class="memory-note">Solo se guarda el grupo de edad necesario para aplicar la configuración de privacidad. Podés revisar la opción desde el menú inferior.</p>
   </div>
 </section>
 <script>
@@ -2670,24 +2675,58 @@ body.dream-age-locked{overflow:hidden}
     gate.classList.remove("visible");
     document.body.classList.remove("dream-age-locked");
   }
-  window.chooseDreamAge=function(group){
-    if(!allowed.includes(group))group="unknown";
-    let nativeSaved=false;
+  function saveAgeGroup(group){
+    if(!allowed.includes(group)||group==="unset")group="unknown";
     try{
       if(window.DreamClockAndroid&&DreamClockAndroid.setAgeGroup){
-        nativeSaved=!!DreamClockAndroid.setAgeGroup(group);
+        const saved=!!DreamClockAndroid.setAgeGroup(group);
+        if(!saved)group="unknown";
+      }else{
+        group="unknown";
       }
-    }catch(e){}
+    }catch(e){group="unknown";}
     try{localStorage.setItem("dreamClockAgeGroup",group);}catch(e){}
-    // If native storage is unavailable, no ad can be enabled: the native ad gate
-    // independently defaults to unknown and denies all requests.
     hideGate();
     const note=document.getElementById("dreamStoreStatus");
-    if(note&&group==="under13")note.textContent="Configuración guardada. No se mostrarán anuncios.";
-    if(note&&group==="teen")note.textContent="Configuración guardada. Se aplicará el tratamiento publicitario para adolescentes.";
-    if(note&&group==="adult")note.textContent="Configuración guardada.";
-    if(note&&group==="unknown")note.textContent="Configuración guardada. No se mostrarán anuncios.";
+    if(note)note.textContent="Configuración de edad guardada en este dispositivo.";
+  }
+  function calculateAge(dateValue){
+    const parts=String(dateValue||"").split("-");
+    if(parts.length!==3)return null;
+    const year=Number(parts[0]),month=Number(parts[1]),day=Number(parts[2]);
+    if(!Number.isInteger(year)||!Number.isInteger(month)||!Number.isInteger(day))return null;
+    const birth=new Date(year,month-1,day);
+    if(birth.getFullYear()!==year||birth.getMonth()!==month-1||birth.getDate()!==day)return null;
+    const today=new Date();
+    if(birth.getTime()>today.getTime())return null;
+    let age=today.getFullYear()-year;
+    if(today.getMonth()<month-1||(today.getMonth()===month-1&&today.getDate()<day))age--;
+    if(age<0||age>120)return null;
+    return age;
+  }
+  window.continueDreamAge=function(){
+    const input=document.getElementById("dreamBirthDate");
+    const error=document.getElementById("dreamBirthError");
+    const age=calculateAge(input&&input.value);
+    if(age===null){
+      error.textContent="Ingresá una fecha válida que no sea futura.";
+      error.style.display="block";
+      if(input)input.focus();
+      return;
+    }
+    error.textContent="";
+    error.style.display="none";
+    const group=age<13?"under13":(age<18?"teen":"adult");
+    saveAgeGroup(group);
   };
+  window.skipDreamAge=function(){saveAgeGroup("unknown");};
+  const birthInput=document.getElementById("dreamBirthDate");
+  if(birthInput){
+    const now=new Date();
+    const localToday=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    birthInput.max=localToday;
+    birthInput.min="1900-01-01";
+  }
   window.openDreamAgeSettings=function(){showGate();};
   if(readAge()==="unset")showGate();
 })();
