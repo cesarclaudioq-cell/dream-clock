@@ -1,3 +1,5 @@
+> **AVISO — checklist histórico al 9/12:** los números de catálogo, permisos, ramas, versionCode y compuertas de monetización de este documento pueden pertenecer a candidatas anteriores. La referencia técnica vigente es [RELEASE-STATUS-2026-12-11.md](RELEASE-STATUS-2026-12-11.md); la guía actual de declaraciones es [PLAY-CONSOLE-DECLARATIONS-ES.md](PLAY-CONSOLE-DECLARATIONS-ES.md). No usar este snapshot para decidir qué AAB subir.
+
 # DREAM CLOCK — Lista de cierre para Google Play
 
 ## Videos gratuitos y Premium
