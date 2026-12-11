@@ -21,9 +21,10 @@ android/app/build.gradle define valores seguros por defecto:
 
 El workflow .github/workflows/android-rebuild.yml de esta rama inyecta:
 - PREMIUM_BACKEND_URL=https://dream-clock-premium.cesar-claudio-q.workers.dev.
-- DREAM_CLOCK_PURCHASES_ENABLED=true para compilar la variante pública.
 - DREAM_CLOCK_ADS_ENABLED=true.
 - DREAM_CLOCK_ADS_TEST_MODE=true en pushes y ejecuciones normales. Solo una ejecución manual con la opción explícita LIVE cambia a los IDs reales de anuncios.
+- **Compras bloqueadas por defecto:** los pushes usan DREAM_CLOCK_PURCHASES_ENABLED=false; el precio puede consultarse, pero el botón de compra no inicia Billing.
+- Para un build de License Tester, el titular debe ejecutar manualmente el workflow y elegir ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED. El workflow exige que el Worker responda /ready y que /play-product-check confirme producto activo y precio en Argentina antes de compilar con compras habilitadas.
 
 La variante de prueba release conserva el sufijo .preview2; Billing la bloquea por identificador de paquete. La variante production elimina el sufijo y es la variante que genera el AAB destinado a Google Play. La habilitación de compras en ese AAB no sustituye una compra de licencia completa ni confirma que el backend activo esté correctamente alineado.
 
@@ -136,3 +137,7 @@ Los artefactos del run #582 se conservan hasta **25/12/2026 UTC**.
 - No cambiar el canal Alpha ni subir un nuevo AAB sin instrucción expresa.
 - No seleccionar el modo LIVE de AdMob antes de publicar y probar los mensajes UMP.
 - No declarar como exitosa una compra, un despliegue o una aprobación que no haya sido comprobada.
+
+## Protección adicional contra cobros prematuros — 11/12/2026
+
+El workflow Android ahora bloquea las compras por defecto en cada push. Una compilación con compras habilitadas solo puede generarse mediante dispatch manual y después de que el Worker activo supere /ready y /play-product-check (producto de compra única activo y precio disponible para AR). Este control evita que un AAB nuevo permita iniciar una compra mientras la implementación Cloudflare candidata no esté desplegada y verificada. La prueba de extremo a extremo con Play License Tester sigue siendo obligatoria antes de habilitar ventas reales.
