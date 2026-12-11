@@ -97,6 +97,8 @@ El manifiesto de la candidata declara:
 
 La función principal de la app sí es establecer alarmas y temporizadores. USE_EXACT_ALARM y USE_FULL_SCREEN_INTENT son permisos restringidos y Play Console decide la elegibilidad después de revisar las declaraciones. El servicio mediaPlayback requiere su declaración y un video real de demostración del flujo de alarma.
 
+**Borrador de Seguridad de los datos:** `DATA-SAFETY-DRAFT-CODE29.md` fue creado para esta candidata. Identifica GMA 25.5.0, el historial de compras enviado al Worker y la cuestión pendiente de Auto Backup. Es una guía, no una declaración completada; el titular debe contrastarla con el tráfico real y las opciones del formulario.
+
 ## Pendientes que requieren acceso del titular
 
 1. Confirmar/cargar los tres secretos de GitHub Actions: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID y GOOGLE_SERVICE_ACCOUNT_JSON. Nunca copiarlos al chat ni al repositorio.
