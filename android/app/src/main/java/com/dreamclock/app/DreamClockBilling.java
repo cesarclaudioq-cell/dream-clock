@@ -105,10 +105,6 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                     ProductDetails detail = products.get(IDS[0]);
                     if (detail == null) {
                         setStatus("Google Play devolvió una ficha distinta del producto solicitado. " + unfetched);
-                    } else if (!"com.cesarclaudioq.dreamclock".equals(detail.getPackageName())) {
-                        setStatus("Google Play devolvió el producto para otro paquete: "
-                            + detail.getPackageName() + ". Se bloqueó la compra por seguridad.");
-                        products.clear();
                     } else if (getOffer(detail) == null) {
                         setStatus("Google Play encontró " + IDS[0]
                             + " pero no devolvió una opción de compra con precio para esta cuenta. "
