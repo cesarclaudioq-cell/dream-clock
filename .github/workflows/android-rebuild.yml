@@ -55,6 +55,22 @@ jobs:
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Guard alarm engine against accidental changes
+        shell: bash
+        run: |
+          BASE=5f7623813a3fabd634b4b850ab883ed49e1502ab
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git diff --exit-code "$BASE" HEAD -- \
+            android/app/src/main/java/com/dreamclock/app/AlarmActivity.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmStore.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmScheduler.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmSoundService.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmBootReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmStopReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/AlarmSnoozeReceiver.java \
+            android/app/src/main/java/com/dreamclock/app/TimerReceiver.java
+          echo "OK: el motor nativo de alarmas y temporizador coincide con la 5.2.14 confirmada."
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -187,6 +203,17 @@ jobs:
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Cambiar grupo de edad'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Opciones de privacidad publicitaria'
           echo "OK: anuncios limitados a mayores de 18, menores y edades desconocidas sin anuncios; UMP, calificación G y gate del titular apagado."
+      - name: Verify privacy notice and UMP privacy-options behavior
+        run: |
+          grep -q "solo las personas que declaran tener 18 años o más" privacy.html
+          grep -q "No se solicitan anuncios para menores de 18 años" privacy.html
+          grep -q "Cloudflare D1" privacy.html
+          grep -q "hash SHA-256" privacy.html
+          grep -q "isPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
+          grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
+          echo "OK: la política coincide con el código; el botón UMP aparece solo cuando se requiere."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
