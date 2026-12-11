@@ -44,7 +44,7 @@ android {
             // Usa el identificador definitivo de Google Play y conserva la etiqueta 5.2.14-preview.
             initWith release
             applicationIdSuffix ''
-            versionNameSuffix '-preview'
+            versionNameSuffix ''
             signingConfig signingConfigs.release
             minifyEnabled false
         }
@@ -54,7 +54,7 @@ android {
         // Google Play automatic protection requires Android 7.0 (API 24) or newer.
         minSdk 24
         targetSdk 36
-        versionCode 28
+        versionCode 29
         versionName '5.2.14'
 
         def premiumBackendUrl = System.getenv('PREMIUM_BACKEND_URL')?.trim() ?: ''
