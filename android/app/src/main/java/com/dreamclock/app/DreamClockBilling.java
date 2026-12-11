@@ -236,6 +236,18 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         }
     }
 
+    /**
+     * Remove locally cached Premium access only after Google Play reports that
+     * there is no active purchase, or the verification service confirms a void.
+     */
+    private void clearEntitlements() {
+        SharedPreferences.Editor editor = prefs().edit();
+        for (String id : ENTITLEMENTS) editor.putBoolean("owned_" + id, false);
+        for (String id : IDS) editor.putBoolean("owned_" + id, false);
+        editor.apply();
+        callback.onChanged();
+    }
+
     private void grantVerifiedPurchase(String productId) {
         if (!Arrays.asList(IDS).contains(productId)) return;
         SharedPreferences.Editor editor = prefs().edit();
@@ -294,10 +306,19 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 boolean verified = code == HttpURLConnection.HTTP_OK
                     && response.optBoolean("verified", false)
                     && productId.equals(response.optString("productId", ""));
+                boolean revoked = code == HttpURLConnection.HTTP_ACCEPTED
+                    && "VOIDED".equals(response.optString("state", ""));
                 final boolean accepted = verified;
+                final boolean purchaseRevoked = revoked;
                 activity.runOnUiThread(() -> {
-                    if (accepted) grantVerifiedPurchase(productId);
-                    else setStatus("Google Play todavía no confirmó esta compra en el servidor. No se habilitó el contenido.");
+                    if (accepted) {
+                        grantVerifiedPurchase(productId);
+                    } else if (purchaseRevoked) {
+                        clearEntitlements();
+                        setStatus("Google Play confirmó que la compra fue anulada. El contenido Premium quedó bloqueado.");
+                    } else {
+                        setStatus("Google Play todavía no confirmó esta compra en el servidor. No se habilitó el contenido.");
+                    }
                 });
             } catch (Exception error) {
                 android.util.Log.w("DREAMCLOCK_BILLING", "Verificación remota no disponible", error);
@@ -329,11 +350,25 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             .setProductType(BillingClient.ProductType.INAPP).build();
         client.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                // Reconciliar el estado local con las compras que Google Play devuelve activas.
-                SharedPreferences.Editor editor = prefs().edit();
-                for (String id : ENTITLEMENTS) editor.putBoolean("owned_" + id, false);
-                for (String id : IDS) editor.putBoolean("owned_" + id, false);
-                editor.apply();
+                // Keep a previously server-verified entitlement during a temporary
+                // backend outage while Google Play still reports the purchase as PURCHASED.
+                boolean hasActivePremiumPurchase = false;
+                if (purchases != null) {
+                    for (Purchase purchase : purchases) {
+                        List<String> productIds = purchase.getProducts();
+                        if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED
+                                && productIds != null && productIds.size() == 1
+                                && Arrays.asList(IDS).contains(productIds.get(0))) {
+                            hasActivePremiumPurchase = true;
+                            break;
+                        }
+                    }
+                }
+
+                // A successful Play query with no active Premium purchase is authoritative:
+                // clear stale local access. A temporary verification failure is not.
+                if (!hasActivePremiumPurchase) clearEntitlements();
+
                 if (purchases != null) {
                     for (Purchase purchase : purchases) process(purchase);
                 }
