@@ -231,8 +231,8 @@ test("server grants only after Google confirms PURCHASED and acknowledges it", a
     assert.equal(body.verified, true);
     assert.equal(body.productId, PRODUCT);
     assert.deepEqual(body.entitlements, {
-      premium_pets: true, premium_themes: true,
-      premium_accessories: true, custom_alarm_videos: true
+      dreamclock_pets_pack: true, dreamclock_themes_pack: true,
+      dreamclock_accessories_pack: true, dreamclock_alarm_video: true
     });
     assert.equal(mock.calls.filter(x => x.url.includes(":acknowledge")).length, 1);
     assert.equal(env.DB.rows.size, 1);
