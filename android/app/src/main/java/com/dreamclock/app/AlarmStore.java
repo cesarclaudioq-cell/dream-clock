@@ -36,6 +36,11 @@ public final class AlarmStore {
             String candidate=requested==null||requested.trim().isEmpty()
                 ? prefs(c).getString("selected_gallery_video_path","") : requested;
             if(candidate==null||candidate.trim().isEmpty())return null;
+            // Built-in free videos are stored as asset references in preferences.
+            // Keep the whitelisted reference so AlarmReceiver can resolve the
+            // already-copied private asset for the lock-screen player.
+            if("asset:dreamclock-free-1.mp4".equals(candidate)
+                    || "asset:dreamclock-free-2.mp4".equals(candidate)) return candidate;
             java.io.File dir=new java.io.File(c.getFilesDir(),"dream-gallery").getCanonicalFile();
             java.io.File video=new java.io.File(candidate).getCanonicalFile();
             if(video.getParentFile().equals(dir)&&video.isFile()&&video.length()>0
