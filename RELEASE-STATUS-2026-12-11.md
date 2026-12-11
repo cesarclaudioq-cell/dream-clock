@@ -134,6 +134,14 @@ Artefactos del run #580 (retención hasta **25/12/2026 UTC**):
 
 El job `deploy-premium-worker` quedó **SKIPPED** intencionalmente. Por tanto, esta ejecución no desplegó código, no migró D1, no verificó credenciales reales, no comprobó permisos efectivos de Google Play y no hizo una compra.
 
+El certificado de firma del AAB de producción del run #580 se extrajo y verificó localmente:
+- SHA-256: `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06`.
+- SHA-1: `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`.
+- Emisor/titular del certificado: DREAM CLOCK, Buenos Aires, AR.
+- El AAB está firmado con RSA 3072 / SHA384withRSA y `jarsigner` confirmó su integridad.
+
+**Control del titular antes de subir:** comparar esta huella con el apartado **Upload key certificate** de Play Console (no con App signing key certificate). La firma criptográfica válida no demuestra por sí sola que la clave coincida con la registrada en la cuenta. Si no coincide, detener la carga y resolver primero la clave de subida.
+
 Los builds son compilaciones y verificaciones automatizadas; no sustituyen una prueba real en dispositivo, consentimiento UMP por región, compra con License Tester ni revisión de Google Play. Ningún AAB se ha subido a Play Console.
 
 ## Protección de producción
