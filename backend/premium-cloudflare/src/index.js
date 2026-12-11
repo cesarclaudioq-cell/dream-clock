@@ -95,6 +95,14 @@ async function readPlayProduct(env) {
 async function productCheckHandler(env) {
   try {
     const product = await readPlayProduct(env);
+    if (!product || product.productId !== PRODUCT_ID) {
+      return json({
+        ok: true,
+        productExists: false,
+        productId: PRODUCT_ID,
+        error: "PRODUCT_NOT_FOUND"
+      });
+    }
     const purchaseOptions = Array.isArray(product.purchaseOptions) ? product.purchaseOptions : [];
     const activeLegacyBuyOptions = purchaseOptions.filter(option =>
       option.state === "ACTIVE" && option.buyOption?.legacyCompatible === true
