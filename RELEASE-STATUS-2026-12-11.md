@@ -218,3 +218,12 @@ El titular confirma en la conversación que las tres GitHub Actions secrets `CLO
 4. Mantener anuncios en TEST hasta publicar y probar UMP en AdMob; completar las declaraciones de Play y el video demostrativo de mediaPlayback antes de solicitar producción.
 
 **Corrección de diagnóstico:** una nota anterior de esta conversación sugirió que faltaba convertir el alias `asset:` de los videos gratuitos a una ruta de archivo. La inspección directa de `MainActivity.java` confirma que `resolveGalleryVideoPathForAlarm()` ya realiza esa conversión. No tratarlo como una falla confirmada.
+
+### Verificación de continuidad de firma entre Alpha y candidata — 11/12/2026
+
+Se descargó y examinó el AAB de referencia `DREAM_CLOCK_5.2.14-preview_ALPHA_v27.aab` (biblioteca del titular) y el AAB candidato `app-production.aab` correspondiente a build #591. `keytool -printcert -jarfile` confirmó el mismo certificado en ambos:
+- SHA-1: `DC:EF:94:4E:AB:78:2A:D1:31:F8:05:38:65:89:38:3C:FF:0F:1F:69`.
+- SHA-256: `20:DD:44:CA:52:16:DE:48:65:4A:11:CA:C1:A9:65:5A:79:08:3C:90:B7:F1:23:64:53:BB:0A:85:26:5C:96:06`.
+- SHA-256 del AAB candidato: `d2e60a69cd73760c4d0660f25a942a2f3c0a7579198e1443d346133cf97bf77c`.
+
+Esto demuestra continuidad de firma entre los dos archivos examinados; no sustituye la comprobación de la huella Upload key certificate en Play Console si Google llegara a rechazar la carga.
