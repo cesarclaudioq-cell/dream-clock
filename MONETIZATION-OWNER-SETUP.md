@@ -37,7 +37,7 @@ Producto de compra única:
 - Precio configurado por el titular para Argentina: $5.000 ARS, con precios localizados en los países seleccionados.
 - Es una compra única no consumible, no una suscripción.
 
-La variante pública production de la compilación de GitHub Actions recibe la bandera de compras activa y conecta con el Worker HTTPS. La variante de preview conserva un identificador de paquete distinto y Billing bloquea las compras en esa variante.
+Las compras quedan bloqueadas por defecto en los builds de push. El producto y su precio siguen consultándose, pero el botón de compra no inicia Billing hasta que el titular ejecute manualmente GitHub Actions con `purchases_mode = ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED`. Antes de compilar con compras activas, el workflow exige que el Worker HTTPS responda `/ready` y que `/play-product-check` confirme que `pack_premium_dream_clock` tiene una opción de compra única activa y precio para Argentina. La variante de preview conserva un identificador de paquete distinto y Billing bloquea las compras en esa variante. Después de esa compilación, la primera compra debe realizarse con una cuenta incluida en License Testing, no con una compra comercial real.
 
 Antes de habilitar ventas públicas, completar una compra con License Tester desde Google Play y verificar:
 - Google Play devuelve una compra PURCHASED.
