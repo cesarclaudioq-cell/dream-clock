@@ -88,6 +88,14 @@ Los controles del workflow verifican que la candidata empaquete:
 
 Los dos videos incluidos siguen siendo gratuitos. El derecho Premium de video corresponde al uso/importación de videos personales. No borrar los archivos auxiliares históricos que se documentaron como necesarios para las opciones de video gratuito.
 
+## Política vigente revisada para el lanzamiento — 11/12/2026
+
+- Google exige target API 36 o superior para nuevas aplicaciones y actualizaciones enviadas desde el 31/08/2026. La candidata apunta a API 36 y satisface este mínimo.
+- `USE_EXACT_ALARM` es un permiso restringido. Google lo acepta cuando la función principal visible para el usuario es una alarma o temporizador, como DREAM CLOCK; Play Console exige declarar y revisar ese uso.
+- `USE_FULL_SCREEN_INTENT` en Android 14+ se concede automáticamente solo a aplicaciones cuya función principal es configurar alarmas o gestionar llamadas; la elegibilidad final requiere declaración y aprobación de Google.
+- Para target API 34+ se debe declarar cada tipo FGS usado. Google pide descripción de funcionalidad, impacto de aplazamiento/interrupción, caso de uso y un video demostrativo real de cómo se activa la función. Para `mediaPlayback`, el video debe mostrar al usuario iniciando la reproducción de audio/video. La grabación enviada hasta ahora en la conversación no muestra ese flujo de la app y no puede utilizarse como evidencia.
+- Si la audiencia objetivo incluye menores, se aplican las políticas Families. La lista oficial actual de SDK autocertificados indica Google AdMob `play-services-ads` 19.0.0 o posterior y remite al SDK Index para confirmar la condición exacta de cada versión. DREAM CLOCK 25.5.0 es posterior a ese umbral; además, no solicita anuncios a menores de 18 años ni a usuarios de edad desconocida/no indicada. Debe confirmarse el estado de 25.5.0 en el SDK Index antes de enviar la versión comercial.
+
 ## Permisos de Android y comprobaciones Play
 
 El manifiesto de la candidata declara:
