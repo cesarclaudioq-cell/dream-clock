@@ -40,7 +40,7 @@ public final class DreamClockAds {
         boolean debugBuild = (activity.getApplicationInfo().flags
             & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         boolean previewBuild = activity.getPackageName().endsWith(".preview2");
-        return (debugBuild || previewBuild)
+        return (BuildConfig.DREAM_CLOCK_ADS_TEST_MODE || debugBuild || previewBuild)
             ? TEST_BANNER_AD_UNIT_ID : PRODUCTION_BANNER_AD_UNIT_ID;
     }
 
