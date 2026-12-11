@@ -206,14 +206,17 @@ jobs:
       - name: Verify privacy notice and UMP privacy-options behavior
         run: |
           grep -q "solo las personas que declaran tener 18 años o más" privacy.html
-          grep -q "No se solicitan anuncios para menores de 18 años" privacy.html
+          grep -q "No se generan solicitudes de anuncios para menores de 18 años" privacy.html
           grep -q "Cloudflare D1" privacy.html
           grep -q "hash SHA-256" privacy.html
           grep -q "isPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
           grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
-          echo "OK: la política coincide con el código; el botón UMP aparece solo cuando se requiere."
+          test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 4
+          ! grep -q "age-unknown" android/app/src/main/assets/index.html
+          grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
+          echo "OK: la política coincide con el código; las cuatro opciones de edad son neutrales y UMP controla su botón de privacidad."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
