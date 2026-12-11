@@ -49,7 +49,8 @@ public final class DreamClockAds {
 
     private final Activity activity;
     private final FrameLayout host;
-    private final ConsentInformation consentInformation;
+    // Created only after the neutral age screen has identified an adult (18+).
+    private ConsentInformation consentInformation;
     private final Runnable privacyOptionsStateListener;
     private AdView adView;
     private boolean initializing;
@@ -68,8 +69,8 @@ public final class DreamClockAds {
         @Override public void run() {
             retryScheduled = false;
             if (destroyed || !activityResumed || adView == null || adLoaded
-                    || !mayRequestAds() || !consentReady || !consentInformation.canRequestAds()
-                    || adLoadAttempts >= MAX_AD_LOAD_ATTEMPTS) return;
+                    || consentInformation == null || !mayRequestAds() || !consentReady
+                    || !consentInformation.canRequestAds() || adLoadAttempts >= MAX_AD_LOAD_ATTEMPTS) return;
             adLoadAttempts++;
             android.util.Log.i("DREAMCLOCK_ADS", "Retrying eligible test/production banner request, attempt " + adLoadAttempts);
             adView.loadAd(new AdRequest.Builder().build());
@@ -80,8 +81,15 @@ public final class DreamClockAds {
         this.activity = activity;
         this.host = host;
         this.privacyOptionsStateListener = privacyOptionsStateListener;
-        this.consentInformation = UserMessagingPlatform.getConsentInformation(activity);
         host.setVisibility(View.GONE);
+    }
+
+    /** Do not instantiate UMP until the local age screen has admitted an adult. */
+    private synchronized ConsentInformation consentInfo() {
+        if (consentInformation == null) {
+            consentInformation = UserMessagingPlatform.getConsentInformation(activity);
+        }
+        return consentInformation;
     }
 
     private void notifyPrivacyOptionsStateChanged() {
@@ -91,6 +99,7 @@ public final class DreamClockAds {
     }
 
     public boolean isPrivacyOptionsRequired() {
+        if (!ageAllowsAds() || consentInformation == null) return false;
         return consentInformation.getPrivacyOptionsRequirementStatus()
             == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
     }
@@ -140,6 +149,9 @@ public final class DreamClockAds {
             host.setVisibility(View.GONE);
             return;
         }
+        // This is the first point at which UMP is instantiated: the local gate
+        // has already established that the user belongs to the adult age band.
+        consentInfo();
         // UMP consent state and privacy-options availability are refreshed on
         // the first eligible app session, independently of serving ads.
         if (!consentStarted) {
@@ -168,13 +180,14 @@ public final class DreamClockAds {
     private void requestConsent() {
         if (consentStarted || destroyed) return;
         consentStarted = true;
+        ConsentInformation info = consentInfo();
         ConsentRequestParameters parameters = new ConsentRequestParameters.Builder().build();
-        consentInformation.requestConsentInfoUpdate(
+        info.requestConsentInfoUpdate(
             activity,
             parameters,
             () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity, formError -> {
                 if (destroyed || activity.isFinishing()) return;
-                consentReady = consentInformation.canRequestAds();
+                consentReady = info.canRequestAds();
                 android.util.Log.i("DREAMCLOCK_ADS", "UMP consent update completed; ads eligible by consent=" + consentReady);
                 notifyPrivacyOptionsStateChanged();
                 if (consentReady) onResume();
@@ -183,7 +196,7 @@ public final class DreamClockAds {
             requestError -> {
                 if (destroyed || activity.isFinishing()) return;
                 // UMP may retain a valid previous-session consent choice after a network error.
-                consentReady = consentInformation.canRequestAds();
+                consentReady = info.canRequestAds();
                 android.util.Log.w("DREAMCLOCK_ADS", "UMP consent update failed: "
                     + requestError.getErrorCode() + " " + requestError.getMessage()
                     + "; using prior consent state, ads eligible=" + consentReady);
@@ -197,14 +210,19 @@ public final class DreamClockAds {
     /** Entry point for the app's visible privacy-options control. */
     public void showPrivacyOptions() {
         if (destroyed) return;
-        if (consentInformation.getPrivacyOptionsRequirementStatus()
+        if (!ageAllowsAds()) {
+            Toast.makeText(activity, "Las opciones de privacidad publicitaria no están disponibles para este grupo de edad.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        ConsentInformation info = consentInfo();
+        if (info.getPrivacyOptionsRequirementStatus()
                 != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
             Toast.makeText(activity, "No hay opciones adicionales de privacidad publicitaria para cambiar en este momento.", Toast.LENGTH_LONG).show();
             return;
         }
         UserMessagingPlatform.showPrivacyOptionsForm(activity, formError -> {
             if (destroyed) return;
-            consentReady = consentInformation.canRequestAds();
+            consentReady = info.canRequestAds();
             notifyPrivacyOptionsStateChanged();
             if (consentReady && mayRequestAds()) refresh();
             else {
@@ -215,8 +233,9 @@ public final class DreamClockAds {
     }
 
     private void initializeAndLoad() {
+        ConsentInformation info = consentInfo();
         if (initializing || initialized || destroyed || !consentReady
-                || !consentInformation.canRequestAds() || !mayRequestAds()) return;
+                || !info.canRequestAds() || !mayRequestAds()) return;
         initializing = true;
 
         RequestConfiguration configuration = new RequestConfiguration.Builder()
@@ -233,7 +252,7 @@ public final class DreamClockAds {
 
     private void loadConfiguredBanner() {
         if (destroyed || !mayRequestAds() || !consentReady
-                || !consentInformation.canRequestAds()) return;
+                || !consentInfo().canRequestAds()) return;
         int widthDp = Math.max(1, Math.round(
             host.getResources().getDisplayMetrics().widthPixels
                 / host.getResources().getDisplayMetrics().density));
@@ -252,7 +271,7 @@ public final class DreamClockAds {
                 retryScheduled = false;
                 mainHandler.removeCallbacks(retryBannerLoad);
                 android.util.Log.i("DREAMCLOCK_ADS", "Banner loaded successfully.");
-                if (!destroyed && mayRequestAds() && consentInformation.canRequestAds()) {
+                if (!destroyed && mayRequestAds() && consentInfo().canRequestAds()) {
                     host.setVisibility(View.VISIBLE);
                 }
             }
