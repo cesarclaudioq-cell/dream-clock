@@ -69,6 +69,8 @@ Mejoras guardadas:
 - No hay anuncios dentro de AlarmActivity ni en la pantalla de alarma.
 - La fecha de nacimiento se introduce en una pantalla neutral, se calcula localmente y no se transmite a los servidores de DREAM CLOCK. Solo se conserva el grupo de edad.
 - Las opciones de privacidad UMP se exponen desde la app cuando Google indica que son necesarias.
+- Auditoría del AAB anterior: su manifiesto fusionado incluía `com.google.android.gms.ads.MobileAdsInitProvider`, además del permiso `AD_ID`. Para evitar que AdMob se inicialice antes de que DREAM CLOCK determine la edad y obtenga el consentimiento, la candidata ahora elimina ese proveedor mediante el manifest merger y conserva la inicialización manual dentro de `DreamClockAds`, después de que UMP habilita anuncios para un usuario adulto. El permiso `AD_ID` se mantiene para que la monetización adulta pueda funcionar; no se debe solicitar/usar el SDK en menores ni en edad desconocida.
+- Cambio guardado: commit `ccec90fa30b0734cd3251c3522e43c89477c3bd3`. El workflow ahora inspecciona el manifiesto del AAB production y falla si reaparece el proveedor automático.
 
 La política de privacidad del repositorio describe el uso local de la fecha de nacimiento, Billing, Cloudflare, AdMob y UMP. Todavía hay que confirmar que GitHub Pages esté sirviendo exactamente el archivo actualizado y que las declaraciones de Seguridad de los datos reflejen el AAB y el tráfico real.
 
