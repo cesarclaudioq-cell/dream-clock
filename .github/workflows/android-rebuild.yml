@@ -27,6 +27,7 @@ on:
       - dream-clock-5.2.14-release-readiness
       - dream-clock-5.2.15-stable-premium-candidate
       - dream-clock-5.2.15-navigation-pets-fix
+      - dream-clock-5.2.15-navigation-gallery-fix
     paths:
       - "android/**"
       - "*.mp3"
@@ -199,12 +200,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='31'"
+          echo "$BADGING" | grep -q "versionCode='32'"
           echo "$BADGING" | grep -q "versionName='5.2.15'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 31 y versionName 5.2.15."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 32 y versionName 5.2.15."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -485,6 +486,11 @@ jobs:
           const petsBlock = html.slice(start, end);
           const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",src:"([^"]+)"\}/g)];
           if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
+          if (!html.includes('data-jump="premium"') || !html.includes('id="premiumFolderNavigation"')) throw new Error("Premium folder shortcut is missing.");
+          if (!html.includes("window.openPremiumCategory = function")) throw new Error("Premium category navigation is missing.");
+          if (!html.includes("window.returnToMainMenu = function")) throw new Error("Explicit return-to-menu handler is missing.");
+          const nativeActivity = fs.readFileSync("android/app/src/main/java/com/dreamclock/app/MainActivity.java", "utf8");
+          if (!nativeActivity.includes('"dreamclock-free-1.mp4".equals(lowerName)') || !nativeActivity.includes('"dreamclock-free-2.mp4".equals(lowerName)')) throw new Error("Bundled free videos are not filtered from user gallery results.");
           if (!html.includes("function syncPremiumPetOptions()") || !html.includes("dataset.premiumAssetId")) throw new Error("Premium pet ID-to-option mapping is missing.");
           if (!html.includes('id="premiumPetSelectionStatus"') || !html.includes('is-selected')) throw new Error("Visible Premium pet selection feedback is missing.");
           if (!html.includes('if(document.querySelector("details[open]"))return returnToMainMenu();')) throw new Error("Android Back does not handle expanded personalization sections.");

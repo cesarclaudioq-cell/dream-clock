@@ -649,7 +649,7 @@ body[data-theme="light"] .gallery-card{background:#d2deed;color:#14233b}
 body[data-theme="light"] .gallery-empty{color:#294f6c}
 
 /* Rediseño de menú y alarmas basado en la versión estable */
-.dream-main-nav{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 12px;padding:8px;border:1px solid #6889bd;border-radius:22px;background:#07172fef;box-shadow:0 8px 24px #0008}
+.dream-main-nav{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 12px;padding:8px;border:1px solid #6889bd;border-radius:22px;background:#07172fef;box-shadow:0 8px 24px #0008}
 .dream-main-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:8px 2px;border:0;border-radius:15px;background:transparent;color:#eef5ff;font-size:clamp(19px,5vw,27px)}
 .dream-main-nav button span{font-size:clamp(10px,2.8vw,14px);font-weight:700;white-space:nowrap}
 .dream-main-nav button.active{background:linear-gradient(145deg,#087ce8,#073c82);box-shadow:0 0 0 2px #55caff,0 0 16px #28aaff88}
@@ -1095,7 +1095,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 </div>
 
-<nav class="dream-main-nav" aria-label="Menú principal DREAM CLOCK"><button class="active" type="button" data-jump="alarms">⏰<span>Alarmas</span></button><button type="button" data-jump="landscape">🏔️<span>Paisajes</span></button><button type="button" data-jump="pets">🐾<span>Mascotas</span></button><button type="button" data-jump="accessories">🎩<span>Accesorios</span></button><button type="button" data-jump="style">🎨<span>Estilo</span></button></nav>
+<nav class="dream-main-nav" aria-label="Menú principal DREAM CLOCK"><button class="active" type="button" data-jump="alarms">⏰<span>Alarmas</span></button><button type="button" data-jump="landscape">🏔️<span>Paisajes</span></button><button type="button" data-jump="pets">🐾<span>Mascotas</span></button><button type="button" data-jump="accessories">🎩<span>Accesorios</span></button><button type="button" data-jump="style">🎨<span>Estilo</span></button><button type="button" data-jump="premium">👑<span>Premium</span></button></nav>
 
 <!-- ALARMA -->
 
@@ -1236,7 +1236,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   </details>
   <details class="customize-card" id="petsCard">
     <summary id="pets">🐾 Mascotas <span>Elegí tu compañero</span></summary>
-    <button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>
+    <button type="button" class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button>
     <label for="petChoice">Tu mascota</label>
     <select id="petChoice">
       <option value="">Sin mascota</option>
@@ -1374,14 +1374,23 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 
 </main>
 <section id="tab-world" class="app-tab tool-panel"><h2>🌎 Reloj mundial</h2><p class="muted-note">Consultá la hora actual en distintas ciudades.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><select id="worldCity" class="tool-input" aria-label="Elegir ciudad"><option value="America/Argentina/Buenos_Aires">Buenos Aires</option><option value="America/Santiago">Santiago</option><option value="America/Sao_Paulo">São Paulo</option><option value="America/New_York">Nueva York</option><option value="America/Los_Angeles">Los Ángeles</option><option value="Europe/Madrid">Madrid</option><option value="Europe/London">Londres</option><option value="Asia/Tokyo">Tokio</option><option value="Australia/Sydney">Sídney</option></select><button type="button" onclick="addWorldCity()">+ Agregar</button></div><div id="worldCityList"></div></section>
-<section id="tab-timer" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button><h2>⏳ Temporizador</h2><div class="tool-display" id="timerDisplay">00:00:00</div><div class="tool-actions"><button type="button" onclick="setTimerPreset(60)">1 min</button><button type="button" onclick="setTimerPreset(300)">5 min</button><button type="button" onclick="setTimerPreset(600)">10 min</button><button type="button" onclick="setTimerPreset(900)">15 min</button></div><div class="tool-actions"><input id="timerMinutes" class="tool-input" type="number" min="0" max="999" placeholder="Minutos"><input id="timerSeconds" class="tool-input" type="number" min="0" max="59" placeholder="Segundos"></div><div class="tool-actions"><button type="button" onclick="startTimer()">Iniciar</button><button type="button" onclick="pauseTimer()">Pausar</button><button type="button" onclick="resetTimer()">Reiniciar</button></div><p id="timerStatus" class="muted-note">Prepará una cuenta regresiva.</p></section>
-<section id="tab-chrono" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button><h2>⏱️ Cronómetro</h2><div class="tool-display" id="chronoDisplay">00:00.00</div><div class="tool-actions"><button type="button" onclick="startChrono()">Iniciar</button><button type="button" onclick="pauseChrono()">Pausar</button><button type="button" onclick="lapChrono()">Vuelta</button><button type="button" onclick="resetChrono()">Reiniciar</button></div><div id="chronoLaps"></div></section>
-<section id="tab-sleep" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button><h2>🌙 Hora de dormir</h2><p>Organizá tu horario de descanso.</p><label for="sleepBed">Hora de acostarte</label><br><input id="sleepBed" class="tool-input" type="time" value="23:00"><br><br><label for="sleepWake">Hora de levantarte</label><br><input id="sleepWake" class="tool-input" type="time" value="07:00"><div class="tool-actions"><button type="button" onclick="saveSleepSchedule()">Guardar horario</button></div><p id="sleepStatus" class="muted-note">El horario se guarda en este dispositivo.</p></section>
+<section id="tab-timer" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button><h2>⏳ Temporizador</h2><div class="tool-display" id="timerDisplay">00:00:00</div><div class="tool-actions"><button type="button" onclick="setTimerPreset(60)">1 min</button><button type="button" onclick="setTimerPreset(300)">5 min</button><button type="button" onclick="setTimerPreset(600)">10 min</button><button type="button" onclick="setTimerPreset(900)">15 min</button></div><div class="tool-actions"><input id="timerMinutes" class="tool-input" type="number" min="0" max="999" placeholder="Minutos"><input id="timerSeconds" class="tool-input" type="number" min="0" max="59" placeholder="Segundos"></div><div class="tool-actions"><button type="button" onclick="startTimer()">Iniciar</button><button type="button" onclick="pauseTimer()">Pausar</button><button type="button" onclick="resetTimer()">Reiniciar</button></div><p id="timerStatus" class="muted-note">Prepará una cuenta regresiva.</p></section>
+<section id="tab-chrono" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button><h2>⏱️ Cronómetro</h2><div class="tool-display" id="chronoDisplay">00:00.00</div><div class="tool-actions"><button type="button" onclick="startChrono()">Iniciar</button><button type="button" onclick="pauseChrono()">Pausar</button><button type="button" onclick="lapChrono()">Vuelta</button><button type="button" onclick="resetChrono()">Reiniciar</button></div><div id="chronoLaps"></div></section>
+<section id="tab-sleep" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button><h2>🌙 Hora de dormir</h2><p>Organizá tu horario de descanso.</p><label for="sleepBed">Hora de acostarte</label><br><input id="sleepBed" class="tool-input" type="time" value="23:00"><br><br><label for="sleepWake">Hora de levantarte</label><br><input id="sleepWake" class="tool-input" type="time" value="07:00"><div class="tool-actions"><button type="button" onclick="saveSleepSchedule()">Guardar horario</button></div><p id="sleepStatus" class="muted-note">El horario se guarda en este dispositivo.</p></section>
 
 <section id="tab-store" class="app-tab tool-panel">
-<button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>
+<button type="button" class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button>
 <h2>🛍️ Tienda DREAM CLOCK</h2>
 <p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo. Las compras se procesan por Google Play; los menores deben realizarlas con autorización y supervisión de un adulto.</p>
+<section id="premiumFolderNavigation" class="tool-panel" style="margin:12px 0;padding:14px">
+<h3>👑 Carpeta Premium</h3>
+<p class="muted-note">Explorá la colección completa: 38 mascotas, 8 escenarios y 16 accesorios. En esta instalación Preview podés revisar el catálogo; los precios y las compras se prueban en la versión instalada desde Google Play.</p>
+<div class="tool-actions">
+<button type="button" onclick="window.openPremiumCategory('petsCard')">🐾 Ver 38 mascotas</button>
+<button type="button" onclick="window.openPremiumCategory('landscapeCard')">🏞️ Ver 8 escenarios</button>
+<button type="button" onclick="window.openPremiumCategory('accessoriesCard')">🎩 Ver 16 accesorios</button>
+</div>
+</section>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
 <p>Conectando con Google Play...</p>
 </div>
@@ -2597,26 +2606,64 @@ function restoreDreamStorePurchases(){
  }
 }
 
-function returnToMainMenu(){
+window.returnToMainMenu = function(){
+  const home = document.getElementById("tab-alarm");
+  if (!home) return false;
+
   document.querySelectorAll("details[open]").forEach(detail => { detail.open = false; });
-  switchClockTab("alarm");
+  document.querySelectorAll(".app-tab").forEach(tab => {
+    tab.classList.toggle("active", tab === home);
+    if (tab === home) tab.removeAttribute("aria-hidden");
+    else tab.setAttribute("aria-hidden", "true");
+  });
+  home.classList.add("active");
+
   document.querySelectorAll(".dream-main-nav button").forEach(button => {
     button.classList.toggle("active", button.dataset.jump === "alarms");
   });
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  window.scrollTo({top:0,behavior:"auto"});
   return true;
-}
+};
+window.openPremiumCategory = function(cardId){
+  const target = document.getElementById(cardId);
+  if (!target || !window.returnToMainMenu()) return false;
+
+  const detail = target.closest("details.customize-card");
+  if (detail) detail.open = true;
+  const navName = cardId === "petsCard" ? "pets"
+    : cardId === "landscapeCard" ? "landscape" : "accessories";
+  document.querySelectorAll(".dream-main-nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.jump === navName);
+  });
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+};
 window.handleDreamClockBack=function(){
   const active=document.querySelector(".app-tab.active");
-  if(active&&active.id!=="tab-alarm")return returnToMainMenu();
-  if(document.querySelector("details[open]"))return returnToMainMenu();
+  if(active&&active.id!=="tab-alarm")return window.returnToMainMenu();
+  if(document.querySelector("details[open]"))return window.returnToMainMenu();
   const scrollTop=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
-  if(scrollTop>40)return returnToMainMenu();
+  if(scrollTop>40)return window.returnToMainMenu();
   return false;
 };
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();if(name==="alarm"){applyPremiumLocks();renderPremiumAssetGrids();}}
 syncAllAlarmDays();
-document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
+document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));
+  if(b.dataset.jump==="premium"){
+    switchClockTab("store");
+    window.scrollTo({top:0,behavior:"smooth"});
+    return;
+  }
+  const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};
+  const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);
+  if(target){
+    const card=target.closest("details.customize-card");
+    if(card)card.open=true;
+    target.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}));
 function editSavedAlarm(a){
   editingAlarmId=Number(a.id);
   const time=String(a.time||"").split(":");

@@ -618,10 +618,18 @@ public class MainActivity extends Activity {
             java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery");
             java.io.File[] files = dir.listFiles();
             if (files != null) for (java.io.File file : files) {
-                if (!file.isFile() || !file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".mp4")) continue;
+                if (!file.isFile()) continue;
+                String fileName = file.getName();
+                String lowerName = fileName.toLowerCase(java.util.Locale.ROOT);
+                if (!lowerName.endsWith(".mp4")) continue;
+                // The two bundled free videos are already rendered as preset cards
+                // by index.html. They are copied here only for alarm playback, so
+                // do not expose them a second time as user-imported MP4s.
+                if ("dreamclock-free-1.mp4".equals(lowerName)
+                        || "dreamclock-free-2.mp4".equals(lowerName)) continue;
                 try {
                     org.json.JSONObject item = new org.json.JSONObject();
-                    item.put("name", file.getName());
+                    item.put("name", fileName);
                     item.put("path", file.getAbsolutePath());
                     result.put(item);
                 } catch (Exception ignored) {}
