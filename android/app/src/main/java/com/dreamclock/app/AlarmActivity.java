@@ -112,11 +112,28 @@ public class AlarmActivity extends Activity {
         }
         boolean showEffects = getIntent().getBooleanExtra("showEffects", false);
 
+        int visualAlarmId = getIntent().getIntExtra("alarmId", -1);
+        org.json.JSONObject alarmVisual = null;
+        if (visualAlarmId > 0) {
+            String rawVisual = getSharedPreferences("dream_clock", MODE_PRIVATE)
+                .getString("alarm_visual_" + visualAlarmId, null);
+            if (rawVisual != null && !rawVisual.trim().isEmpty()) {
+                try { alarmVisual = new org.json.JSONObject(rawVisual); }
+                catch (Exception e) { android.util.Log.e("DREAMCLOCK_APPEARANCE", "Personalización de alarma inválida", e); }
+            }
+        }
+        String petAssetPath = alarmVisual == null ? "" : alarmVisual.optString("petAssetPath", "");
+        String sceneAssetPath = alarmVisual == null ? "" : alarmVisual.optString("sceneAssetPath", "");
+        String accessoryAssetPath = alarmVisual == null ? "" : alarmVisual.optString("accessoryAssetPath", "");
+        boolean showAlarmPet = alarmVisual != null && alarmVisual.optBoolean("showAlarmPet", false);
+        boolean hasSelectedPetArtwork = showAlarmPet && petAssetPath != null && !petAssetPath.trim().isEmpty();
+
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
         TextureView alarmVideo = null;
-        String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
-        android.util.Log.i("DREAMCLOCK_VIDEO", "AlarmActivity recibió ruta: " + galleryVideoPath);
+        String galleryVideoPath = hasSelectedPetArtwork ? "" : getIntent().getStringExtra("galleryVideoPath");
+        android.util.Log.i("DREAMCLOCK_VIDEO", "AlarmActivity recibió ruta: " + galleryVideoPath
+            + " (mascota seleccionada=" + hasSelectedPetArtwork + ")");
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
             android.util.Log.i("DREAMCLOCK_VIDEO", "Archivo existe=" + videoFile.isFile() + " bytes=" + (videoFile.isFile() ? videoFile.length() : 0));
@@ -194,6 +211,22 @@ public class AlarmActivity extends Activity {
             } else {
                 root.setBackgroundColor(0xff101d35);
             }
+        } else if (sceneAssetPath != null && !sceneAssetPath.trim().isEmpty()) {
+            Bitmap sceneBitmap = loadBundledArtwork(sceneAssetPath, "premium/scenes/");
+            if (sceneBitmap != null) {
+                ImageView sceneArtwork = new ImageView(this);
+                sceneArtwork.setImageBitmap(sceneBitmap);
+                sceneArtwork.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                sceneArtwork.setContentDescription("Escenario Premium seleccionado");
+                root.addView(sceneArtwork, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            } else {
+                android.graphics.drawable.GradientDrawable sky =
+                    new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
+                root.setBackground(sky);
+            }
         } else {
             android.graphics.drawable.GradientDrawable sky =
                 new android.graphics.drawable.GradientDrawable(
@@ -207,6 +240,42 @@ public class AlarmActivity extends Activity {
         root.addView(shade, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT));
+
+        boolean premiumPetArtworkShown = false;
+        if (hasSelectedPetArtwork) {
+            Bitmap petBitmap = loadBundledArtwork(petAssetPath, "premium/pets/");
+            if (petBitmap != null) {
+                ImageView petArtwork = new ImageView(this);
+                petArtwork.setImageBitmap(petBitmap);
+                boolean petHasFullScene = petAssetPath.toLowerCase(Locale.ROOT).endsWith(".webp");
+                petArtwork.setScaleType(petHasFullScene ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+                petArtwork.setContentDescription("Mascota Premium seleccionada");
+                FrameLayout.LayoutParams petArtworkParams;
+                if (petHasFullScene) {
+                    petArtworkParams = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
+                } else {
+                    petArtworkParams = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        Math.round(getResources().getDisplayMetrics().heightPixels * 0.62f),
+                        Gravity.CENTER);
+                    int side = Math.round(12 * getResources().getDisplayMetrics().density);
+                    petArtworkParams.leftMargin = side;
+                    petArtworkParams.rightMargin = side;
+                    petArtworkParams.topMargin = Math.round(66 * getResources().getDisplayMetrics().density);
+                    petArtworkParams.bottomMargin = Math.round(112 * getResources().getDisplayMetrics().density);
+                }
+                petArtwork.setElevation(7f);
+                root.addView(petArtwork, petArtworkParams);
+                premiumPetArtworkShown = true;
+                android.util.Log.i("DREAMCLOCK_APPEARANCE", "Mascota Premium mostrada en pantalla bloqueada: " + petAssetPath);
+                if (accessoryAssetPath != null && !accessoryAssetPath.trim().isEmpty()) {
+                    android.util.Log.i("DREAMCLOCK_APPEARANCE", "Accesorio Premium guardado para la alarma: " + accessoryAssetPath);
+                }
+            } else {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo cargar la mascota Premium: " + petAssetPath);
+            }
+        }
 
         if (showEffects) {
             TextView shootingStar = text("🌠", 30, Color.WHITE, true);
@@ -243,10 +312,10 @@ public class AlarmActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.TOP));
 
-        // La mascota es opcional. Si se eligió "Ninguna", la ilustración queda limpia.
+        // La mascota Premium seleccionada reemplaza la miniatura/emoji anterior.
         String petValue = getIntent().getStringExtra("pet");
         String accessory = getIntent().getStringExtra("accessory");
-        if (petValue != null && !petValue.trim().isEmpty()
+        if (!premiumPetArtworkShown && petValue != null && !petValue.trim().isEmpty()
                 && !"ninguno".equalsIgnoreCase(petValue.trim())) {
             String petText = petValue + (accessory == null || accessory.isEmpty() ? "" : "  " + accessory);
             TextView pet = text(petText, 42, Color.WHITE, false);
@@ -255,6 +324,15 @@ public class AlarmActivity extends Activity {
                 Gravity.CENTER);
             petParams.bottomMargin = (int)(105 * getResources().getDisplayMetrics().density);
             root.addView(pet, petParams);
+        } else if (premiumPetArtworkShown && accessory != null && !accessory.trim().isEmpty()) {
+            TextView accessoryOverlay = text(accessory, 34, Color.WHITE, true);
+            accessoryOverlay.setElevation(18f);
+            FrameLayout.LayoutParams accessoryParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER | Gravity.RIGHT);
+            accessoryParams.rightMargin = Math.round(28 * getResources().getDisplayMetrics().density);
+            accessoryParams.bottomMargin = Math.round(95 * getResources().getDisplayMetrics().density);
+            root.addView(accessoryOverlay, accessoryParams);
         }
 
         // Panel inferior fijo: mensaje, recordatorio y botón siempre quedan abajo.
@@ -370,6 +448,18 @@ public class AlarmActivity extends Activity {
                     textToSpeech.speak(reminder, TextToSpeech.QUEUE_FLUSH, params, "dream-clock-reminder");
                 }
             });
+        }
+    }
+
+    private Bitmap loadBundledArtwork(String assetPath, String allowedPrefix) {
+        if (assetPath == null || assetPath.trim().isEmpty()
+                || !assetPath.startsWith(allowedPrefix) || assetPath.contains("..")
+                || assetPath.indexOf('\\\\') >= 0) return null;
+        try (java.io.InputStream stream = getAssets().open(assetPath)) {
+            return BitmapFactory.decodeStream(stream);
+        } catch (Exception e) {
+            android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo abrir el recurso visual: " + assetPath, e);
+            return null;
         }
     }
 
