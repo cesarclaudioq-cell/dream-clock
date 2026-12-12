@@ -1381,7 +1381,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <p>Conectando con Google Play...</p>
 </div>
 <p id="dreamStoreStatus" class="muted-note" role="status" aria-live="polite">Consultando disponibilidad de la tienda.</p>
-<div class="tool-actions"><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
+<div class="tool-actions"><button type="button" onclick="refreshDreamStorePrice()">Actualizar precio</button><button type="button" onclick="restoreDreamStorePurchases()">Restaurar compras</button></div>
 <p class="muted-note">La compra única se habilitará cuando Google Play devuelva el precio del producto y el servidor seguro confirme las compras. No se realizará ningún cobro mientras figure “En preparación”.</p>
 </section>
 
@@ -2492,32 +2492,45 @@ function refreshDreamStore(){
    const disabled=!p.available||!p.canPurchase||owned;
    const explanation=owned
      ? "El Pack Premium ya está desbloqueado."
-     : p.purchaseEnabled===false
-       ? "Esta instalación Preview tiene las compras desactivadas. Para comprar, instalá DREAM CLOCK desde el canal de prueba de Google Play con el paquete oficial."
+     : p.testBuild===true
+       ? "Esta es una instalación Preview/de desarrollo. Para probar compras, instalá la versión oficial desde el canal de prueba de Google Play."
        : !p.available
          ? (p.diagnostic||"Google Play Billing no devolvió la ficha del producto. Comprobá que instalaste desde Google Play con la cuenta que aceptó la prueba.")
-         : p.billingClientReady===false
-           ? "Conectando con Google Play. Volvé a abrir la tienda en unos segundos."
-           : !p.canPurchase
-             ? (p.diagnostic||"El producto está disponible, pero falta completar la verificación segura de compras.")
-             : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
+         : p.purchaseEnabled===false
+           ? "El producto y el precio están disponibles, pero el botón de compra permanece bloqueado hasta verificar el servidor seguro de Cloudflare."
+           : p.billingClientReady===false
+             ? "Conectando con Google Play. Volvé a abrir la tienda en unos segundos."
+             : !p.canPurchase
+               ? (p.diagnostic||"El producto está disponible, pero falta completar la verificación segura de compras.")
+               : "Pago único mediante Google Play. El contenido se desbloquea después de verificar la compra.";
    return '<div style="padding:12px;margin:10px 0;background:#263f67;border-radius:12px;text-align:left"><strong>'+title+'</strong><p class="muted-note">'+(p.description||"Compra única para personalizar DREAM CLOCK.")+'</p><p>'+price+'</p><p class="muted-note">'+explanation+'</p><button type="button" '+(disabled?'disabled':'')+' onclick="buyDreamStoreProduct(\''+p.id+'\')">'+(owned?'Comprado':p.canPurchase?'Comprar':'En preparación')+'</button></div>';
  }).join("")||"<p>Google Play todavía no informa productos disponibles para esta aplicación.</p>";
- const previewInstall=products.some(p=>p.purchaseEnabled===false);
+ const testInstallation=products.some(p=>p.testBuild===true);
  const missingProduct=products.some(p=>!p.available);
+ const purchaseGate=products.some(p=>p.testBuild!==true&&p.available&&p.purchaseEnabled===false&&!entitlements[p.id]);
  const gatedPurchase=products.some(p=>p.available&&!p.canPurchase&&!entitlements[p.id]);
- status.textContent=previewInstall
-   ? "Esta es una instalación Preview. Las compras solo están habilitadas en la versión oficial instalada desde Google Play."
-   : missingProduct
-     ? (products.find(p=>!p.available)?.diagnostic||entitlements.status||"Google Play Billing todavía no devolvió la ficha del producto.")
-     : gatedPurchase
-       ? (entitlements.status||products[0]?.diagnostic||"El producto está encontrado, pero falta completar las pruebas del servidor seguro.")
-       : entitlements.status||"La tienda se está conectando.";
+ status.textContent=testInstallation
+   ? "Esta es una instalación Preview/de desarrollo. Las compras se prueban desde la versión oficial instalada por Google Play."
+   : purchaseGate
+     ? "El producto y el precio están cargados. Las compras permanecen bloqueadas hasta verificar el servidor seguro de Cloudflare."
+     : missingProduct
+       ? (products.find(p=>!p.available)?.diagnostic||entitlements.status||"Google Play Billing todavía no devolvió la ficha del producto.")
+       : gatedPurchase
+         ? (entitlements.status||products[0]?.diagnostic||"El producto está encontrado, pero falta completar las pruebas del servidor seguro.")
+         : entitlements.status||"La tienda se está conectando.";
 }
 function buyDreamStoreProduct(id){
  if(!window.DreamClockAndroid||!DreamClockAndroid.buyStoreProduct)return;
  const ok=DreamClockAndroid.buyStoreProduct(id);
  document.getElementById("dreamStoreStatus").textContent=ok?"Abriendo Google Play para completar la compra.":"El producto todavía no está disponible para comprar.";
+}
+function refreshDreamStorePrice(){
+ if(!window.DreamClockAndroid||!DreamClockAndroid.refreshStoreProducts){
+   document.getElementById("dreamStoreStatus").textContent="No se pudo conectar con Google Play Billing.";
+   return;
+ }
+ document.getElementById("dreamStoreStatus").textContent="Consultando de nuevo el precio y la disponibilidad en Google Play...";
+ DreamClockAndroid.refreshStoreProducts();
 }
 function restoreDreamStorePurchases(){
  if(window.DreamClockAndroid&&DreamClockAndroid.restoreStorePurchases){
