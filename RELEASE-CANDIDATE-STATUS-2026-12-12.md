@@ -30,8 +30,11 @@
 
 ## Current automated checks
 
-- The Premium Cloudflare candidate validation run for this branch completed successfully: Worker unit tests, JavaScript syntax and Wrangler dry-run passed; deployment was skipped.
-- The Android build for this branch is versionCode 30 / 5.2.15. Its final result and artifacts must be confirmed before using it for device tests.
+- Premium Cloudflare candidate run #86 completed successfully: **15/15 Worker unit tests passed**, JavaScript syntax and Wrangler dry-run passed. Actual deploy was skipped by design.
+- Android run #595 produced the signed candidate APK/AAB and verified code 30 / versionName 5.2.15 and official package identity, but stopped at a CI guard because the stable store UI did not yet expose the re-query control/purchase-gate status.
+- That missing UI was added in commit `e9027bcb5ee4fd379406aca3e83846db018b86c1`. Android run #596 is rebuilding that corrected source; final success and artifacts are still pending.
+- `DATA-SAFETY-DRAFT-CODE30.md`, `PLAY-CONSOLE-DECLARATIONS-ES.md`, and `PLAY-STORE-LISTING-DRAFT.md` are preparation drafts, not completed Play Console submissions.
+- Public Pages privacy source was updated on `dream-clock-produccion-preparacion`; GitHub Pages deployment run #? is currently queued/in progress at last check. Public URL reachability still needs confirmation.
 - A CI green result verifies static/package checks; it does not prove behavior on a physical phone, a real Billing purchase, or Play policy approval.
 
 ## Remaining external release gates
