@@ -1044,7 +1044,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .premium-pet-full-background{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;animation:premiumPetSceneDrift 16s ease-in-out infinite alternate;}
 @keyframes premiumPetSceneDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
 .scene.premium-pet-full-active>.premium-pet-full-background{visibility:visible!important;}
-.scene.premium-pet-full-active>:not(.premium-pet-full-background):not(.dream-header):not(#toolsMenu){visibility:hidden!important;pointer-events:none!important;}
+.scene.premium-pet-full-active>:not(.premium-pet-full-background):not(.premium-pet-full-accessory):not(.dream-header):not(#toolsMenu){visibility:hidden!important;pointer-events:none!important;}
 .scene.premium-pet-full-active .dream-header{position:relative!important;z-index:30!important;background:linear-gradient(180deg,#06152b88,transparent)!important;}
 .scene.premium-pet-full-active #toolsMenu{position:relative!important;z-index:31!important;}
 .premium-pet-full-accessory{position:absolute!important;z-index:24!important;top:38%!important;right:20%!important;width:clamp(54px,18vw,112px)!important;height:clamp(54px,18vw,112px)!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #000a)!important;pointer-events:none!important;}
@@ -2089,6 +2089,7 @@ function applyPet() {
     petArea.classList.remove("premium-3d-active");
   }
   petArea.dataset.pet = pet;
+  if (!selectedAsset) { try { applyHeroImage(); } catch (e) { console.warn("No se pudo restaurar el fondo elegido:", e); } }
 }
 
 function applyAccessory() {
@@ -2106,6 +2107,18 @@ function applyAccessory() {
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumAccessoryAsset");
     target.textContent = value;
+  }
+  const scene = document.getElementById("scene");
+  const previous = document.getElementById("premiumPetFullAccessory");
+  if (previous) previous.remove();
+  if (scene && scene.classList.contains("premium-pet-full-active") &&
+      selectedAsset && getDreamEntitlements().dreamclock_accessories_pack) {
+    const fullAccessory = document.createElement("img");
+    fullAccessory.id = "premiumPetFullAccessory";
+    fullAccessory.className = "premium-pet-full-accessory";
+    fullAccessory.src = selectedAsset.src;
+    fullAccessory.alt = selectedAsset.name;
+    scene.appendChild(fullAccessory);
   }
 }
 
