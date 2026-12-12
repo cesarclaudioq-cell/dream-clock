@@ -537,7 +537,68 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public String getAlarmsJson() { return AlarmStore.json(MainActivity.this); }
+        @JavascriptInterface public String getAlarmsJson() {
+            String raw = AlarmStore.json(MainActivity.this);
+            try {
+                org.json.JSONArray alarms = new org.json.JSONArray(raw);
+                android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+                for (int i = 0; i < alarms.length(); i++) {
+                    org.json.JSONObject alarm = alarms.optJSONObject(i);
+                    if (alarm == null) continue;
+                    String visualRaw = prefs.getString("alarm_visual_" + alarm.optInt("id"), null);
+                    if (visualRaw == null || visualRaw.trim().isEmpty()) continue;
+                    org.json.JSONObject visual = new org.json.JSONObject(visualRaw);
+                    String[] keys = {"petAssetId", "petAssetPath", "sceneAssetId", "sceneAssetPath",
+                        "accessoryAssetId", "accessoryAssetPath", "sceneValue"};
+                    for (String key : keys) alarm.put(key, visual.optString(key, ""));
+                    alarm.put("showAlarmPet", visual.optBoolean("showAlarmPet", false));
+                }
+                return alarms.toString();
+            } catch (Exception e) {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudieron cargar las personalizaciones visuales de las alarmas.", e);
+                return raw;
+            }
+        }
+        private boolean isSafeBundledVisualPath(String path, String prefix) {
+            if (path == null || path.trim().isEmpty()) return true;
+            if (!path.startsWith(prefix) || path.contains("..") || path.indexOf('\\\\') >= 0) return false;
+            try (java.io.InputStream input = getAssets().open(path)) {
+                return input != null;
+            } catch (Exception e) {
+                android.util.Log.w("DREAMCLOCK_APPEARANCE", "Recurso visual no disponible: " + path, e);
+                return false;
+            }
+        }
+        @JavascriptInterface public boolean saveAlarmVisual(int alarmId, String petAssetId, String petAssetPath,
+                String sceneAssetId, String sceneAssetPath, String accessoryAssetId, String accessoryAssetPath,
+                String sceneValue, boolean showAlarmPet) {
+            if (alarmId <= 0) return false;
+            if (!isSafeBundledVisualPath(petAssetPath, "premium/pets/")
+                    || !isSafeBundledVisualPath(sceneAssetPath, "premium/scenes/")
+                    || !isSafeBundledVisualPath(accessoryAssetPath, "premium/accessories/")) {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "Se rechazó una ruta visual fuera del catálogo empaquetado.");
+                return false;
+            }
+            try {
+                org.json.JSONObject visual = new org.json.JSONObject();
+                visual.put("petAssetId", petAssetId == null ? "" : petAssetId);
+                visual.put("petAssetPath", petAssetPath == null ? "" : petAssetPath);
+                visual.put("sceneAssetId", sceneAssetId == null ? "" : sceneAssetId);
+                visual.put("sceneAssetPath", sceneAssetPath == null ? "" : sceneAssetPath);
+                visual.put("accessoryAssetId", accessoryAssetId == null ? "" : accessoryAssetId);
+                visual.put("accessoryAssetPath", accessoryAssetPath == null ? "" : accessoryAssetPath);
+                visual.put("sceneValue", sceneValue == null ? "" : sceneValue);
+                visual.put("showAlarmPet", showAlarmPet);
+                boolean saved = getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString("alarm_visual_" + alarmId, visual.toString()).commit();
+                android.util.Log.i("DREAMCLOCK_APPEARANCE", "Presentación visual guardada para alarma " + alarmId
+                    + "; mascota=" + (showAlarmPet ? petAssetId : "oculta"));
+                return saved;
+            } catch (Exception e) {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo guardar la presentación visual de la alarma " + alarmId, e);
+                return false;
+            }
+        }
         @JavascriptInterface public int addAlarm(String t,String p,String a,String v,String tone,String days,String reminder,boolean speakReminder,String reminderVolume,String galleryImagePath,String galleryVideoPath,boolean showEffects) {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms()){
@@ -573,7 +634,10 @@ public class MainActivity extends Activity {
             AlarmScheduler.cancel(MainActivity.this,id);return true;
         }
         @JavascriptInterface public boolean deleteAlarm(int id) {
-            AlarmScheduler.cancel(MainActivity.this,id);return AlarmStore.delete(MainActivity.this,id);
+            AlarmScheduler.cancel(MainActivity.this,id);
+            boolean deleted = AlarmStore.delete(MainActivity.this,id);
+            if (deleted) getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove("alarm_visual_" + id).apply();
+            return deleted;
         }
         @JavascriptInterface public void openGalleryVideoPicker() {
             runOnUiThread(() -> {
