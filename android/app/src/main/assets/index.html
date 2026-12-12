@@ -1017,7 +1017,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .home-ad-slot .ad-kicker{font-size:9px;letter-spacing:1px;color:#83d9c1;font-weight:800}
 .home-ad-slot .ad-preview-tag{flex:none;padding:6px 8px;border-radius:9px;background:#263f67;color:#d8eaff;font-size:9px;font-weight:800}
 @media(max-width:360px){.media-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.media-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px auto;max-width:420px}.media-upload-actions button{margin:0;background:linear-gradient(120deg,#66dabb,#8de7c9);color:#102b38;font-size:15px;padding:16px 12px}.media-upload-actions button+button{background:linear-gradient(120deg,#d6a43b,#f3d078);color:#17233d}
+.media-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px auto;max-width:420px}.media-upload-actions button{margin:0;background:linear-gradient(120deg,#66dabb,#8de7c9);color:#102b38;font-size:15px;padding:16px 12px}.media-upload-actions button+button{background:linear-gradient(120deg,#d6a43b,#f3d078);color:#17233d}.media-upload-actions button.media-background-reset{background:linear-gradient(120deg,#244b70,#17304f);border:1px solid #7fa4cc;color:#fff;font-size:14px;padding:13px 12px}
 .premium-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .premium-asset-card{min-width:0;padding:9px;border:1px solid #7db8db55;border-radius:15px;background:linear-gradient(145deg,#18365a,#102743);text-align:left;position:relative;overflow:hidden}
 .premium-asset-card img{display:block;width:100%;height:112px;object-fit:contain;border-radius:10px;background:#0b1c32}
@@ -1212,7 +1212,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
     <summary id="landscape">🌄 Paisajes <span>Elegí dónde descansar</span></summary>
     <label for="sceneChoice">Tu escenario</label>
     <select id="sceneChoice">
-      <option value="none">🚫 Ningún tema · Usar mi imagen o video</option>
+      <option value="none">📱 Fondo propio · Usar mi imagen o video</option>
       <option value="lake">🌊 Lago de los sueños · Gratis</option>
       <option value="forest">🌲 Bosque encantado · Gratis</option>
       <option value="beach">🏝️ Playa nocturna · Gratis</option>
@@ -1355,10 +1355,10 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
     <button type="button" onclick="chooseDreamBackground('garden')">🌷<strong>Jardín</strong><small>Gratis</small></button>
     <button type="button" onclick="chooseDreamBackground('sunrise')">🌄<strong>Amanecer</strong><small>Gratis</small></button>
     <button type="button" onclick="chooseDreamBackground('mountain')">🏔️<strong>Montaña</strong><small>Premium</small></button>
-    <button type="button" onclick="chooseDreamBackground('none')">🚫<strong>Ningún tema</strong><small>Usar mi archivo</small></button>
+    <button type="button" onclick="chooseDreamBackground('none')">📱<strong>Fondo propio</strong><small>Imagen o video</small></button>
   </div>
   <div class="media-studio-intro"><strong>📱 Tus propios archivos</strong><small>Agregá fotos y videos de tu galería sin modificar las alarmas.</small></div>
-  <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR IMAGEN DE FONDO</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR VIDEO DE FONDO</button></div>
+  <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR IMAGEN DE FONDO</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR VIDEO DE FONDO</button><button type="button" class="media-background-reset" onclick="disableCustomGalleryBackground()">🚫 NO USAR IMAGEN NI VIDEO PROPIO</button></div>
   
   <p class="memory-note">Elegí una imagen o un video MP4 para usarlo como fondo animado. Tu personaje y tus alarmas se mantienen independientes.</p>
   <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
@@ -1647,14 +1647,46 @@ function chooseDreamBackground(scene){
     if(status)status.textContent="Desbloqueá los 8 escenarios ilustrados con el Pack Premium.";
     return;
   }
+  if(scene!=="none"){
+    selectedGalleryImagePath="";
+    selectedGalleryImageUri="";
+    selectedGalleryVideoPath="";
+    if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+      window.DreamClockAndroid.setSelectedGalleryVideo("");
+    }
+  }
   select.value=scene;
   applyScene();
   applyHeroImage();
   savePreferences();
+  renderGallery();
   const label=option.textContent.replace(/ 🔒/g,"");
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="Fondo aplicado: "+label;
 }
+function disableCustomGalleryBackground(){
+  // Desactiva solo el uso del archivo como fondo: no borra los archivos guardados.
+  selectedGalleryImagePath="";
+  selectedGalleryImageUri="";
+  selectedGalleryVideoPath="";
+  try{
+    if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+      window.DreamClockAndroid.setSelectedGalleryVideo("");
+    }
+  }catch(error){console.warn("No se pudo desactivar el video seleccionado:",error);}
+  const sceneSelect=document.getElementById("sceneChoice");
+  if(sceneSelect&&sceneSelect.value==="none"){
+    const fallback=Array.from(sceneSelect.options).find(option=>option.value==="lake"&&!option.disabled);
+    sceneSelect.value=fallback?fallback.value:"lake";
+  }
+  applyScene();
+  applyHeroImage();
+  savePreferences();
+  renderGallery();
+  const status=document.getElementById("alarmStatus");
+  if(status)status.textContent="Fondo propio desactivado. Tus imágenes y videos siguen guardados; podés volver a elegirlos cuando quieras.";
+}
+
 function openGalleryPicker(){
   if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryImagePicker){
     window.DreamClockAndroid.openGalleryImagePicker();
@@ -1730,14 +1762,7 @@ function renderGallery(){
       const title=document.createElement("strong");title.textContent="Video elegido como fondo de la pantalla principal";
       const name=document.createElement("div");name.textContent=chosenVideo.name;
       const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar video";
-      clear.onclick=()=>{
-        selectedGalleryVideoPath="";
-        if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
-          window.DreamClockAndroid.setSelectedGalleryVideo("");
-        }
-        savePreferences();renderGallery();
-        try{applyHeroImage();}catch(error){console.warn(error);}
-      };
+      clear.onclick=()=>disableCustomGalleryBackground();
       info.append(title,name,clear);videoSelected.append(info);
     }else{
       videoSelected.style.display="none";videoSelected.innerHTML="";
@@ -1753,7 +1778,7 @@ function renderGallery(){
       const title=document.createElement("strong");title.textContent="Imagen elegida para nuevas alarmas";
       const name=document.createElement("div");name.textContent=chosen.name;
       const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar selección";
-      clear.onclick=()=>{selectedGalleryImagePath="";selectedGalleryImageUri="";savePreferences();renderGallery();};
+      clear.onclick=()=>disableCustomGalleryBackground();
       info.append(title,name,clear);selected.append(img,info);
     }else{selected.style.display="none";}
   }else{selected.style.display="none";}
