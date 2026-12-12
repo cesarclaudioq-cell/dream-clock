@@ -454,7 +454,7 @@ public class AlarmActivity extends Activity {
     private Bitmap loadBundledArtwork(String assetPath, String allowedPrefix) {
         if (assetPath == null || assetPath.trim().isEmpty()
                 || !assetPath.startsWith(allowedPrefix) || assetPath.contains("..")
-                || assetPath.indexOf('\\\\') >= 0) return null;
+                || assetPath.indexOf('\\') >= 0) return null;
         try (java.io.InputStream stream = getAssets().open(assetPath)) {
             return BitmapFactory.decodeStream(stream);
         } catch (Exception e) {
