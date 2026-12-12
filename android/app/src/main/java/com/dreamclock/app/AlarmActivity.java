@@ -92,9 +92,24 @@ public class AlarmActivity extends Activity {
     // Presentation-only data saved by MainActivity when this alarm is created/edited.
     private org.json.JSONObject loadAlarmAppearance() {
         int alarmId = getIntent().getIntExtra("alarmId", -1);
-        if (alarmId <= 0) return null;
+        if (alarmId <= 0) {
+            String stringId = getIntent().getStringExtra("alarmId");
+            if (stringId != null) { try { alarmId = Integer.parseInt(stringId); } catch (NumberFormatException ignored) {} }
+        }
+        if (alarmId <= 0) alarmId = getIntent().getIntExtra("id", -1);
+        if (alarmId <= 0) {
+            long longId = getIntent().getLongExtra("alarmId", -1L);
+            if (longId > 0 && longId <= Integer.MAX_VALUE) alarmId = (int) longId;
+        }
+        if (alarmId <= 0) {
+            android.util.Log.w("DREAMCLOCK_APPEARANCE", "La alarma no recibió alarmId; se mantiene la pantalla normal.");
+            return null;
+        }
         String raw = getSharedPreferences("dream_clock", MODE_PRIVATE).getString("alarm_presentation_" + alarmId, null);
-        if (raw == null || raw.trim().isEmpty()) return null;
+        if (raw == null || raw.trim().isEmpty()) {
+            android.util.Log.w("DREAMCLOCK_APPEARANCE", "No hay personalización guardada para la alarma " + alarmId);
+            return null;
+        }
         try { return new org.json.JSONObject(raw); }
         catch (Exception e) { android.util.Log.e("DREAMCLOCK_APPEARANCE", "Presentación de alarma inválida", e); return null; }
     }
