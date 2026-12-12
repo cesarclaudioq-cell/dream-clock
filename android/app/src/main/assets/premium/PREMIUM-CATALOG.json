@@ -6,13 +6,15 @@
     "pets": 38,
     "scenes": 8,
     "accessories": 16,
-    "freeIncludedVideos": 2
+    "freeIncludedVideos": 2,
+    "freeIncludedImages": 2
   },
   "entitlements": {
     "pets": "dreamclock_pets_pack",
     "scenes": "dreamclock_themes_pack",
     "accessories": "dreamclock_accessories_pack",
-    "personalVideos": "dreamclock_alarm_video"
+    "personalVideos": "dreamclock_alarm_video",
+    "personalImages": "dreamclock_alarm_video"
   },
   "pets": [
     {
@@ -465,9 +467,19 @@
     }
   ],
   "notes": [
-    "Los videos personales se desbloquean con dreamclock_alarm_video y permanecen locales en el dispositivo.",
+    "Los dos fondos de imagen y los dos videos incluidos son gratuitos. Elegir fotos o videos personales desde el teléfono requiere la autorización Premium dreamclock_alarm_video; los archivos se conservan locales en el dispositivo.",
     "Los recursos visuales no conceden Premium por sí solos; requieren la verificación de compra.",
     "Se añadieron 22 ilustraciones PNG de Kenney Animal Pack Remastered (variante Round), licencia CC0-1.0; oso y búho completan opciones Premium que ya existían en el selector.",
     "Se añadieron 8 elementos decorativos SVG de Kitbitz Assets: cuatro flores, luna, estrellas y dos cristales. El repositorio declara CC0 1.0; se guardaron separados en premium/accessories/kitbitz."
+  ],
+  "freeImages": [
+    {
+      "name": "Imagen gratis 1 · Pescador",
+      "path": "dream-gallery/dream-clock-pescador-q32.jpg"
+    },
+    {
+      "name": "Imagen gratis 2 · Perrito",
+      "path": "dream-gallery/dream-clock-perrito-q32(1).jpg"
+    }
   ]
 }
