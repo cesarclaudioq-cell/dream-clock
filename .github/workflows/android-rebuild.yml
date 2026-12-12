@@ -29,6 +29,7 @@ on:
       - dream-clock-5.2.15-navigation-pets-fix
       - dream-clock-5.2.15-navigation-gallery-fix
       - dream-clock-5.2.15-free-video-selection-fix
+      - dream-clock-5.2.15-free-video-selection-fix-2
     paths:
       - "android/**"
       - "*.mp3"
@@ -201,12 +202,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='33'"
+          echo "$BADGING" | grep -q "versionCode='34'"
           echo "$BADGING" | grep -q "versionName='5.2.15'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 33 y versionName 5.2.15."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 34 y versionName 5.2.15."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -489,6 +490,9 @@ jobs:
           if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
           if (!html.includes('data-jump="premium"') || !html.includes('id="premiumFolderNavigation"')) throw new Error("Premium folder shortcut is missing.");
           if (!html.includes("window.selectDreamFreeVideo = function")) throw new Error("Bundled free-video selection handler is missing.");
+          if (!html.includes('choose.addEventListener("click", () => window.selectDreamFreeVideo(item.path, item.name))')) throw new Error("Bundled free-video cards are not wired to the direct click handler.");
+          if (html.includes("if (saved !== true)")) throw new Error("Free-video selection must not depend on a strict native bridge true result.");
+          if (!html.includes("selectedGalleryVideoPath = path;") || !html.includes("savePreferences();")) throw new Error("Free-video selection must update local state and persist preferences.");
           if (!html.includes('choose.onclick=()=>window.selectDreamFreeVideo(item.path, item.name)')) throw new Error("Free-video cards are not wired to the explicit selection handler.");
           if (!html.includes('"asset:dreamclock-free-1.mp4"') || !html.includes('"asset:dreamclock-free-2.mp4"')) throw new Error("Both free-video presets must remain selectable.");
           if (!html.includes("window.openPremiumCategory = function")) throw new Error("Premium category navigation is missing.");

@@ -1691,20 +1691,8 @@ window.selectDreamFreeVideo = function(path, name) {
     return false;
   }
 
-  try {
-    if (window.DreamClockAndroid && window.DreamClockAndroid.setSelectedGalleryVideo) {
-      const saved = window.DreamClockAndroid.setSelectedGalleryVideo(path);
-      if (saved !== true) {
-        if (status) status.textContent = "No se pudo guardar el video. Volvé a intentarlo.";
-        return false;
-      }
-    }
-  } catch (error) {
-    console.error("Error guardando el video gratuito:", error);
-    if (status) status.textContent = "Android no pudo guardar el video gratuito.";
-    return false;
-  }
-
+  // Update the visible app state first. Selecting either bundled free video
+  // must never depend on the native bridge's return-value conversion.
   selectedGalleryVideoPath = path;
   selectedGalleryImagePath = "";
   selectedGalleryImageUri = "";
@@ -1712,7 +1700,29 @@ window.selectDreamFreeVideo = function(path, name) {
   renderGallery();
   applyHeroImage();
 
-  if (status) status.textContent = "✅ Video gratuito seleccionado: " + name;
+  // Persist natively as a best-effort step. A bridge return value other than
+  // literal false is not treated as a failed selection, so the UI remains usable.
+  let nativeSaved = true;
+  try {
+    if (window.DreamClockAndroid && window.DreamClockAndroid.setSelectedGalleryVideo) {
+      const result = window.DreamClockAndroid.setSelectedGalleryVideo(path);
+      nativeSaved = result !== false;
+    }
+  } catch (error) {
+    nativeSaved = false;
+    console.warn("No se pudo sincronizar la selección nativa del video gratuito:", error);
+  }
+
+  if (status) {
+    status.textContent = nativeSaved
+      ? "✅ Video gratuito seleccionado: " + name
+      : "✅ Video gratuito seleccionado para esta sesión: " + name + ". Android no confirmó el guardado permanente.";
+  }
+
+  // Re-apply after native persistence so the selected card and background
+  // remain in sync even if Android reports a non-standard bridge result.
+  renderGallery();
+  applyHeroImage();
   return true;
 };
 
@@ -1788,7 +1798,8 @@ function renderGallery(){
       const choose=document.createElement("button");choose.type="button";
       choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar video gratis";
       choose.setAttribute("aria-pressed", String(item.path === selectedGalleryVideoPath));
-      choose.onclick=()=>window.selectDreamFreeVideo(item.path, item.name);
+      choose.setAttribute("aria-label", "Usar " + item.name + " como fondo gratuito");
+      choose.addEventListener("click", () => window.selectDreamFreeVideo(item.path, item.name));
       card.append(preview,name,choose);videoGrid.appendChild(card);
     });
     if(!dreamGalleryVideos.length) videoGrid.innerHTML+='<div class="gallery-empty">Todavía no agregaste videos. En esta versión de prueba podés elegir un MP4 desde tu teléfono.</div>';
