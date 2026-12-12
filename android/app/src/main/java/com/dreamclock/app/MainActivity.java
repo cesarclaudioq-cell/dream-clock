@@ -704,7 +704,7 @@ public class MainActivity extends Activity {
             try {
                 org.json.JSONObject appearance = new org.json.JSONObject(json);
                 String key = "alarm_presentation_" + alarmId;
-                return getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                return getSharedPreferences("dream_clock", MODE_PRIVATE).edit()
                     .putString(key, appearance.toString()).commit();
             } catch (Exception e) {
                 android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo guardar la presentación visual de la alarma " + alarmId, e);
