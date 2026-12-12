@@ -2073,6 +2073,7 @@ function getDreamEntitlements() {
   return DREAM_PREMIUM_DEFAULTS;
 }
 function applyPremiumLocks() {
+  syncPremiumPetOptions();
   const owned = getDreamEntitlements();
   document.querySelectorAll("select option[data-premium]").forEach(option => {
     const unlocked = owned[option.dataset.premium] === true;
