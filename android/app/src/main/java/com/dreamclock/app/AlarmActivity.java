@@ -104,24 +104,6 @@ public class AlarmActivity extends Activity {
         try (InputStream in = getAssets().open(assetPath)) { return BitmapFactory.decodeStream(in); }
         catch (Exception e) { android.util.Log.w("DREAMCLOCK_APPEARANCE", "No se pudo abrir el recurso visual: " + assetPath, e); return null; }
     }
-    // 38 recortes 3D transparentes en una única lámina 6x7, compartida con la galería web.
-    private Bitmap loadBundledPetArtwork(int petIndex) {
-        if (petIndex < 0 || petIndex >= 38) return null;
-        Bitmap atlas = loadBundledArtwork("premium/pet-atlas/dream3d-atlas.webp");
-        if (atlas == null) return null;
-        try {
-            int cellWidth = atlas.getWidth() / 6;
-            int cellHeight = atlas.getHeight() / 7;
-            Bitmap crop = Bitmap.createBitmap(atlas, (petIndex % 6) * cellWidth, (petIndex / 6) * cellHeight, cellWidth, cellHeight);
-            Bitmap independent = crop.copy(Bitmap.Config.ARGB_8888, false);
-            crop.recycle();
-            return independent;
-        } catch (Exception e) {
-            android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo recortar la mascota Premium " + petIndex, e);
-            return null;
-        } finally { if (atlas != null && !atlas.isRecycled()) atlas.recycle(); }
-    }
-
     private boolean addBundledSceneBackground(FrameLayout root, String assetPath) {
         Bitmap bitmap = loadBundledArtwork(assetPath);
         if (bitmap == null) return false;
@@ -194,33 +176,39 @@ public class AlarmActivity extends Activity {
             ? !petValue.trim().isEmpty() && !"ninguno".equalsIgnoreCase(petValue.trim())
             : appearance.optBoolean("showAlarmPet", false);
         boolean hasChosenPet = showAlarmPet && !petValue.trim().isEmpty() && !"ninguno".equalsIgnoreCase(petValue.trim());
-        int petAssetIndex = appearance == null ? -1 : appearance.optInt("petAssetIndex", -1);
-        String sceneAssetPath = appearance == null ? "" : appearance.optString("sceneAssetPath", "");
+        String petAssetPath = appearance == null ? "" : appearance.optString("petAssetPath", "");
+        String accessoryAssetPath = appearance == null ? "" : appearance.optString("accessoryAssetPath", "");
         if (!applySelectedSceneBackground(root, appearance)) {
             root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26}));
         }
         boolean petBackgroundShown = false;
-        if (hasChosenPet && petAssetIndex >= 0) {
-            Bitmap petBitmap = loadBundledPetArtwork(petAssetIndex);
+        if (hasChosenPet && !petAssetPath.isEmpty()) {
+            Bitmap petBitmap = loadBundledArtwork(petAssetPath);
             if (petBitmap != null) {
                 ImageView petBackground = new ImageView(this);
                 petBackground.setImageBitmap(petBitmap);
-                petBackground.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                boolean isFullSceneArtwork = petAssetPath.toLowerCase(Locale.ROOT).endsWith(".webp");
+                petBackground.setScaleType(isFullSceneArtwork ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
                 petBackground.setContentDescription("Mascota Premium elegida: " + petValue);
                 FrameLayout.LayoutParams petParams = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
-                petParams.leftMargin = dp(8); petParams.rightMargin = dp(8);
-                petParams.topMargin = dp(74); petParams.bottomMargin = dp(112);
+                if (!isFullSceneArtwork) {
+                    petParams.leftMargin = dp(12); petParams.rightMargin = dp(12);
+                    petParams.topMargin = dp(86); petParams.bottomMargin = dp(118);
+                }
                 root.addView(petBackground, petParams);
-                ObjectAnimator breathe = ObjectAnimator.ofFloat(petBackground, "scaleX", 1f, 1.025f, 1f);
+                ObjectAnimator breathe = ObjectAnimator.ofFloat(petBackground, "scaleX", 1f, 1.02f, 1f);
                 breathe.setDuration(9000); breathe.setRepeatCount(ValueAnimator.INFINITE); breathe.setRepeatMode(ValueAnimator.RESTART); breathe.start();
-                ObjectAnimator floatY = ObjectAnimator.ofFloat(petBackground, "translationY", 0f, -dp(7), 0f);
+                ObjectAnimator floatY = ObjectAnimator.ofFloat(petBackground, "translationY", 0f, -dp(6), 0f);
                 floatY.setDuration(3200); floatY.setRepeatCount(ValueAnimator.INFINITE); floatY.setRepeatMode(ValueAnimator.RESTART); floatY.start();
                 petBackgroundShown = true;
-                android.util.Log.i("DREAMCLOCK_APPEARANCE", "Mascota Premium aplicada a pantalla completa, índice=" + petAssetIndex);
+                android.util.Log.i("DREAMCLOCK_APPEARANCE", "Mascota Premium aplicada a pantalla completa: " + petAssetPath);
+            } else {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo abrir la mascota seleccionada: " + petAssetPath);
             }
         }
+        // Reproducir un video solo cuando fue elegido expresamente para esta alarma y no se eligió una mascota.
         boolean explicitVideo = appearance != null && appearance.optBoolean("galleryVideoExplicitlyChosen", false);
         String galleryVideoPath = (!hasChosenPet && explicitVideo) ? appearance.optString("galleryVideoPath", "") : "";
         android.util.Log.i("DREAMCLOCK_VIDEO", "Video elegido expresamente para esta alarma: " + galleryVideoPath);
@@ -265,7 +253,7 @@ public class AlarmActivity extends Activity {
                 root.addView(fullArtwork, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
             }
         }
-        if (hasChosenPet && !petBackgroundShown) android.util.Log.w("DREAMCLOCK_APPEARANCE", "No se cargó la mascota; no se mostrará ningún video predeterminado.");
+        if (hasChosenPet && !petBackgroundShown) android.util.Log.w("DREAMCLOCK_APPEARANCE", "No se mostró una mascota alternativa ni video automático: falta el recurso elegido.");
 
         android.view.View shade = new android.view.View(this);
         shade.setBackgroundColor(0x33000000);
