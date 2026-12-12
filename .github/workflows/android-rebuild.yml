@@ -147,6 +147,19 @@ jobs:
           }
           process.stdout.write("OK: Worker ready; Premium product and Argentina price are active. Use a Play License Tester for the first purchase.\\n");
           NODE
+      - name: Assemble bundled 3D Premium pet atlas
+        shell: bash
+        run: |
+          set -euo pipefail
+          PARTS=android/app/src/main/assets/premium/pets/atlas-parts
+          mkdir -p android/app/src/main/assets/premium/pets
+          cat "$PARTS"/part-*.b64 | base64 --decode > android/app/src/main/assets/premium/pets/dream3d-atlas.webp
+          test -s android/app/src/main/assets/premium/pets/dream3d-atlas.webp
+          SIZE=$(stat -c%s android/app/src/main/assets/premium/pets/dream3d-atlas.webp)
+          test "$SIZE" -gt 150000
+          file android/app/src/main/assets/premium/pets/dream3d-atlas.webp | grep -qi 'web/p image'
+          echo "OK: atlas 3D de 38 mascotas generado y listo ($SIZE bytes)."
+
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Decode permanent signing key
@@ -383,14 +396,15 @@ jobs:
           grep -q "saveAlarmPresentation" android/app/src/main/assets/index.html
           grep -q "petAssetPath" android/app/src/main/assets/index.html
           grep -q "sceneAssetPath" android/app/src/main/assets/index.html
-          grep -q "premium-3d-active" android/app/src/main/assets/index.html
           grep -q "petAssetPath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "showAlarmPet" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "premium-pet-full-background" android/app/src/main/assets/index.html
           grep -q "premium-pet-full-active" android/app/src/main/assets/index.html
-          grep -q "height:min(78vh,640px)" android/app/src/main/assets/index.html
-          grep -q "galleryVideoPath = (appearance == null || hasChosenPet)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
-          grep -q "Mascota seleccionada aplicada a pantalla completa" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "width:min(92vw,420px)" android/app/src/main/assets/index.html
+          grep -q "background-size:600% 700%" android/app/src/main/assets/index.html
+          grep -q "(!hasChosenPet && explicitVideo)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "Mascota Premium aplicada a pantalla completa" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "loadBundledPetArtwork" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "accessoryAssetPath" android/app/src/main/assets/index.html
           echo "OK: la mascota Premium llena el escenario y tiene prioridad sobre un video heredado."
 
@@ -555,7 +569,7 @@ jobs:
           const end = html.indexOf("const DREAM_PREMIUM_SCENES = [", start);
           if (start < 0 || end < 0) throw new Error("Premium pets catalogue was not found.");
           const petsBlock = html.slice(start, end);
-          const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",src:"([^"]+)"\}/g)];
+          const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",(?:index:\d+,)?src:"([^"]+)"\}/g)];
           if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
           if (!html.includes('data-jump="premium"') || !html.includes('id="premiumFolderNavigation"')) throw new Error("Premium folder shortcut is missing.");
           if (!html.includes("function selectGalleryVideo(path,name)")) throw new Error("Original shared free-video selector is missing.");
