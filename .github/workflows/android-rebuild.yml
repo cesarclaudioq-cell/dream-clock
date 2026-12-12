@@ -26,6 +26,7 @@ on:
       - dream-clock-5.2.14-monetization-fix-28
       - dream-clock-5.2.14-release-readiness
       - dream-clock-5.2.15-stable-premium-candidate
+      - dream-clock-5.2.15-navigation-pets-fix
     paths:
       - "android/**"
       - "*.mp3"
@@ -484,6 +485,10 @@ jobs:
           const petsBlock = html.slice(start, end);
           const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",src:"([^"]+)"\}/g)];
           if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
+          if (!html.includes("function syncPremiumPetOptions()") || !html.includes("dataset.premiumAssetId")) throw new Error("Premium pet ID-to-option mapping is missing.");
+          if (!html.includes('id="premiumPetSelectionStatus"') || !html.includes('is-selected')) throw new Error("Visible Premium pet selection feedback is missing.");
+          if (!html.includes('if(document.querySelector("details[open]"))return returnToMainMenu();')) throw new Error("Android Back does not handle expanded personalization sections.");
+          if (!html.includes('class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>')) throw new Error("Visible return-to-menu control is missing.");
           const selectStart = html.indexOf('<select id="petChoice">');
           const selectEnd = html.indexOf("</select>", selectStart);
           if (selectStart < 0 || selectEnd < 0) throw new Error("Pet selector was not found.");
