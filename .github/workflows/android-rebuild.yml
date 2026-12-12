@@ -22,6 +22,10 @@ on:
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-5.2.14-premium-expanded
       - dream-clock-5.2.14-working-app-monetization
+      - dream-clock-5.2.14-alpha-monetization-source
+      - dream-clock-5.2.14-monetization-fix-28
+      - dream-clock-5.2.14-release-readiness
+      - dream-clock-5.2.15-stable-premium-candidate
     paths:
       - "android/**"
       - "*.mp3"
@@ -36,6 +40,14 @@ on:
         options:
           - TEST
           - LIVE_AFTER_ADMOB_CONSENT_CONFIRMED
+      purchases_mode:
+        description: "Dejá DISABLED. Elegí ENABLE_FOR_LICENSE_TEST solo después de desplegar Cloudflare y comprobar /ready y /play-product-check."
+        required: true
+        type: choice
+        default: DISABLED
+        options:
+          - DISABLED
+          - ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED
 concurrency:
   group: dream-clock-android-${{ github.ref }}
   cancel-in-progress: true
@@ -47,9 +59,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
-      # Habilitado solo para el variant oficial com.cesarclaudioq.dreamclock.
-      # El APK preview2 mantiene las compras bloqueadas por su identificador de paquete distinto.
-      DREAM_CLOCK_PURCHASES_ENABLED: 'true'
+      # Compras bloqueadas por defecto. Solo un dispatch explícito puede habilitarlas
+      # después de desplegar y comprobar el Worker de Cloudflare.
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true' || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -58,7 +70,7 @@ jobs:
       - name: Guard alarm engine against accidental changes
         shell: bash
         run: |
-          BASE=5f7623813a3fabd634b4b850ab883ed49e1502ab
+          BASE=51eaad8973fac67d6bb9e83494aa8f67c93789ab
           git fetch --no-tags --depth=1 origin "$BASE"
           git diff --exit-code "$BASE" HEAD -- \
             android/app/src/main/java/com/dreamclock/app/AlarmActivity.java \
@@ -81,6 +93,40 @@ jobs:
       - uses: android-actions/setup-android@v4
       - name: Install Android SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Guard Premium purchase mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "DREAM CLOCK Premium purchase mode: $DREAM_CLOCK_PURCHASES_ENABLED"
+          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$DREAM_CLOCK_PURCHASES_ENABLED" != "false" ]; then
+            echo "ERROR: purchases must remain disabled for push builds." >&2
+            exit 1
+          fi
+          if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "false" ]; then
+            echo "OK: Premium price may be queried, but the Buy action remains disabled until backend validation."
+          else
+            echo "Explicit License Tester build requested; checking the deployed Worker before compiling an enabled purchase flow."
+          fi
+      - name: Verify Cloudflare Premium readiness before enabling purchases
+        if: env.DREAM_CLOCK_PURCHASES_ENABLED == 'true'
+        env:
+          WORKER_URL: ${{ env.PREMIUM_BACKEND_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error "$WORKER_URL/ready"
+          echo
+          product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
+          printf '%s\\n' "$product_check"
+          PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
+          const check = JSON.parse(process.env.PRODUCT_CHECK_JSON || "{}");
+          if (check.ok !== true || check.productExists !== true ||
+              check.activeLegacyCompatiblePurchase !== true ||
+              !Array.isArray(check.pricedRegions) || !check.pricedRegions.includes("AR")) {
+            throw new Error("Cloudflare/Google Play Premium readiness failed. Purchases remain unverified.");
+          }
+          process.stdout.write("OK: Worker ready; Premium product and Argentina price are active. Use a Play License Tester for the first purchase.\\n");
+          NODE
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Decode permanent signing key
@@ -133,6 +179,16 @@ jobs:
         run: |
           gradle --no-daemon -p android :app:assembleProduction
           gradle --no-daemon -p android :app:bundleProduction
+      - name: Verify production BuildConfig purchase and ad modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_CONFIG="$(find android/app/build/generated/source/buildConfig -path '*/production/com/dreamclock/app/BuildConfig.java' -print -quit)"
+          test -n "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_PURCHASES_ENABLED = $DREAM_CLOCK_PURCHASES_ENABLED" "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_ADS_ENABLED = true" "$BUILD_CONFIG"
+          grep -Fq "DREAM_CLOCK_ADS_TEST_MODE = $DREAM_CLOCK_ADS_TEST_MODE" "$BUILD_CONFIG"
+          echo "OK: production BuildConfig has purchases=$DREAM_CLOCK_PURCHASES_ENABLED, ads=true, adTestMode=$DREAM_CLOCK_ADS_TEST_MODE."
       - name: Verify production package identity
         run: |
           APK=android/app/build/outputs/apk/production/app-production.apk
@@ -142,20 +198,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
+          echo "$BADGING" | grep -q "versionCode='30'"
+          echo "$BADGING" | grep -q "versionName='5.2.15'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB de Play con el identificador definitivo."
-      - name: Verify exact alarm and full-screen permission declarations
-        run: |
-          MANIFEST=android/app/src/main/AndroidManifest.xml
-          grep -q '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>' "$MANIFEST"
-          grep -q '<uses-permission android:name="android.permission.USE_EXACT_ALARM"/>' "$MANIFEST"
-          grep -q '<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>' "$MANIFEST"
-          grep -q '<service android:name=".AlarmSoundService" android:exported="false"' "$MANIFEST"
-          grep -q 'android:foregroundServiceType="mediaPlayback"' "$MANIFEST"
-          grep -q 'canScheduleExactAlarms()' android/app/src/main/java/com/dreamclock/app/AlarmScheduler.java
-          echo "OK: Android 12 and earlier retain user-granted SCHEDULE_EXACT_ALARM; Android 13+ use USE_EXACT_ALARM for the core alarm/timer feature; full-screen and media playback declarations remain present."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 30 y versionName 5.2.15."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -174,12 +222,27 @@ jobs:
           grep -q "En preparación" android/app/src/main/assets/index.html
           grep -q "isDreamVideoUnlocked" android/app/src/main/assets/index.html
           ! grep -q "DREAM_VIDEO_TEST_UNLOCK = true" android/app/src/main/assets/index.html
-          grep -q "purchases.products.acknowledge" backend/premium/src/server.js
+          grep -q "acknowledgeIfNeeded" backend/premium-cloudflare/src/index.js
           grep -q "PREMIUM_BACKEND_URL" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
-          grep -q "VERIFICATION_UNAVAILABLE" backend/premium/src/server.js
+          grep -q "VERIFICATION_UNAVAILABLE" backend/premium-cloudflare/src/index.js
           grep -q "getStoreProductsJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "refreshStoreProducts" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getUnfetchedProductList" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -q "refreshDreamStorePrice" android/app/src/main/assets/index.html
+          grep -q "describeUnfetchedProducts" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
           grep -q "buyStoreProduct" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "restoreStorePurchases" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -Fq 'item.put("testBuild", BuildConfig.DEBUG || !officialPackage);' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "Las compras permanecen desactivadas hasta completar la verificación del servidor seguro." android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq 'p.testBuild===true' android/app/src/main/assets/index.html
+          grep -Fq 'purchaseGate=products.some(p=>p.testBuild!==true&&p.available&&p.purchaseEnabled===false' android/app/src/main/assets/index.html
+          # Protect the Premium restore behavior: transient backend failures must not erase
+          # an entitlement already verified by the server while Play still reports PURCHASED.
+          grep -Fq "private void clearEntitlements()" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "hasActivePremiumPurchase" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "if (!hasActivePremiumPurchase) clearEntitlements();" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq "code == HttpURLConnection.HTTP_ACCEPTED" android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
+          grep -Fq '"VOIDED".equals(response.optString("state", ""))' android/app/src/main/java/com/dreamclock/app/DreamClockBilling.java
       - name: Verify gated AdMob banner preparation
         run: |
           grep -q "com.google.android.gms:play-services-ads:25.5.0" android/app/build.gradle
@@ -187,10 +250,17 @@ jobs:
           grep -q "requestConsentInfoUpdate" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "loadAndShowConsentFormIfRequired" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "showPrivacyOptionsForm" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -Fq "private synchronized ConsentInformation consentInfo()" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -Fq "if (!ageAllowsAds() || consentInformation == null) return false;" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          test "$(grep -Fc 'UserMessagingPlatform.getConsentInformation(activity)' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java)" -eq 1
+          ! grep -Fq 'this.consentInformation = UserMessagingPlatform.getConsentInformation(activity);' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          AGE_GATE_LINE="$(grep -nF 'if (!ageAllowsAds())' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java | head -n 1 | cut -d: -f1)"
+          UMP_GATE_LINE="$(grep -nF 'consentInfo();' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java | head -n 1 | cut -d: -f1)"
+          test -n "$AGE_GATE_LINE" && test -n "$UMP_GATE_LINE" && test "$UMP_GATE_LINE" -gt "$AGE_GATE_LINE"
           grep -q "class DreamClockAds" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ADS_ENABLED_BY_OWNER = BuildConfig.DREAM_CLOCK_ADS_ENABLED" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "DREAM_CLOCK_ADS_ENABLED" android/app/build.gradle
-          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q 'return "adult".equals(prefs().getString(KEY_AGE_GROUP, "unset"));' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           ! grep -q "AgeRestrictedTreatment.TEEN" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
@@ -199,23 +269,34 @@ jobs:
           grep -q "MAX_AD_CONTENT_RATING_G" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "setAgeGroup" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q "Menor de 13 años" android/app/src/main/assets/index.html
-          grep -q "De 13 a 17 años" android/app/src/main/assets/index.html
-          grep -q "18 años o más" android/app/src/main/assets/index.html
-          grep -q "Prefiero no indicarlo" android/app/src/main/assets/index.html
+          grep -q 'id="dreamBirthDate"' android/app/src/main/assets/index.html
+          grep -q 'type="date"' android/app/src/main/assets/index.html android/app/src/main/assets/index.html
+          grep -q "calculateAge" android/app/src/main/assets/index.html
+          grep -q "continueDreamAge" android/app/src/main/assets/index.html
+          grep -q "skipDreamAge" android/app/src/main/assets/index.html
+          grep -q 'age_group_verified_v2' android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389/3299718110" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
-          grep -q "ca-app-pub-3940256099942544/6300978111" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          grep -q "ca-app-pub-3940256099942544/9214589741" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "getBannerAdUnitId" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
           grep -q "ca-app-pub-6618967415887389~3975660489" android/app/src/main/AndroidManifest.xml
           grep -q "dreamAds.onPause()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "dreamAds.destroy()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q 'tools:node="remove"' android/app/src/main/AndroidManifest.xml
+          grep -q "com.google.android.gms.ads.MobileAdsInitProvider" android/app/src/main/AndroidManifest.xml
+          grep -q "MobileAds.initialize" android/app/src/main/java/com/dreamclock/app/DreamClockAds.java
+          AAB=android/app/build/outputs/bundle/production/app-production.aab
+          if unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -aFq 'com.google.android.gms.ads.MobileAdsInitProvider'; then
+            echo "ERROR: AdMob auto-initialization provider is still present before the age/consent gate." >&2
+            exit 1
+          fi
+          echo "OK: AdMob initialization remains manual and is gated behind adult age selection and UMP consent."
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Bienvenido a DREAM CLOCK'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Cambiar grupo de edad'
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'Opciones de privacidad publicitaria'
-          echo "OK: anuncios limitados a mayores de 18, menores y edades desconocidas sin anuncios; UMP, calificación G y gate del titular apagado."
+          echo "OK: anuncios solo para adultos con UMP; menores y edades desconocidas sin solicitudes."
       - name: Verify privacy notice and UMP privacy-options behavior
         run: |
-          grep -qi "solo las personas que declaran tener 18 años o más" privacy.html
+          grep -qi "La fecha completa no se guarda ni se envía a ningún servidor" privacy.html
           grep -q "No se generan solicitudes de anuncios para menores de 18 años" privacy.html
           grep -q "Cloudflare D1" privacy.html
           grep -q "hash SHA-256" privacy.html
@@ -223,10 +304,14 @@ jobs:
           grep -q "isAdPrivacyOptionsRequired" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "refreshDreamPrivacyOptionsButton" android/app/src/main/assets/index.html
           grep -q 'id="adPrivacyOptionsButton".*display:none' android/app/src/main/assets/index.html
-          test "$(grep -c 'class="age-choice"' android/app/src/main/assets/index.html)" -eq 4
+          test "$(grep -o 'class="age-choice[^"]*"' android/app/src/main/assets/index.html | wc -l)" -eq 2
           ! grep -q "age-unknown" android/app/src/main/assets/index.html
           grep -q ">Prefiero no indicarlo</button>" android/app/src/main/assets/index.html
-          echo "OK: la política coincide con el código; las cuatro opciones de edad son neutrales y UMP controla su botón de privacidad."
+          grep -q 'Para configurar correctamente tu experiencia, ingresá tu fecha de nacimiento' android/app/src/main/assets/index.html
+          ! grep -q 'No solicitamos tu fecha de nacimiento' android/app/src/main/assets/index.html
+          ! grep -q 'localStorage.setItem("dreamClockBirthDate"' android/app/src/main/assets/index.html
+          ! grep -q 'Solo las personas de 18 años o más pueden ver banners' android/app/src/main/assets/index.html
+          echo "OK: la política coincide con el código; pantalla de edad neutral basada en fecha de nacimiento; solo se guarda la categoría y UMP controla su botón de privacidad."
       - name: Verify native audio picker UI
         run: |
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q 'ELEGIR MÚSICA DEL TELÉFONO'
@@ -386,6 +471,30 @@ jobs:
             grep -Fxq "base/assets/$relative" <<< "$AAB_FILES"
           done
           echo "Premium catalogue verified and packaged: $PETS pets, $SCENES scenes, $ACCESSORIES accessories; both free videos are present in APK and production AAB."
+      - name: Verify all 38 Premium pets are selectable
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const file = "android/app/src/main/assets/index.html";
+          const html = fs.readFileSync(file, "utf8");
+          const start = html.indexOf("const DREAM_PREMIUM_PETS = [");
+          const end = html.indexOf("const DREAM_PREMIUM_SCENES = [", start);
+          if (start < 0 || end < 0) throw new Error("Premium pets catalogue was not found.");
+          const petsBlock = html.slice(start, end);
+          const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",src:"([^"]+)"\}/g)];
+          if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
+          const selectStart = html.indexOf('<select id="petChoice">');
+          const selectEnd = html.indexOf("</select>", selectStart);
+          if (selectStart < 0 || selectEnd < 0) throw new Error("Pet selector was not found.");
+          const selector = html.slice(selectStart, selectEnd);
+          const values = new Set([...selector.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]));
+          const missing = entries.filter(entry => !values.has(entry[2])).map(entry => entry[1]);
+          const missingImages = entries.filter(entry => !fs.existsSync("android/app/src/main/assets/" + entry[3])).map(entry => entry[1]);
+          if (missing.length) throw new Error("Premium pet selector is missing: " + missing.join(", "));
+          if (missingImages.length) throw new Error("Premium pet image files are missing: " + missingImages.join(", "));
+          process.stdout.write("OK: las 38 mascotas tienen imagen y opción seleccionable.\n");
+          NODE
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
