@@ -126,12 +126,15 @@ public class AlarmActivity extends Activity {
         String sceneAssetPath = alarmVisual == null ? "" : alarmVisual.optString("sceneAssetPath", "");
         String accessoryAssetPath = alarmVisual == null ? "" : alarmVisual.optString("accessoryAssetPath", "");
         boolean showAlarmPet = alarmVisual != null && alarmVisual.optBoolean("showAlarmPet", false);
-        boolean hasSelectedPetArtwork = showAlarmPet && petAssetPath != null && !petAssetPath.trim().isEmpty();
+        String selectedPetValue = getIntent().getStringExtra("pet");
+        boolean hasChosenPet = showAlarmPet && selectedPetValue != null
+            && !selectedPetValue.trim().isEmpty() && !"ninguno".equalsIgnoreCase(selectedPetValue.trim());
+        boolean hasSelectedPetArtwork = hasChosenPet && petAssetPath != null && !petAssetPath.trim().isEmpty();
 
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
         TextureView alarmVideo = null;
-        String galleryVideoPath = hasSelectedPetArtwork ? "" : getIntent().getStringExtra("galleryVideoPath");
+        String galleryVideoPath = hasChosenPet ? "" : getIntent().getStringExtra("galleryVideoPath");
         android.util.Log.i("DREAMCLOCK_VIDEO", "AlarmActivity recibió ruta: " + galleryVideoPath
             + " (mascota seleccionada=" + hasSelectedPetArtwork + ")");
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
