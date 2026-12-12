@@ -152,12 +152,12 @@ jobs:
         run: |
           set -euo pipefail
           PARTS=android/app/src/main/assets/premium/pets/atlas-parts
-          mkdir -p android/app/src/main/assets/premium/pets
-          cat "$PARTS"/part-*.b64 | base64 --decode > android/app/src/main/assets/premium/pets/dream3d-atlas.webp
-          test -s android/app/src/main/assets/premium/pets/dream3d-atlas.webp
-          SIZE=$(stat -c%s android/app/src/main/assets/premium/pets/dream3d-atlas.webp)
+          mkdir -p android/app/src/main/assets/premium/pet-atlas
+          cat "$PARTS"/part-*.b64 | base64 --decode > android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
+          test -s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
+          SIZE=$(stat -c%s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp)
           test "$SIZE" -gt 150000
-          file android/app/src/main/assets/premium/pets/dream3d-atlas.webp | grep -qi 'web/p image'
+          file android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp | grep -qi 'web/p image'
           echo "OK: atlas 3D de 38 mascotas generado y listo ($SIZE bytes)."
 
       - name: Build debug APK
@@ -542,6 +542,7 @@ jobs:
           APK_FILES="$(unzip -Z1 "$APK")"
           grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
           grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
+          grep -Fxq 'assets/premium/pet-atlas/dream3d-atlas.webp' <<< "$APK_FILES"
           for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "assets/$relative" <<< "$APK_FILES"
@@ -551,6 +552,7 @@ jobs:
 
           AAB_FILES="$(unzip -Z1 "$AAB")"
           grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
+          grep -Fxq 'base/assets/premium/pet-atlas/dream3d-atlas.webp' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
           for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
