@@ -1041,7 +1041,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 /* Mascota Premium 3D: personaje grande, integrado al paisaje, sin tarjeta ni marco. */
 .scene.premium-pet-full-active{position:relative!important;overflow:hidden!important;}
-.premium-pet-full-background{position:absolute!important;left:50%!important;top:54%!important;display:block!important;width:min(92vw,420px)!important;height:94%!important;aspect-ratio:4/5!important;transform:translate(-50%,-50%)!important;background-image:url('premium/pets/dream3d-atlas.webp')!important;background-repeat:no-repeat!important;background-size:600% 700%!important;background-color:transparent!important;z-index:12!important;pointer-events:none!important;filter:drop-shadow(0 10px 12px #0009)!important;animation:premiumPetSceneDrift 7s ease-in-out infinite alternate;}
+.premium-pet-full-background{position:absolute!important;left:50%!important;top:54%!important;display:block!important;width:min(92vw,420px)!important;height:94%!important;aspect-ratio:4/5!important;transform:translate(-50%,-50%)!important;background-image:url('premium/pet-atlas/dream3d-atlas.webp')!important;background-repeat:no-repeat!important;background-size:600% 700%!important;background-color:transparent!important;z-index:12!important;pointer-events:none!important;filter:drop-shadow(0 10px 12px #0009)!important;animation:premiumPetSceneDrift 7s ease-in-out infinite alternate;}
 @keyframes premiumPetSceneDrift{from{scale:1}to{scale:1.025}}
 .scene.premium-pet-full-active>.premium-pet-full-background{visibility:visible!important;}
 .scene.premium-pet-full-active .pet-area{display:none!important;}
@@ -1049,7 +1049,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .scene.premium-pet-full-active #toolsMenu{position:relative!important;z-index:31!important;}
 .scene.premium-pet-full-active .scene-caption{z-index:25!important;}
 .premium-pet-full-accessory{position:absolute!important;z-index:24!important;top:38%!important;right:20%!important;width:clamp(54px,18vw,112px)!important;height:clamp(54px,18vw,112px)!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #000a)!important;pointer-events:none!important;}
-.premium-asset-atlas-preview{display:block;width:100%;aspect-ratio:4/5;height:auto;min-height:112px;border-radius:10px;background-image:url('premium/pets/dream3d-atlas.webp');background-repeat:no-repeat;background-size:600% 700%;background-color:transparent;filter:drop-shadow(0 3px 4px #0008)}
+.premium-asset-atlas-preview{display:block;width:100%;aspect-ratio:4/5;height:auto;min-height:112px;border-radius:10px;background-image:url('premium/pet-atlas/dream3d-atlas.webp');background-repeat:no-repeat;background-size:600% 700%;background-color:transparent;filter:drop-shadow(0 3px 4px #0008)}
 </style>
 </head>
 
@@ -1422,46 +1422,46 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 // DREAM CLOCK 5.2.14 — CATÁLOGO PREMIUM INTEGRADO
 // ==================================
 const DREAM_PREMIUM_PETS = [
-  {id:"giraffe",name:"Jirafa",emoji:"🦒",index:0,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"gorilla",name:"Gorila",emoji:"🦍",index:1,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"hyena",name:"Hiena",emoji:"🐾",index:2,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"kangaroo",name:"Canguro",emoji:"🦘",index:3,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"koala",name:"Koala",emoji:"🐨",index:4,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"leopard",name:"Leopardo",emoji:"🐆",index:5,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"lion",name:"León",emoji:"🦁",index:6,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"orca",name:"Orca",emoji:"🐋",index:7,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"panda",name:"Panda",emoji:"🐼",index:8,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"penguin",name:"Pingüino",emoji:"🐧",index:9,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"polar-bear",name:"Oso polar",emoji:"🐻‍❄️",index:10,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"red-panda",name:"Panda rojo",emoji:"🦝",index:11,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",index:12,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"toucan",name:"Tucán",emoji:"🦜",index:13,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"wolf",name:"Lobo",emoji:"🐺",index:14,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"zebra",name:"Cebra",emoji:"🦓",index:15,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"bear",name:"Oso",emoji:"🐻",index:16,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"buffalo",name:"Búfalo",emoji:"🦬",index:17,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"chick",name:"Pollito",emoji:"🐤",index:18,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"chicken",name:"Gallina",emoji:"🐔",index:19,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"cow",name:"Vaca",emoji:"🐮",index:20,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"crocodile",name:"Cocodrilo",emoji:"🐊",index:21,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"duck",name:"Pato",emoji:"🦆",index:22,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"elephant",name:"Elefante",emoji:"🐘",index:23,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"frog",name:"Rana",emoji:"🐸",index:24,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"goat",name:"Cabra",emoji:"🐐",index:25,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"hippo",name:"Hipopótamo",emoji:"🦛",index:26,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"horse",name:"Caballo",emoji:"🐴",index:27,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"monkey",name:"Mono",emoji:"🐒",index:28,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"moose",name:"Alce",emoji:"🫎",index:29,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"narwhal",name:"Narval",emoji:"🔱",index:30,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"owl",name:"Búho",emoji:"🦉",index:31,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"parrot",name:"Loro",emoji:"🦜",index:32,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"pig",name:"Cerdito",emoji:"🐷",index:33,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"sloth",name:"Perezoso",emoji:"🦥",index:34,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"snake",name:"Serpiente",emoji:"🐍",index:35,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"walrus",name:"Morsa",emoji:"🦭",index:36,src:"premium/pets/dream3d-atlas.webp"},
-  {id:"whale",name:"Ballena",emoji:"🐳",index:37,src:"premium/pets/dream3d-atlas.webp"}
+  {id:"giraffe",name:"Jirafa",emoji:"🦒",index:0,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"gorilla",name:"Gorila",emoji:"🦍",index:1,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"hyena",name:"Hiena",emoji:"🐾",index:2,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"kangaroo",name:"Canguro",emoji:"🦘",index:3,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"koala",name:"Koala",emoji:"🐨",index:4,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"leopard",name:"Leopardo",emoji:"🐆",index:5,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"lion",name:"León",emoji:"🦁",index:6,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"orca",name:"Orca",emoji:"🐋",index:7,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"panda",name:"Panda",emoji:"🐼",index:8,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"penguin",name:"Pingüino",emoji:"🐧",index:9,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"polar-bear",name:"Oso polar",emoji:"🐻‍❄️",index:10,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"red-panda",name:"Panda rojo",emoji:"🦝",index:11,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",index:12,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"toucan",name:"Tucán",emoji:"🦜",index:13,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"wolf",name:"Lobo",emoji:"🐺",index:14,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"zebra",name:"Cebra",emoji:"🦓",index:15,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"bear",name:"Oso",emoji:"🐻",index:16,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"buffalo",name:"Búfalo",emoji:"🦬",index:17,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"chick",name:"Pollito",emoji:"🐤",index:18,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"chicken",name:"Gallina",emoji:"🐔",index:19,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"cow",name:"Vaca",emoji:"🐮",index:20,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"crocodile",name:"Cocodrilo",emoji:"🐊",index:21,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"duck",name:"Pato",emoji:"🦆",index:22,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"elephant",name:"Elefante",emoji:"🐘",index:23,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"frog",name:"Rana",emoji:"🐸",index:24,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"goat",name:"Cabra",emoji:"🐐",index:25,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"hippo",name:"Hipopótamo",emoji:"🦛",index:26,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"horse",name:"Caballo",emoji:"🐴",index:27,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"monkey",name:"Mono",emoji:"🐒",index:28,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"moose",name:"Alce",emoji:"🫎",index:29,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"narwhal",name:"Narval",emoji:"🔱",index:30,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"owl",name:"Búho",emoji:"🦉",index:31,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"parrot",name:"Loro",emoji:"🦜",index:32,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"pig",name:"Cerdito",emoji:"🐷",index:33,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"sloth",name:"Perezoso",emoji:"🦥",index:34,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"snake",name:"Serpiente",emoji:"🐍",index:35,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"walrus",name:"Morsa",emoji:"🦭",index:36,src:"premium/pet-atlas/dream3d-atlas.webp"},
+  {id:"whale",name:"Ballena",emoji:"🐳",index:37,src:"premium/pet-atlas/dream3d-atlas.webp"}
 ];
-const DREAM_PREMIUM_PET_ATLAS = "premium/pets/dream3d-atlas.webp";
+const DREAM_PREMIUM_PET_ATLAS = "premium/pet-atlas/dream3d-atlas.webp";
 function dreamPetAtlasPosition(index) {
   const safe = Math.max(0, Math.min(37, Number(index) || 0));
   const col = safe % 6, row = Math.floor(safe / 6);
