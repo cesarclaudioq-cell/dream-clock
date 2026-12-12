@@ -112,11 +112,14 @@ public class AlarmActivity extends Activity {
         try {
             int cellWidth = atlas.getWidth() / 6;
             int cellHeight = atlas.getHeight() / 7;
-            return Bitmap.createBitmap(atlas, (petIndex % 6) * cellWidth, (petIndex / 6) * cellHeight, cellWidth, cellHeight);
+            Bitmap crop = Bitmap.createBitmap(atlas, (petIndex % 6) * cellWidth, (petIndex / 6) * cellHeight, cellWidth, cellHeight);
+            Bitmap independent = crop.copy(Bitmap.Config.ARGB_8888, false);
+            crop.recycle();
+            return independent;
         } catch (Exception e) {
             android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo recortar la mascota Premium " + petIndex, e);
             return null;
-        } finally { atlas.recycle(); }
+        } finally { if (atlas != null && !atlas.isRecycled()) atlas.recycle(); }
     }
 
     private boolean addBundledSceneBackground(FrameLayout root, String assetPath) {
