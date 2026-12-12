@@ -1025,6 +1025,8 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .premium-asset-card small{display:block;color:#b9d4e7;font-size:11px;min-height:26px}
 .premium-asset-card button{width:100%;margin:8px 0 0;padding:9px 6px;border-radius:10px;background:linear-gradient(110deg,#69d8bb,#a1e9d3);color:#102b38;font-weight:700;font-size:12px}
 .premium-asset-card.locked button{background:linear-gradient(110deg,#d8a64e,#f0ce85);color:#38230a}
+.premium-asset-card.is-selected{border:2px solid #75d9bd;box-shadow:0 0 0 2px #75d9bd44,0 8px 20px #0005;background:linear-gradient(145deg,#205546,#102d3a)}
+.premium-asset-card.is-selected button{background:#d8f7eb;color:#123b32}
 .premium-asset-lock{position:absolute;top:8px;right:8px;padding:4px 7px;border-radius:9px;background:#08172ddd;color:#ffdf9a;font-size:10px;font-weight:700}
 .premium-scene-image{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0;border-radius:inherit}
 #scene.custom-media #premiumSceneBackground,#scene[data-scene="none"] #premiumSceneBackground{display:none!important}
@@ -1234,6 +1236,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   </details>
   <details class="customize-card" id="petsCard">
     <summary id="pets">🐾 Mascotas <span>Elegí tu compañero</span></summary>
+    <button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>
     <label for="petChoice">Tu mascota</label>
     <select id="petChoice">
       <option value="">Sin mascota</option>
@@ -1286,6 +1289,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
       <option value="🐳" data-premium="dreamclock_pets_pack" hidden>Ballena Premium</option>
     </select>
     <div id="premiumPetGrid" class="premium-asset-grid" aria-label="Mascotas Premium"></div>
+    <p id="premiumPetSelectionStatus" class="memory-note" role="status" aria-live="polite">Elegí una mascota y tocá «Usar este diseño».</p>
     <label class="customize-check"><input id="showAlarmPet" type="checkbox"> Mostrar esta mascota cuando suene la alarma</label>
     <p class="memory-note">6 compañeros gratis y una colección Premium ampliada.</p>
   </details>
@@ -1375,6 +1379,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <section id="tab-sleep" class="app-tab tool-panel"><button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button><h2>🌙 Hora de dormir</h2><p>Organizá tu horario de descanso.</p><label for="sleepBed">Hora de acostarte</label><br><input id="sleepBed" class="tool-input" type="time" value="23:00"><br><br><label for="sleepWake">Hora de levantarte</label><br><input id="sleepWake" class="tool-input" type="time" value="07:00"><div class="tool-actions"><button type="button" onclick="saveSleepSchedule()">Guardar horario</button></div><p id="sleepStatus" class="muted-note">El horario se guarda en este dispositivo.</p></section>
 
 <section id="tab-store" class="app-tab tool-panel">
+<button type="button" class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>
 <h2>🛍️ Tienda DREAM CLOCK</h2>
 <p class="muted-note">DREAM CLOCK conserva gratis las alarmas, música propia, galería y herramientas del reloj. El Pack Premium es un pago único e incluye 38 mascotas ilustradas, 8 escenarios completos, 16 accesorios exclusivos y la posibilidad de usar videos adicionales de tu teléfono. Tus videos permanecen guardados en tu dispositivo. Las compras se procesan por Google Play; los menores deben realizarlas con autorización y supervisión de un adulto.</p>
 <div id="dreamStoreProducts" class="tool-panel" style="margin:12px 0;padding:12px">
@@ -1458,14 +1463,50 @@ const DREAM_PREMIUM_ACCESSORIES = [
   {id:"floating-crystal",name:"Cristal flotante",emoji:"🔷",src:"premium/accessories/kitbitz/floating-crystal.svg"},
   {id:"crystal-shrub",name:"Jardín de cristales",emoji:"🔹",src:"premium/accessories/kitbitz/crystal-shrub.svg"}
 ];
+
+function normalizeDreamPetOptionName(value) {
+  let label = String(value || "").trim();
+  const firstLetter = label.search(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/);
+  if (firstLetter >= 0) label = label.slice(firstLetter);
+  label = label.replace(/[🔒]/g, "")
+    .replace(/\s*(?:·|-)?\s*(?:gratis|premium)\s*$/i, "")
+    .trim();
+  return label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+function syncPremiumPetOptions() {
+  const select = document.getElementById("petChoice");
+  if (!select) return;
+  const options = Array.from(select.options);
+  DREAM_PREMIUM_PETS.forEach(item => {
+    const name = normalizeDreamPetOptionName(item.name);
+    let option = options.find(candidate =>
+      normalizeDreamPetOptionName(candidate.textContent) === name
+    );
+    if (!option) {
+      option = document.createElement("option");
+      option.value = item.emoji;
+      option.textContent = item.name + " · Premium";
+      select.appendChild(option);
+      options.push(option);
+    }
+    option.value = item.emoji;
+    option.dataset.premium = "dreamclock_pets_pack";
+    option.dataset.premiumAssetId = item.id;
+    option.hidden = false;
+  });
+}
+
 function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
   const host = document.getElementById(containerId);
   if (!host) return;
   const owned = getDreamEntitlements()[entitlementKey] === true;
+  const selectedPetId = containerId === "premiumPetGrid" ? (localStorage.getItem("dreamPremiumPetAsset") || "") : "";
   host.innerHTML = "";
   items.forEach(item => {
     const card = document.createElement("article");
-    card.className = "premium-asset-card" + (owned ? "" : " locked");
+    const isSelected = containerId === "premiumPetGrid" && owned && selectedPetId === item.id;
+    card.className = "premium-asset-card" + (owned ? "" : " locked") + (isSelected ? " is-selected" : "");
     const image = document.createElement("img");
     image.src = item.src;
     image.alt = item.name;
@@ -1476,7 +1517,8 @@ function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
     note.textContent = owned ? "Incluido en tu Pack Premium" : "Vista previa · Requiere Premium";
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = owned ? "Usar este diseño" : "Desbloquear 🔒";
+    button.textContent = isSelected ? "✓ Seleccionada" : (owned ? "Usar este diseño" : "Desbloquear 🔒");
+    button.disabled = isSelected;
     button.onclick = () => {
       if (getDreamEntitlements()[entitlementKey] !== true) {
         switchClockTab("store");
@@ -1495,15 +1537,26 @@ function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
     card.append(image, title, note, button);
     host.appendChild(card);
   });
+  if (containerId === "premiumPetGrid") {
+    const status = document.getElementById("premiumPetSelectionStatus");
+    const selected = owned ? items.find(item => item.id === selectedPetId) : null;
+    if (status) status.textContent = selected
+      ? "✓ Mascota seleccionada: " + selected.name + "."
+      : (owned ? "Elegí una mascota y tocá «Usar este diseño»." : "El Pack Premium desbloquea esta colección.");
+  }
 }
 function renderPremiumAssetGrids() {
+  syncPremiumPetOptions();
   renderPremiumGrid("premiumPetGrid", DREAM_PREMIUM_PETS, "dreamclock_pets_pack", item => {
-    document.getElementById("petChoice").value = item.emoji;
+    const petSelect = document.getElementById("petChoice");
+    const petOption = Array.from(petSelect.options).find(option => option.dataset.premiumAssetId === item.id);
+    if (petOption) petSelect.selectedIndex = petOption.index;
     localStorage.setItem("dreamPremiumPetAsset", item.id);
     applyPet();
     savePreferences();
     const status = document.getElementById("alarmStatus");
     if (status) status.textContent = "Mascota Premium seleccionada: " + item.name;
+    renderPremiumAssetGrids();
   });
   renderPremiumGrid("premiumSceneGrid", DREAM_PREMIUM_SCENES, "dreamclock_themes_pack", item => {
     document.getElementById("sceneChoice").value = item.value;
@@ -2090,11 +2143,15 @@ document.getElementById("sceneChoice").addEventListener(
 document.getElementById("petChoice").addEventListener(
   "change",
   () => {
-    const assetId = localStorage.getItem("dreamPremiumPetAsset") || "";
-    const asset = DREAM_PREMIUM_PETS.find(item => item.id === assetId);
-    if (!asset || asset.emoji !== document.getElementById("petChoice").value) localStorage.removeItem("dreamPremiumPetAsset");
+    const select = document.getElementById("petChoice");
+    const selectedOption = select.options[select.selectedIndex];
+    const assetId = selectedOption && selectedOption.dataset.premiumAssetId
+      ? selectedOption.dataset.premiumAssetId : "";
+    if (assetId) localStorage.setItem("dreamPremiumPetAsset", assetId);
+    else localStorage.removeItem("dreamPremiumPetAsset");
     applyPet();
     savePreferences();
+    renderPremiumAssetGrids();
   }
 );
 
@@ -2539,8 +2596,23 @@ function restoreDreamStorePurchases(){
  }
 }
 
-function returnToMainMenu(){switchClockTab("alarm");document.getElementById("toolsMenu")?.removeAttribute("open");window.scrollTo({top:0,behavior:"smooth"});return true;}
-window.handleDreamClockBack=function(){const active=document.querySelector(".app-tab.active");if(active&&active.id!=="tab-alarm")return returnToMainMenu();const menu=document.getElementById("toolsMenu");if(menu&&menu.open){menu.open=false;return true;}return false;};
+function returnToMainMenu(){
+  document.querySelectorAll("details[open]").forEach(detail => { detail.open = false; });
+  switchClockTab("alarm");
+  document.querySelectorAll(".dream-main-nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.jump === "alarms");
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+  return true;
+}
+window.handleDreamClockBack=function(){
+  const active=document.querySelector(".app-tab.active");
+  if(active&&active.id!=="tab-alarm")return returnToMainMenu();
+  if(document.querySelector("details[open]"))return returnToMainMenu();
+  const scrollTop=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
+  if(scrollTop>40)return returnToMainMenu();
+  return false;
+};
 function switchClockTab(name){document.querySelectorAll(".app-tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));document.querySelectorAll(".app-nav button").forEach(x=>x.setAttribute("aria-selected",String(x.dataset.tab===name)));if(name==="world")renderWorldCities();if(name==="store")refreshDreamStore();if(name==="alarm"){applyPremiumLocks();renderPremiumAssetGrids();}}
 syncAllAlarmDays();
 document.querySelectorAll(".dream-main-nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".dream-main-nav button").forEach(x=>x.classList.toggle("active",x===b));const map={alarms:"alarmDashboard",landscape:"landscapeCard",pets:"petsCard",accessories:"accessoriesCard",style:"styleCard"};const target=document.getElementById(map[b.dataset.jump]||b.dataset.jump);if(target){const card=target.closest("details.customize-card");if(card)card.open=true;target.scrollIntoView({behavior:"smooth",block:"start"});}}));
