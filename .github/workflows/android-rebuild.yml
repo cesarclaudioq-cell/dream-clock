@@ -34,7 +34,6 @@ on:
       - dream-clock-5.2.15-premium-license-test-v36
       - dream-clock-5.2.15-premium-personal-media-v38
       - dream-clock-5.2.16-premium-3d-pets-lockscreen-v39
-      - dream-clock-5.2.15-premium-personal-media-v38
     paths:
       - "android/**"
       - "*.mp3"
@@ -113,7 +112,8 @@ jobs:
           if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "true" ]; then
             commit_subject="$(git log -1 --pretty=%s)"
             if [ "$GITHUB_EVENT_NAME" = "push" ] && \
-               [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-personal-media-v38" ]; then
+               { [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-personal-media-v38" ] || \
+                 [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39" ]; }; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
               echo "OK: explicit workflow_dispatch License Tester build requested."
