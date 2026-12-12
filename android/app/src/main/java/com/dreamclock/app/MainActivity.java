@@ -561,7 +561,7 @@ public class MainActivity extends Activity {
         }
         private boolean isSafeBundledVisualPath(String path, String prefix) {
             if (path == null || path.trim().isEmpty()) return true;
-            if (!path.startsWith(prefix) || path.contains("..") || path.indexOf('\\\\') >= 0) return false;
+            if (!path.startsWith(prefix) || path.contains("..") || path.indexOf('\\') >= 0) return false;
             try (java.io.InputStream input = getAssets().open(path)) {
                 return input != null;
             } catch (Exception e) {
