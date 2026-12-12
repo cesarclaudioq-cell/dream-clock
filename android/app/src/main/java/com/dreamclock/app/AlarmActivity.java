@@ -299,18 +299,60 @@ public class AlarmActivity extends Activity {
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.TOP));
 
-        // La mascota es opcional. Si se eligió "Ninguna", la ilustración queda limpia.
-        String petValue = getIntent().getStringExtra("pet");
-        String accessory = getIntent().getStringExtra("accessory");
-        if (petValue != null && !petValue.trim().isEmpty()
+        // Mascota elegida: ilustración grande y sin tarjeta/cuadrado en la pantalla bloqueada.
+        // Si la persona eligió "Sin mascota", no se agrega ningún personaje automático.
+        String petValue = appearance == null ? getIntent().getStringExtra("pet") : appearance.optString("pet", "");
+        if (petValue == null) petValue = "";
+        String accessory = appearance == null ? getIntent().getStringExtra("accessory") : appearance.optString("accessory", "");
+        if (accessory == null) accessory = "";
+        boolean showAlarmPet = appearance == null
+            ? !petValue.trim().isEmpty() && !"ninguno".equalsIgnoreCase(petValue.trim())
+            : appearance.optBoolean("showAlarmPet", false);
+        String petAssetPath = appearance == null ? "" : appearance.optString("petAssetPath", "");
+        if (showAlarmPet && !petAssetPath.isEmpty()) {
+            Bitmap petBitmap = loadBundledArtwork(petAssetPath);
+            if (petBitmap != null) {
+                ImageView pet = new ImageView(this);
+                pet.setImageBitmap(petBitmap);
+                pet.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                pet.setContentDescription("Mascota elegida: " + petValue);
+                FrameLayout.LayoutParams petParams = new FrameLayout.LayoutParams(
+                    dp(236), dp(250), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                petParams.bottomMargin = dp(150);
+                root.addView(pet, petParams);
+                ObjectAnimator movement = ObjectAnimator.ofFloat(pet, "translationY", 0f, -dp(9), 0f);
+                movement.setDuration(2600);
+                movement.setRepeatCount(ValueAnimator.INFINITE);
+                movement.setRepeatMode(ValueAnimator.RESTART);
+                movement.start();
+                if (!accessory.trim().isEmpty()) {
+                    TextView decoration = text(accessory, 34, Color.WHITE, true);
+                    FrameLayout.LayoutParams decorationParams = new FrameLayout.LayoutParams(
+                        dp(54), dp(54), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                    decorationParams.leftMargin = dp(82);
+                    decorationParams.bottomMargin = dp(350);
+                    root.addView(decoration, decorationParams);
+                }
+            } else {
+                android.util.Log.w("DREAMCLOCK_APPEARANCE", "No se encontró la ilustración de la mascota " + petAssetPath);
+            }
+        } else if (showAlarmPet && !petValue.trim().isEmpty()
                 && !"ninguno".equalsIgnoreCase(petValue.trim())) {
-            String petText = petValue + (accessory == null || accessory.isEmpty() ? "" : "  " + accessory);
-            TextView pet = text(petText, 42, Color.WHITE, false);
+            TextView pet = text(petValue, 42, Color.WHITE, false);
             FrameLayout.LayoutParams petParams = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.CENTER);
-            petParams.bottomMargin = (int)(105 * getResources().getDisplayMetrics().density);
+            petParams.bottomMargin = dp(105);
             root.addView(pet, petParams);
+            if (!accessory.trim().isEmpty()) {
+                TextView decoration = text(accessory, 30, Color.WHITE, true);
+                FrameLayout.LayoutParams decorationParams = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER);
+                decorationParams.leftMargin = dp(72);
+                decorationParams.bottomMargin = dp(170);
+                root.addView(decoration, decorationParams);
+            }
         }
 
         // Panel inferior fijo: mensaje, recordatorio y botón siempre quedan abajo.
