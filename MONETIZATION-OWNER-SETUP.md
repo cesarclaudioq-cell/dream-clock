@@ -1,70 +1,75 @@
-# DREAM CLOCK — Acciones de cuenta que aún requieren al titular
+# DREAM CLOCK 5.2.15 — acciones de cuenta que aún requieren al titular
 
-Actualizado: 10 de diciembre de 2026.
+Actualizado: 12 de diciembre de 2026.
 
-La rama actual parte de la 5.2.14-preview que el titular confirmó como funcional. El catálogo Premium está incluido y el backend Cloudflare ya está desplegado. No seguir instrucciones antiguas que indiquen crear Cloud Run/Firestore o un segundo producto.
+La candidata técnica aislada es `dream-clock-5.2.15-stable-premium-candidate`, derivada de la Preview2 que se identificó como base estable. No modifica `main`, Alpha ni los archivos del motor nativo de alarmas. No seguir instrucciones antiguas que indiquen crear Cloud Run/Firestore o un segundo producto.
 
 ## 1. Google Play — probador de licencia
 
-La lista del canal de prueba interno y la lista de probadores de licencia son configuraciones distintas.
+La lista de testers del canal Alpha/cerrado y la lista de License testing son configuraciones distintas.
 
 1. En Play Console, abrir Configuración de la cuenta / Licencias de aplicaciones (License testing).
-2. Agregar la cuenta Gmail que está en la lista personal de testers internos.
-3. Guardar y esperar propagación.
-4. En el teléfono, usar la misma cuenta de Google Play.
-5. Instalar DREAM CLOCK desde el enlace de participación del canal interno, no desde un APK Preview.
+2. Agregar la cuenta Gmail que se usará para la prueba.
+3. Confirmar que esa misma cuenta está inscrita en el canal de prueba correspondiente.
+4. Instalar DREAM CLOCK desde el enlace de participación de Google Play, no desde un APK Preview ni por sideload.
+5. Utilizar el método de pago de prueba de License Tester para la primera comprobación; así no se hace un cobro real.
 
-No tocar la prueba cerrada Alpha ni su lista de 12 testers.
-
-La cuenta de licencia permite usar métodos de pago de prueba. No tocar «Comprar» con una cuenta que no sea tester de licencia: una compra normal puede cobrar dinero real.
+No tocar la lista de 12 testers ni reemplazar su versión sin autorización. El AAB 5.2.15 code 30 es una candidata nueva, no se ha subido al canal.
 
 ## 2. Google Play — producto Premium
 
-El producto único `pack_premium_dream_clock` ya fue consultado por el backend. Está activo, tiene una opción de compra activa y Argentina está incluida en las regiones con precio.
+- Producto único no consumible: `pack_premium_dream_clock`.
+- El Worker consultó Google Play el 11/12/2026 y confirmó que el producto existe, tiene una opción de compra única activa compatible y Argentina figura entre las regiones con precio/disponibilidad.
+- Esa consulta no devuelve el importe localizado. El precio que ve cada tester debe confirmarse en Google Play Billing desde el dispositivo.
 
-No crear otro producto ni cambiar el ID. Después de instalar la versión oficial desde Google Play:
+No crear otro producto ni cambiar el ID. Después de la prueba real:
 - comprobar que Billing devuelve el precio localizado;
-- usar una tarjeta de prueba de licencia;
-- verificar que el servidor responde `verified=true`;
-- comprobar que se desbloquean mascotas, escenarios, accesorios y videos personales;
-- comprobar restauración, cancelación y compra pendiente.
+- verificar `verified=true` desde el servidor;
+- confirmar que se desbloquean las 38 mascotas, 8 escenarios, 16 accesorios y los videos personales Premium;
+- probar restauración, cancelación, estado pendiente, reembolso y anulación.
 
-## 3. Cloudflare — no recrear nada
+## 3. Cloudflare — reutilizar lo existente, actualizar el contrato
 
-- Worker ya desplegado: `dream-clock-premium`.
+- Worker existente: `dream-clock-premium`.
 - D1 existente: `dream-clock-premium`.
 - URL: `https://dream-clock-premium.cesar-claudio-q.workers.dev`.
-- Readiness y consulta de producto aprobadas en GitHub Actions run [48679614198](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48679614198).
+- Despliegue/readiness y producto verificados en GitHub Actions run #78, ID `48800478472`.
+- Ese run confirmó D1, OAuth de la cuenta de servicio y producto activo con región AR.
 
-Mantener Workers Free y D1 Free. No activar Cloud Run, no crear otra base, no cambiar de plan y no agregar facturación. No compartir `CLOUDFLARE_API_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON` ni claves privadas por chat.
+**Corrección que falta desplegar:** el Worker activo todavía devuelve las claves antiguas `premium_pets`, `premium_themes`, `premium_accessories`, `custom_alarm_videos`; el cliente Android usa `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack`, `dreamclock_alarm_video`. El código y tests del Worker en la candidata ya están alineados. Hace falta ejecutar una vez el workflow `DREAM CLOCK Premium Cloudflare Candidate Checks` desde esta rama y elegir `DEPLOY_DREAM_CLOCK_PREMIUM`. La operación reutiliza el Worker y la D1 existentes, no los recrea.
+
+Los secretos de Cloudflare y Google ya se usaron con éxito en el despliegue anterior mediante GitHub Actions. No compartir `CLOUDFLARE_API_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON` ni claves privadas por chat. Mantener Workers Free y D1 Free; no crear Cloud Run ni contratar otro plan.
 
 ## 4. AdMob — consentimiento y activación comercial
 
-Los identificadores de aplicación y banner del titular están en el código. El SDK UMP se encarga de solicitar el estado de consentimiento y mostrar formularios configurados en AdMob.
+El código incluye App ID y banner ID del titular, Google Mobile Ads y UMP. Los anuncios solo son elegibles para quienes declaran tener 18 años o más y cuando UMP autoriza solicitudes. Menores, edad no configurada y «prefiero no indicarlo» no generan solicitudes. La pantalla de alarma no contiene anuncios.
 
-En AdMob, el titular todavía debe:
-1. Publicar el mensaje de privacidad/consentimiento para las regiones que corresponda, incluido EEE/Reino Unido.
-2. Comprobar la vista previa del mensaje y las opciones de privacidad.
-3. Confirmar que la app aparece habilitada para servir anuncios.
+En AdMob el titular debe:
+1. Publicar los mensajes de privacidad/consentimiento requeridos, incluidos los de EEE/Reino Unido cuando correspondan.
+2. Probar vista previa, consentimiento y opciones de privacidad.
+3. Confirmar que la cuenta está habilitada para servir anuncios.
 
-La aplicación solicita anuncios solo si el usuario declara tener 18 años o más y UMP devuelve `canRequestAds=true`. No se solicitan anuncios a menores de 18, edad desconocida o edad no indicada.
+Los builds automáticos usan el ID de prueba de Google. El ID comercial solo se activa mediante dispatch manual después de la verificación del consentimiento y la política. No hacer clic en anuncios propios ni usar anuncios reales durante QA.
 
-Los builds automáticos usan el ID de prueba de Google. Solo una ejecución manual del workflow con `LIVE_AFTER_ADMOB_CONSENT_CONFIRMED` usa el ID comercial. Elegir LIVE únicamente después de publicar y probar el mensaje UMP. No hacer clic en anuncios propios ni usar anuncios reales durante QA.
-
-## 5. Play Console — fichas y declaraciones
+## 5. Play Console — declaraciones y evidencia
 
 Antes de producción, revisar con el AAB final:
-- público objetivo y contenido (declarar honestamente niños, adolescentes y adultos si todos son destinatarios reales);
-- declaración «contiene anuncios»;
-- Seguridad de los datos (incluir Google Play Billing, Google Mobile Ads/UMP y el servicio Cloudflare de verificación de compras);
+- público objetivo y contenido: declarar honestamente niños, adolescentes y adultos si todos son destinatarios reales;
+- «Contiene anuncios»: Sí;
+- Seguridad de los datos, incluyendo GMA/UMP, Billing y Cloudflare;
 - clasificación IARC;
-- política de privacidad publicada en `https://cesarclaudioq-cell.github.io/dream-clock/privacy.html`;
-- declaraciones de alarmas exactas y pantalla completa, si Play Console las solicita;
-- acceso a producción y requisitos de prueba cerrada que muestre esta cuenta.
+- política de privacidad pública y coincidente con el binario;
+- declaraciones de alarmas exactas, pantalla completa y servicio en primer plano;
+- acceso a producción y requisitos de prueba cerrada que muestre la cuenta.
 
-No enviar respuestas de Seguridad de los datos basadas en suposiciones: contrastarlas con los SDK y la versión final.
+Hace falta una grabación real del flujo de alarma para la declaración de servicio `mediaPlayback`. El video anterior revisado no mostraba ese flujo completo.
 
-## 6. Lo que no se debe modificar
+## 6. Privacidad — decisión de backup
 
-No tocar la rama 5.2.13 estable ni el canal cerrado Alpha. No cambiar alarmas, sonido, pantalla bloqueada ni galería para habilitar monetización. La rama de trabajo incorpora una protección CI que verifica que los archivos principales del motor de alarmas sigan idénticos a la 5.2.14 confirmada.
+El manifiesto mantiene `android:allowBackup="true"` y no incluye reglas que excluyan los directorios privados de música, imágenes y videos. Android puede incluir datos de la app en copias/transferencias del sistema según la configuración del dispositivo.
 
+La política de privacidad de la candidata ya informa esta posibilidad. El titular debe decidir si mantiene Auto Backup o autoriza excluir medios privados mediante reglas probadas. No cambiarlo sin verificar que no se afecten la restauración de alarmas, audio o videos.
+
+## 7. Protección del proyecto
+
+No tocar la rama estable confirmada ni la prueba cerrada Alpha. No cambiar el motor nativo de alarmas, servicio de sonido, pantalla bloqueada, temporizador ni galería para resolver monetización. La candidata mantiene esos archivos sin modificaciones y CI los compara con la base de alarmas confirmada.
