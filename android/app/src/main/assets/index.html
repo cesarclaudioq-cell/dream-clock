@@ -1676,6 +1676,46 @@ function loadGalleryVideos(){
   if(!window.DreamClockAndroid || !window.DreamClockAndroid.getGalleryVideosJson) return [];
   try{return JSON.parse(window.DreamClockAndroid.getGalleryVideosJson())||[];}catch(e){return [];}
 }
+
+// Explicit handler for the two bundled free videos.
+// It persists the selection first, then applies the background. No Premium
+// entitlement is required for these two built-in presets.
+window.selectDreamFreeVideo = function(path, name) {
+  const allowed = new Set([
+    "asset:dreamclock-free-1.mp4",
+    "asset:dreamclock-free-2.mp4"
+  ]);
+  const status = document.getElementById("alarmStatus");
+  if (!allowed.has(path)) {
+    if (status) status.textContent = "No se reconoce este video gratuito.";
+    return false;
+  }
+
+  try {
+    if (window.DreamClockAndroid && window.DreamClockAndroid.setSelectedGalleryVideo) {
+      const saved = window.DreamClockAndroid.setSelectedGalleryVideo(path);
+      if (saved !== true) {
+        if (status) status.textContent = "No se pudo guardar el video. Volvé a intentarlo.";
+        return false;
+      }
+    }
+  } catch (error) {
+    console.error("Error guardando el video gratuito:", error);
+    if (status) status.textContent = "Android no pudo guardar el video gratuito.";
+    return false;
+  }
+
+  selectedGalleryVideoPath = path;
+  selectedGalleryImagePath = "";
+  selectedGalleryImageUri = "";
+  savePreferences();
+  renderGallery();
+  applyHeroImage();
+
+  if (status) status.textContent = "✅ Video gratuito seleccionado: " + name;
+  return true;
+};
+
 function renderGallery(){
   const grid=document.getElementById("galleryGrid");
   const selected=document.getElementById("gallerySelected");
@@ -1747,23 +1787,8 @@ function renderGallery(){
       const name=document.createElement("strong");name.textContent=item.name;
       const choose=document.createElement("button");choose.type="button";
       choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar video gratis";
-      choose.onclick=()=>{
-        // Los videos incluidos son gratuitos: su selección no depende de Premium
-        // ni de que el puente nativo confirme el guardado.
-        selectedGalleryVideoPath=item.path;
-        selectedGalleryImagePath="";
-        selectedGalleryImageUri="";
-        try{
-          if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
-            window.DreamClockAndroid.setSelectedGalleryVideo(item.path);
-          }
-        }catch(error){console.warn("No se pudo sincronizar la selección nativa:",error);}
-        savePreferences();
-        applyHeroImage();
-        renderGallery();
-        const status=document.getElementById("alarmStatus");
-        if(status)status.textContent="✅ Video gratuito seleccionado: "+item.name;
-      };
+      choose.setAttribute("aria-pressed", String(item.path === selectedGalleryVideoPath));
+      choose.onclick=()=>window.selectDreamFreeVideo(item.path, item.name);
       card.append(preview,name,choose);videoGrid.appendChild(card);
     });
     if(!dreamGalleryVideos.length) videoGrid.innerHTML+='<div class="gallery-empty">Todavía no agregaste videos. En esta versión de prueba podés elegir un MP4 desde tu teléfono.</div>';
@@ -1796,7 +1821,20 @@ function applyHeroImage(){
     video.muted=false;
     video.volume=1;
     if(video.src!==videoUrl){video.src=videoUrl;video.load();}
-    video.play().catch(error=>{console.warn("No se pudo iniciar el audio del video:",error);});
+    video.onplaying = () => {
+      const status = document.getElementById("alarmStatus");
+      if (status && selectedGalleryVideoPath) status.textContent = "✅ Video gratuito reproduciéndose como fondo.";
+    };
+    video.onerror = () => {
+      const status = document.getElementById("alarmStatus");
+      if (status && selectedGalleryVideoPath) status.textContent = "El video quedó seleccionado, pero Android no pudo reproducir el archivo.";
+      console.warn("Error al cargar el video de fondo:", video.error);
+    };
+    video.play().catch(error=>{
+      console.warn("No se pudo iniciar el video de fondo:",error);
+      const status = document.getElementById("alarmStatus");
+      if (status && selectedGalleryVideoPath) status.textContent = "Video seleccionado. Android no inició la reproducción automática.";
+    });
     scene.classList.add("custom-media");
     return;
   }
