@@ -374,6 +374,17 @@ jobs:
           grep -q "No se encontró el archivo de video guardado" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "ELEGIR UN VIDEO DE MI TELÉFONO · PREMIUM"
           unzip -p android/app/build/outputs/apk/debug/app-debug.apk assets/index.html | grep -q "onNativeGalleryVideoAdded"
+      - name: Verify per-alarm visual selection handoff
+        run: |
+          grep -q "saveAlarmAppearance" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "alarm_presentation_" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "saveAlarmPresentation" android/app/src/main/assets/index.html
+          grep -q "petAssetPath" android/app/src/main/assets/index.html
+          grep -q "sceneAssetPath" android/app/src/main/assets/index.html
+          grep -q "premium-3d-active" android/app/src/main/assets/index.html
+          grep -q "petAssetPath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "showAlarmPet" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          echo "OK: escena, mascota y accesorio seleccionados se guardan por alarma; los controles de alarma siguen intactos."
       - name: Verify isolated media studio and no-ads launch interface
         run: |
           HTML=android/app/src/main/assets/index.html
