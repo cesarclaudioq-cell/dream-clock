@@ -493,8 +493,8 @@ jobs:
           if (!nativeActivity.includes('"dreamclock-free-1.mp4".equals(lowerName)') || !nativeActivity.includes('"dreamclock-free-2.mp4".equals(lowerName)')) throw new Error("Bundled free videos are not filtered from user gallery results.");
           if (!html.includes("function syncPremiumPetOptions()") || !html.includes("dataset.premiumAssetId")) throw new Error("Premium pet ID-to-option mapping is missing.");
           if (!html.includes('id="premiumPetSelectionStatus"') || !html.includes('is-selected')) throw new Error("Visible Premium pet selection feedback is missing.");
-          if (!html.includes('if(document.querySelector("details[open]"))return returnToMainMenu();')) throw new Error("Android Back does not handle expanded personalization sections.");
-          if (!html.includes('class="tool-back-button" onclick="returnToMainMenu()">← Volver al menú principal</button>')) throw new Error("Visible return-to-menu control is missing.");
+          if (!html.includes('if(document.querySelector("details[open]"))return window.returnToMainMenu();')) throw new Error("Android Back does not handle expanded personalization sections.");
+          if (!html.includes('class="tool-back-button" onclick="window.returnToMainMenu()">← Volver al menú principal</button>')) throw new Error("Visible return-to-menu control is missing.");
           const selectStart = html.indexOf('<select id="petChoice">');
           const selectEnd = html.indexOf("</select>", selectStart);
           if (selectStart < 0 || selectEnd < 0) throw new Error("Pet selector was not found.");
