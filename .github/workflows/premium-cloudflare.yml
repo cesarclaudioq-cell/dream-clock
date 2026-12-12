@@ -37,6 +37,7 @@ on:
 permissions:
   contents: read
 
+# One-shot deployment authorization for the exact license-test Worker update.
 concurrency:
   group: dream-clock-premium-cloudflare
   cancel-in-progress: false
