@@ -1,69 +1,80 @@
-# DREAM CLOCK Premium — estado actual de Cloudflare Workers + D1
+> **ESTADO ACTUALIZADO — 11/12/2026:** este README conserva notas operativas del 9/12 que describen un despliegue previo. El Worker y la D1 existentes se deben reutilizar, pero no se ha comprobado en esta sesión que el Worker activo tenga el código exacto de esta candidata. La rama dream-clock-5.2.14-release-readiness incluye un workflow validado que, después del despliegue manual protegido, comprueba /ready y /play-product-check (producto activo y precio AR). El run #81 completó unit tests, sintaxis y Wrangler dry-run con éxito; el job de despliegue quedó omitido porque exige los secretos y confirmación del titular. Usar [RELEASE-STATUS-2026-12-11.md](../../RELEASE-STATUS-2026-12-11.md) para el estado vigente. Mantener plan Workers Free/D1 Free; no aceptar facturación de pago.
 
-**Actualizado:** 11 de diciembre de 2026  
-**Rama Android candidata:** `dream-clock-5.2.14-working-app-monetization`  
-**Paquete de Play:** `com.cesarclaudioq.dreamclock`  
-**Producto:** `pack_premium_dream_clock` (compra única no consumible).
+# DREAM CLOCK Premium — Cloudflare Workers + D1
 
-> Este archivo reemplaza instrucciones históricas que indicaban que el Worker todavía no estaba desplegado y que las compras seguían desconectadas. La compra real de extremo a extremo aún debe probarse con una cuenta License tester.
+**Estado:** Worker `dream-clock-premium` y D1 existentes continúan desplegados. La versión Alpha 5.2.14-preview código 27 fue publicada. La rama de corrección código 28 agrega diagnóstico de productos no cargados de Play Billing y refresco de precio, más reintentos/logs del banner de prueba. El Worker en esta rama también alinea los nombres de derechos Premium con Android; ese cambio requiere el despliegue manual protegido para llegar al servicio activo. No recrear D1 ni modificar la app estable.
 
-## Estado verificado
+## Componentes existentes (no recrear)
 
-- Worker existente `dream-clock-premium` desplegado.
-- Base D1 existente `dream-clock-premium`, binding `DB`.
-- Endpoint HTTPS configurado en la compilación oficial candidata: `https://dream-clock-premium.cesar-claudio-q.workers.dev`.
-- La ejecución GitHub Actions [48679614198](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48679614198), run #73, terminó SUCCESS. Los pasos confirmaron secretos, configuración D1 existente, historial de migraciones, despliegue del Worker, carga del secreto de cuenta de servicio y comprobación de `/ready` y `/play-product-check`.
-- La fuente `backend/premium-cloudflare/src/index.js` de esta rama tiene el mismo SHA que la fuente de la rama desplegada `dream-clock-5.2.14-premium-expanded`: `71f039a24f966cc11b81ad95d68f5e6e3eb54486`.
-- El endpoint `/play-product-check` devolvió el producto y la opción de compra regional activa durante la ejecución de despliegue. Google Play devolvió el precio configurado de Argentina ($5.000 ARS).
-- El Worker comprueba tokens con Google Play Developer API; confirma solo compras `PURCHASED`, hace acknowledgement después de validar y guarda una huella SHA-256 en D1.
-- Un cron diario concilia compras anuladas y revoca el derecho Premium asociado.
+- Worker previsto: `dream-clock-premium`.
+- D1 existente: `dream-clock-premium`.
+- Binding D1 del Worker: `DB`.
+- El UUID real de D1 ya está escrito en `wrangler.toml`.
+- Migración existente: `migrations/0001_create_premium_purchases.sql`, que crea `premium_purchases` con `CREATE TABLE IF NOT EXISTS`.
+- Código del Worker: `src/index.js`; endpoints `GET /health`, `GET /ready`, `POST /v1/verify`.
+- URL desplegada: `https://dream-clock-premium.cesar-claudio-q.workers.dev`.
+- Despliegue confirmado: GitHub Actions run #53 (`48442306627`), con ambos jobs en éxito.
+- Producto permitido: `pack_premium_dream_clock`.
+- Package permitido: `com.cesarclaudioq.dreamclock`.
 
-## Qué todavía NO se ha probado
+No crear otra base ni otra tabla. El workflow primero consulta el historial remoto de migraciones y luego aplica las migraciones pendientes. La migración de la tabla es idempotente.
 
-No hay evidencia de una compra completada de extremo a extremo desde la candidata Android, con el servidor verificando el token y la app desbloqueando el catálogo. Por eso no se debe afirmar que los cobros ya estén probados.
+## Arquitectura y costo
 
-Queda validar con una cuenta de **License tester**:
-1. Instalación de la candidata desde Google Play (no desde el APK Preview ni por sideload).
-2. La misma cuenta Google del dispositivo debe estar incluida en License testing, además de tener acceso al track de prueba.
-3. Consultar el precio desde Billing, completar una compra de prueba aprobada y confirmar la respuesta `verified=true`.
-4. Comprobar el desbloqueo de mascotas, escenarios, accesorios y videos personales Premium.
-5. Cerrar y volver a abrir la app, restaurar la compra y comprobar que el contenido sigue desbloqueado.
-6. Probar compra pendiente/no aprobada y confirmar que no desbloquea nada mientras el estado no sea `PURCHASED`.
+- Cloudflare Worker consulta Google Play Developer API para verificar tokens de compra.
+- Cloudflare D1 guarda el hash SHA-256 del token, el producto y el estado. El token no se guarda en claro.
+- Un Cron Trigger diario concilia compras anuladas y retira derechos cuando detecta una anulación.
+- No se usa Cloud Run, Firestore, Cloud Scheduler ni Pub/Sub.
+- Mantener Workers Free y D1 Free. No pasar a Workers Paid ni agregar un método de pago. Los límites gratuitos pueden detener temporalmente operaciones al alcanzarse; no se debe configurar una actualización paga automática.
 
-**No hace falta que el tester pague $5.000 reales para la primera prueba técnica.** Google ofrece instrumentos de prueba para License testers que no cobran dinero real. Las compras de test usan el mismo flujo de compra; Google muestra una indicación de prueba en el diálogo. Para probar una compra real con método de pago, debe hacerse de forma deliberada, fuera de la prueba sin cargo. Referencia: https://developer.android.com/google/play/billing/test
+La conciliación de anulaciones es diaria, no instantánea; una devolución podría tardar hasta aproximadamente 24 horas en reflejarse. Mantener el plan Workers Free y D1 Free: no aceptar una actualización paga ni agregar un método de pago para este despliegue.
 
-## Integración Android
+## Preparación manual de secretos (solo una vez)
 
-- `DreamClockBilling.java` usa Google Play Billing 9.1.0.
-- El ID permitido es `pack_premium_dream_clock`.
-- El backend devuelve `verified=true` y el ID del producto. Android solo concede los cuatro derechos internos después de recibir esa respuesta verificada.
-- El workflow Android de esta rama pasa `PREMIUM_BACKEND_URL` y `DREAM_CLOCK_PURCHASES_ENABLED=true` a la variante oficial `production`. Las compilaciones locales/debug conservan valores seguros por defecto y las variantes Preview mantienen el bloqueo por su identificador de paquete distinto.
-- Los pushes normales compilan anuncios con ID de prueba. La variante comercial de anuncios requiere el dispatch manual `LIVE_AFTER_ADMOB_CONSENT_CONFIRMED` después de publicar y comprobar mensajes UMP en AdMob.
+En GitHub, abrir el repositorio `cesarclaudioq-cell/dream-clock` y entrar en **Settings → Secrets and variables → Actions → New repository secret**. Crear estos tres secretos:
 
-## Datos guardados por la verificación
+1. `CLOUDFLARE_API_TOKEN`: token API de Cloudflare limitado a la cuenta del proyecto. El despliegue crea el Worker `dream-clock-premium` si todavía no existe, por lo que el token necesita **Workers product-level Admin** para la creación inicial. Para operar sobre el Worker después de creado, bastaría **Workers Editor**. También necesita **D1 → Edit** para consultar y aplicar la migración remota. No conceder permisos de cuenta global ni de otros productos. Alternativa de menor privilegio: crear primero el Worker desde Cloudflare y luego usar Workers Editor limitado a ese Worker, además de D1 → Edit.
+2. `CLOUDFLARE_ACCOUNT_ID`: identificador de la cuenta Cloudflare (no es el UUID de D1).
+3. `GOOGLE_SERVICE_ACCOUNT_JSON`: contenido completo del archivo JSON de la cuenta de servicio `dream-clock-play-api@dream-clock-premium.iam.gserviceaccount.com`.
 
-La tabla `premium_purchases` guarda:
+No subir el JSON al repositorio, APK, issues, comentarios ni chat. No imprimirlo en logs. El secreto `GOOGLE_SERVICE_ACCOUNT_JSON` que se añadió manualmente al Worker de prueba `withered-haze-a1ee` no configura el Worker correcto; el workflow lo cargará en `dream-clock-premium` desde el secreto de GitHub Actions. Después de confirmar el despliegue correcto, borrar el secreto del Worker de prueba.
 
-- `token_hash`: hash SHA-256 del token, no el token original en claro.
-- `product_id`, `package_name`, `purchase_state`, `active`.
-- `order_id` cuando Google lo proporciona.
-- Fechas de actualización y anulación.
+## Validación y despliegue manual
 
-El token original llega temporalmente al Worker para consultar Google Play. La base D1 no guarda el token original en claro. No se reciben ni almacenan números de tarjeta. Google Play administra el cobro y los datos del método de pago.
+El workflow `.github/workflows/premium-cloudflare.yml` de esta rama ejecuta automáticamente la validación del Worker: instala Wrangler, ejecuta las pruebas unitarias, revisa la sintaxis y hace un dry-run. No despliega por push.
 
-## Costos y seguridad
+El despliegue manual se inicia desde **GitHub Actions → DREAM CLOCK Premium Cloudflare Safe Deploy**, disponible en la rama predeterminada `main`. Ese workflow siempre utiliza el código de `dream-clock-release-prep-no-ads`. Su opción predeterminada es `DO_NOT_DEPLOY`; solo se debe elegir `DEPLOY_DREAM_CLOCK_PREMIUM` después de cargar y revisar los tres secretos. El job de despliegue no se ejecuta con la opción predeterminada.
 
-- Mantener Cloudflare Workers Free y D1 Free como se decidió.
-- No crear otra base ni reemplazar la existente.
-- No aceptar upgrade a Workers Paid ni agregar método de pago para esta integración.
-- No guardar JSON de cuenta de servicio en el repositorio, APK, incidencias o chat. Los secretos permanecen en GitHub Actions/Worker Secrets.
-- La conciliación de anulaciones corre una vez al día; una devolución puede tardar hasta aproximadamente 24 horas en reflejarse.
+El despliegue reutiliza el UUID D1 existente de `wrangler.toml`. No crea ni reemplaza bases. Comprueba el historial remoto de migraciones, aplica las pendientes, despliega el Worker `dream-clock-premium`, carga el JSON como secreto y consulta `/ready`.
 
-## Referencias de ejecución
+`/ready` confirma la tabla D1 y la autenticación de la cuenta de servicio. La siguiente versión de esta comprobación también hace una consulta de solo lectura a `monetization.onetimeproducts.list` para confirmar los permisos de lectura de Google Play y reportar si existe `pack_premium_dream_clock`. Esto no sustituye una compra de licencia real, que sigue siendo obligatoria antes de habilitar cobros.
 
-- Despliegue y comprobaciones del Worker: https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48679614198
-- Rama Android candidata: https://github.com/cesarclaudioq-cell/dream-clock/tree/dream-clock-5.2.14-working-app-monetization
-- Documentación oficial de pruebas de compras únicas: https://developer.android.com/google/play/billing/test/one-time
+No ejecutar el despliegue hasta que los tres secretos de GitHub Actions estén cargados y el workflow de validación esté verde.
 
----
-**Conclusión:** backend desplegado y producto localizado comprobado. Falta la compra de License tester de punta a punta, restauración y pruebas de estados de compra. No publicar como monetización validada hasta completar esas pruebas.
+## Permisos de Google Play
+
+La cuenta de servicio debe tener, para DREAM CLOCK:
+
+- Ver información de la aplicación.
+- Ver datos financieros.
+- Gestionar pedidos y suscripciones.
+
+El permiso de gestión de pedidos y suscripciones es necesario para reconocer compras. El acceso de administrador no se debe conceder.
+
+## Estado de la integración Android
+
+En la rama candidata, `DreamClockBilling.java` mantiene `PURCHASES_ENABLED=false` y `PREMIUM_BACKEND_URL` vacío. El cliente valida la respuesta `verified=true` y el `productId` esperado antes de conceder los derechos internos. Aunque el Worker ya está desplegado, no se habilitan compras ni se conecta el cliente hasta completar la prueba de acceso a Google Play, configurar la URL HTTPS en la candidata y realizar una compra de licencia.
+
+El Worker de esta rama devuelve `dreamclock_pets_pack`, `dreamclock_themes_pack`, `dreamclock_accessories_pack` y `dreamclock_alarm_video`, coincidiendo con Android. El Worker actualmente desplegado conserva el contrato anterior hasta que se ejecute el despliegue manual protegido. Android no concede Premium desde el cliente: solo después de respuesta remota `verified=true` y el productId correcto.
+
+## Puertas obligatorias antes de habilitar compras
+
+- Worker desplegado y D1 migrada (run #53); superar la comprobación ampliada de `/ready`.
+- Confirmar que Android Publisher API está habilitada en el proyecto Google Cloud.
+- Ejecutar una compra con una cuenta de licencia y confirmar la respuesta del Google Play Developer API.
+- Probar compra aprobada, cancelada, pendiente, restauración, reintentos, token inválido, paquete/producto incorrecto y reembolso/anulación.
+- Confirmar que se reconoce la compra después de validarla y que no se concede premium desde el cliente sin respuesta `verified=true`.
+- Configurar la URL HTTPS del Worker en una compilación candidata separada.
+- Mantener `PURCHASES_ENABLED=false` hasta completar las pruebas anteriores.
+
+No modificar la rama estable, no actualizar testers, no activar `PURCHASES_ENABLED`, no activar anuncios y no publicar sin autorización expresa del titular.
