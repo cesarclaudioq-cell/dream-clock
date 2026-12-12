@@ -1347,7 +1347,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 <section class="panel" id="galleryPanel">
   <h2 class="section-title">🖼️ Fondos y videos DREAM CLOCK</h2>
   <p>Elegí un fondo para tu pantalla principal, cargá tus propias imágenes o agregá un video desde tu teléfono.</p>
-  <div class="media-studio-intro"><strong>🌄 Fondos incluidos</strong><small>Probá los paisajes disponibles y cambiá tu pantalla cuando quieras.</small></div>
+  <div class="media-studio-intro"><strong>🌄 Escenarios DREAM CLOCK</strong><small>Elegí un paisaje gratuito o desbloqueá los escenarios Premium.</small></div>
   <div class="media-preset-grid">
     <button type="button" onclick="chooseDreamBackground('lake')">🌅<strong>Lago</strong><small>Actual</small></button>
     <button type="button" onclick="chooseDreamBackground('forest')">🌲<strong>Bosque</strong><small>Gratis</small></button>
@@ -1357,10 +1357,11 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
     <button type="button" onclick="chooseDreamBackground('mountain')">🏔️<strong>Montaña</strong><small>Premium</small></button>
     <button type="button" onclick="chooseDreamBackground('none')">📱<strong>Fondo propio</strong><small>Imagen o video</small></button>
   </div>
-  <div class="media-studio-intro"><strong>📱 Tus propios archivos</strong><small>Agregá fotos y videos de tu galería sin modificar las alarmas.</small></div>
-  <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR IMAGEN DE FONDO</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR VIDEO DE FONDO</button><button type="button" class="media-background-reset" onclick="disableCustomGalleryBackground()">🚫 NO USAR IMAGEN NI VIDEO PROPIO</button></div>
+  <div class="media-studio-intro"><strong>🆓 Fondos gratuitos incluidos</strong><small>2 imágenes y 2 videos para probar DREAM CLOCK sin pagar.</small></div>
+  <div class="media-studio-intro"><strong>👑 Tus fotos y videos personales · Premium</strong><small>Con el Pack Premium podés abrir los archivos de tu teléfono y elegir tus propias fotos o videos MP4. Los 2 ejemplos de imagen y los 2 videos gratuitos siguen disponibles sin costo.</small></div>
+  <div class="media-upload-actions"><button type="button" onclick="openGalleryPicker()">📂 ELEGIR UNA FOTO DE MI TELÉFONO · PREMIUM</button><button type="button" onclick="openGalleryVideoPicker()">🎬 ELEGIR UN VIDEO DE MI TELÉFONO · PREMIUM</button><button type="button" class="media-background-reset" onclick="disableCustomGalleryBackground()">🚫 NO USAR NI VIDEO NI IMAGEN</button></div>
   
-  <p class="memory-note">Elegí una imagen o un video MP4 para usarlo como fondo animado. Tu personaje y tus alarmas se mantienen independientes.</p>
+  <p class="memory-note">El botón «No usar ni video ni imagen» desactiva el fondo de galería sin borrar tus archivos. Así vuelven a verse el escenario, el personaje y la mascota de DREAM CLOCK.</p>
   <div id="gallerySelected" class="gallery-selected-preview" style="display:none"></div>
   <div id="galleryGrid" class="gallery-grid"></div>
   <div id="galleryVideoSelected" class="gallery-selected-preview" style="display:none"></div>
@@ -1603,8 +1604,30 @@ let selectedGalleryImageUri = "";
 let selectedGalleryVideoPath = "";
 let dreamGalleryImages = [];
 let dreamGalleryVideos = [];
-// El acceso a videos se concede únicamente con el producto confirmado por Google Play.
-function isDreamVideoUnlocked(){ return getDreamEntitlements().dreamclock_alarm_video === true; }
+// Los dos fondos de imagen y los dos videos incluidos son gratuitos. Elegir archivos personales del teléfono requiere Premium.
+const DREAM_FREE_GALLERY_IMAGES = [
+  {file:"dream-clock-pescador-q32.jpg",name:"Imagen gratis 1 · Pescador"},
+  {file:"dream-clock-perrito-q32(1).jpg",name:"Imagen gratis 2 · Perrito"}
+];
+function isDreamPersonalMediaUnlocked(){ return getDreamEntitlements().dreamclock_alarm_video === true; }
+function isDreamVideoUnlocked(){ return isDreamPersonalMediaUnlocked(); }
+function isDreamBundledFreeImage(pathOrName){
+  const name=String(pathOrName||"").split(/[\\/]/).pop().toLowerCase();
+  return DREAM_FREE_GALLERY_IMAGES.some(item=>item.file.toLowerCase()===name);
+}
+function isDreamBundledFreeVideo(path){
+  return path==="asset:dreamclock-free-1.mp4"||path==="asset:dreamclock-free-2.mp4";
+}
+function requireDreamPersonalMedia(mediaType){
+  if(isDreamPersonalMediaUnlocked())return true;
+  const message="🔒 Para elegir "+mediaType+" personales desde tu teléfono, necesitás el Pack Premium. Las 2 imágenes y los 2 videos de muestra siguen siendo gratuitos.";
+  switchClockTab("store");
+  const storeStatus=document.getElementById("dreamStoreStatus");
+  if(storeStatus)storeStatus.textContent=message;
+  const status=document.getElementById("alarmStatus");
+  if(status)status.textContent=message;
+  return false;
+}
 
 function initialize24HourAlarmPicker() {
   const picker = document.getElementById("alarmTimePicker");
@@ -1688,6 +1711,7 @@ function disableCustomGalleryBackground(){
 }
 
 function openGalleryPicker(){
+  if(!requireDreamPersonalMedia("fotos"))return;
   if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryImagePicker){
     window.DreamClockAndroid.openGalleryImagePicker();
   }else{
@@ -1699,7 +1723,7 @@ function loadGalleryImages(){
   try{return JSON.parse(window.DreamClockAndroid.getGalleryImagesJson())||[];}catch(e){return [];}
 }
 function openGalleryVideoPicker(){
-  if(!isDreamVideoUnlocked()){alert("🔒 Subí tus propios videos con DREAM CLOCK Premium.");return;}
+  if(!requireDreamPersonalMedia("videos"))return;
   if(window.DreamClockAndroid && window.DreamClockAndroid.openGalleryVideoPicker){
     window.DreamClockAndroid.openGalleryVideoPicker();
   }else alert("La carga de videos se prueba desde la aplicación Android.");
@@ -1716,6 +1740,7 @@ const DREAM_FREE_GALLERY_VIDEOS = [
 
 function selectGalleryVideo(path,name){
   if(!path)return false;
+  if(!isDreamBundledFreeVideo(path)&&!requireDreamPersonalMedia("videos"))return false;
   selectedGalleryVideoPath=path;
   selectedGalleryImagePath="";
   selectedGalleryImageUri="";
@@ -1747,8 +1772,9 @@ function renderGallery(){
   const grid=document.getElementById("galleryGrid");
   const selected=document.getElementById("gallerySelected");
   if(!grid)return;
-  dreamGalleryImages=loadGalleryImages();
-  dreamGalleryVideos=loadGalleryVideos();
+  const personalMediaUnlocked=isDreamPersonalMediaUnlocked();
+  dreamGalleryImages=loadGalleryImages().filter(item=>personalMediaUnlocked||isDreamBundledFreeImage(item.name||item.path));
+  dreamGalleryVideos=personalMediaUnlocked?loadGalleryVideos():[];
   grid.innerHTML="";
   const videoGrid=document.getElementById("galleryVideoGrid");
   const videoSelected=document.getElementById("galleryVideoSelected");
@@ -1854,12 +1880,15 @@ function applyHeroImage(){
   const image=document.getElementById("sceneMediaImage");
   const video=document.getElementById("sceneMediaVideo");
   if(!scene||!image||!video)return;
-  let imageUri=selectedGalleryImageUri;
-  if(!imageUri&&selectedGalleryImagePath){
+  const personalMediaUnlocked=isDreamPersonalMediaUnlocked();
+  const imageAllowed=!!selectedGalleryImagePath&&(personalMediaUnlocked||isDreamBundledFreeImage(selectedGalleryImagePath));
+  const videoAllowed=!!selectedGalleryVideoPath&&(personalMediaUnlocked||isDreamBundledFreeVideo(selectedGalleryVideoPath));
+  let imageUri=imageAllowed?selectedGalleryImageUri:"";
+  if(!imageUri&&imageAllowed&&selectedGalleryImagePath){
     const found=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
     if(found)imageUri=found.uri;
   }
-  if(selectedGalleryVideoPath){
+  if(videoAllowed){
     const videoUrl=selectedGalleryVideoPath.startsWith("asset:")?"file:///android_asset/dream-gallery/"+selectedGalleryVideoPath.substring(6):(selectedGalleryVideoPath.startsWith("file://")?selectedGalleryVideoPath:"file://"+selectedGalleryVideoPath);
     image.classList.remove("active");
     video.classList.add("active");
@@ -1878,6 +1907,7 @@ function applyHeroImage(){
   }
 }
 function onNativeGalleryImageAdded(name,path,uri){
+  if(!requireDreamPersonalMedia("fotos"))return;
   selectedGalleryImagePath=path;selectedGalleryImageUri=uri;selectedGalleryVideoPath="";
   if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");
   savePreferences();applyHeroImage();renderGallery();
