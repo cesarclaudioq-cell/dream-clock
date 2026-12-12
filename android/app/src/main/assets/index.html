@@ -1039,15 +1039,16 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #petArea.premium-3d-active .pet-shadow{left:30px;width:118px;bottom:-3px}
 @keyframes premiumPetWander{0%,100%{transform:translate(0,0) rotate(-1deg)}25%{transform:translate(-7px,-5px) rotate(1.5deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(-2px,-4px) rotate(1deg)}}
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
-/* Premium pet: full-scene artwork, never a floating thumbnail/card. */
-.scene.premium-pet-full-active{height:min(78vh,640px)!important;min-height:420px!important;margin:0 8px 12px!important;border-radius:24px!important;background:#06152b!important;}
-.premium-pet-full-background{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;animation:premiumPetSceneDrift 16s ease-in-out infinite alternate;}
-@keyframes premiumPetSceneDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+/* Premium pet: one large transparent 3D illustration, integrated over the selected landscape. */
+.scene.premium-pet-full-active{height:clamp(270px,78vw,460px)!important;min-height:270px!important;margin:0 8px 12px!important;border-radius:24px!important;overflow:hidden!important;}
+.premium-pet-full-background{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;background-image:url('premium/pets/dream3d-atlas.webp')!important;background-repeat:no-repeat!important;background-size:600% 700%!important;background-color:transparent!important;z-index:20!important;pointer-events:none!important;filter:drop-shadow(0 10px 10px #0008)!important;animation:premiumPetSceneDrift 6s ease-in-out infinite alternate;}
+@keyframes premiumPetSceneDrift{from{transform:scale(1)}to{transform:scale(1.025)}}
 .scene.premium-pet-full-active>.premium-pet-full-background{visibility:visible!important;}
-.scene.premium-pet-full-active>:not(.premium-pet-full-background):not(.premium-pet-full-accessory):not(.dream-header):not(#toolsMenu){visibility:hidden!important;pointer-events:none!important;}
-.scene.premium-pet-full-active .dream-header{position:relative!important;z-index:30!important;background:linear-gradient(180deg,#06152b88,transparent)!important;}
+.scene.premium-pet-full-active .pet-area{display:none!important;}
+.scene.premium-pet-full-active .dream-header{position:relative!important;z-index:30!important;background:linear-gradient(180deg,#06152b66,transparent)!important;}
 .scene.premium-pet-full-active #toolsMenu{position:relative!important;z-index:31!important;}
 .premium-pet-full-accessory{position:absolute!important;z-index:24!important;top:38%!important;right:20%!important;width:clamp(54px,18vw,112px)!important;height:clamp(54px,18vw,112px)!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #000a)!important;pointer-events:none!important;}
+.premium-asset-atlas-preview{display:block;width:100%;height:112px;border-radius:10px;background-image:url('premium/pets/dream3d-atlas.webp');background-repeat:no-repeat;background-size:600% 700%;background-color:transparent;filter:drop-shadow(0 3px 4px #0008);}
 </style>
 </head>
 
@@ -1420,45 +1421,51 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 // DREAM CLOCK 5.2.14 — CATÁLOGO PREMIUM INTEGRADO
 // ==================================
 const DREAM_PREMIUM_PETS = [
-  {id:"giraffe",name:"Jirafa",emoji:"🦒",src:"premium/pets/giraffe.webp"},
-  {id:"gorilla",name:"Gorila",emoji:"🦍",src:"premium/pets/gorilla.webp"},
-  {id:"hyena",name:"Hiena",emoji:"🐾",src:"premium/pets/hyena.webp"},
-  {id:"kangaroo",name:"Canguro",emoji:"🦘",src:"premium/pets/kangaroo.webp"},
-  {id:"koala",name:"Koala",emoji:"🐨",src:"premium/pets/koala.webp"},
-  {id:"leopard",name:"Leopardo",emoji:"🐆",src:"premium/pets/leopard.webp"},
-  {id:"lion",name:"León",emoji:"🦁",src:"premium/pets/lion.webp"},
-  {id:"orca",name:"Orca",emoji:"🐋",src:"premium/pets/orca.webp"},
-  {id:"panda",name:"Panda",emoji:"🐼",src:"premium/pets/panda.webp"},
-  {id:"penguin",name:"Pingüino",emoji:"🐧",src:"premium/pets/penguin.webp"},
-  {id:"polar-bear",name:"Oso polar",emoji:"🐻‍❄️",src:"premium/pets/polar-bear.webp"},
-  {id:"red-panda",name:"Panda rojo",emoji:"🦝",src:"premium/pets/red-panda.webp"},
-  {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",src:"premium/pets/rhinoceros.webp"},
-  {id:"toucan",name:"Tucán",emoji:"🦜",src:"premium/pets/toucan.webp"},
-  {id:"wolf",name:"Lobo",emoji:"🐺",src:"premium/pets/wolf.webp"},
-  {id:"zebra",name:"Cebra",emoji:"🦓",src:"premium/pets/zebra.webp"},
-  {id:"bear",name:"Oso",emoji:"🐻",src:"premium/pets/kenney/bear.png"},
-  {id:"buffalo",name:"Búfalo",emoji:"🦬",src:"premium/pets/kenney/buffalo.png"},
-  {id:"chick",name:"Pollito",emoji:"🐤",src:"premium/pets/kenney/chick.png"},
-  {id:"chicken",name:"Gallina",emoji:"🐔",src:"premium/pets/kenney/chicken.png"},
-  {id:"cow",name:"Vaca",emoji:"🐮",src:"premium/pets/kenney/cow.png"},
-  {id:"crocodile",name:"Cocodrilo",emoji:"🐊",src:"premium/pets/kenney/crocodile.png"},
-  {id:"duck",name:"Pato",emoji:"🦆",src:"premium/pets/kenney/duck.png"},
-  {id:"elephant",name:"Elefante",emoji:"🐘",src:"premium/pets/kenney/elephant.png"},
-  {id:"frog",name:"Rana",emoji:"🐸",src:"premium/pets/kenney/frog.png"},
-  {id:"goat",name:"Cabra",emoji:"🐐",src:"premium/pets/kenney/goat.png"},
-  {id:"hippo",name:"Hipopótamo",emoji:"🦛",src:"premium/pets/kenney/hippo.png"},
-  {id:"horse",name:"Caballo",emoji:"🐴",src:"premium/pets/kenney/horse.png"},
-  {id:"monkey",name:"Mono",emoji:"🐒",src:"premium/pets/kenney/monkey.png"},
-  {id:"moose",name:"Alce",emoji:"🫎",src:"premium/pets/kenney/moose.png"},
-  {id:"narwhal",name:"Narval",emoji:"🔱",src:"premium/pets/kenney/narwhal.png"},
-  {id:"owl",name:"Búho",emoji:"🦉",src:"premium/pets/kenney/owl.png"},
-  {id:"parrot",name:"Loro",emoji:"🦜",src:"premium/pets/kenney/parrot.png"},
-  {id:"pig",name:"Cerdito",emoji:"🐷",src:"premium/pets/kenney/pig.png"},
-  {id:"sloth",name:"Perezoso",emoji:"🦥",src:"premium/pets/kenney/sloth.png"},
-  {id:"snake",name:"Serpiente",emoji:"🐍",src:"premium/pets/kenney/snake.png"},
-  {id:"walrus",name:"Morsa",emoji:"🦭",src:"premium/pets/kenney/walrus.png"},
-  {id:"whale",name:"Ballena",emoji:"🐳",src:"premium/pets/kenney/whale.png"}
+  {id:"giraffe",name:"Jirafa",emoji:"🦒",index:0,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"gorilla",name:"Gorila",emoji:"🦍",index:1,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"hyena",name:"Hiena",emoji:"🐾",index:2,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"kangaroo",name:"Canguro",emoji:"🦘",index:3,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"koala",name:"Koala",emoji:"🐨",index:4,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"leopard",name:"Leopardo",emoji:"🐆",index:5,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"lion",name:"León",emoji:"🦁",index:6,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"orca",name:"Orca",emoji:"🐋",index:7,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"panda",name:"Panda",emoji:"🐼",index:8,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"penguin",name:"Pingüino",emoji:"🐧",index:9,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"polar-bear",name:"Oso polar",emoji:"🐻‍❄️",index:10,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"red-panda",name:"Panda rojo",emoji:"🦝",index:11,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"rhinoceros",name:"Rinoceronte",emoji:"🦏",index:12,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"toucan",name:"Tucán",emoji:"🦜",index:13,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"wolf",name:"Lobo",emoji:"🐺",index:14,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"zebra",name:"Cebra",emoji:"🦓",index:15,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"bear",name:"Oso",emoji:"🐻",index:16,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"buffalo",name:"Búfalo",emoji:"🦬",index:17,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"chick",name:"Pollito",emoji:"🐤",index:18,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"chicken",name:"Gallina",emoji:"🐔",index:19,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"cow",name:"Vaca",emoji:"🐮",index:20,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"crocodile",name:"Cocodrilo",emoji:"🐊",index:21,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"duck",name:"Pato",emoji:"🦆",index:22,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"elephant",name:"Elefante",emoji:"🐘",index:23,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"frog",name:"Rana",emoji:"🐸",index:24,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"goat",name:"Cabra",emoji:"🐐",index:25,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"hippo",name:"Hipopótamo",emoji:"🦛",index:26,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"horse",name:"Caballo",emoji:"🐴",index:27,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"monkey",name:"Mono",emoji:"🐒",index:28,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"moose",name:"Alce",emoji:"🫎",index:29,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"narwhal",name:"Narval",emoji:"🔱",index:30,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"owl",name:"Búho",emoji:"🦉",index:31,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"parrot",name:"Loro",emoji:"🦜",index:32,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"pig",name:"Cerdito",emoji:"🐷",index:33,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"sloth",name:"Perezoso",emoji:"🦥",index:34,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"snake",name:"Serpiente",emoji:"🐍",index:35,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"walrus",name:"Morsa",emoji:"🦭",index:36,src:"premium/pets/dream3d-atlas.webp"},
+  {id:"whale",name:"Ballena",emoji:"🐳",index:37,src:"premium/pets/dream3d-atlas.webp"}
 ];
+const DREAM_PREMIUM_PET_ATLAS = "premium/pets/dream3d-atlas.webp";
+function dreamPetAtlasPosition(index) {
+  const safe = Math.max(0, Math.min(37, Number(index) || 0));
+  const col = safe % 6, row = Math.floor(safe / 6);
+  return { x: (col / 5) * 100, y: (row / 6) * 100 };
+}
 const DREAM_PREMIUM_SCENES = [
   {id:"nature",value:"premium:nature",name:"Naturaleza",src:"premium/scenes/nature.webp"},
   {id:"space",value:"premium:space",name:"Galaxia y espacio",src:"premium/scenes/space.webp"},
@@ -1531,10 +1538,20 @@ function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
     const card = document.createElement("article");
     const isSelected = containerId === "premiumPetGrid" && owned && selectedPetId === item.id;
     card.className = "premium-asset-card" + (owned ? "" : " locked") + (isSelected ? " is-selected" : "");
-    const image = document.createElement("img");
-    image.src = item.src;
-    image.alt = item.name;
-    image.loading = "lazy";
+    let image;
+    if (containerId === "premiumPetGrid") {
+      image = document.createElement("div");
+      image.className = "premium-asset-atlas-preview";
+      image.setAttribute("role", "img");
+      image.setAttribute("aria-label", item.name);
+      const pos = dreamPetAtlasPosition(item.index);
+      image.style.backgroundPosition = pos.x + "% " + pos.y + "%";
+    } else {
+      image = document.createElement("img");
+      image.src = item.src;
+      image.alt = item.name;
+      image.loading = "lazy";
+    }
     const title = document.createElement("strong");
     title.textContent = item.name;
     const note = document.createElement("small");
@@ -1617,6 +1634,7 @@ const MEMORY_KEY = "dreamClockAdvanced";
 let selectedGalleryImagePath = "";
 let selectedGalleryImageUri = "";
 let selectedGalleryVideoPath = "";
+let selectedGalleryVideoExplicitlyChosen = false;
 let dreamGalleryImages = [];
 let dreamGalleryVideos = [];
 // Los dos fondos de imagen y los dos videos incluidos son gratuitos. Elegir archivos personales del teléfono requiere Premium.
@@ -1688,7 +1706,7 @@ function chooseDreamBackground(scene){
   if(scene!=="none"){
     selectedGalleryImagePath="";
     selectedGalleryImageUri="";
-    selectedGalleryVideoPath="";
+    selectedGalleryVideoPath="";selectedGalleryVideoExplicitlyChosen=false;
     if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
       window.DreamClockAndroid.setSelectedGalleryVideo("");
     }
@@ -1757,6 +1775,7 @@ function selectGalleryVideo(path,name){
   if(!path)return false;
   if(!isDreamBundledFreeVideo(path)&&!requireDreamPersonalMedia("videos"))return false;
   selectedGalleryVideoPath=path;
+  selectedGalleryVideoExplicitlyChosen=true;
   selectedGalleryImagePath="";
   selectedGalleryImageUri="";
   let nativeSaved=true;
@@ -1898,7 +1917,7 @@ function applyHeroImage(){
   if(scene.classList.contains("premium-pet-full-active")){video.pause();video.classList.remove("active");image.classList.remove("active");scene.classList.remove("custom-media");return;}
   const personalMediaUnlocked=isDreamPersonalMediaUnlocked();
   const imageAllowed=!!selectedGalleryImagePath&&(personalMediaUnlocked||isDreamBundledFreeImage(selectedGalleryImagePath));
-  const videoAllowed=!!selectedGalleryVideoPath&&(personalMediaUnlocked||isDreamBundledFreeVideo(selectedGalleryVideoPath));
+  const videoAllowed=selectedGalleryVideoExplicitlyChosen===true&&!!selectedGalleryVideoPath&&(personalMediaUnlocked||isDreamBundledFreeVideo(selectedGalleryVideoPath));
   let imageUri=imageAllowed?selectedGalleryImageUri:"";
   if(!imageUri&&imageAllowed&&selectedGalleryImagePath){
     const found=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
@@ -2051,15 +2070,15 @@ function applyPet() {
   let fullBackground = document.getElementById("premiumPetFullBackground");
   if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
     if (!fullBackground) {
-      fullBackground = document.createElement("img");
+      fullBackground = document.createElement("div");
       fullBackground.id = "premiumPetFullBackground";
       fullBackground.className = "premium-pet-full-background";
-      fullBackground.loading = "eager";
-      fullBackground.decoding = "async";
       scene.insertBefore(fullBackground, scene.firstChild);
     }
-    fullBackground.src = selectedAsset.src;
-    fullBackground.alt = selectedAsset.name + " · escenario Premium de DREAM CLOCK";
+    const pos = dreamPetAtlasPosition(selectedAsset.index);
+    fullBackground.style.backgroundPosition = pos.x + "% " + pos.y + "%";
+    fullBackground.dataset.petId = selectedAsset.id;
+    fullBackground.setAttribute("aria-label", selectedAsset.name);
     scene.classList.add("premium-pet-full-active");
     petArea.classList.remove("premium-3d-active");
     petElement.textContent = "";
@@ -2091,7 +2110,6 @@ function applyPet() {
   petArea.dataset.pet = pet;
   if (!selectedAsset) { try { applyHeroImage(); } catch (e) { console.warn("No se pudo restaurar el fondo elegido:", e); } }
 }
-
 function applyAccessory() {
   const value = document.getElementById("accessoryChoice").value;
   const selectedId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
@@ -2169,6 +2187,7 @@ function loadPreferences() {
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
     if (typeof p.galleryVideoPath === "string") selectedGalleryVideoPath = p.galleryVideoPath;
+    selectedGalleryVideoExplicitlyChosen = p.galleryVideoExplicitlyChosen === true;
     if (!selectedGalleryVideoPath && window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
       selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
     }
@@ -2483,7 +2502,8 @@ function saveAlarmPresentation(alarmId, selectedPet) {
     showAlarmPet: !!selectedPet,
     pet: selectedPet || "",
     petAssetId: petAsset ? petAsset.id : "",
-    petAssetPath: petAsset ? petAsset.src : "",
+    petAssetPath: petAsset ? DREAM_PREMIUM_PET_ATLAS : "",
+    petAssetIndex: petAsset ? petAsset.index : -1,
     accessory: selectedPet ? document.getElementById("accessoryChoice").value : "",
     accessoryAssetId: accessoryAsset ? accessoryAsset.id : "",
     accessoryAssetPath: accessoryAsset ? accessoryAsset.src : "",
@@ -2492,7 +2512,8 @@ function saveAlarmPresentation(alarmId, selectedPet) {
     theme: document.getElementById("themeChoice").value,
     alarmEffects: document.getElementById("alarmEffectsChoice").value === "on",
     galleryImagePath: selectedGalleryImagePath || "",
-    galleryVideoPath: selectedGalleryVideoPath || ""
+    galleryVideoPath: selectedGalleryVideoExplicitlyChosen ? (selectedGalleryVideoPath || "") : "",
+    galleryVideoExplicitlyChosen: selectedGalleryVideoExplicitlyChosen
   };
   try { return window.DreamClockAndroid.saveAlarmAppearance(alarmId, JSON.stringify(appearance)) === true; }
   catch (error) { console.warn("No se pudo guardar la apariencia de esta alarma:", error); return false; }
@@ -2509,7 +2530,7 @@ function setDreamAlarm() {
       document.getElementById("alarmVolume").value,document.getElementById("alarmTone").value,days,
       document.getElementById("alarmReminder").value.trim(),document.getElementById("speakReminder").checked,
       document.getElementById("reminderVolume").value,selectedGalleryImagePath,
-      selectedGalleryVideoPath,
+      selectedGalleryVideoExplicitlyChosen ? selectedGalleryVideoPath : "",
       document.getElementById("alarmEffectsChoice").value === "on"];
     if(editingAlarmId!==null){
       const id=editingAlarmId;
