@@ -11,6 +11,9 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
+import java.io.InputStream;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -86,6 +89,56 @@ public class AlarmActivity extends Activity {
         return "📝";
     }
 
+    // Presentation-only data saved by MainActivity when this alarm is created/edited.
+    private org.json.JSONObject loadAlarmAppearance() {
+        int alarmId = getIntent().getIntExtra("alarmId", -1);
+        if (alarmId <= 0) return null;
+        String raw = getSharedPreferences("dream_clock", MODE_PRIVATE).getString("alarm_presentation_" + alarmId, null);
+        if (raw == null || raw.trim().isEmpty()) return null;
+        try { return new org.json.JSONObject(raw); }
+        catch (Exception e) { android.util.Log.e("DREAMCLOCK_APPEARANCE", "Presentación de alarma inválida", e); return null; }
+    }
+
+    private Bitmap loadBundledArtwork(String assetPath) {
+        if (assetPath == null || assetPath.trim().isEmpty() || assetPath.startsWith("/") || assetPath.contains("..")) return null;
+        try (InputStream in = getAssets().open(assetPath)) { return BitmapFactory.decodeStream(in); }
+        catch (Exception e) { android.util.Log.w("DREAMCLOCK_APPEARANCE", "No se pudo abrir el recurso visual: " + assetPath, e); return null; }
+    }
+
+    private boolean addBundledSceneBackground(FrameLayout root, String assetPath) {
+        Bitmap bitmap = loadBundledArtwork(assetPath);
+        if (bitmap == null) return false;
+        ImageView background = new ImageView(this);
+        background.setImageBitmap(bitmap);
+        background.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        background.setContentDescription("Paisaje elegido en DREAM CLOCK");
+        root.addView(background, 0, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        return true;
+    }
+
+    private boolean applySelectedSceneBackground(FrameLayout root, org.json.JSONObject appearance) {
+        if (appearance == null) return false;
+        String scene = appearance.optString("scene", "lake");
+        String premiumScenePath = appearance.optString("sceneAssetPath", "");
+        if (!premiumScenePath.isEmpty() && addBundledSceneBackground(root, premiumScenePath)) return true;
+        if ("lake".equals(scene) && addBundledSceneBackground(root, "dream-clock-pescador-q32.jpg")) return true;
+        int[] colors;
+        switch (scene) {
+            case "forest": colors = new int[]{0xff0d1930,0xff315e65,0xff123e2c}; break;
+            case "beach": colors = new int[]{0xff192b50,0xffa17b91,0xffe4ad72}; break;
+            case "garden": colors = new int[]{0xff263b54,0xff598b69,0xff17422d}; break;
+            case "sunrise": colors = new int[]{0xff253e69,0xffe6a06e,0xff315c53}; break;
+            case "mountain": colors = new int[]{0xff182b50,0xff7793b3,0xff344d6b}; break;
+            case "space": colors = new int[]{0xff17102f,0xff674c9c,0xff08091d}; break;
+            case "aurora": colors = new int[]{0xff071b38,0xff237b83,0xff26345d}; break;
+            case "underwater": colors = new int[]{0xff061b38,0xff087f9b,0xff063f65}; break;
+            default: colors = new int[]{0xff07152e,0xff183b59,0xff6d482d,0xff142d26}; break;
+        }
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, colors));
+        return true;
+    }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= 27) {
@@ -111,6 +164,7 @@ public class AlarmActivity extends Activity {
             alarmTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
         }
         boolean showEffects = getIntent().getBooleanExtra("showEffects", false);
+        org.json.JSONObject appearance = loadAlarmAppearance();
 
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
@@ -195,11 +249,13 @@ public class AlarmActivity extends Activity {
                 root.setBackgroundColor(0xff101d35);
             }
         } else {
-            android.graphics.drawable.GradientDrawable sky =
-                new android.graphics.drawable.GradientDrawable(
-                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
-            root.setBackground(sky);
+            if (!applySelectedSceneBackground(root, appearance)) {
+                android.graphics.drawable.GradientDrawable sky =
+                    new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0xff07152e, 0xff183b59, 0xff6d482d, 0xff142d26});
+                root.setBackground(sky);
+            }
         }
 
         android.view.View shade = new android.view.View(this);
