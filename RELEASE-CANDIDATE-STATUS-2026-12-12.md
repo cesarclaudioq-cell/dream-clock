@@ -5,7 +5,7 @@
 - Candidate branch: `dream-clock-5.2.15-stable-premium-candidate`.
 - Base: `dream-clock-5.2.14-working-app-monetization`, the Preview2 lineage identified as the better-preserved working app.
 - This branch is isolated. It does not update `main`, the Alpha/tester branch, or the installed Preview2 package.
-- Native alarm engine files (AlarmActivity, AlarmReceiver, AlarmStore, AlarmScheduler, AlarmSoundService, AlarmBootReceiver, AlarmStopReceiver, AlarmSnoozeReceiver and TimerReceiver) are intentionally not edited.
+- Native alarm engine files (AlarmActivity, AlarmReceiver, AlarmStore, AlarmScheduler, AlarmSoundService, AlarmBootReceiver, AlarmStopReceiver, AlarmSnoozeReceiver and TimerReceiver) were not edited.
 
 ## Changes prepared
 
@@ -13,26 +13,36 @@
 - Retains the 38-entry Premium pet catalogue and all corresponding selector options from the stable base.
 - Resolves the two bundled free-video aliases to their private on-device files when saving alarms, while leaving user-selected video paths unchanged.
 - Adds a native refresh hook for the Google Play product query.
-- Incorporates the later Play Billing product diagnostics and refresh method.
-- Incorporates adult-only ad eligibility, delayed UMP initialization, privacy-options state refresh and bounded banner retry behavior.
+- Incorporates updated Play Billing product diagnostics and a safe product refresh method.
+- Incorporates adult-only ad eligibility, delayed UMP initialization, privacy-options state refresh and bounded banner retry behavior. The age value is explicitly a self-declared choice, not a verified identity.
 - Prevents the Mobile Ads provider from auto-initializing before the neutral age screen and adult UMP consent flow.
+- The candidate privacy policy discloses Android Auto Backup, which remains enabled.
 - Adds a CI assertion that all 38 Premium pets have both a selector option and an existing image asset.
 
-## Build/deployment safety
+## Backend and monetization status
 
-- Android build pushes keep purchases disabled by default.
-- Ad requests use Google's test banner ID by default; going live requires an explicit workflow choice after consent/policy review.
-- The Worker workflow runs tests and a dry-run bundle validation automatically. Actual Cloudflare deployment still requires the explicit `DEPLOY_DREAM_CLOCK_PREMIUM` selection and configured owner secrets.
-- The Android workflow only enables purchases after an explicit License Tester build request and successful `/ready` and `/play-product-check` checks.
+- The existing Worker and D1 were deployed/reused on 2026-12-11 in GitHub Actions run #78 (ID `48800478472`). That run confirmed `/health`, `/ready`, D1, Google service-account OAuth, and the one-time product with an active legacy-compatible option and AR among priced regions.
+- The `/play-product-check` response confirms regional availability, not the localized price amount shown to an individual user.
+- The deployed Worker still uses legacy entitlement response keys. The Android client uses `dreamclock_*` keys. Candidate Worker source and tests have been aligned, but the live Worker still needs a protected manual redeploy from this branch.
+- Android push builds keep purchases disabled. The Android workflow only allows an enabled License Tester build after explicit dispatch and successful Worker checks.
+- Ads are enabled only behind the adult age choice and UMP; all automatic CI builds use Google's test banner ID.
 - No production app has been uploaded or published by this candidate.
+
+## Current automated checks
+
+- The Premium Cloudflare candidate validation run for this branch completed successfully: Worker unit tests, JavaScript syntax and Wrangler dry-run passed; deployment was skipped.
+- The Android build for this branch is versionCode 30 / 5.2.15. Its final result and artifacts must be confirmed before using it for device tests.
+- A CI green result verifies static/package checks; it does not prove behavior on a physical phone, a real Billing purchase, or Play policy approval.
 
 ## Remaining external release gates
 
-1. Deploy the Cloudflare Worker using the owner's GitHub Actions secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `GOOGLE_SERVICE_ACCOUNT_JSON`. Do not place secret values in chat.
-2. Ensure the Play product `pack_premium_dream_clock` is active with an active one-time purchase option and regional prices for the countries in which it will be sold. The current automated release gate checks AR.
-3. Run one real Play License Tester purchase from an installation downloaded through the eligible Google Play test track; confirm price display, successful purchase verification, all Premium entitlements, restore, and refund/void handling.
-4. Complete the live device checks for notification permission, exact alarms, full-screen alarm UI, audio picker, free-video playback and Stop/Snooze with the owner/tester device.
-5. Complete the final Play Console Data safety, target-audience/families, ads, content rating, privacy policy and store listing declarations against the actual SDK behavior.
-6. Switch from AdMob test banner IDs to production IDs only after UMP consent, age gate, privacy options, AdMob configuration and Play declarations have been reviewed and verified.
+1. From GitHub Actions, run `DREAM CLOCK Premium Cloudflare Candidate Checks` on this candidate branch and choose `DEPLOY_DREAM_CLOCK_PREMIUM`. This updates the existing Worker only; it must not recreate D1.
+2. After the Worker is redeployed, run the Android workflow with `ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED` and ads mode TEST.
+3. Upload that AAB to the Alpha/closed test track, install it from Google Play and make a License Tester purchase. Verify displayed localized price, `verified=true`, four Premium entitlements, restore, pending/cancelled states and refund/void handling.
+4. Complete device checks for notification permission, exact alarms, full-screen alarm UI, native audio picker, free-video playback and Stop/Snooze.
+5. Record the actual foreground-service demo video required by Play Console declarations.
+6. Decide whether to keep Android Auto Backup or exclude private media folders using tested backup rules. Do not change this automatically because it may affect alarm/media restore.
+7. Complete Data safety, target audience/Families, ads, content rating, privacy policy, store listing and publish UMP consent messages in AdMob.
+8. Switch from test banner IDs to production IDs only after consent, age gate, privacy options, AdMob setup and Play declarations are reviewed and tested.
 
-This file is a preparation record, not a claim that Premium purchases or public release are already live.
+This is a preparation record, not a claim that Premium sales or public release are live.
