@@ -87,30 +87,74 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         client.queryProductDetailsAsync(params, (result, response) -> {
             products.clear();
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && response != null) {
-                for (ProductDetails detail : response.getProductDetailsList()) {
-                    if (Arrays.asList(IDS).contains(detail.getProductId())) {
-                        products.put(detail.getProductId(), detail);
+                List<ProductDetails> fetched = response.getProductDetailsList();
+                if (fetched != null) {
+                    for (ProductDetails detail : fetched) {
+                        if (Arrays.asList(IDS).contains(detail.getProductId())) {
+                            products.put(detail.getProductId(), detail);
+                        }
                     }
                 }
+                String unfetched = describeUnfetchedProducts(response);
                 if (products.isEmpty()) {
                     setStatus("Google Play Billing respondió correctamente, pero no devolvió la ficha de "
-                        + IDS[0] + ". El producto está confirmado como activo en Play Console. "
-                        + "Comprobá que DREAM CLOCK esté instalada desde Google Play (prueba interna), "
-                        + "con el paquete oficial com.cesarclaudioq.dreamclock y la cuenta que aceptó la prueba.");
+                        + IDS[0] + ". " + (unfetched.isEmpty()
+                            ? "No llegó un motivo detallado. Verificá que la app esté instalada desde Google Play, en Alpha, con la cuenta inscrita."
+                            : unfetched));
                 } else {
                     ProductDetails detail = products.get(IDS[0]);
-                    if (getOffer(detail) == null) {
-                        setStatus("Google Play devolvió " + IDS[0]
-                            + ", pero no informó una opción de compra disponible para esta cuenta.");
-                    } else {
+                    if (detail == null) {
+                        setStatus("Google Play devolvió una ficha distinta del producto solicitado. " + unfetched);
+                    } else if (getOffer(detail) == null) {
+                        setStatus("Google Play encontró " + IDS[0]
+                            + " pero no devolvió una opción de compra con precio para esta cuenta. "
+                            + (unfetched.isEmpty()
+                                ? "Revisá la disponibilidad y el país de la cuenta de Google Play."
+                                : unfetched));
+                    } else if (PURCHASES_ENABLED) {
                         setStatus("Google Play devolvió el producto y el precio. La tienda está lista para una compra de prueba.");
+                    } else {
+                        setStatus("Google Play devolvió el producto y el precio. Las compras permanecen desactivadas hasta completar la verificación del servidor seguro.");
                     }
                 }
             } else {
-                setStatus("Google Play Billing error " + result.getResponseCode()
+                setStatus("Google Play Billing devolvió código " + result.getResponseCode()
                     + ": " + result.getDebugMessage());
             }
         });
+    }
+
+    /** Return the reason Google Play gives when a requested product could not be fetched. */
+    private String describeUnfetchedProducts(QueryProductDetailsResult response) {
+        List<UnfetchedProduct> missing = response.getUnfetchedProductList();
+        if (missing == null || missing.isEmpty()) return "";
+        StringBuilder detail = new StringBuilder("Diagnóstico de Google Play: ");
+        for (UnfetchedProduct item : missing) {
+            if (detail.length() > 24) detail.append("; ");
+            int code = item.getStatusCode();
+            String reason;
+            switch (code) {
+                case 2: reason = "formato de ID de producto inválido"; break;
+                case 3: reason = "producto no encontrado o aún no propagado"; break;
+                case 4: reason = "no hay una opción de compra elegible para esta cuenta o región"; break;
+                case 5: reason = "producto no habilitado para venta cruzada"; break;
+                default: reason = "motivo desconocido"; break;
+            }
+            detail.append(item.getProductId()).append(": ").append(reason)
+                .append(" (código ").append(code).append(")");
+        }
+        return detail.toString();
+    }
+
+    /** Re-query product details when the user opens the store or requests a refresh. */
+    public void refreshProducts() {
+        if (client.isReady()) {
+            setStatus("Actualizando el precio y la disponibilidad en Google Play...");
+            queryProducts();
+        } else {
+            setStatus("Reconectando con Google Play para consultar el precio...");
+            connect();
+        }
     }
 
     private ProductDetails.OneTimePurchaseOfferDetails getOffer(ProductDetails detail) {
@@ -132,6 +176,8 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 item.put("id", IDS[i]);
                 item.put("title", labels[i]);
                 item.put("available", available);
+                boolean officialPackage = "com.cesarclaudioq.dreamclock".equals(BuildConfig.APPLICATION_ID);
+                item.put("testBuild", BuildConfig.DEBUG || !officialPackage);
                 item.put("purchaseEnabled", PURCHASES_ENABLED);
                 item.put("billingClientReady", client.isReady());
                 item.put("canPurchase", PURCHASES_ENABLED && available && client.isReady());
@@ -148,7 +194,7 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
     }
 
     public boolean buy(String id) {
-        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL.trim().isEmpty()) {
+        if (!PURCHASES_ENABLED || PREMIUM_BACKEND_URL == null || PREMIUM_BACKEND_URL.trim().isEmpty()) {
             setStatus("Las compras están en preparación: falta habilitar el servidor seguro y validar el producto en Google Play.");
             return false;
         }
@@ -192,6 +238,18 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
         } else {
             setStatus("Google Play informó: " + result.getDebugMessage());
         }
+    }
+
+    /**
+     * Remove locally cached Premium access only after Google Play reports that
+     * there is no active purchase, or the verification service confirms a void.
+     */
+    private void clearEntitlements() {
+        SharedPreferences.Editor editor = prefs().edit();
+        for (String id : ENTITLEMENTS) editor.putBoolean("owned_" + id, false);
+        for (String id : IDS) editor.putBoolean("owned_" + id, false);
+        editor.apply();
+        callback.onChanged();
     }
 
     private void grantVerifiedPurchase(String productId) {
@@ -252,10 +310,19 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
                 boolean verified = code == HttpURLConnection.HTTP_OK
                     && response.optBoolean("verified", false)
                     && productId.equals(response.optString("productId", ""));
+                boolean revoked = code == HttpURLConnection.HTTP_ACCEPTED
+                    && "VOIDED".equals(response.optString("state", ""));
                 final boolean accepted = verified;
+                final boolean purchaseRevoked = revoked;
                 activity.runOnUiThread(() -> {
-                    if (accepted) grantVerifiedPurchase(productId);
-                    else setStatus("Google Play todavía no confirmó esta compra en el servidor. No se habilitó el contenido.");
+                    if (accepted) {
+                        grantVerifiedPurchase(productId);
+                    } else if (purchaseRevoked) {
+                        clearEntitlements();
+                        setStatus("Google Play confirmó que la compra fue anulada. El contenido Premium quedó bloqueado.");
+                    } else {
+                        setStatus("Google Play todavía no confirmó esta compra en el servidor. No se habilitó el contenido.");
+                    }
                 });
             } catch (Exception error) {
                 android.util.Log.w("DREAMCLOCK_BILLING", "Verificación remota no disponible", error);
@@ -287,11 +354,25 @@ public final class DreamClockBilling implements PurchasesUpdatedListener {
             .setProductType(BillingClient.ProductType.INAPP).build();
         client.queryPurchasesAsync(params, (result, purchases) -> {
             if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                // Reconciliar el estado local con las compras que Google Play devuelve activas.
-                SharedPreferences.Editor editor = prefs().edit();
-                for (String id : ENTITLEMENTS) editor.putBoolean("owned_" + id, false);
-                for (String id : IDS) editor.putBoolean("owned_" + id, false);
-                editor.apply();
+                // Keep a previously server-verified entitlement during a temporary
+                // backend outage while Google Play still reports the purchase as PURCHASED.
+                boolean hasActivePremiumPurchase = false;
+                if (purchases != null) {
+                    for (Purchase purchase : purchases) {
+                        List<String> productIds = purchase.getProducts();
+                        if (purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED
+                                && productIds != null && productIds.size() == 1
+                                && Arrays.asList(IDS).contains(productIds.get(0))) {
+                            hasActivePremiumPurchase = true;
+                            break;
+                        }
+                    }
+                }
+
+                // A successful Play query with no active Premium purchase is authoritative:
+                // clear stale local access. A temporary verification failure is not.
+                if (!hasActivePremiumPurchase) clearEntitlements();
+
                 if (purchases != null) {
                     for (Purchase purchase : purchases) process(purchase);
                 }
