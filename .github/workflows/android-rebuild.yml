@@ -30,6 +30,7 @@ on:
       - dream-clock-5.2.15-navigation-gallery-fix
       - dream-clock-5.2.15-free-video-selection-fix
       - dream-clock-5.2.15-free-video-selection-fix-2
+      - dream-clock-5.2.15-premium-license-test
     paths:
       - "android/**"
       - "*.mp3"
@@ -63,9 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
-      # Compras bloqueadas por defecto. Solo un dispatch explícito puede habilitarlas
-      # después de desplegar y comprobar el Worker de Cloudflare.
-      DREAM_CLOCK_PURCHASES_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true' || 'false' }}
+      # Purchases stay disabled except for the exact one-shot License Tester branch/commit below,
+      # or an explicitly selected workflow_dispatch mode after Worker checks.
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || (github.event_name == 'push' && github.ref == 'refs/heads/dream-clock-5.2.15-premium-license-test' && github.event.head_commit.message == 'Build purchase license test package' && 'true') || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -102,14 +103,21 @@ jobs:
         run: |
           set -euo pipefail
           echo "DREAM CLOCK Premium purchase mode: $DREAM_CLOCK_PURCHASES_ENABLED"
-          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && [ "$DREAM_CLOCK_PURCHASES_ENABLED" != "false" ]; then
-            echo "ERROR: purchases must remain disabled for push builds." >&2
-            exit 1
-          fi
-          if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "false" ]; then
-            echo "OK: Premium price may be queried, but the Buy action remains disabled until backend validation."
+          if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "true" ]; then
+            commit_subject="$(git log -1 --pretty=%s)"
+            if [ "$GITHUB_EVENT_NAME" = "push" ] && \
+               [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-license-test" ] && \
+               [ "$commit_subject" = "Build purchase license test package" ]; then
+              echo "OK: exact one-shot purchase License Tester build requested."
+            elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "OK: explicit workflow_dispatch License Tester build requested."
+            else
+              echo "ERROR: purchases can only be enabled for an explicitly authorized License Tester build." >&2
+              exit 1
+            fi
+            echo "Checking the deployed Worker before compiling an enabled purchase flow."
           else
-            echo "Explicit License Tester build requested; checking the deployed Worker before compiling an enabled purchase flow."
+            echo "OK: Premium price may be queried, but the Buy action remains disabled."
           fi
       - name: Verify Cloudflare Premium readiness before enabling purchases
         if: env.DREAM_CLOCK_PURCHASES_ENABLED == 'true'
