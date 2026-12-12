@@ -1,7 +1,7 @@
 {
   "pack": "pack_premium_dream_clock",
-  "version": "5.2.14",
-  "status": "candidate_pending_device_tests_and_purchase_verification",
+  "version": "5.2.16",
+  "status": "visual_presentation_and_lock_screen_candidate",
   "counts": {
     "pets": 38,
     "scenes": 8,
@@ -481,5 +481,11 @@
       "name": "Imagen gratis 2 · Perrito",
       "path": "dream-gallery/dream-clock-perrito-q32(1).jpg"
     }
-  ]
+  ],
+  "presentation": {
+    "premiumPets": "large_borderless_integrated_scene_presentation",
+    "lockScreen": "uses_the_same_selected_pet_scene_and_accessory_saved_for_each_alarm",
+    "defaultPet": "none_unless_explicitly_selected",
+    "originalPetIdsPreserved": true
+  }
 }
