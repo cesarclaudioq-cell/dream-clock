@@ -5,17 +5,20 @@ on:
     branches:
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-release-prep-no-ads
-      - dream-clock-5.2.14-premium-expanded
       - dream-clock-premium-cloudflare
+      - dream-clock-5.2.14-alpha-monetization-source
+      - dream-clock-5.2.14-monetization-fix-28
+      - dream-clock-5.2.14-release-readiness
+      - dream-clock-5.2.15-stable-premium-candidate
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
-
   pull_request:
     branches:
-      - dream-clock-5.2.14-premium-expanded
       - dream-clock-5.2.14-cloudflare-integration
       - dream-clock-release-prep-no-ads
+      - dream-clock-5.2.14-release-readiness
+      - dream-clock-5.2.15-stable-premium-candidate
     paths:
       - "backend/premium-cloudflare/**"
       - ".github/workflows/premium-cloudflare.yml"
@@ -62,14 +65,14 @@ jobs:
   deploy-premium-worker:
     needs: validate-worker
     if: >-
-      (github.event_name == 'push' &&
-       github.ref == 'refs/heads/dream-clock-5.2.14-premium-expanded') ||
-      (github.event_name == 'workflow_dispatch' &&
-       (github.ref == 'refs/heads/dream-clock-5.2.14-cloudflare-integration' ||
-        github.ref == 'refs/heads/dream-clock-release-prep-no-ads' ||
-        github.ref == 'refs/heads/dream-clock-premium-cloudflare' ||
-        github.ref == 'refs/heads/dream-clock-5.2.14-premium-expanded') &&
-       inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM')
+      github.event_name == 'workflow_dispatch' &&
+      (github.ref == 'refs/heads/dream-clock-5.2.14-cloudflare-integration' ||
+       github.ref == 'refs/heads/dream-clock-release-prep-no-ads' ||
+       github.ref == 'refs/heads/dream-clock-premium-cloudflare' ||
+       github.ref == 'refs/heads/dream-clock-5.2.14-monetization-fix-28' ||
+       github.ref == 'refs/heads/dream-clock-5.2.14-release-readiness' ||
+        github.ref == 'refs/heads/dream-clock-5.2.15-stable-premium-candidate') &&
+      inputs.deploy_confirmation == 'DEPLOY_DREAM_CLOCK_PREMIUM'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -154,7 +157,24 @@ jobs:
           set -euo pipefail
           curl --fail --silent --show-error "$WORKER_URL/ready"
           echo
-          echo "Play one-time product availability (safe diagnostic; does not enable purchases):"
-          curl --fail --silent --show-error "$WORKER_URL/play-product-check"
-          echo
-          echo "Readiness passed. A licensed purchase verification test is still required before sales can be enabled."
+      - name: Verify Google Play Premium product and Argentina availability
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          product_check="$(curl --fail --silent --show-error "$WORKER_URL/play-product-check")"
+          printf '%s\n' "$product_check"
+          PRODUCT_CHECK_JSON="$product_check" node --input-type=module <<'NODE'
+          const check = JSON.parse(process.env.PRODUCT_CHECK_JSON || "{}");
+          if (check.ok !== true) {
+            throw new Error("Google Play product check failed: " + (check.error || "unknown error"));
+          }
+          if (check.productExists !== true || check.activeLegacyCompatiblePurchase !== true) {
+            throw new Error("The Premium one-time product is missing or has no active legacy-compatible purchase option.");
+          }
+          if (!Array.isArray(check.pricedRegions) || !check.pricedRegions.includes("AR")) {
+            throw new Error("The Premium product has no active regional price for Argentina.");
+          }
+          process.stdout.write("OK: Premium product exists, has an active purchase option and is priced for Argentina.\n");
+          NODE
+          echo "Backend deployment checks passed. A licensed end-to-end purchase is still required before commercial release."
