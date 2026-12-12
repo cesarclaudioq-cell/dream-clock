@@ -107,7 +107,7 @@ public class AlarmActivity extends Activity {
     // 38 recortes 3D transparentes en una única lámina 6x7, compartida con la galería web.
     private Bitmap loadBundledPetArtwork(int petIndex) {
         if (petIndex < 0 || petIndex >= 38) return null;
-        Bitmap atlas = loadBundledArtwork("premium/pets/dream3d-atlas.webp");
+        Bitmap atlas = loadBundledArtwork("premium/pet-atlas/dream3d-atlas.webp");
         if (atlas == null) return null;
         try {
             int cellWidth = atlas.getWidth() / 6;
