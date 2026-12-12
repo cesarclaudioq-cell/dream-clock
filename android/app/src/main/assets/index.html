@@ -1039,6 +1039,15 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #petArea.premium-3d-active .pet-shadow{left:30px;width:118px;bottom:-3px}
 @keyframes premiumPetWander{0%,100%{transform:translate(0,0) rotate(-1deg)}25%{transform:translate(-7px,-5px) rotate(1.5deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(-2px,-4px) rotate(1deg)}}
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
+/* Premium pet: full-scene artwork, never a floating thumbnail/card. */
+.scene.premium-pet-full-active{height:min(78vh,640px)!important;min-height:420px!important;margin:0 8px 12px!important;border-radius:24px!important;background:#06152b!important;}
+.premium-pet-full-background{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;z-index:0!important;animation:premiumPetSceneDrift 16s ease-in-out infinite alternate;}
+@keyframes premiumPetSceneDrift{from{transform:scale(1)}to{transform:scale(1.045)}}
+.scene.premium-pet-full-active>.premium-pet-full-background{visibility:visible!important;}
+.scene.premium-pet-full-active>:not(.premium-pet-full-background):not(.dream-header):not(#toolsMenu){visibility:hidden!important;pointer-events:none!important;}
+.scene.premium-pet-full-active .dream-header{position:relative!important;z-index:30!important;background:linear-gradient(180deg,#06152b88,transparent)!important;}
+.scene.premium-pet-full-active #toolsMenu{position:relative!important;z-index:31!important;}
+.premium-pet-full-accessory{position:absolute!important;z-index:24!important;top:38%!important;right:20%!important;width:clamp(54px,18vw,112px)!important;height:clamp(54px,18vw,112px)!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #000a)!important;pointer-events:none!important;}
 </style>
 </head>
 
@@ -1567,6 +1576,7 @@ function renderPremiumAssetGrids() {
     const petOption = Array.from(petSelect.options).find(option => option.dataset.premiumAssetId === item.id);
     if (petOption) petSelect.selectedIndex = petOption.index;
     localStorage.setItem("dreamPremiumPetAsset", item.id);
+    document.getElementById("showAlarmPet").checked = true;
     applyPet();
     savePreferences();
     const status = document.getElementById("alarmStatus");
@@ -1885,6 +1895,7 @@ function applyHeroImage(){
   const image=document.getElementById("sceneMediaImage");
   const video=document.getElementById("sceneMediaVideo");
   if(!scene||!image||!video)return;
+  if(scene.classList.contains("premium-pet-full-active")){video.pause();video.classList.remove("active");image.classList.remove("active");scene.classList.remove("custom-media");return;}
   const personalMediaUnlocked=isDreamPersonalMediaUnlocked();
   const imageAllowed=!!selectedGalleryImagePath&&(personalMediaUnlocked||isDreamBundledFreeImage(selectedGalleryImagePath));
   const videoAllowed=!!selectedGalleryVideoPath&&(personalMediaUnlocked||isDreamBundledFreeVideo(selectedGalleryVideoPath));
@@ -2034,19 +2045,46 @@ function applyPet() {
   const pet = document.getElementById("petChoice").value;
   const petElement = document.getElementById("pet");
   const petArea = document.getElementById("petArea");
+  const scene = document.getElementById("scene");
   const selectedId = localStorage.getItem("dreamPremiumPetAsset") || "";
   const selectedAsset = DREAM_PREMIUM_PETS.find(item => item.id === selectedId && item.emoji === pet);
+  let fullBackground = document.getElementById("premiumPetFullBackground");
   if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
-    petElement.innerHTML = "";
-    const image = document.createElement("img");
-    image.src = selectedAsset.src;
-    image.alt = selectedAsset.name;
-    image.className = "premium-pet-image";
-    image.loading = "lazy";
-    petElement.appendChild(image);
-    petArea.classList.add("premium-3d-active");
+    if (!fullBackground) {
+      fullBackground = document.createElement("img");
+      fullBackground.id = "premiumPetFullBackground";
+      fullBackground.className = "premium-pet-full-background";
+      fullBackground.loading = "eager";
+      fullBackground.decoding = "async";
+      scene.insertBefore(fullBackground, scene.firstChild);
+    }
+    fullBackground.src = selectedAsset.src;
+    fullBackground.alt = selectedAsset.name + " · escenario Premium de DREAM CLOCK";
+    scene.classList.add("premium-pet-full-active");
+    petArea.classList.remove("premium-3d-active");
+    petElement.textContent = "";
+    const accessoryLayer = document.getElementById("premiumPetFullAccessory");
+    if (accessoryLayer) accessoryLayer.remove();
+    const accessoryId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
+    const accessoryAsset = DREAM_PREMIUM_ACCESSORIES.find(item => item.id === accessoryId);
+    if (accessoryAsset && getDreamEntitlements().dreamclock_accessories_pack) {
+      const accessoryImage = document.createElement("img");
+      accessoryImage.id = "premiumPetFullAccessory";
+      accessoryImage.className = "premium-pet-full-accessory";
+      accessoryImage.src = accessoryAsset.src;
+      accessoryImage.alt = accessoryAsset.name;
+      scene.appendChild(accessoryImage);
+    }
+    const video = document.getElementById("sceneMediaVideo");
+    if (video) { video.pause(); video.classList.remove("active"); }
+    const backgroundImage = document.getElementById("sceneMediaImage");
+    if (backgroundImage) backgroundImage.classList.remove("active");
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
+    if (fullBackground) fullBackground.remove();
+    scene.classList.remove("premium-pet-full-active");
+    const accessoryLayer = document.getElementById("premiumPetFullAccessory");
+    if (accessoryLayer) accessoryLayer.remove();
     petElement.textContent = pet;
     petArea.classList.remove("premium-3d-active");
   }
@@ -2435,6 +2473,7 @@ function saveAlarmPresentation(alarmId, selectedPet) {
     petAssetPath: petAsset ? petAsset.src : "",
     accessory: selectedPet ? document.getElementById("accessoryChoice").value : "",
     accessoryAssetId: accessoryAsset ? accessoryAsset.id : "",
+    accessoryAssetPath: accessoryAsset ? accessoryAsset.src : "",
     scene: scene,
     sceneAssetPath: sceneAsset ? sceneAsset.src : "",
     theme: document.getElementById("themeChoice").value,
@@ -2451,8 +2490,8 @@ function setDreamAlarm() {
   savePreferences();
   const days=Array.from(document.querySelectorAll(".alarm-day:checked")).map(x=>x.value).join(",");
   if(window.DreamClockAndroid && window.DreamClockAndroid.addAlarm){
-    const selectedPet = document.getElementById("showAlarmPet").checked
-      ? document.getElementById("petChoice").value : "";
+    const selectedPet = document.getElementById("petChoice").value || "";
+    document.getElementById("showAlarmPet").checked = !!selectedPet;
     const args=[time,selectedPet,document.getElementById("accessoryChoice").value,
       document.getElementById("alarmVolume").value,document.getElementById("alarmTone").value,days,
       document.getElementById("alarmReminder").value.trim(),document.getElementById("speakReminder").checked,
