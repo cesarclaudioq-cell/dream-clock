@@ -1020,7 +1020,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 .media-upload-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:12px auto;max-width:420px}.media-upload-actions button{margin:0;background:linear-gradient(120deg,#66dabb,#8de7c9);color:#102b38;font-size:15px;padding:16px 12px}.media-upload-actions button+button{background:linear-gradient(120deg,#d6a43b,#f3d078);color:#17233d}.media-upload-actions button.media-background-reset{background:linear-gradient(120deg,#244b70,#17304f);border:1px solid #7fa4cc;color:#fff;font-size:14px;padding:13px 12px}
 .premium-asset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .premium-asset-card{min-width:0;padding:9px;border:1px solid #7db8db55;border-radius:15px;background:linear-gradient(145deg,#18365a,#102743);text-align:left;position:relative;overflow:hidden}
-.premium-asset-card img{display:block;width:100%;height:112px;object-fit:contain;border-radius:10px;background:#0b1c32}
+.premium-asset-card img{display:block;width:100%;height:112px;object-fit:contain;object-position:center bottom;border-radius:10px;background:transparent;filter:drop-shadow(0 4px 6px #0008)}
 .premium-asset-card strong{display:block;font-size:13px;line-height:1.25;margin:7px 0;color:#fff}
 .premium-asset-card small{display:block;color:#b9d4e7;font-size:11px;min-height:26px}
 .premium-asset-card button{width:100%;margin:8px 0 0;padding:9px 6px;border-radius:10px;background:linear-gradient(110deg,#69d8bb,#a1e9d3);color:#102b38;font-weight:700;font-size:12px}
@@ -1032,7 +1032,12 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #scene.custom-media #premiumSceneBackground,#scene[data-scene="none"] #premiumSceneBackground{display:none!important}
 #scene[data-scene="premium"] .scene-art,#scene[data-scene="premium"] .sky-glow,#scene[data-scene="premium"] .stars,#scene[data-scene="premium"] .shooting-star,#scene[data-scene="premium"] .moon,#scene[data-scene="premium"] .cloud,#scene[data-scene="premium"] .mountain-back,#scene[data-scene="premium"] .mountains,#scene[data-scene="premium"] .ground,#scene[data-scene="premium"] .river,#scene[data-scene="premium"] .water-light,#scene[data-scene="premium"] .tree,#scene[data-scene="premium"] .second-tree,#scene[data-scene="premium"] .dream,#scene[data-scene="premium"] .ball,#scene[data-scene="premium"] .fisherman{display:none!important}
 #scene[data-scene="premium"] .scene-caption{z-index:10;background:#07172fcc;padding:8px 14px;border-radius:18px;bottom:12px}
-.pet-character .premium-pet-image{display:block;width:100%;height:108px;object-fit:contain;object-position:center bottom}
+.pet-character .premium-pet-image{display:block;width:100%;height:180px;object-fit:contain;object-position:center bottom;background:transparent;filter:drop-shadow(0 9px 9px #0009)}
+#petArea.premium-3d-active{width:178px!important;height:186px!important;left:auto!important;right:7%!important;bottom:24px!important;z-index:12!important;animation:premiumPetWander 4.2s ease-in-out infinite!important}
+#petArea.premium-3d-active .pet-character{left:0!important;bottom:0!important;width:100%!important;height:100%!important;font-size:0!important;display:block}
+#petArea.premium-3d-active .premium-pet-image{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important}
+#petArea.premium-3d-active .pet-shadow{left:30px;width:118px;bottom:-3px}
+@keyframes premiumPetWander{0%,100%{transform:translate(0,0) rotate(-1deg)}25%{transform:translate(-7px,-5px) rotate(1.5deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(-2px,-4px) rotate(1deg)}}
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 </style>
 </head>
@@ -1952,7 +1957,9 @@ function savePreferences() {
     time: document.getElementById("alarmTime").value,
     days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value),
     galleryImagePath: selectedGalleryImagePath,
-    galleryVideoPath: selectedGalleryVideoPath
+    galleryVideoPath: selectedGalleryVideoPath,
+    premiumPetAssetId: localStorage.getItem("dreamPremiumPetAsset") || "",
+    premiumAccessoryAssetId: localStorage.getItem("dreamPremiumAccessoryAsset") || ""
   };
 
   try {
@@ -2026,6 +2033,7 @@ function applyScene() {
 function applyPet() {
   const pet = document.getElementById("petChoice").value;
   const petElement = document.getElementById("pet");
+  const petArea = document.getElementById("petArea");
   const selectedId = localStorage.getItem("dreamPremiumPetAsset") || "";
   const selectedAsset = DREAM_PREMIUM_PETS.find(item => item.id === selectedId && item.emoji === pet);
   if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
@@ -2036,11 +2044,13 @@ function applyPet() {
     image.className = "premium-pet-image";
     image.loading = "lazy";
     petElement.appendChild(image);
+    petArea.classList.add("premium-3d-active");
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
     petElement.textContent = pet;
+    petArea.classList.remove("premium-3d-active");
   }
-  document.getElementById("petArea").dataset.pet = pet;
+  petArea.dataset.pet = pet;
 }
 
 function applyAccessory() {
@@ -2410,6 +2420,31 @@ function syncAllAlarmDays(){
   const checked=document.querySelectorAll(".alarm-day:checked").length;
   all.checked=total>0&&checked===total;
 }
+function saveAlarmPresentation(alarmId, selectedPet) {
+  if (!window.DreamClockAndroid || typeof window.DreamClockAndroid.saveAlarmAppearance !== "function") return true;
+  const scene = document.getElementById("sceneChoice").value;
+  const petId = selectedPet ? (localStorage.getItem("dreamPremiumPetAsset") || "") : "";
+  const petAsset = petId ? DREAM_PREMIUM_PETS.find(item => item.id === petId && item.emoji === selectedPet) : null;
+  const sceneAsset = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
+  const accessoryId = selectedPet ? (localStorage.getItem("dreamPremiumAccessoryAsset") || "") : "";
+  const accessoryAsset = accessoryId ? DREAM_PREMIUM_ACCESSORIES.find(item => item.id === accessoryId) : null;
+  const appearance = {
+    showAlarmPet: !!selectedPet,
+    pet: selectedPet || "",
+    petAssetId: petAsset ? petAsset.id : "",
+    petAssetPath: petAsset ? petAsset.src : "",
+    accessory: selectedPet ? document.getElementById("accessoryChoice").value : "",
+    accessoryAssetId: accessoryAsset ? accessoryAsset.id : "",
+    scene: scene,
+    sceneAssetPath: sceneAsset ? sceneAsset.src : "",
+    theme: document.getElementById("themeChoice").value,
+    alarmEffects: document.getElementById("alarmEffectsChoice").value === "on",
+    galleryImagePath: selectedGalleryImagePath || "",
+    galleryVideoPath: selectedGalleryVideoPath || ""
+  };
+  try { return window.DreamClockAndroid.saveAlarmAppearance(alarmId, JSON.stringify(appearance)) === true; }
+  catch (error) { console.warn("No se pudo guardar la apariencia de esta alarma:", error); return false; }
+}
 function setDreamAlarm() {
   const time=document.getElementById("alarmTime").value;
   if(!time){alert("Elegí una hora primero");return;}
@@ -2428,13 +2463,19 @@ function setDreamAlarm() {
       const id=editingAlarmId;
       const ok=window.DreamClockAndroid.updateAlarm(id,...args);
       if(!ok){document.getElementById("alarmStatus").textContent="No se pudieron guardar los cambios. Revisá el permiso de alarmas exactas.";return;}
+      const appearanceSaved = saveAlarmPresentation(id, selectedPet);
       editingAlarmId=null;
       document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";
-      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" modificada.";
+      document.getElementById("alarmStatus").textContent=appearanceSaved
+        ? "✅ Alarma "+time+" modificada con su personalización."
+        : "✅ Alarma "+time+" modificada; no se pudo guardar la personalización visual.";
     }else{
       const id=window.DreamClockAndroid.addAlarm(...args);
       if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
-      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
+      const appearanceSaved = saveAlarmPresentation(id, selectedPet);
+      document.getElementById("alarmStatus").textContent=appearanceSaved
+        ? "✅ Alarma "+time+" agregada con su personalización."
+        : "✅ Alarma "+time+" agregada; no se pudo guardar la personalización visual.";
     }
     refreshAlarmList();return;
   }
