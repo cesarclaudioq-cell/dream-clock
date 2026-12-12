@@ -697,6 +697,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
+        // Saves only the visual presentation selected for this alarm.
+        // Alarm scheduling, sound, receivers and stored alarm times are untouched.
+        @JavascriptInterface public boolean saveAlarmAppearance(int alarmId, String json) {
+            if (alarmId <= 0 || json == null || json.length() > 12000) return false;
+            try {
+                org.json.JSONObject appearance = new org.json.JSONObject(json);
+                String key = "alarm_presentation_" + alarmId;
+                return getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(key, appearance.toString()).commit();
+            } catch (Exception e) {
+                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo guardar la presentación visual de la alarma " + alarmId, e);
+                return false;
+            }
+        }
         @JavascriptInterface public String getAlarmDays() {
             int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
             StringBuilder days = new StringBuilder();
