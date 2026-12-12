@@ -32,7 +32,8 @@ on:
       - dream-clock-5.2.15-free-video-selection-fix-2
       - dream-clock-5.2.15-premium-license-test
       - dream-clock-5.2.15-premium-license-test-v36
-      - dream-clock-5.2.15-no-custom-media-background-v37
+      - dream-clock-5.2.15-premium-personal-media-v38
+      - dream-clock-5.2.15-premium-personal-media-v38
     paths:
       - "android/**"
       - "*.mp3"
@@ -68,7 +69,7 @@ jobs:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
       # Purchases stay disabled except for the exact one-shot License Tester branch/commit below,
       # or an explicitly selected workflow_dispatch mode after Worker checks.
-      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || (github.event_name == 'push' && github.ref == 'refs/heads/dream-clock-5.2.15-no-custom-media-background-v37' && github.event.head_commit.message == 'Build Premium media background toggle' && 'true') || 'false' }}
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || (github.event_name == 'push' && github.ref == 'refs/heads/dream-clock-5.2.15-premium-personal-media-v38' && github.event.head_commit.message == 'Build Premium personal media package' && 'true') || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -108,8 +109,8 @@ jobs:
           if [ "$DREAM_CLOCK_PURCHASES_ENABLED" = "true" ]; then
             commit_subject="$(git log -1 --pretty=%s)"
             if [ "$GITHUB_EVENT_NAME" = "push" ] && \
-               [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-no-custom-media-background-v37" ] && \
-               [ "$commit_subject" = "Build Premium media background toggle" ]; then
+               [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-personal-media-v38" ] && \
+               [ "$commit_subject" = "Build Premium personal media package" ]; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
               echo "OK: explicit workflow_dispatch License Tester build requested."
@@ -212,12 +213,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='37'"
+          echo "$BADGING" | grep -q "versionCode='38'"
           echo "$BADGING" | grep -q "versionName='5.2.15'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 37 y versionName 5.2.15."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 38 y versionName 5.2.15."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -432,18 +433,39 @@ jobs:
           grep -q "function updateNextAlarmCountdown" android/app/src/main/assets/index.html
           grep -q "setInterval(()=>{updateNextAlarmCountdown();updateAlarmRowCountdowns();},1000)" android/app/src/main/assets/index.html
           grep -q "alarm-row-countdown" android/app/src/main/assets/index.html
-      - name: Verify personal gallery background can be disabled safely
+      - name: Verify free samples, Premium personal media and no-media switch
         shell: bash
         run: |
+          set -euo pipefail
           HTML=android/app/src/main/assets/index.html
+          CATALOG=android/app/src/main/assets/premium/PREMIUM-CATALOG.json
           grep -q 'onclick="disableCustomGalleryBackground()"' "$HTML"
+          grep -q "NO USAR NI VIDEO NI IMAGEN" "$HTML"
           grep -q "function disableCustomGalleryBackground()" "$HTML"
-          grep -q "Tus imágenes y videos siguen guardados" "$HTML"
-          grep -q 'selectedGalleryImagePath=""' "$HTML"
-          grep -q 'selectedGalleryVideoPath=""' "$HTML"
-          grep -q "applyHeroImage();" "$HTML"
-          grep -q "Fondo propio" "$HTML"
-          echo "OK: se puede desactivar el fondo propio sin borrar archivos guardados y se recupera el tema DREAM CLOCK."
+          grep -q 'requireDreamPersonalMedia("fotos")' "$HTML"
+          grep -q 'requireDreamPersonalMedia("videos")' "$HTML"
+          grep -q 'function isDreamPersonalMediaUnlocked()' "$HTML"
+          grep -q 'DREAM_FREE_GALLERY_IMAGES' "$HTML"
+          grep -q 'dream-clock-pescador-q32.jpg' "$HTML"
+          grep -q 'dream-clock-perrito-q32(1).jpg' "$HTML"
+          grep -q 'dreamclock-free-1.mp4' "$HTML"
+          grep -q 'dreamclock-free-2.mp4' "$HTML"
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const catalog=JSON.parse(fs.readFileSync("android/app/src/main/assets/premium/PREMIUM-CATALOG.json","utf8"));
+          if(catalog.counts?.freeIncludedImages!==2 || catalog.counts?.freeIncludedVideos!==2) {
+            throw new Error("DREAM CLOCK must keep exactly 2 free images and 2 free videos.");
+          }
+          if(catalog.entitlements?.personalImages!=="dreamclock_alarm_video" ||
+             catalog.entitlements?.personalVideos!=="dreamclock_alarm_video") {
+            throw new Error("Personal photos and videos must both require the verified Premium entitlement.");
+          }
+          if((catalog.freeImages||[]).length!==2 || (catalog.freeVideos||[]).length!==2) {
+            throw new Error("The free gallery must contain exactly two images and two videos.");
+          }
+          process.stdout.write("OK: 2 free images + 2 free videos; personal phone photos/videos gated by Premium.\n");
+          NODE
+          echo "OK: no-media switch restores DREAM CLOCK themes without deleting saved media."
       - name: Verify compact menu, countdown and snooze controls
         run: |
           HTML=android/app/src/main/assets/index.html
