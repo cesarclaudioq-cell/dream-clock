@@ -386,6 +386,14 @@ jobs:
           grep -q "premium-3d-active" android/app/src/main/assets/index.html
           grep -q "petAssetPath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "showAlarmPet" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "premium-pet-full-background" android/app/src/main/assets/index.html
+          grep -q "premium-pet-full-active" android/app/src/main/assets/index.html
+          grep -q "height:min(78vh,640px)" android/app/src/main/assets/index.html
+          grep -q "galleryVideoPath = (appearance == null || hasChosenPet)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "Mascota seleccionada aplicada a pantalla completa" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "accessoryAssetPath" android/app/src/main/assets/index.html
+          echo "OK: la mascota Premium llena el escenario y tiene prioridad sobre un video heredado."
+
           echo "OK: escena, mascota y accesorio seleccionados se guardan por alarma; los controles de alarma siguen intactos."
       - name: Verify isolated media studio and no-ads launch interface
         run: |
