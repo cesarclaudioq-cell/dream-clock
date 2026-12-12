@@ -1,72 +1,67 @@
-# DREAM CLOCK — Puerta de cierre para publicación
+# DREAM CLOCK 5.2.15 — puerta de cierre para publicación
 
-Última actualización: 10 de diciembre de 2026 (Argentina). Esta hoja reemplaza las instrucciones antiguas de anuncios para adolescentes y de backend Cloud Run/Firestore.
+Última actualización: 12 de diciembre de 2026 (Argentina).
 
-## Base única que se debe conservar
+## Base y protección
 
-- Aplicación confirmada por el titular: DREAM CLOCK 5.2.14-preview.
-- Commit de origen exacto: `5f7623813a3fabd634b4b850ab883ed49e1502ab`.
-- Rama de trabajo: `dream-clock-5.2.14-working-app-monetization`.
-- Identificador oficial de Google Play: `com.cesarclaudioq.dreamclock`.
-- La variante `.preview2` sirve para conservar la instalación preview, pero las compras se bloquean expresamente en ese paquete distinto.
-- No modificar el motor de alarmas, servicio de sonido, pantalla bloqueada, temporizador ni galería para resolver monetización.
-- El workflow de Android compara los archivos centrales de alarma con el commit de origen y detiene la compilación si detecta cambios.
+- Candidata aislada: `dream-clock-5.2.15-stable-premium-candidate`.
+- Base de interfaz: `dream-clock-5.2.14-working-app-monetization`, la línea Preview2 identificada como mejor conservada.
+- Paquete de Preview: `com.cesarclaudioq.dreamclock.preview2`.
+- Paquete oficial Play: `com.cesarclaudioq.dreamclock`.
+- Versión candidata: 5.2.15 / versionCode 30 / targetSdk 36.
+- No se modifica `main`, Alpha ni el canal cerrado de testers.
+- Los archivos nativos del motor de alarmas, sonido, receptor, almacenamiento, snooze y pantalla de alarma no se editaron.
 
-## Contenido Premium integrado
+## Catálogo Premium incorporado
 
-El catálogo está incluido dentro de `android/app/src/main/assets/premium/` y en `PREMIUM-CATALOG.json`:
-
-- 38 mascotas ilustradas.
+- 38 mascotas ilustradas, con selector y archivos de imagen verificados por CI.
 - 8 escenarios.
 - 16 accesorios.
 - 2 videos incluidos gratuitos.
 
-Los recursos tienen documentación de origen y licencias. Las mascotas, escenarios y accesorios muestran vista previa y se desbloquean con la compra verificada. Los videos incluidos siguen siendo gratuitos; la compra permite importar videos personales que permanecen en el dispositivo.
+Los recursos están incluidos en `android/app/src/main/assets/premium/` y documentados en el catálogo. Los videos gratuitos siguen disponibles sin compra; Premium habilita contenido adicional y videos personales guardados en el dispositivo.
 
-## Compras Premium: estado comprobado
+## Compras Premium — estado real
 
 - Producto único no consumible: `pack_premium_dream_clock`.
-- El servidor consultó Google Play Developer API y confirmó que el producto existe, tiene una opción de compra activa y Argentina figura entre las regiones con precio.
-- Backend desplegado: Cloudflare Worker `dream-clock-premium`.
-- Base existente: Cloudflare D1 `dream-clock-premium`, binding `DB`.
-- Endpoint: `POST /v1/verify`.
-- El Worker verifica el token contra Google Play, reconoce compras aprobadas, evita conceder compras pendientes o anuladas, guarda el hash SHA-256 del token y concilia anulaciones de forma diaria.
-- Evidencia de despliegue y readiness: GitHub Actions run [48679614198](https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48679614198). `/ready` devolvió base y OAuth correctos; `/play-product-check` devolvió producto activo, una opción activa y Argentina en las regiones con precio.
-- **Pendiente imprescindible:** una compra con cuenta de licencia en la instalación oficial de Google Play, confirmación `verified=true`, desbloqueo de todos los derechos y restauración. La consulta de producto por API no sustituye esta prueba real.
+- GitHub Actions run #78 (ID `48800478472`) desplegó/reutilizó el Worker existente, aplicó/verificó la D1 existente y cargó el secreto de la cuenta de servicio.
+- En ese run, `/health` respondió OK; `/ready` confirmó D1 y OAuth; `/play-product-check` confirmó producto existente, una opción activa compatible y región AR entre las regiones con precio.
+- El product-check no devuelve el importe mostrado a cada usuario. El precio localizado se debe verificar desde Google Play Billing en el dispositivo.
+- El Worker actualmente desplegado conserva un contrato de respuesta anterior (`premium_*`). El cliente Android espera `dreamclock_*`.
+- La fuente y las pruebas del Worker de esta candidata ya están alineadas con el cliente Android. El workflow de Worker de la candidata pasó 15/15 pruebas unitarias, sintaxis y Wrangler dry-run en run #86; no desplegó por diseño.
 
-La variante oficial de producción se compila con `DREAM_CLOCK_PURCHASES_ENABLED=true` y URL del Worker. El paquete `.preview2` no habilita compras.
+**Pendiente imprescindible:** ejecutar desde la rama candidata el workflow `DREAM CLOCK Premium Cloudflare Candidate Checks` y elegir `DEPLOY_DREAM_CLOCK_PREMIUM`. Este redepliegue corrige la respuesta de derechos y reutiliza la D1 actual. Después, compilar un AAB License Tester con compras habilitadas, subirlo a Alpha y completar la prueba de compra/restauración/reembolso antes de ventas.
 
-## Publicidad y privacidad: estado comprobado
+Las compilaciones automáticas dejan compras desactivadas. La versión Preview2 mantiene su paquete separado y no puede comprar mediante Play.
 
-- SDK integrado: Google Mobile Ads y UMP.
-- App ID y banner ID comercial del titular están configurados; el banner de prueba de Google se usa en compilaciones de QA.
-- Solo las personas que declaran tener 18 años o más son elegibles para anuncios. Menores de 18 años, edad desconocida y quienes no indican edad no generan solicitudes de anuncios.
-- La pantalla de edad tiene cuatro opciones neutrales de igual estilo y no pide fecha de nacimiento completa.
-- UMP actualiza el estado de consentimiento, muestra formularios configurados en AdMob y ahora la entrada de opciones de privacidad aparece solo cuando UMP la exige.
-- El banner está en el contenedor inferior de MainActivity, se oculta al pausar y AlarmActivity no contiene anuncios.
-- La compilación normal y los pushes usan el ID de anuncio de prueba. El workflow permite generar un AAB con el ID comercial solo mediante ejecución manual y selección explícita `LIVE_AFTER_ADMOB_CONSENT_CONFIRMED`, después de publicar y probar el mensaje UMP de AdMob.
-- La política de privacidad `privacy.html` se alineó con el comportamiento real: anuncios solo a mayores de 18 años, procesamiento de compra mediante Cloudflare y datos de compra almacenados.
+## Anuncios y privacidad — estado del código
 
-**Pendiente imprescindible del titular:** publicar y probar en AdMob el mensaje de consentimiento aplicable al EEE/Reino Unido, revisar opciones de privacidad y confirmar que la cuenta publicitaria está habilitada para servir anuncios. No generar un AAB comercial ni usar anuncios reales antes de esa confirmación.
+- Google Mobile Ads y UMP integrados.
+- Solo quienes declaran tener 18+ son elegibles para UMP y banners; menores de 18, edad desconocida y no indicada no generan solicitudes.
+- Se elimina la inicialización automática `MobileAdsInitProvider` antes de la pantalla neutral de edad.
+- No hay anuncios en la pantalla de alarma.
+- La candidata usa ID de anuncios de prueba en compilaciones automáticas.
+- El titular aún debe publicar y probar los mensajes UMP de privacidad/consentimiento en AdMob. Solo un dispatch manual después de esa prueba puede utilizar el ID comercial.
+- La categoría de edad se autodeclara; no es verificación de identidad o fecha de nacimiento.
 
-## Pruebas de cierre necesarias
+## Copias de seguridad — decisión pendiente
 
-1. Agregar la cuenta del titular como tester de licencia de Google Play, además de estar en la lista del canal de prueba.
-2. Subir el AAB oficial de esta rama al canal interno y aceptar la invitación en el teléfono con la misma cuenta.
-3. Confirmar que Billing devuelve el precio localizado del producto.
-4. Completar compra con instrumento de prueba de licencia, verificarla en el Worker y comprobar desbloqueo de mascotas, escenarios, accesorios y videos personales.
-5. Probar restauración después de cerrar/reabrir la app y, si es posible, reinstalar.
-6. Probar cancelación y compra pendiente sin conceder el contenido.
-7. Probar UMP, opciones de privacidad y banner de prueba con un usuario adulto; confirmar cero solicitudes para menores/edad desconocida.
-8. Comprobar en dispositivo la alarma con pantalla bloqueada, sonido, música, los dos videos gratuitos y la galería. CI no puede sustituir esta prueba física.
+El manifiesto conserva `android:allowBackup="true"` y no define exclusiones para los directorios privados de medios. Android podría incluir datos de la app en sus copias/transferencias según ajustes del dispositivo. La política candidata informa esta posibilidad. Antes de Data safety, el titular debe decidir si mantener backup o excluir medios privados y probar restauración.
 
-## Acciones de Play Console que requieren al titular
+## Pruebas de cierre
 
-- Confirmar el público objetivo real (niños, adolescentes y adultos, si así se distribuye), anuncios, IARC y Seguridad de los datos con base en el AAB final y los SDK incluidos.
-- Revisar las declaraciones de alarmas exactas y USE_FULL_SCREEN_INTENT que Google presente.
-- Confirmar el acceso a producción y los requisitos de prueba cerrada que muestre esa cuenta.
-- Subir el AAB y enviar la versión a revisión. La aprobación pública depende de Google y no puede garantizarse desde el repositorio.
+1. Redeplegar el Worker de la candidata y confirmar `/ready` + `/play-product-check`.
+2. Ejecutar build License Tester con compras habilitadas tras esas comprobaciones.
+3. Subir el AAB al canal Alpha/cerrado; instalar desde Google Play con la misma cuenta agregada a License testing.
+4. Comprobar precio localizado, compra aprobada, `verified=true`, cuatro derechos Premium y restauración.
+5. Confirmar que cancelada/pendiente no desbloquea; probar reembolso/anulación.
+6. Probar UMP, banner de prueba, edad y opciones de privacidad con dispositivo real.
+7. Probar alarma bloqueada, permisos de notificación/exact alarm/full-screen, audio, dos videos gratuitos y controles Stop/Snooze.
+8. Grabar la demostración real de la alerta para Play Console.
+9. Completar declaraciones de Data safety, target audience/Families, anuncios, IARC, política de privacidad y ficha de tienda.
+
+CI confirma estructura, empaquetado y pruebas del Worker. No sustituye pruebas físicas, compra real de licencia ni aprobación de Google Play.
 
 ## Regla de publicación
 
-No declarar la app lista para público hasta superar las pruebas de compra, restauración, UMP, anuncios, permisos y alarmas en dispositivo. Mantener el plan Cloudflare Workers Free y D1 Free; no contratar Cloud Run, no crear otra base y no compartir secretos en el chat.
+No declarar la app lista para el público hasta superar las pruebas de compra, restauración, UMP, anuncios, permisos y alarmas en dispositivo. Mantener Workers Free y D1 Free; no contratar Cloud Run, no crear otra base y no compartir secretos en chat.
