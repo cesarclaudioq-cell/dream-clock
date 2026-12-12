@@ -472,6 +472,35 @@ public class MainActivity extends Activity {
         }
     }
 
+    
+    /**
+     * Los videos gratuitos se muestran en WebView con una ruta asset:...,
+     * pero AlarmActivity reproduce archivos del almacenamiento privado.
+     * Resolver únicamente los dos alias empaquetados en la carpeta ya instalada.
+     */
+    private String resolveGalleryVideoPathForAlarm(String selectedPath) {
+        if (selectedPath == null || selectedPath.trim().isEmpty()) return "";
+        String fileName = null;
+        if ("asset:dreamclock-free-1.mp4".equals(selectedPath)) {
+            fileName = "dreamclock-free-1.mp4";
+        } else if ("asset:dreamclock-free-2.mp4".equals(selectedPath)) {
+            fileName = "dreamclock-free-2.mp4";
+        }
+        if (fileName == null) return selectedPath;
+        try {
+            java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+            java.io.File file = new java.io.File(dir, fileName).getCanonicalFile();
+            if (!file.getParentFile().equals(dir) || !file.isFile() || file.length() <= 0) {
+                android.util.Log.e("DREAMCLOCK_VIDEO", "No se encontró el video gratuito: " + fileName);
+                return "";
+            }
+            return file.getAbsolutePath();
+        } catch (Exception e) {
+            android.util.Log.e("DREAMCLOCK_VIDEO", "No se pudo resolver el video gratuito", e);
+            return "";
+        }
+    }
+
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) { return scheduleTimer(delayMs,tone,volume,pet,accessory); }
@@ -518,7 +547,7 @@ public class MainActivity extends Activity {
                     .setNegativeButton("Después",null).show());
                 getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Falta autorizar alarmas exactas en Android.").apply();return 0;
             }
-            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects);
+            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveGalleryVideoPathForAlarm(galleryVideoPath),showEffects);
             if(id==0)return 0;
             if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
                 AlarmStore.delete(MainActivity.this,id);
@@ -532,7 +561,7 @@ public class MainActivity extends Activity {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
             AlarmScheduler.cancel(MainActivity.this,id);
-            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,galleryVideoPath,showEffects))return false;
+            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveGalleryVideoPathForAlarm(galleryVideoPath),showEffects))return false;
             boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
             if(!ok){AlarmStore.setEnabled(MainActivity.this,id,false);getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo reprogramar la alarma modificada.").apply();return false;}
             getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+id+" modificada y reprogramada para "+t+".").apply();
@@ -656,6 +685,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String getAlarmDiagnostic() { return AlarmDiagnostics.get(MainActivity.this); }
         @JavascriptInterface public String getStoreProductsJson() { return billing == null ? "[]" : billing.productsJson(); }
+        @JavascriptInterface public void refreshStoreProducts() { if (billing != null) billing.refreshProducts(); }
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
