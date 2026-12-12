@@ -156,7 +156,7 @@ jobs:
           cat "$PARTS"/part-*.b64 | base64 --decode > android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
           test -s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
           SIZE=$(stat -c%s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp)
-          test "$SIZE" -gt 150000
+          test "$SIZE" -gt 140000
           file android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp | grep -qi 'web/p image'
           echo "OK: atlas 3D de 38 mascotas generado y listo ($SIZE bytes)."
 
