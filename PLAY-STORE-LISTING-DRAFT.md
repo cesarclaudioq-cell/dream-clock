@@ -1,6 +1,6 @@
-# DREAM CLOCK — Ficha de Google Play (borrador de preparación)
+# DREAM CLOCK 5.2.15 — ficha de Google Play (borrador de preparación)
 
-Estado: borrador para revisión. No publicar ni enviar a producción sin autorización expresa del titular.
+Estado: borrador para la candidata aislada 5.2.15 / versionCode 30. No publicar ni enviar a producción sin autorización expresa del titular.
 
 ## Datos de la ficha
 
@@ -50,7 +50,7 @@ Preparar los siguientes recursos usando capturas reales de la versión candidata
 ## Funciones que no se anuncian todavía
 
 - No anunciar los paquetes Premium ni sus precios hasta que los productos estén creados y las compras se hayan probado de punta a punta.
-- No anunciar la importación Premium de videos personales ni prometer que los dos videos gratuitos son independientes de los archivos auxiliares: la prueba del usuario detectó que, al borrar dos archivos de galería, dejan de funcionar los botones de video gratuito. Por ahora deben conservarse los cuatro archivos y no presentar esa dependencia como resuelta.
+- No anunciar importación Premium de videos personales ni afirmar que el flujo quedó validado hasta completar la prueba en un dispositivo con el AAB candidato. La candidata resuelve las rutas de los dos videos gratuitos al guardar la alarma, pero no se deben borrar archivos auxiliares hasta confirmar en teléfono que ambos videos se seleccionan y reproducen correctamente.
 - No afirmar que las alarmas funcionan en todos los teléfonos o bajo cualquier modo de ahorro de batería.
 - No anunciar publicidad como activa: en la candidata está bloqueada hasta terminar la configuración de AdMob/UMP y las revisiones aplicables.
 
@@ -72,5 +72,5 @@ Preparar los siguientes recursos usando capturas reales de la versión candidata
 ## Protección del proyecto
 
 - La rama estable y la versión usada por los testers no se modifican.
-- Este documento pertenece únicamente a la rama de preparación `dream-clock-release-prep-no-ads`.
+- Este documento pertenece únicamente a la rama de preparación `dream-clock-5.2.15-stable-premium-candidate`.
 - No subir el AAB a Play Console, no distribuir una nueva versión a testers y no publicar sin autorización expresa.
