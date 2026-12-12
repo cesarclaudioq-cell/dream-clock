@@ -34,7 +34,7 @@
 - Android run #595 produced the signed candidate APK/AAB and verified code 30 / versionName 5.2.15 and official package identity, but stopped at a CI guard because the stable store UI did not yet expose the re-query control/purchase-gate status.
 - That missing UI was added in commit `e9027bcb5ee4fd379406aca3e83846db018b86c1`. Android run #596 is rebuilding that corrected source; final success and artifacts are still pending.
 - `DATA-SAFETY-DRAFT-CODE30.md`, `PLAY-CONSOLE-DECLARATIONS-ES.md`, and `PLAY-STORE-LISTING-DRAFT.md` are preparation drafts, not completed Play Console submissions.
-- Public Pages privacy source was updated on `dream-clock-produccion-preparacion`; GitHub Pages deployment run #? is currently queued/in progress at last check. Public URL reachability still needs confirmation.
+- Public Pages privacy source was updated on `dream-clock-produccion-preparacion`. GitHub Pages deployment run ID `48935169868` completed successfully. The URL could not be independently opened from this session, so external content visibility still needs a quick browser check.
 - A CI green result verifies static/package checks; it does not prove behavior on a physical phone, a real Billing purchase, or Play policy approval.
 
 ## Remaining external release gates
