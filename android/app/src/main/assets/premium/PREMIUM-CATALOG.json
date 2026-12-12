@@ -1,7 +1,7 @@
 {
   "pack": "pack_premium_dream_clock",
-  "version": "5.2.16",
-  "status": "visual_presentation_and_lock_screen_candidate",
+  "version": "5.2.17",
+  "status": "full_screen_premium_pet_candidate",
   "counts": {
     "pets": 38,
     "scenes": 8,
@@ -483,8 +483,9 @@
     }
   ],
   "presentation": {
-    "premiumPets": "large_borderless_integrated_scene_presentation",
-    "lockScreen": "uses_the_same_selected_pet_scene_and_accessory_saved_for_each_alarm",
+    "premiumPets": "selected_pet_artwork_fills_the_entire_main_scene_without_a_card_or_square_thumbnail",
+    "lockScreen": "the_same_per_alarm_selected_pet_artwork_fills_the_alarm_screen",
+    "mediaPriority": "an_explicitly_selected_pet_artwork_takes_priority_over_inherited_or_default_video",
     "defaultPet": "none_unless_explicitly_selected",
     "originalPetIdsPreserved": true
   }
