@@ -388,8 +388,10 @@ jobs:
           grep -q "premium-pet-full-background" android/app/src/main/assets/index.html
           grep -q "petAssetPath: petAsset ? petAsset.src" android/app/src/main/assets/index.html
           grep -q "premium-pet-full-active" android/app/src/main/assets/index.html
-          grep -q "width:min(92vw,420px)" android/app/src/main/assets/index.html
-          grep -q "background-size:600% 700%" android/app/src/main/assets/index.html
+          grep -q "object-fit:cover" android/app/src/main/assets/index.html
+          grep -q "pet-transparent" android/app/src/main/assets/index.html
+          grep -q "getSharedPreferences(\"dream_clock\", MODE_PRIVATE).edit()" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "getSharedPreferences(\"dream_clock\", MODE_PRIVATE).getString(\"alarm_presentation_\" + alarmId" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "(!hasChosenPet && explicitVideo)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "Mascota Premium aplicada a pantalla completa" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "loadBundledArtwork(petAssetPath)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
