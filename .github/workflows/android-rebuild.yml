@@ -147,19 +147,6 @@ jobs:
           }
           process.stdout.write("OK: Worker ready; Premium product and Argentina price are active. Use a Play License Tester for the first purchase.\\n");
           NODE
-      - name: Assemble bundled 3D Premium pet atlas
-        shell: bash
-        run: |
-          set -euo pipefail
-          PARTS=android/app/src/main/assets/premium/pets/atlas-parts
-          mkdir -p android/app/src/main/assets/premium/pet-atlas
-          cat "$PARTS"/part-*.b64 | base64 --decode > android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
-          test -s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp
-          SIZE=$(stat -c%s android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp)
-          test "$SIZE" -gt 140000
-          file android/app/src/main/assets/premium/pet-atlas/dream3d-atlas.webp | grep -qi 'web/p image'
-          echo "OK: atlas 3D de 38 mascotas generado y listo ($SIZE bytes)."
-
       - name: Build debug APK
         run: gradle --no-daemon -p android :app:assembleDebug
       - name: Decode permanent signing key
@@ -399,12 +386,13 @@ jobs:
           grep -q "petAssetPath" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "showAlarmPet" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "premium-pet-full-background" android/app/src/main/assets/index.html
+          grep -q "petAssetPath: petAsset ? petAsset.src" android/app/src/main/assets/index.html
           grep -q "premium-pet-full-active" android/app/src/main/assets/index.html
           grep -q "width:min(92vw,420px)" android/app/src/main/assets/index.html
           grep -q "background-size:600% 700%" android/app/src/main/assets/index.html
           grep -q "(!hasChosenPet && explicitVideo)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "Mascota Premium aplicada a pantalla completa" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
-          grep -q "loadBundledPetArtwork" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "loadBundledArtwork(petAssetPath)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "accessoryAssetPath" android/app/src/main/assets/index.html
           echo "OK: la mascota Premium llena el escenario y tiene prioridad sobre un video heredado."
 
@@ -542,7 +530,6 @@ jobs:
           APK_FILES="$(unzip -Z1 "$APK")"
           grep -Fxq 'assets/premium/PREMIUM-CATALOG.json' <<< "$APK_FILES"
           grep -Fxq 'assets/premium/SOURCES-AND-LICENSES.md' <<< "$APK_FILES"
-          grep -Fxq 'assets/premium/pet-atlas/dream3d-atlas.webp' <<< "$APK_FILES"
           for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
             relative="${file#android/app/src/main/assets/}"
             grep -Fxq "assets/$relative" <<< "$APK_FILES"
@@ -552,7 +539,6 @@ jobs:
 
           AAB_FILES="$(unzip -Z1 "$AAB")"
           grep -Fxq 'base/assets/premium/PREMIUM-CATALOG.json' <<< "$AAB_FILES"
-          grep -Fxq 'base/assets/premium/pet-atlas/dream3d-atlas.webp' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-1.mp4' <<< "$AAB_FILES"
           grep -Fxq 'base/assets/dream-gallery/dreamclock-free-2.mp4' <<< "$AAB_FILES"
           for file in $(find "$PREMIUM/pets" -type f \( -name '*.webp' -o -name '*.png' \)) "$PREMIUM"/scenes/*.webp $(find "$PREMIUM/accessories" -type f -name '*.svg'); do
