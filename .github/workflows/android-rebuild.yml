@@ -202,12 +202,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='34'"
+          echo "$BADGING" | grep -q "versionCode='35'"
           echo "$BADGING" | grep -q "versionName='5.2.15'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 34 y versionName 5.2.15."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 35 y versionName 5.2.15."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
@@ -489,16 +489,18 @@ jobs:
           const entries = [...petsBlock.matchAll(/\{id:"([^"]+)",name:"[^"]+",emoji:"([^"]+)",src:"([^"]+)"\}/g)];
           if (entries.length !== 38) throw new Error("Expected 38 Premium pet entries, found " + entries.length);
           if (!html.includes('data-jump="premium"') || !html.includes('id="premiumFolderNavigation"')) throw new Error("Premium folder shortcut is missing.");
-          if (!html.includes("window.selectDreamFreeVideo = function")) throw new Error("Bundled free-video selection handler is missing.");
-          if (!html.includes('choose.addEventListener("click", () => window.selectDreamFreeVideo(item.path, item.name))')) throw new Error("Bundled free-video cards are not wired to the direct click handler.");
-          if (html.includes("if (saved !== true)")) throw new Error("Free-video selection must not depend on a strict native bridge true result.");
-          if (!html.includes("selectedGalleryVideoPath = path;") || !html.includes("savePreferences();")) throw new Error("Free-video selection must update local state and persist preferences.");
-          if (!html.includes('choose.onclick=()=>window.selectDreamFreeVideo(item.path, item.name)')) throw new Error("Free-video cards are not wired to the explicit selection handler.");
+          if (!html.includes("function selectGalleryVideo(path,name)")) throw new Error("Original shared free-video selector is missing.");
+          if (!html.includes("choose.addEventListener(\"click\",()=>selectGalleryVideo(item.path,item.name))")) throw new Error("Free-video cards are not wired to the original selector.");
+          const galleryStart = html.indexOf("function renderGallery(){");
+          const galleryEnd = html.indexOf("function applyHeroImage(){", galleryStart);
+          const videoGallery = html.slice(galleryStart, galleryEnd);
+          if (videoGallery.includes("videoGrid.innerHTML+=")) throw new Error("Video gallery must not rebuild its DOM after registering free-video click listeners.");
+          if (!videoGallery.includes("videoGrid.appendChild(emptyState)")) throw new Error("Safe video-gallery empty state is missing.");
           if (!html.includes('"asset:dreamclock-free-1.mp4"') || !html.includes('"asset:dreamclock-free-2.mp4"')) throw new Error("Both free-video presets must remain selectable.");
           if (!html.includes("window.openPremiumCategory = function")) throw new Error("Premium category navigation is missing.");
           if (!html.includes("window.returnToMainMenu = function")) throw new Error("Explicit return-to-menu handler is missing.");
           const nativeActivity = fs.readFileSync("android/app/src/main/java/com/dreamclock/app/MainActivity.java", "utf8");
-          if (!nativeActivity.includes('"dreamclock-free-1.mp4".equals(lowerName)') || !nativeActivity.includes('"dreamclock-free-2.mp4".equals(lowerName)')) throw new Error("Bundled free videos are not filtered from user gallery results.");
+          for (const duplicate of ["dreamclock-free-1.mp4", "dreamclock-free-2.mp4", "dream_clock_video_vertical_ajustado.mp4", "images.mp4"]) if (!nativeActivity.includes(duplicate)) throw new Error("A duplicate bundled MP4 filter is missing: " + duplicate);
           if (!html.includes("function syncPremiumPetOptions()") || !html.includes("dataset.premiumAssetId")) throw new Error("Premium pet ID-to-option mapping is missing.");
           if (!html.includes('id="premiumPetSelectionStatus"') || !html.includes('is-selected')) throw new Error("Visible Premium pet selection feedback is missing.");
           if (!html.includes('if(document.querySelector("details[open]"))return window.returnToMainMenu();')) throw new Error("Android Back does not handle expanded personalization sections.");

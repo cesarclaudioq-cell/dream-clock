@@ -1677,54 +1677,39 @@ function loadGalleryVideos(){
   try{return JSON.parse(window.DreamClockAndroid.getGalleryVideosJson())||[];}catch(e){return [];}
 }
 
-// Explicit handler for the two bundled free videos.
-// It persists the selection first, then applies the background. No Premium
-// entitlement is required for these two built-in presets.
-window.selectDreamFreeVideo = function(path, name) {
-  const allowed = new Set([
-    "asset:dreamclock-free-1.mp4",
-    "asset:dreamclock-free-2.mp4"
-  ]);
-  const status = document.getElementById("alarmStatus");
-  if (!allowed.has(path)) {
-    if (status) status.textContent = "No se reconoce este video gratuito.";
-    return false;
-  }
+const DREAM_FREE_GALLERY_VIDEOS = [
+  {path:"asset:dreamclock-free-1.mp4",name:"Video gratis 1 · Pescador y ovejitas"},
+  {path:"asset:dreamclock-free-2.mp4",name:"Video gratis 2 · Ovejitas saltando"}
+];
 
-  // Update the visible app state first. Selecting either bundled free video
-  // must never depend on the native bridge's return-value conversion.
-  selectedGalleryVideoPath = path;
-  selectedGalleryImagePath = "";
-  selectedGalleryImageUri = "";
+function selectGalleryVideo(path,name){
+  if(!path)return false;
+  selectedGalleryVideoPath=path;
+  selectedGalleryImagePath="";
+  selectedGalleryImageUri="";
+  let nativeSaved=true;
+  try{
+    if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+      nativeSaved=window.DreamClockAndroid.setSelectedGalleryVideo(path)!==false;
+    }
+  }catch(error){
+    nativeSaved=false;
+    console.warn("No se pudo guardar la selección nativa del video:",error);
+  }
+  // Mostrar el cambio en la galería antes de iniciar la reproducción.
   savePreferences();
   renderGallery();
-  applyHeroImage();
-
-  // Persist natively as a best-effort step. A bridge return value other than
-  // literal false is not treated as a failed selection, so the UI remains usable.
-  let nativeSaved = true;
-  try {
-    if (window.DreamClockAndroid && window.DreamClockAndroid.setSelectedGalleryVideo) {
-      const result = window.DreamClockAndroid.setSelectedGalleryVideo(path);
-      nativeSaved = result !== false;
-    }
-  } catch (error) {
-    nativeSaved = false;
-    console.warn("No se pudo sincronizar la selección nativa del video gratuito:", error);
+  try{applyHeroImage();}catch(error){
+    console.warn("No se pudo aplicar el video como fondo:",error);
   }
-
-  if (status) {
-    status.textContent = nativeSaved
-      ? "✅ Video gratuito seleccionado: " + name
-      : "✅ Video gratuito seleccionado para esta sesión: " + name + ". Android no confirmó el guardado permanente.";
+  const status=document.getElementById("alarmStatus");
+  if(status){
+    status.textContent=nativeSaved
+      ? "✅ Video seleccionado: "+name
+      : "⚠️ Video seleccionado en pantalla, pero no se pudo guardar en Android.";
   }
-
-  // Re-apply after native persistence so the selected card and background
-  // remain in sync even if Android reports a non-standard bridge result.
-  renderGallery();
-  applyHeroImage();
-  return true;
-};
+  return nativeSaved;
+}
 
 function renderGallery(){
   const grid=document.getElementById("galleryGrid");
@@ -1737,16 +1722,26 @@ function renderGallery(){
   const videoSelected=document.getElementById("galleryVideoSelected");
   if(videoGrid) videoGrid.innerHTML="";
   if(videoSelected){
-    const chosenVideo=dreamGalleryVideos.find(x=>x.path===selectedGalleryVideoPath);
+    const chosenVideo=DREAM_FREE_GALLERY_VIDEOS.find(x=>x.path===selectedGalleryVideoPath)
+      || dreamGalleryVideos.find(x=>x.path===selectedGalleryVideoPath);
     if(chosenVideo){
       videoSelected.style.display="flex";videoSelected.innerHTML="";
       const info=document.createElement("div");
       const title=document.createElement("strong");title.textContent="Video elegido como fondo de la pantalla principal";
       const name=document.createElement("div");name.textContent=chosenVideo.name;
       const clear=document.createElement("button");clear.type="button";clear.textContent="Quitar video";
-      clear.onclick=()=>{selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();applyHeroImage();renderGallery();};
+      clear.onclick=()=>{
+        selectedGalleryVideoPath="";
+        if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
+          window.DreamClockAndroid.setSelectedGalleryVideo("");
+        }
+        savePreferences();renderGallery();
+        try{applyHeroImage();}catch(error){console.warn(error);}
+      };
       info.append(title,name,clear);videoSelected.append(info);
-    }else videoSelected.style.display="none";
+    }else{
+      videoSelected.style.display="none";videoSelected.innerHTML="";
+    }
   }
   if(selectedGalleryImagePath){
     const chosen=dreamGalleryImages.find(x=>x.path===selectedGalleryImagePath);
@@ -1784,11 +1779,7 @@ function renderGallery(){
     card.append(img,name,choose,del);grid.appendChild(card);
   });
   if(videoGrid){
-    const presets=[
-      {path:"asset:dreamclock-free-1.mp4",name:"Video gratis 1 · Pescador y ovejitas"},
-      {path:"asset:dreamclock-free-2.mp4",name:"Video gratis 2 · Ovejitas saltando"}
-    ];
-    presets.forEach(item=>{
+    DREAM_FREE_GALLERY_VIDEOS.forEach(item=>{
       const card=document.createElement("div");
       card.className="gallery-card"+(item.path===selectedGalleryVideoPath?" selected":"");
       const preview=document.createElement("div");
@@ -1797,20 +1788,38 @@ function renderGallery(){
       const name=document.createElement("strong");name.textContent=item.name;
       const choose=document.createElement("button");choose.type="button";
       choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar video gratis";
-      choose.setAttribute("aria-pressed", String(item.path === selectedGalleryVideoPath));
-      choose.setAttribute("aria-label", "Usar " + item.name + " como fondo gratuito");
-      choose.addEventListener("click", () => window.selectDreamFreeVideo(item.path, item.name));
+      choose.addEventListener("click",()=>selectGalleryVideo(item.path,item.name));
       card.append(preview,name,choose);videoGrid.appendChild(card);
     });
-    if(!dreamGalleryVideos.length) videoGrid.innerHTML+='<div class="gallery-empty">Todavía no agregaste videos. En esta versión de prueba podés elegir un MP4 desde tu teléfono.</div>';
+    if(!dreamGalleryVideos.length){
+      // No usar innerHTML += aquí: vuelve a crear los nodos y borra
+      // los listeners de los botones gratuitos que acabamos de agregar.
+      const emptyState=document.createElement("div");
+      emptyState.className="gallery-empty";
+      emptyState.textContent="Los 2 videos gratuitos ya están incluidos. Para agregar videos propios, necesitás el acceso correspondiente al Pack Premium.";
+      videoGrid.appendChild(emptyState);
+    }
     dreamGalleryVideos.forEach(item=>{
-      const card=document.createElement("div");card.className="gallery-card"+(item.path===selectedGalleryVideoPath?" selected":"");
-      const preview=document.createElement("div");preview.textContent="🎬 VIDEO MP4";preview.style.cssText="padding:22px;background:#142b4d;border-radius:14px;font-size:22px";
+      const card=document.createElement("div");
+      card.className="gallery-card"+(item.path===selectedGalleryVideoPath?" selected":"");
+      const preview=document.createElement("div");preview.textContent="🎬 VIDEO MP4";
+      preview.style.cssText="padding:22px;background:#142b4d;border-radius:14px;font-size:22px";
       const name=document.createElement("strong");name.textContent=item.name;
-      const choose=document.createElement("button");choose.type="button";choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar como fondo";
-      choose.onclick=()=>{if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo&&!window.DreamClockAndroid.setSelectedGalleryVideo(item.path)){alert("No se pudo guardar la selección del video en Android.");return;}selectedGalleryVideoPath=item.path;selectedGalleryImagePath="";selectedGalleryImageUri="";savePreferences();applyHeroImage();renderGallery();};
+      const choose=document.createElement("button");choose.type="button";
+      choose.textContent=item.path===selectedGalleryVideoPath?"✓ Fondo de video activo":"Usar como fondo";
+      choose.addEventListener("click",()=>selectGalleryVideo(item.path,item.name));
       const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
-      del.onclick=()=>{if(!confirm("¿Eliminar este video de tu galería?"))return;if(window.DreamClockAndroid&&window.DreamClockAndroid.deleteGalleryImage(item.path)){if(selectedGalleryVideoPath===item.path)selectedGalleryVideoPath="";savePreferences();renderGallery();}else alert("No se pudo eliminar el video.");};
+      del.onclick=()=>{
+        if(!confirm("¿Eliminar este video de tu galería?"))return;
+        if(window.DreamClockAndroid&&window.DreamClockAndroid.deleteGalleryImage(item.path)){
+          if(selectedGalleryVideoPath===item.path){
+            selectedGalleryVideoPath="";
+            if(window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");
+            savePreferences();
+          }
+          renderGallery();try{applyHeroImage();}catch(error){console.warn(error);}
+        }else alert("No se pudo eliminar el video.");
+      };
       card.append(preview,name,choose,del);videoGrid.appendChild(card);
     });
   }
@@ -1832,20 +1841,7 @@ function applyHeroImage(){
     video.muted=false;
     video.volume=1;
     if(video.src!==videoUrl){video.src=videoUrl;video.load();}
-    video.onplaying = () => {
-      const status = document.getElementById("alarmStatus");
-      if (status && selectedGalleryVideoPath) status.textContent = "✅ Video gratuito reproduciéndose como fondo.";
-    };
-    video.onerror = () => {
-      const status = document.getElementById("alarmStatus");
-      if (status && selectedGalleryVideoPath) status.textContent = "El video quedó seleccionado, pero Android no pudo reproducir el archivo.";
-      console.warn("Error al cargar el video de fondo:", video.error);
-    };
-    video.play().catch(error=>{
-      console.warn("No se pudo iniciar el video de fondo:",error);
-      const status = document.getElementById("alarmStatus");
-      if (status && selectedGalleryVideoPath) status.textContent = "Video seleccionado. Android no inició la reproducción automática.";
-    });
+    video.play().catch(error=>{console.warn("No se pudo iniciar el audio del video:",error);});
     scene.classList.add("custom-media");
     return;
   }
@@ -1863,13 +1859,7 @@ function onNativeGalleryImageAdded(name,path,uri){
   const status=document.getElementById("alarmStatus");
   if(status)status.textContent="✅ Imagen guardada en tu galería: "+name;
 }
-function onNativeGalleryVideoAdded(name,path){
-  selectedGalleryVideoPath=path;
-  if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo(path);
-  selectedGalleryImagePath="";selectedGalleryImageUri="";  savePreferences();applyHeroImage();renderGallery();
-  const status=document.getElementById("alarmStatus");
-  if(status)status.textContent="✅ Video aplicado como fondo animado: "+name;
-}
+function onNativeGalleryVideoAdded(name,path){selectGalleryVideo(path,name);}
 
 // ==================================
 // RELOJ
