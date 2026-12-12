@@ -1033,6 +1033,50 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #scene[data-scene="premium"] .scene-art,#scene[data-scene="premium"] .sky-glow,#scene[data-scene="premium"] .stars,#scene[data-scene="premium"] .shooting-star,#scene[data-scene="premium"] .moon,#scene[data-scene="premium"] .cloud,#scene[data-scene="premium"] .mountain-back,#scene[data-scene="premium"] .mountains,#scene[data-scene="premium"] .ground,#scene[data-scene="premium"] .river,#scene[data-scene="premium"] .water-light,#scene[data-scene="premium"] .tree,#scene[data-scene="premium"] .second-tree,#scene[data-scene="premium"] .dream,#scene[data-scene="premium"] .ball,#scene[data-scene="premium"] .fisherman{display:none!important}
 #scene[data-scene="premium"] .scene-caption{z-index:10;background:#07172fcc;padding:8px 14px;border-radius:18px;bottom:12px}
 .pet-character .premium-pet-image{display:block;width:100%;height:108px;object-fit:contain;object-position:center bottom}
+
+/* V5.2.18 PETS ONLY: mascotas sin tarjeta, integradas al escenario principal. */
+#scene.premium-pet-active .pet-area{
+  display:block!important;position:absolute!important;inset:0!important;left:0!important;bottom:0!important;
+  width:100%!important;height:100%!important;z-index:7!important;animation:none!important;pointer-events:none!important;
+}
+#scene.premium-pet-active .pet-character{
+  position:absolute!important;inset:0!important;left:0!important;bottom:0!important;width:100%!important;height:100%!important;
+  display:block!important;font-size:0!important;animation:none!important;filter:none!important;
+}
+#scene.premium-pet-active .pet-character .premium-pet-image{
+  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
+  display:block!important;width:92%!important;height:88%!important;max-width:100%!important;object-fit:contain!important;
+  object-position:center bottom!important;border:0!important;border-radius:0!important;background:transparent!important;
+  filter:drop-shadow(0 13px 16px #000b)!important;animation:premiumPetFloatLarge 5s ease-in-out infinite;
+}
+#scene.premium-pet-active .pet-character .premium-pet-full-scene{
+  inset:0!important;left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;
+  max-width:none!important;object-fit:cover!important;object-position:center!important;filter:none!important;
+  animation:premiumPetSceneDrift 9s ease-in-out infinite!important;
+}
+#scene.premium-pet-active .pet-shadow{display:none!important}
+#scene.premium-pet-active .pet-accessory{
+  position:absolute!important;top:34%!important;right:13%!important;left:auto!important;bottom:auto!important;
+  z-index:12!important;width:clamp(58px,19vw,92px)!important;height:clamp(58px,19vw,92px)!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;font-size:42px!important;
+  filter:drop-shadow(0 5px 8px #000b)!important;
+}
+#scene.premium-pet-active .pet-accessory .premium-accessory-image{
+  width:100%!important;height:100%!important;object-fit:contain!important;background:transparent!important;
+  filter:drop-shadow(0 5px 8px #000b)!important;
+}
+#scene.premium-pet-active .dream-header{position:relative!important;z-index:24!important}
+#scene.premium-pet-active .tools-menu{position:relative!important;z-index:25!important}
+#scene.premium-pet-active .scene-caption{z-index:18!important}
+#scene.premium-pet-active .fisherman{display:none!important}
+@keyframes premiumPetFloatLarge{0%,100%{margin-top:0;scale:1}50%{margin-top:-7px;scale:1.015}}
+@keyframes premiumPetSceneDrift{0%,100%{scale:1}50%{scale:1.018}}
+.premium-asset-card .premium-pet-card-art{
+  width:100%!important;height:148px!important;object-fit:contain!important;object-position:center bottom!important;
+  border-radius:0!important;background:transparent!important;filter:drop-shadow(0 7px 8px #0008)!important;
+}
+.premium-asset-card:has(.premium-pet-card-art){padding-top:6px}
+
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 </style>
 </head>
@@ -1521,6 +1565,8 @@ function renderPremiumGrid(containerId, items, entitlementKey, onSelect) {
     image.src = item.src;
     image.alt = item.name;
     image.loading = "lazy";
+    image.decoding = "async";
+    if (containerId === "premiumPetGrid") image.className = "premium-pet-card-art";
     const title = document.createElement("strong");
     title.textContent = item.name;
     const note = document.createElement("small");
@@ -1562,6 +1608,7 @@ function renderPremiumAssetGrids() {
     const petOption = Array.from(petSelect.options).find(option => option.dataset.premiumAssetId === item.id);
     if (petOption) petSelect.selectedIndex = petOption.index;
     localStorage.setItem("dreamPremiumPetAsset", item.id);
+    document.getElementById("showAlarmPet").checked = true;
     applyPet();
     savePreferences();
     const status = document.getElementById("alarmStatus");
@@ -1952,7 +1999,10 @@ function savePreferences() {
     time: document.getElementById("alarmTime").value,
     days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value),
     galleryImagePath: selectedGalleryImagePath,
-    galleryVideoPath: selectedGalleryVideoPath
+    galleryVideoPath: selectedGalleryVideoPath,
+    petAssetId: localStorage.getItem("dreamPremiumPetAsset") || "",
+    sceneAssetId: localStorage.getItem("dreamPremiumSceneAsset") || "",
+    accessoryAssetId: localStorage.getItem("dreamPremiumAccessoryAsset") || ""
   };
 
   try {
@@ -1977,12 +2027,14 @@ function applyScene() {
   const secondTree = document.getElementById("secondTree");
   const fisherman = document.getElementById("fisherman");
   const caption = document.getElementById("sceneCaption");
+  const premiumScene = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
+  if (premiumScene) localStorage.setItem("dreamPremiumSceneAsset", premiumScene.id);
+  else localStorage.removeItem("dreamPremiumSceneAsset");
   if (premiumBackground) premiumBackground.style.display = "none";
   if (scene === "none") {
     sceneElement.dataset.scene = "none";
     return;
   }
-  const premiumScene = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
   if (premiumScene) {
     if (!getDreamEntitlements().dreamclock_themes_pack) {
       document.getElementById("sceneChoice").value = "lake";
@@ -2026,6 +2078,8 @@ function applyScene() {
 function applyPet() {
   const pet = document.getElementById("petChoice").value;
   const petElement = document.getElementById("pet");
+  const petArea = document.getElementById("petArea");
+  const scene = document.getElementById("scene");
   const selectedId = localStorage.getItem("dreamPremiumPetAsset") || "";
   const selectedAsset = DREAM_PREMIUM_PETS.find(item => item.id === selectedId && item.emoji === pet);
   if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
@@ -2033,14 +2087,19 @@ function applyPet() {
     const image = document.createElement("img");
     image.src = selectedAsset.src;
     image.alt = selectedAsset.name;
-    image.className = "premium-pet-image";
-    image.loading = "lazy";
+    image.className = "premium-pet-image " + (selectedAsset.src.toLowerCase().endsWith(".webp") ? "premium-pet-full-scene" : "premium-pet-illustration");
+    image.loading = "eager";
+    image.decoding = "async";
     petElement.appendChild(image);
+    petArea.classList.add("premium-pet-area");
+    scene.classList.add("premium-pet-active");
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
     petElement.textContent = pet;
+    petArea.classList.remove("premium-pet-area");
+    scene.classList.remove("premium-pet-active");
   }
-  document.getElementById("petArea").dataset.pet = pet;
+  petArea.dataset.pet = pet;
 }
 
 function applyAccessory() {
@@ -2101,6 +2160,9 @@ function loadPreferences() {
 
     setIfValid("sceneChoice", p.scene);
     setIfValid("petChoice", p.pet);
+    if (p.petAssetId) localStorage.setItem("dreamPremiumPetAsset", p.petAssetId);
+    if (p.sceneAssetId) localStorage.setItem("dreamPremiumSceneAsset", p.sceneAssetId);
+    if (p.accessoryAssetId) localStorage.setItem("dreamPremiumAccessoryAsset", p.accessoryAssetId);
     document.getElementById("showAlarmPet").checked = p.showAlarmPet === true;
     setIfValid("accessoryChoice", p.accessory);
     setIfValid("alarmEffectsChoice", p.alarmEffects);
@@ -2424,16 +2486,37 @@ function setDreamAlarm() {
       document.getElementById("reminderVolume").value,selectedGalleryImagePath,
       selectedGalleryVideoPath,
       document.getElementById("alarmEffectsChoice").value === "on"];
+    const showSelectedPet = document.getElementById("showAlarmPet").checked;
+    const petAssetId = showSelectedPet ? (localStorage.getItem("dreamPremiumPetAsset") || "") : "";
+    const petAsset = DREAM_PREMIUM_PETS.find(item => item.id === petAssetId);
+    const sceneAssetId = localStorage.getItem("dreamPremiumSceneAsset") || "";
+    const sceneAsset = DREAM_PREMIUM_SCENES.find(item => item.id === sceneAssetId && item.value === document.getElementById("sceneChoice").value);
+    const accessoryAssetId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
+    const accessoryAsset = DREAM_PREMIUM_ACCESSORIES.find(item => item.id === accessoryAssetId && item.emoji === document.getElementById("accessoryChoice").value);
+    const visualArgs = [
+      petAsset ? petAsset.id : "", petAsset ? petAsset.src : "",
+      sceneAsset ? sceneAsset.id : "", sceneAsset ? sceneAsset.src : "",
+      accessoryAsset ? accessoryAsset.id : "", accessoryAsset ? accessoryAsset.src : "",
+      document.getElementById("sceneChoice").value, showSelectedPet
+    ];
     if(editingAlarmId!==null){
       const id=editingAlarmId;
       const ok=window.DreamClockAndroid.updateAlarm(id,...args);
       if(!ok){document.getElementById("alarmStatus").textContent="No se pudieron guardar los cambios. Revisá el permiso de alarmas exactas.";return;}
+      if (window.DreamClockAndroid.saveAlarmVisual) {
+        const visualSaved = window.DreamClockAndroid.saveAlarmVisual(id, ...visualArgs);
+        if (!visualSaved) console.warn("No se pudo guardar la personalización visual de la alarma " + id);
+      }
       editingAlarmId=null;
       document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";
       document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" modificada.";
     }else{
       const id=window.DreamClockAndroid.addAlarm(...args);
       if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
+      if (window.DreamClockAndroid.saveAlarmVisual) {
+        const visualSaved = window.DreamClockAndroid.saveAlarmVisual(id, ...visualArgs);
+        if (!visualSaved) console.warn("No se pudo guardar la personalización visual de la alarma " + id);
+      }
       document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada.";
     }
     refreshAlarmList();return;
@@ -2773,8 +2856,18 @@ function editSavedAlarm(a){
   document.getElementById("alarmTone").value=a.tone||document.getElementById("alarmTone").value;
   document.getElementById("petChoice").value=a.pet||"";
   document.getElementById("showAlarmPet").checked=!!a.pet;
+  if (a.petAssetId) localStorage.setItem("dreamPremiumPetAsset", a.petAssetId);
+  else localStorage.removeItem("dreamPremiumPetAsset");
+  if (a.sceneAssetId) localStorage.setItem("dreamPremiumSceneAsset", a.sceneAssetId);
+  else localStorage.removeItem("dreamPremiumSceneAsset");
+  if (a.accessoryAssetId) localStorage.setItem("dreamPremiumAccessoryAsset", a.accessoryAssetId);
+  else localStorage.removeItem("dreamPremiumAccessoryAsset");
+  if (a.sceneValue && Array.from(document.getElementById("sceneChoice").options).some(o => o.value === a.sceneValue)) {
+    document.getElementById("sceneChoice").value = a.sceneValue;
+  }
   document.getElementById("accessoryChoice").value=a.accessory||"";
   document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
+  applyScene(); applyPet(); applyAccessory();
   selectedGalleryImagePath=a.galleryImagePath||"";
   selectedGalleryVideoPath=a.galleryVideoPath||"";
   document.querySelector(".save-alarm-top").textContent="✓ Guardar cambios";
