@@ -705,54 +705,51 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
-        // Saves only the visual presentation selected for this alarm.
-        // Alarm scheduling, sound, receivers and stored alarm times are untouched.
+        // La apariencia se guarda dentro del mismo registro que hora y medios de ESTA alarma.
+        // SharedPreferences se consulta solo como compatibilidad con versiones anteriores.
         @JavascriptInterface public String getAlarmAppearance(int alarmId) {
-            if (alarmId <= 0) return "";
-            String raw = getSharedPreferences(PREFS, MODE_PRIVATE)
-                .getString("alarm_presentation_" + alarmId, "");
-            if (raw == null || raw.trim().isEmpty()) return "";
-            try {
-                org.json.JSONObject appearance = new org.json.JSONObject(raw);
-                int storedAlarmId = appearance.optInt("alarmId", alarmId); // Compatibilidad con snapshots anteriores.
-                if (storedAlarmId != alarmId) {
-                    android.util.Log.w("DREAMCLOCK_APPEARANCE", "Snapshot visual con ID incorrecto: esperado=" + alarmId + " recibido=" + storedAlarmId);
-                    return "";
-                }
-                return appearance.toString();
-            } catch (Exception e) {
-                android.util.Log.e("DREAMCLOCK_APPEARANCE", "Snapshot visual inválido para alarma " + alarmId, e);
+            if(alarmId<=0)return "";
+            org.json.JSONObject stored=AlarmStore.getAppearance(MainActivity.this,alarmId);
+            if(stored!=null)return stored.toString();
+            String legacy=getSharedPreferences(PREFS,MODE_PRIVATE).getString("alarm_presentation_"+alarmId,"");
+            if(legacy==null||legacy.trim().isEmpty())return "";
+            try{
+                org.json.JSONObject appearance=new org.json.JSONObject(legacy);
+                int storedId=appearance.optInt("alarmId",alarmId);
+                return storedId==alarmId?appearance.toString():"";
+            }catch(Exception e){
+                android.util.Log.e("DREAMCLOCK_APPEARANCE","Snapshot visual antiguo inválido para alarma "+alarmId,e);
                 return "";
             }
         }
-        @JavascriptInterface public boolean saveAlarmAppearance(int alarmId, String json) {
-            if (alarmId <= 0 || json == null || json.length() > 12000) return false;
-            try {
-                org.json.JSONObject appearance = new org.json.JSONObject(json);
-                if (appearance.has("alarmId") && appearance.optInt("alarmId", -1) != alarmId) return false;
-                appearance.put("alarmId", alarmId);
-                appearance.put("schemaVersion", 2);
-                appearance.put("savedAt", System.currentTimeMillis());
-                String key = "alarm_presentation_" + alarmId;
-                String serialized = appearance.toString();
-                android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-                boolean committed = prefs.edit().putString(key, serialized).commit();
-                String verify = prefs.getString(key, "");
-                boolean verified = committed && serialized.equals(verify);
-                android.util.Log.i("DREAMCLOCK_APPEARANCE", "SAVE alarm=" + alarmId + " committed=" + committed + " verified=" + verified
-                    + " pet=" + appearance.optString("petAssetId", appearance.optString("pet", ""))
-                    + " image=" + !appearance.optString("galleryImagePath", "").isEmpty()
-                    + " video=" + !appearance.optString("galleryVideoPath", "").isEmpty());
+        @JavascriptInterface public boolean saveAlarmAppearance(int alarmId,String json) {
+            if(alarmId<=0||json==null||json.length()>12000)return false;
+            try{
+                org.json.JSONObject appearance=new org.json.JSONObject(json);
+                if(appearance.has("alarmId")&&appearance.optInt("alarmId",-1)!=alarmId)return false;
+                appearance.put("alarmId",alarmId);
+                appearance.put("schemaVersion",3);
+                appearance.put("savedAt",System.currentTimeMillis());
+                boolean committed=AlarmStore.saveAppearance(MainActivity.this,alarmId,appearance);
+                org.json.JSONObject verify=AlarmStore.getAppearance(MainActivity.this,alarmId);
+                boolean verified=committed&&verify!=null&&appearance.toString().equals(verify.toString());
+                if(verified)getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("alarm_presentation_"+alarmId).commit();
+                String pet=appearance.optString("petAssetId",appearance.optString("pet",""));
+                android.util.Log.i("DREAMCLOCK_APPEARANCE","SAVE alarm="+alarmId+" committed="+committed+" verified="+verified+" pet="+pet);
+                AlarmDiagnostics.add(MainActivity.this,"APPEARANCE_SAVE id="+alarmId+" verified="+verified+" pet="+pet
+                    +" image="+!appearance.optString("galleryImagePath","").isEmpty()
+                    +" video="+!appearance.optString("galleryVideoPath","").isEmpty());
                 return verified;
-            } catch (Exception e) {
-                android.util.Log.e("DREAMCLOCK_APPEARANCE", "No se pudo guardar la presentación visual de la alarma " + alarmId, e);
+            }catch(Exception e){
+                android.util.Log.e("DREAMCLOCK_APPEARANCE","No se pudo guardar la presentación visual de la alarma "+alarmId,e);
                 return false;
             }
         }
         @JavascriptInterface public boolean clearAlarmAppearance(int alarmId) {
-            if (alarmId <= 0) return false;
-            return getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .remove("alarm_presentation_" + alarmId).commit();
+            if(alarmId<=0)return false;
+            boolean embedded=AlarmStore.clearAppearance(MainActivity.this,alarmId);
+            boolean legacy=getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("alarm_presentation_"+alarmId).commit();
+            return embedded||legacy;
         }
         @JavascriptInterface public String getAlarmDays() {
             int mask = getSharedPreferences(PREFS, MODE_PRIVATE).getInt("alarm_days_mask", 0);
