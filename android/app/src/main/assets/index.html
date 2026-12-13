@@ -2460,19 +2460,29 @@ function syncAllAlarmDays(){
   all.checked=total>0&&checked===total;
 }
 function saveAlarmPresentation(alarmId, selectedPet) {
-  if (!window.DreamClockAndroid || typeof window.DreamClockAndroid.saveAlarmAppearance !== "function") return true;
+  if (!window.DreamClockAndroid || typeof window.DreamClockAndroid.saveAlarmAppearance !== "function") return false;
   const scene = document.getElementById("sceneChoice").value;
-  const petId = selectedPet ? (localStorage.getItem("dreamPremiumPetAsset") || "") : "";
-  const petAsset = petId ? DREAM_PREMIUM_PETS.find(item => item.id === petId && item.emoji === selectedPet) : null;
+  // La opción visible del selector es la fuente de verdad; localStorage solo conserva preferencias globales.
+  const petSelect = document.getElementById("petChoice");
+  const selectedPetOption = petSelect && petSelect.selectedIndex >= 0
+    ? petSelect.options[petSelect.selectedIndex] : null;
+  const petId = selectedPet && selectedPetOption
+    ? String(selectedPetOption.dataset.premiumAssetId || "") : "";
+  const petAsset = petId
+    ? DREAM_PREMIUM_PETS.find(item => item.id === petId && item.emoji === selectedPet) : null;
   const sceneAsset = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
+  const accessoryValue = document.getElementById("accessoryChoice").value;
   const accessoryId = selectedPet ? (localStorage.getItem("dreamPremiumAccessoryAsset") || "") : "";
-  const accessoryAsset = accessoryId ? DREAM_PREMIUM_ACCESSORIES.find(item => item.id === accessoryId) : null;
+  const accessoryAsset = accessoryId
+    ? DREAM_PREMIUM_ACCESSORIES.find(item => item.id === accessoryId && item.emoji === accessoryValue) : null;
   const appearance = {
+    alarmId: Number(alarmId),
+    schemaVersion: 2,
     showAlarmPet: !!selectedPet,
     pet: selectedPet || "",
     petAssetId: petAsset ? petAsset.id : "",
     petAssetPath: petAsset ? petAsset.src : "",
-    accessory: selectedPet ? document.getElementById("accessoryChoice").value : "",
+    accessory: selectedPet ? accessoryValue : "",
     accessoryAssetId: accessoryAsset ? accessoryAsset.id : "",
     scene: scene,
     sceneAssetPath: sceneAsset ? sceneAsset.src : "",
@@ -2481,8 +2491,14 @@ function saveAlarmPresentation(alarmId, selectedPet) {
     galleryImagePath: selectedGalleryImagePath || "",
     galleryVideoPath: selectedGalleryVideoPath || ""
   };
-  try { return window.DreamClockAndroid.saveAlarmAppearance(alarmId, JSON.stringify(appearance)) === true; }
-  catch (error) { console.warn("No se pudo guardar la apariencia de esta alarma:", error); return false; }
+  try {
+    const saved = window.DreamClockAndroid.saveAlarmAppearance(alarmId, JSON.stringify(appearance)) === true;
+    if (!saved) console.error("Android no confirmó el guardado visual de la alarma", alarmId, appearance);
+    return saved;
+  } catch (error) {
+    console.warn("No se pudo guardar la apariencia de esta alarma:", error);
+    return false;
+  }
 }
 function showNativeAlarmDiagnostic() {
   let report = "No se pudo leer el registro técnico de Android.";
@@ -2516,21 +2532,40 @@ function setDreamAlarm() {
       document.getElementById("alarmEffectsChoice").value === "on"];
     if(editingAlarmId!==null){
       const id=editingAlarmId;
+      let previousAppearance="";
+      try {
+        previousAppearance=window.DreamClockAndroid.getAlarmAppearance
+          ? (window.DreamClockAndroid.getAlarmAppearance(id)||"") : "";
+      } catch(error) { console.warn("No se pudo respaldar la apariencia anterior:",error); }
+      // Guardar primero la selección nueva. Si Android no la confirma, no alterar la alarma.
+      const appearanceSaved=saveAlarmPresentation(id, selectedPet);
+      if(!appearanceSaved){
+        document.getElementById("alarmStatus").textContent="⚠️ Android no confirmó la nueva mascota/imagen/video. La alarma anterior quedó sin modificar.";
+        return;
+      }
       const ok=window.DreamClockAndroid.updateAlarm(id,...args);
-      if(!ok){document.getElementById("alarmStatus").textContent="No se pudieron guardar los cambios. Revisá el permiso de alarmas exactas.";return;}
-      const appearanceSaved = saveAlarmPresentation(id, selectedPet);
+      if(!ok){
+        try {
+          if(previousAppearance)window.DreamClockAndroid.saveAlarmAppearance(id,previousAppearance);
+          else if(window.DreamClockAndroid.clearAlarmAppearance)window.DreamClockAndroid.clearAlarmAppearance(id);
+        } catch(error) { console.error("No se pudo restaurar la apariencia anterior:",error); }
+        document.getElementById("alarmStatus").textContent="No se pudieron guardar los cambios de hora. Se restauró la personalización anterior.";
+        return;
+      }
       editingAlarmId=null;
       document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";
-      document.getElementById("alarmStatus").textContent=appearanceSaved
-        ? "✅ Alarma "+time+" modificada con su personalización."
-        : "✅ Alarma "+time+" modificada; no se pudo guardar la personalización visual.";
+      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" modificada con la nueva personalización.";
     }else{
       const id=window.DreamClockAndroid.addAlarm(...args);
       if(!id){document.getElementById("alarmStatus").textContent="No se pudo agregar: "+window.DreamClockAndroid.getAlarmDiagnostic();return;}
-      const appearanceSaved = saveAlarmPresentation(id, selectedPet);
-      document.getElementById("alarmStatus").textContent=appearanceSaved
-        ? "✅ Alarma "+time+" agregada con su personalización."
-        : "✅ Alarma "+time+" agregada; no se pudo guardar la personalización visual.";
+      const appearanceSaved=saveAlarmPresentation(id, selectedPet);
+      if(!appearanceSaved){
+        window.DreamClockAndroid.deleteAlarm(id);
+        document.getElementById("alarmStatus").textContent="⚠️ No se confirmó el guardado de la mascota/imagen/video. La alarma nueva se canceló para no guardar una personalización equivocada.";
+        refreshAlarmList();
+        return;
+      }
+      document.getElementById("alarmStatus").textContent="✅ Alarma "+time+" agregada con su nueva personalización.";
     }
     refreshAlarmList();return;
   }
