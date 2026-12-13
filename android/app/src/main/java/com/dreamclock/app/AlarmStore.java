@@ -53,9 +53,6 @@ public final class AlarmStore {
         try{
             if(time==null||!time.matches("(?:[01]\\d|2[0-3]):[0-5]\\d"))return 0;
             JSONArray a=all(c); int id=prefs(c).getInt("next_alarm_id",1);
-            // An ID can be reused after data migration/reset. Never let a new alarm
-            // inherit a previous alarm's visual presentation from SharedPreferences.
-            prefs(c).edit().remove("alarm_presentation_"+id).commit();
             JSONObject o=new JSONObject();o.put("id",id);o.put("time",time);o.put("pet",pet);o.put("accessory",accessory);o.put("volume",volume);o.put("tone",tone);
             int mask=0;if(days!=null&&!days.trim().isEmpty())for(String d:days.split(",")){int n=Integer.parseInt(d.trim());if(n>=1&&n<=7)mask|=1<<n;}
             o.put("daysMask",mask);o.put("enabled",true);o.put("reminder",reminder==null?"":reminder.trim());o.put("speakReminder",speakReminder);o.put("reminderVolume",reminderVolume==null?"80":reminderVolume);o.put("showEffects",showEffects);
@@ -108,13 +105,7 @@ public final class AlarmStore {
     public static synchronized boolean delete(Context c,int id){
         JSONArray old=all(c),next=new JSONArray();boolean found=false;
         for(int i=0;i<old.length();i++){JSONObject o=old.optJSONObject(i);if(o!=null&&o.optInt("id")==id)found=true;else if(o!=null)next.put(o);}
-        if(found){
-            // Remove the visual payload together with the alarm record so a later
-            // alarm can never resurrect this pet, scene, accessory or gallery media.
-            prefs(c).edit().putString(KEY,next.toString())
-                .remove("alarm_presentation_"+id).commit();
-        }
-        return found;
+        if(found)prefs(c).edit().putString(KEY,next.toString()).apply();return found;
     }
     public static synchronized String json(Context c){return all(c).toString();}
 }
