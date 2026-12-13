@@ -40,7 +40,7 @@ on:
       - dream-clock-5.2.22-clear-stale-alarm-appearance-v45
       - dream-clock-5.2.23-edit-alarm-restore-appearance-v46
       - dream-clock-5.2.25-per-alarm-artwork-audio-diagnostic-v48
-      - dream-clock-5.2.27-single-source-per-alarm-appearance-v50
+      - dream-clock-5.2.28-atomic-alarm-appearance-v51
     paths:
       - "android/**"
       - "*.mp3"
@@ -76,7 +76,7 @@ jobs:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
       # Purchases stay disabled except for the exact one-shot License Tester branch/commit below,
       # or an explicitly selected workflow_dispatch mode after Worker checks.
-      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || ((github.event_name == 'push' && (github.ref == 'refs/heads/dream-clock-5.2.15-premium-personal-media-v38' || github.ref == 'refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39' || github.ref == 'refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42' || github.ref == 'refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43' || github.ref == 'refs/heads/dream-clock-5.2.21-fix-no-default-alarm-video-v44' || github.ref == 'refs/heads/dream-clock-5.2.22-clear-stale-alarm-appearance-v45' || github.ref == 'refs/heads/dream-clock-5.2.23-edit-alarm-restore-appearance-v46' || github.ref == 'refs/heads/dream-clock-5.2.25-per-alarm-artwork-audio-diagnostic-v48' || github.ref == 'refs/heads/dream-clock-5.2.27-single-source-per-alarm-appearance-v50')) && 'true') || 'false' }}
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || ((github.event_name == 'push' && (github.ref == 'refs/heads/dream-clock-5.2.15-premium-personal-media-v38' || github.ref == 'refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39' || github.ref == 'refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42' || github.ref == 'refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43' || github.ref == 'refs/heads/dream-clock-5.2.21-fix-no-default-alarm-video-v44' || github.ref == 'refs/heads/dream-clock-5.2.22-clear-stale-alarm-appearance-v45' || github.ref == 'refs/heads/dream-clock-5.2.23-edit-alarm-restore-appearance-v46' || github.ref == 'refs/heads/dream-clock-5.2.25-per-alarm-artwork-audio-diagnostic-v48' || github.ref == 'refs/heads/dream-clock-5.2.28-atomic-alarm-appearance-v51')) && 'true') || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -127,7 +127,7 @@ jobs:
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.22-clear-stale-alarm-appearance-v45" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.23-edit-alarm-restore-appearance-v46" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.25-per-alarm-artwork-audio-diagnostic-v48" ] || \
-                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.27-single-source-per-alarm-appearance-v50" ]; }; then
+                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.28-atomic-alarm-appearance-v51" ]; }; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
               echo "OK: explicit workflow_dispatch License Tester build requested."
@@ -230,8 +230,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='50'"
-          echo "$BADGING" | grep -q "versionName='5.2.27'"
+          echo "$BADGING" | grep -q "versionCode='51'"
+          echo "$BADGING" | grep -q "versionName='5.2.28'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
@@ -399,7 +399,10 @@ jobs:
       - name: Verify per-alarm visual selection handoff
         run: |
           grep -q "saveAlarmAppearance" android/app/src/main/java/com/dreamclock/app/MainActivity.java
-          grep -q "alarm_presentation_" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q 'put("appearance",appearance)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "migrateAlarmAppearanceStorage" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q 'optJSONObject("appearance")' android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "APPEARANCE_LOAD id=" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "saveAlarmPresentation" android/app/src/main/assets/index.html
           grep -q "petAssetPath" android/app/src/main/assets/index.html
           grep -q "sceneAssetPath" android/app/src/main/assets/index.html
