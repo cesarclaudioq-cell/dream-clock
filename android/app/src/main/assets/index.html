@@ -1777,6 +1777,7 @@ function selectGalleryVideo(path,name){
   selectedGalleryVideoPath=path;
   selectedGalleryImagePath="";
   selectedGalleryImageUri="";
+  document.getElementById("showAlarmPet").checked=false;
   let nativeSaved=true;
   try{
     if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo){
@@ -1851,7 +1852,7 @@ function renderGallery(){
     const name=document.createElement("strong");name.textContent=item.name;
     const choose=document.createElement("button");choose.type="button";
     choose.textContent=item.path===selectedGalleryImagePath?"✓ Fondo seleccionado":"Usar como fondo";
-    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;selectedGalleryVideoPath="";if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();applyHeroImage();renderGallery();};
+    choose.onclick=()=>{selectedGalleryImagePath=item.path;selectedGalleryImageUri=item.uri;selectedGalleryVideoPath="";document.getElementById("showAlarmPet").checked=false;if(window.DreamClockAndroid&&window.DreamClockAndroid.setSelectedGalleryVideo)window.DreamClockAndroid.setSelectedGalleryVideo("");savePreferences();applyHeroImage();renderGallery();};
     const del=document.createElement("button");del.type="button";del.textContent="🗑️ Eliminar";
     del.onclick=()=>{
       if(!confirm("¿Eliminar esta imagen de tu galería?"))return;
