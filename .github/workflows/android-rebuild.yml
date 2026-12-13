@@ -577,19 +577,19 @@ jobs:
           if (missingImages.length) throw new Error("Premium pet image files are missing: " + missingImages.join(", "));
           process.stdout.write("OK: las 38 mascotas tienen imagen y opción seleccionable.\n");
           NODE
-       - name: Verify full-screen Premium artwork on home and lock alarm
-         shell: bash
-         run: |
-           set -euo pipefail
-           HTML=android/app/src/main/assets/index.html
-           ALARM=android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
-           grep -q "premium-pet-fullscreen" "$HTML"
-           grep -q "premium-pet-image-fullscene" "$HTML"
-           grep -q "premium-pet-image-cutout" "$HTML"
-           grep -q "isFullSceneArtwork" "$ALARM"
-           grep -q "ImageView.ScaleType.CENTER_CROP" "$ALARM"
-           grep -q "FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT" "$ALARM"
-           echo "OK: Premium artwork fills the home scene and lock-screen canvas; alarm controls remain layered above it."
+      - name: Verify full-screen Premium artwork on home and lock alarm
+        shell: bash
+        run: |
+          set -euo pipefail
+          HTML=android/app/src/main/assets/index.html
+          ALARM=android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q "premium-pet-fullscreen" "$HTML"
+          grep -q "premium-pet-image-fullscene" "$HTML"
+          grep -q "premium-pet-image-cutout" "$HTML"
+          grep -q "isFullSceneArtwork" "$ALARM"
+          grep -q "ImageView.ScaleType.CENTER_CROP" "$ALARM"
+          grep -q "FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT" "$ALARM"
+          echo "OK: Premium artwork fills the home scene and lock-screen canvas; alarm controls remain layered above it."
       - uses: actions/upload-artifact@v4
         with:
           name: DREAM-CLOCK-ANDROID-REBUILD
