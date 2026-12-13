@@ -869,6 +869,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String getStoreEntitlementsJson() { return billing == null ? "{}" : billing.entitlementsJson(); }
         @JavascriptInterface public boolean buyStoreProduct(String productId) { return billing != null && billing.buy(productId); }
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
+        @JavascriptInterface public void logAlarmPetSelection(int alarmId,String requestedPet,String dropdownPet,String optionLabel,String optionAssetId,String storedAssetId,String resolvedAssetId) {
+            String details="PET_SELECTION_CAPTURE id="+alarmId
+                +" requested="+(requestedPet==null?"":requestedPet)
+                +" dropdown="+(dropdownPet==null?"":dropdownPet)
+                +" option="+(optionLabel==null?"":optionLabel.replace("\\n"," "))
+                +" optionAssetId="+(optionAssetId==null?"":optionAssetId)
+                +" storedAssetId="+(storedAssetId==null?"":storedAssetId)
+                +" resolvedAssetId="+(resolvedAssetId==null?"":resolvedAssetId);
+            AlarmDiagnostics.add(MainActivity.this,details);
+        }
         // The visual snapshot is stored inside the same alarms_json row as the alarm ID/time.
         // This removes the second lookup key that could be shared by two historical duplicate IDs.
         @JavascriptInterface public String getAlarmAppearance(int alarmId) {
