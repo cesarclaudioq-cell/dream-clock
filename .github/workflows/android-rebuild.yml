@@ -401,6 +401,7 @@ jobs:
           grep -q "saveAlarmAppearance" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q 'put("appearance",appearance)' android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "migrateAlarmAppearanceStorage" android/app/src/main/java/com/dreamclock/app/MainActivity.java
+          grep -q "resolveVideoPathForSpecificAlarm" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q 'optJSONObject("appearance")' android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "APPEARANCE_LOAD id=" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "saveAlarmPresentation" android/app/src/main/assets/index.html
