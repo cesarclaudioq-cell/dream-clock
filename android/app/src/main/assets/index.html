@@ -1974,11 +1974,35 @@ setInterval(updateClock, 1000);
 
 function savePreferences() {
 
+  const petSelect = document.getElementById("petChoice");
+  const selectedPet = String(petSelect ? petSelect.value : "");
+  const selectedPetOption = petSelect && petSelect.selectedIndex >= 0
+    ? petSelect.options[petSelect.selectedIndex] : null;
+  const optionPetAssetId = selectedPetOption
+    ? String(selectedPetOption.dataset.premiumAssetId || "") : "";
+  const optionPetAsset = optionPetAssetId
+    ? DREAM_PREMIUM_PETS.find(item => item.id === optionPetAssetId && item.emoji === selectedPet) : null;
+  const rememberedPetAssetId = localStorage.getItem("dreamPremiumPetAsset") || "";
+  const rememberedPetAsset = rememberedPetAssetId
+    ? DREAM_PREMIUM_PETS.find(item => item.id === rememberedPetAssetId && item.emoji === selectedPet) : null;
+
+  const accessorySelect = document.getElementById("accessoryChoice");
+  const selectedAccessory = String(accessorySelect ? accessorySelect.value : "");
+  const selectedAccessoryOption = accessorySelect && accessorySelect.selectedIndex >= 0
+    ? accessorySelect.options[accessorySelect.selectedIndex] : null;
+  const optionAccessoryAssetId = selectedAccessoryOption
+    ? String(selectedAccessoryOption.dataset.premiumAssetId || "") : "";
+  const optionAccessoryAsset = optionAccessoryAssetId
+    ? DREAM_PREMIUM_ACCESSORIES.find(item => item.id === optionAccessoryAssetId && item.emoji === selectedAccessory) : null;
+  const rememberedAccessoryAssetId = localStorage.getItem("dreamPremiumAccessoryAsset") || "";
+  const rememberedAccessoryAsset = rememberedAccessoryAssetId
+    ? DREAM_PREMIUM_ACCESSORIES.find(item => item.id === rememberedAccessoryAssetId && item.emoji === selectedAccessory) : null;
+
   const preferences = {
     scene: document.getElementById("sceneChoice").value,
-    pet: document.getElementById("petChoice").value,
+    pet: selectedPet,
     showAlarmPet: document.getElementById("showAlarmPet").checked,
-    accessory: document.getElementById("accessoryChoice").value,
+    accessory: selectedAccessory,
     alarmEffects: document.getElementById("alarmEffectsChoice").value,
     theme: document.getElementById("themeChoice").value,
     tone: document.getElementById("alarmTone").value,
@@ -1987,9 +2011,13 @@ function savePreferences() {
     days: Array.from(document.querySelectorAll(".alarm-day:checked")).map(day => day.value),
     galleryImagePath: selectedGalleryImagePath,
     galleryVideoPath: selectedGalleryVideoPath,
-    premiumPetAssetId: localStorage.getItem("dreamPremiumPetAsset") || "",
-    premiumAccessoryAssetId: localStorage.getItem("dreamPremiumAccessoryAsset") || ""
+    premiumPetAssetId: optionPetAsset ? optionPetAsset.id : (rememberedPetAsset ? rememberedPetAsset.id : ""),
+    premiumAccessoryAssetId: optionAccessoryAsset ? optionAccessoryAsset.id : (rememberedAccessoryAsset ? rememberedAccessoryAsset.id : "")
   };
+  if (preferences.premiumPetAssetId) localStorage.setItem("dreamPremiumPetAsset", preferences.premiumPetAssetId);
+  else localStorage.removeItem("dreamPremiumPetAsset");
+  if (preferences.premiumAccessoryAssetId) localStorage.setItem("dreamPremiumAccessoryAsset", preferences.premiumAccessoryAssetId);
+  else localStorage.removeItem("dreamPremiumAccessoryAsset");
 
   try {
     localStorage.setItem(
