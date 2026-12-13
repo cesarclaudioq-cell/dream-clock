@@ -36,6 +36,7 @@ on:
       - dream-clock-5.2.16-premium-3d-pets-lockscreen-v39
       - dream-clock-5.2.19-premium-fullscreen-images-v42
       - dream-clock-5.2.20-fix-no-default-alarm-video-v43
+      - dream-clock-5.2.21-fix-no-default-alarm-video-v44
     paths:
       - "android/**"
       - "*.mp3"
@@ -71,7 +72,7 @@ jobs:
       PREMIUM_BACKEND_URL: https://dream-clock-premium.cesar-claudio-q.workers.dev
       # Purchases stay disabled except for the exact one-shot License Tester branch/commit below,
       # or an explicitly selected workflow_dispatch mode after Worker checks.
-      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || ((github.event_name == 'push' && (github.ref == 'refs/heads/dream-clock-5.2.15-premium-personal-media-v38' || github.ref == 'refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39' || github.ref == 'refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42' || github.ref == 'refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43')) && 'true') || 'false' }}
+      DREAM_CLOCK_PURCHASES_ENABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.purchases_mode == 'ENABLE_FOR_LICENSE_TEST_AFTER_WORKER_DEPLOYED' && 'true') || ((github.event_name == 'push' && (github.ref == 'refs/heads/dream-clock-5.2.15-premium-personal-media-v38' || github.ref == 'refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39' || github.ref == 'refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42' || github.ref == 'refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43' || github.ref == 'refs/heads/dream-clock-5.2.21-fix-no-default-alarm-video-v44')) && 'true') || 'false' }}
       # El banner se habilita solo con control de edad + UMP. Los pushes y los dispatches normales usan IDs de prueba.
       DREAM_CLOCK_ADS_ENABLED: 'true'
       DREAM_CLOCK_ADS_TEST_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.ads_mode == 'LIVE_AFTER_ADMOB_CONSENT_CONFIRMED' && 'false' || 'true' }}
@@ -117,7 +118,8 @@ jobs:
                { [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-personal-media-v38" ] || \
                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39" ] || \
                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42" ] || \
-                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43" ]; }; then
+                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43" ] || \
+                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.21-fix-no-default-alarm-video-v44" ]; }; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
               echo "OK: explicit workflow_dispatch License Tester build requested."
@@ -220,12 +222,12 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           BADGING=$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")
           echo "$BADGING" | grep -q "package: name='com.cesarclaudioq.dreamclock'"
-          echo "$BADGING" | grep -q "versionCode='43'"
-          echo "$BADGING" | grep -q "versionName='5.2.20'"
+          echo "$BADGING" | grep -q "versionCode='44'"
+          echo "$BADGING" | grep -q "versionName='5.2.21'"
           ! echo "$BADGING" | grep -q "com.cesarclaudioq.dreamclock.preview"
           unzip -t "$AAB"
           unzip -l "$AAB" | grep -q 'base/manifest/AndroidManifest.xml'
-          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 43 y versionName 5.2.20."
+          echo "OK: AAB candidato de Play con identificador definitivo, versionCode 44 y versionName 5.2.21."
       - name: Verify Google Play Billing integration
         run: |
           grep -q "com.android.billingclient:billing:9.1.0" android/app/build.gradle
