@@ -714,9 +714,23 @@ public class MainActivity extends Activity {
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
             AlarmScheduler.cancel(MainActivity.this,id);
             if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveVideoPathForSpecificAlarm(galleryVideoPath),showEffects))return false;
+            // A one-shot alarm is disabled by AlarmReceiver immediately after it rings.
+            // Editing it means the user is explicitly scheduling it again, so reactivate it
+            // before AlarmScheduler.scheduleNext checks the enabled flag.
+            if(!AlarmStore.setEnabled(MainActivity.this,id,true)){
+                AlarmDiagnostics.add(MainActivity.this,"ALARM_EDIT_REACTIVATE_FAILED id="+id);
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo volver a activar la alarma modificada.").apply();
+                return false;
+            }
+            AlarmDiagnostics.add(MainActivity.this,"ALARM_EDIT_REACTIVATED id="+id+" pet="+(p==null?"":p));
             boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
-            if(!ok){AlarmStore.setEnabled(MainActivity.this,id,false);getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo reprogramar la alarma modificada.").apply();return false;}
-            getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+id+" modificada y reprogramada para "+t+".").apply();
+            if(!ok){
+                AlarmStore.setEnabled(MainActivity.this,id,false);
+                AlarmDiagnostics.add(MainActivity.this,"ALARM_EDIT_RESCHEDULE_FAILED id="+id);
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo reprogramar la alarma modificada.").apply();
+                return false;
+            }
+            getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+id+" modificada, reactivada y reprogramada para "+t+".").apply();
             return true;
         }
         @JavascriptInterface public boolean setAlarmEnabled(int id,boolean enabled) {
