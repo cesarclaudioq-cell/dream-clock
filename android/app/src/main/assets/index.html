@@ -1592,6 +1592,8 @@ function renderPremiumAssetGrids() {
     const petSelect = document.getElementById("petChoice");
     const petOption = Array.from(petSelect.options).find(option => option.dataset.premiumAssetId === item.id);
     if (petOption) petSelect.selectedIndex = petOption.index;
+    // Elegir una mascota implica mostrarla cuando suene la alarma.
+    document.getElementById("showAlarmPet").checked = true;
     localStorage.setItem("dreamPremiumPetAsset", item.id);
     applyPet();
     savePreferences();
@@ -2302,6 +2304,8 @@ document.getElementById("petChoice").addEventListener(
       ? selectedOption.dataset.premiumAssetId : "";
     if (assetId) localStorage.setItem("dreamPremiumPetAsset", assetId);
     else localStorage.removeItem("dreamPremiumPetAsset");
+    // Mantener sincronizada la opción de visibilidad con la mascota elegida.
+    document.getElementById("showAlarmPet").checked = !!select.value;
     applyPet();
     savePreferences();
     renderPremiumAssetGrids();
