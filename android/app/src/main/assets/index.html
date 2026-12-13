@@ -1040,23 +1040,23 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 @keyframes premiumPetWander{0%,100%{transform:translate(0,0) rotate(-1deg)}25%{transform:translate(-7px,-5px) rotate(1.5deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(-2px,-4px) rotate(1deg)}}
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
 /* PREMIUM FULL-SCREEN ARTWORK — visual layer only. */
-#scene.premium-pet-fullscreen:not(.custom-media) .scene-art,
-#scene.premium-pet-fullscreen:not(.custom-media) .sky-glow,
-#scene.premium-pet-fullscreen:not(.custom-media) .stars,
-#scene.premium-pet-fullscreen:not(.custom-media) .shooting-star,
-#scene.premium-pet-fullscreen:not(.custom-media) .moon,
-#scene.premium-pet-fullscreen:not(.custom-media) .cloud,
-#scene.premium-pet-fullscreen:not(.custom-media) .mountain-back,
-#scene.premium-pet-fullscreen:not(.custom-media) .mountains,
-#scene.premium-pet-fullscreen:not(.custom-media) .ground,
-#scene.premium-pet-fullscreen:not(.custom-media) .river,
-#scene.premium-pet-fullscreen:not(.custom-media) .water-light,
-#scene.premium-pet-fullscreen:not(.custom-media) .tree,
-#scene.premium-pet-fullscreen:not(.custom-media) .second-tree,
-#scene.premium-pet-fullscreen:not(.custom-media) .dream,
-#scene.premium-pet-fullscreen:not(.custom-media) .ball,
-#scene.premium-pet-fullscreen:not(.custom-media) .fisherman,
-#scene.premium-pet-fullscreen:not(.custom-media) #premiumSceneBackground{display:none!important}
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .scene-art,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .sky-glow,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .stars,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .shooting-star,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .moon,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .cloud,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .mountain-back,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .mountains,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .ground,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .river,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .water-light,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .tree,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .second-tree,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .dream,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .ball,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) .fisherman,
+#scene.premium-pet-fullscreen.premium-pet-fullscene:not(.custom-media) #premiumSceneBackground{display:none!important}
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea{position:absolute!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:2!important;animation:none!important;transform:none!important;pointer-events:none!important}
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-character{position:absolute!important;inset:0!important;left:0!important;bottom:0!important;width:100%!important;height:100%!important;display:block!important;font-size:0!important}
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea .premium-pet-image{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;background:transparent!important}
@@ -2076,11 +2076,13 @@ function applyPet() {
     petElement.appendChild(image);
     petArea.classList.add("premium-3d-active");
     sceneElement.classList.add("premium-pet-fullscreen");
+    sceneElement.classList.toggle("premium-pet-fullscene",
+      selectedAsset.src.toLowerCase().endsWith(".webp"));
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
     petElement.textContent = pet;
     petArea.classList.remove("premium-3d-active");
-    sceneElement.classList.remove("premium-pet-fullscreen");
+    sceneElement.classList.remove("premium-pet-fullscreen", "premium-pet-fullscene");
   }
   petArea.dataset.pet = pet;
 }
