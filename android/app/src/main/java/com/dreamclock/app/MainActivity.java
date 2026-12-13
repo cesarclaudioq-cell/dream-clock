@@ -707,6 +707,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void restoreStorePurchases() { if (billing != null) billing.restore(); }
         // Saves only the visual presentation selected for this alarm.
         // Alarm scheduling, sound, receivers and stored alarm times are untouched.
+        @JavascriptInterface public String getAlarmAppearance(int alarmId) {
+            if (alarmId <= 0) return "";
+            return getSharedPreferences(PREFS, MODE_PRIVATE)
+                .getString("alarm_presentation_" + alarmId, "");
+        }
         @JavascriptInterface public boolean saveAlarmAppearance(int alarmId, String json) {
             if (alarmId <= 0 || json == null || json.length() > 12000) return false;
             try {
