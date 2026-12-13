@@ -2134,6 +2134,23 @@ function loadPreferences() {
 
     const p = JSON.parse(saved);
 
+    // Restore Premium asset IDs with their visible pet/accessory values.
+    // This prevents a reopened WebView from reusing an ID from an older selection.
+    if (typeof p.premiumPetAssetId === "string") {
+      const savedPetAsset = DREAM_PREMIUM_PETS.find(item =>
+        item.id === p.premiumPetAssetId && item.emoji === String(p.pet || "")
+      );
+      if (savedPetAsset) localStorage.setItem("dreamPremiumPetAsset", savedPetAsset.id);
+      else localStorage.removeItem("dreamPremiumPetAsset");
+    }
+    if (typeof p.premiumAccessoryAssetId === "string") {
+      const savedAccessoryAsset = DREAM_PREMIUM_ACCESSORIES.find(item =>
+        item.id === p.premiumAccessoryAssetId && item.emoji === String(p.accessory || "")
+      );
+      if (savedAccessoryAsset) localStorage.setItem("dreamPremiumAccessoryAsset", savedAccessoryAsset.id);
+      else localStorage.removeItem("dreamPremiumAccessoryAsset");
+    }
+
     const setIfValid = (id, value) => {
 
       const element = document.getElementById(id);
@@ -2471,10 +2488,42 @@ function saveAlarmPresentation(alarmId, selectedPet) {
   const petSelect = document.getElementById("petChoice");
   const selectedPetOption = petSelect && petSelect.selectedIndex >= 0
     ? petSelect.options[petSelect.selectedIndex] : null;
-  const petId = selectedPet && selectedPetOption
+  const dropdownPet = petSelect ? String(petSelect.value || "") : "";
+  const requestedPet = selectedPet == null ? "" : String(selectedPet);
+  const optionAssetId = selectedPetOption
     ? String(selectedPetOption.dataset.premiumAssetId || "") : "";
-  const petAsset = petId
-    ? DREAM_PREMIUM_PETS.find(item => item.id === petId && item.emoji === selectedPet) : null;
+  const storedAssetId = localStorage.getItem("dreamPremiumPetAsset") || "";
+  const optionPetAsset = optionAssetId
+    ? DREAM_PREMIUM_PETS.find(item => item.id === optionAssetId && item.emoji === requestedPet) : null;
+  const storedPetAsset = storedAssetId
+    ? DREAM_PREMIUM_PETS.find(item => item.id === storedAssetId && item.emoji === requestedPet) : null;
+  // The visible option is authoritative; a saved ID is only a safe fallback when it matches that pet.
+  const petAsset = optionPetAsset || storedPetAsset;
+  const petId = petAsset ? petAsset.id : "";
+  if (window.DreamClockAndroid && window.DreamClockAndroid.logAlarmPetSelection) {
+    try {
+      window.DreamClockAndroid.logAlarmPetSelection(
+        Number(alarmId), requestedPet, dropdownPet,
+        selectedPetOption ? selectedPetOption.textContent : "",
+        optionAssetId, storedAssetId, petId
+      );
+    } catch (error) {
+      console.warn("No se pudo registrar el diagnóstico de mascota:", error);
+    }
+  }
+  if (requestedPet && requestedPet !== dropdownPet) {
+    console.error("Selección de mascota inconsistente; se cancela el guardado visual", {
+      requestedPet, dropdownPet, optionAssetId, storedAssetId
+    });
+    return false;
+  }
+  if (requestedPet && selectedPetOption
+      && selectedPetOption.dataset.premium === "dreamclock_pets_pack" && !petAsset) {
+    console.error("Mascota Premium sin recurso asociado; se cancela el guardado visual", {
+      requestedPet, optionAssetId, storedAssetId
+    });
+    return false;
+  }
   const sceneAsset = DREAM_PREMIUM_SCENES.find(item => item.value === scene);
   const accessoryValue = document.getElementById("accessoryChoice").value;
   const accessoryId = selectedPet ? (localStorage.getItem("dreamPremiumAccessoryAsset") || "") : "";
