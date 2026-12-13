@@ -1039,6 +1039,31 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #petArea.premium-3d-active .pet-shadow{left:30px;width:118px;bottom:-3px}
 @keyframes premiumPetWander{0%,100%{transform:translate(0,0) rotate(-1deg)}25%{transform:translate(-7px,-5px) rotate(1.5deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(-2px,-4px) rotate(1deg)}}
 .pet-accessory .premium-accessory-image{display:block;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0008)}
+/* PREMIUM FULL-SCREEN ARTWORK — visual layer only. */
+#scene.premium-pet-fullscreen:not(.custom-media) .scene-art,
+#scene.premium-pet-fullscreen:not(.custom-media) .sky-glow,
+#scene.premium-pet-fullscreen:not(.custom-media) .stars,
+#scene.premium-pet-fullscreen:not(.custom-media) .shooting-star,
+#scene.premium-pet-fullscreen:not(.custom-media) .moon,
+#scene.premium-pet-fullscreen:not(.custom-media) .cloud,
+#scene.premium-pet-fullscreen:not(.custom-media) .mountain-back,
+#scene.premium-pet-fullscreen:not(.custom-media) .mountains,
+#scene.premium-pet-fullscreen:not(.custom-media) .ground,
+#scene.premium-pet-fullscreen:not(.custom-media) .river,
+#scene.premium-pet-fullscreen:not(.custom-media) .water-light,
+#scene.premium-pet-fullscreen:not(.custom-media) .tree,
+#scene.premium-pet-fullscreen:not(.custom-media) .second-tree,
+#scene.premium-pet-fullscreen:not(.custom-media) .dream,
+#scene.premium-pet-fullscreen:not(.custom-media) .ball,
+#scene.premium-pet-fullscreen:not(.custom-media) .fisherman,
+#scene.premium-pet-fullscreen:not(.custom-media) #premiumSceneBackground{display:none!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea{position:absolute!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;z-index:2!important;animation:none!important;transform:none!important;pointer-events:none!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-character{position:absolute!important;inset:0!important;left:0!important;bottom:0!important;width:100%!important;height:100%!important;display:block!important;font-size:0!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .premium-pet-image{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;background:transparent!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .premium-pet-image-fullscene{object-fit:cover!important;object-position:center center!important;filter:none!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .premium-pet-image-cutout{object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 12px 18px #000b)!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-shadow{display:none!important}
+#scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-accessory{top:14%!important;right:10%!important;left:auto!important;z-index:4!important;font-size:38px!important}
 </style>
 </head>
 
@@ -2034,6 +2059,7 @@ function applyPet() {
   const pet = document.getElementById("petChoice").value;
   const petElement = document.getElementById("pet");
   const petArea = document.getElementById("petArea");
+  const sceneElement = document.getElementById("scene");
   const selectedId = localStorage.getItem("dreamPremiumPetAsset") || "";
   const selectedAsset = DREAM_PREMIUM_PETS.find(item => item.id === selectedId && item.emoji === pet);
   if (selectedAsset && getDreamEntitlements().dreamclock_pets_pack) {
@@ -2041,14 +2067,20 @@ function applyPet() {
     const image = document.createElement("img");
     image.src = selectedAsset.src;
     image.alt = selectedAsset.name;
-    image.className = "premium-pet-image";
-    image.loading = "lazy";
+    image.className = "premium-pet-image " +
+      (selectedAsset.src.toLowerCase().endsWith(".webp")
+        ? "premium-pet-image-fullscene"
+        : "premium-pet-image-cutout");
+    image.loading = "eager";
+    image.decoding = "async";
     petElement.appendChild(image);
     petArea.classList.add("premium-3d-active");
+    sceneElement.classList.add("premium-pet-fullscreen");
   } else {
     if (selectedId) localStorage.removeItem("dreamPremiumPetAsset");
     petElement.textContent = pet;
     petArea.classList.remove("premium-3d-active");
+    sceneElement.classList.remove("premium-pet-fullscreen");
   }
   petArea.dataset.pet = pet;
 }
