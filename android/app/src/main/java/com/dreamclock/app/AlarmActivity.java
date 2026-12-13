@@ -169,8 +169,12 @@ public class AlarmActivity extends Activity {
         FrameLayout root = new FrameLayout(this);
         ImageView fullArtwork = null;
         TextureView alarmVideo = null;
-        String galleryVideoPath = getIntent().getStringExtra("galleryVideoPath");
-        android.util.Log.i("DREAMCLOCK_VIDEO", "AlarmActivity recibió ruta: " + galleryVideoPath);
+        // Leer solo el video guardado en ESTA alarma. El intent puede traer
+        // una selección global antigua; nunca debe sustituir una selección vacía.
+        int savedAlarmId = getIntent().getIntExtra("alarmId", -1);
+        org.json.JSONObject savedAlarm = savedAlarmId > 0 ? AlarmStore.get(this, savedAlarmId) : null;
+        String galleryVideoPath = savedAlarm == null ? "" : savedAlarm.optString("galleryVideoPath", "");
+        android.util.Log.i("DREAMCLOCK_VIDEO", "Video guardado para alarma " + savedAlarmId + ": " + galleryVideoPath);
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
             android.util.Log.i("DREAMCLOCK_VIDEO", "Archivo existe=" + videoFile.isFile() + " bytes=" + (videoFile.isFile() ? videoFile.length() : 0));
