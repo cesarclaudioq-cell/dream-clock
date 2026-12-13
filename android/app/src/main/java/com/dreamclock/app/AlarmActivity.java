@@ -180,9 +180,31 @@ public class AlarmActivity extends Activity {
             String selectedAppearanceVideo = appearance.optString("galleryVideoPath", "").trim();
             if (selectedAppearanceVideo.isEmpty()) {
                 galleryVideoPath = "";
-            } else if (!selectedAppearanceVideo.startsWith("asset:")) {
+            } else if (selectedAppearanceVideo.startsWith("asset:")) {
+                // Resolver el alias elegido explícitamente. Nunca conservar el video
+                // anterior de AlarmStore cuando la selección actual es un video incluido.
+                String bundledName = null;
+                if ("asset:dreamclock-free-1.mp4".equals(selectedAppearanceVideo)) {
+                    bundledName = "dreamclock-free-1.mp4";
+                } else if ("asset:dreamclock-free-2.mp4".equals(selectedAppearanceVideo)) {
+                    bundledName = "dreamclock-free-2.mp4";
+                }
+                if (bundledName == null) {
+                    galleryVideoPath = "";
+                } else {
+                    try {
+                        java.io.File dir = new java.io.File(getFilesDir(), "dream-gallery").getCanonicalFile();
+                        java.io.File selected = new java.io.File(dir, bundledName).getCanonicalFile();
+                        galleryVideoPath = selected.getParentFile().equals(dir)
+                                && selected.isFile() && selected.length() > 0
+                            ? selected.getAbsolutePath() : "";
+                    } catch (Exception e) {
+                        galleryVideoPath = "";
+                        android.util.Log.e("DREAMCLOCK_VIDEO", "No se pudo resolver el video incluido elegido", e);
+                    }
+                }
+            } else {
                 // Los videos propios se guardan con su ruta privada.
-                // Los alias asset: se resuelven a la ruta nativa ya validada en AlarmStore.
                 galleryVideoPath = selectedAppearanceVideo;
             }
         }
