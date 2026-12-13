@@ -122,7 +122,7 @@ jobs:
                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.21-fix-no-default-alarm-video-v44" ] || \
-                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.22-clear-stale-alarm-appearance-v45" ] || \\
+                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.22-clear-stale-alarm-appearance-v45" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.23-edit-alarm-restore-appearance-v46" ]; }; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
