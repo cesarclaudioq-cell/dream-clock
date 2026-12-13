@@ -1064,6 +1064,15 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea .premium-pet-image-cutout{object-fit:contain!important;object-position:center bottom!important;filter:drop-shadow(0 12px 18px #000b)!important}
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-shadow{display:none!important}
 #scene.premium-pet-fullscreen:not(.custom-media) #petArea .pet-accessory{top:14%!important;right:10%!important;left:auto!important;z-index:4!important;font-size:38px!important}
+
+/* FIX 5.2.31: el fondo de galería debe quedar por encima del arte base.
+   La regla HOME V2 de más abajo volvía a mostrar el pescador y tapaba el video. */
+#scene.custom-media[data-scene="lake"] .scene-art,
+#scene.custom-media[data-scene="lake"] .fisherman,
+#scene.custom-media[data-scene="lake"] .pet-area{display:none!important}
+#scene.custom-media .scene-media-video.active,
+#scene.custom-media .scene-media-image.active{display:block!important;z-index:2!important}
+
 </style>
 </head>
 
