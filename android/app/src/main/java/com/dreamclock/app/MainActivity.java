@@ -549,6 +549,8 @@ public class MainActivity extends Activity {
             }
             int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveGalleryVideoPathForAlarm(galleryVideoPath),showEffects);
             if(id==0)return 0;
+            // A newly created alarm must never inherit visual data left under a reused ID.
+            getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("alarm_presentation_"+id).commit();
             if(!AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis())) {
                 AlarmStore.delete(MainActivity.this,id);
                 getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo programar. Revisá los permisos de alarmas exactas y notificaciones.").apply();
@@ -573,7 +575,13 @@ public class MainActivity extends Activity {
             AlarmScheduler.cancel(MainActivity.this,id);return true;
         }
         @JavascriptInterface public boolean deleteAlarm(int id) {
-            AlarmScheduler.cancel(MainActivity.this,id);return AlarmStore.delete(MainActivity.this,id);
+            AlarmScheduler.cancel(MainActivity.this,id);
+            boolean deleted=AlarmStore.delete(MainActivity.this,id);
+            if(deleted){
+                // Delete the visual payload at the same time as the alarm itself.
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().remove("alarm_presentation_"+id).commit();
+            }
+            return deleted;
         }
         @JavascriptInterface public void openGalleryVideoPicker() {
             runOnUiThread(() -> {
