@@ -116,7 +116,7 @@ jobs:
             if [ "$GITHUB_EVENT_NAME" = "push" ] && \
                { [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.15-premium-personal-media-v38" ] || \
                  [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.16-premium-3d-pets-lockscreen-v39" ] || \
-                 [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42" ] || \\
+                 [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.19-premium-fullscreen-images-v42" ] || \
                   [ "$GITHUB_REF" = "refs/heads/dream-clock-5.2.20-fix-no-default-alarm-video-v43" ]; }; then
               echo "OK: exact one-shot purchase License Tester build requested."
             elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
@@ -368,8 +368,9 @@ jobs:
           grep -q "getGalleryVideosJson" android/app/src/main/java/com/dreamclock/app/MainActivity.java
           grep -q "galleryVideoPath" android/app/src/main/java/com/dreamclock/app/AlarmStore.java
           grep -q 'screen.putExtra("galleryVideoPath"' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
-          grep -q 'String videoPath = alarm.optString("galleryVideoPath", "");' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
-          ! grep -q 'prefs.getString("selected_gallery_video_path"' android/app/src/main/java/com/dreamclock/app/AlarmReceiver.java
+          grep -q 'AlarmStore.get(this, savedAlarmId)' android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          grep -q 'savedAlarm.optString("galleryVideoPath", "")' android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
+          ! grep -q 'getStringExtra("galleryVideoPath")' android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q 'else if (window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath)' android/app/src/main/assets/index.html
           grep -q "new TextureView(this)" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
           grep -q "new MediaPlayer()" android/app/src/main/java/com/dreamclock/app/AlarmActivity.java
