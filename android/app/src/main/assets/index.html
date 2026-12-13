@@ -1220,6 +1220,7 @@ body{padding-bottom:calc(26px + env(safe-area-inset-bottom));background-color:#0
   <p id="alarmStatus">Todavía no agregaste alarmas</p>
   <details class="alarm-diagnostic"><summary>Diagnóstico técnico</summary>
   <div id="nativeAlarmDiagnostic" style="margin:14px auto;padding:12px;max-width:520px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#10213d;color:#b8f5df;border-radius:12px;font-size:13px;">Diagnóstico Android: todavía no hay eventos.</div></details>
+  <button id="showAlarmDiagnostic" type="button" onclick="showNativeAlarmDiagnostic()" style="display:block;margin:12px auto;padding:10px 16px;border-radius:14px;background:#174c83;color:#fff;font-weight:700;">🛠 Ver diagnóstico de alarma</button>
 
 </section>
 
@@ -2483,6 +2484,22 @@ function saveAlarmPresentation(alarmId, selectedPet) {
   try { return window.DreamClockAndroid.saveAlarmAppearance(alarmId, JSON.stringify(appearance)) === true; }
   catch (error) { console.warn("No se pudo guardar la apariencia de esta alarma:", error); return false; }
 }
+function showNativeAlarmDiagnostic() {
+  let report = "No se pudo leer el registro técnico de Android.";
+  try {
+    if (window.DreamClockAndroid && typeof window.DreamClockAndroid.getAlarmDiagnostic === "function") {
+      report = window.DreamClockAndroid.getAlarmDiagnostic() || "Todavía no hay eventos registrados.";
+    } else {
+      report = "El puente nativo de Android no está disponible.";
+    }
+  } catch (error) {
+    report = "Error al leer el diagnóstico: " + (error && error.message ? error.message : String(error));
+  }
+  const output = document.getElementById("nativeAlarmDiagnostic");
+  if (output) output.textContent = "DIAGNÓSTICO ANDROID\\n" + report;
+  alert("DIAGNÓSTICO DE DREAM CLOCK\\n\\n" + report);
+}
+
 function setDreamAlarm() {
   const time=document.getElementById("alarmTime").value;
   if(!time){alert("Elegí una hora primero");return;}
