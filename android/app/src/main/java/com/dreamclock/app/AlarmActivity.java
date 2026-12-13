@@ -312,16 +312,33 @@ public class AlarmActivity extends Activity {
         if (showAlarmPet && !petAssetPath.isEmpty()) {
             Bitmap petBitmap = loadBundledArtwork(petAssetPath);
             if (petBitmap != null) {
+                boolean isFullSceneArtwork = petAssetPath.toLowerCase(Locale.ROOT).endsWith(".webp");
+                boolean galleryMediaIsActive = alarmVideo != null || fullArtwork != null;
                 ImageView pet = new ImageView(this);
                 pet.setImageBitmap(petBitmap);
-                pet.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                pet.setContentDescription("Mascota elegida: " + petValue);
-                FrameLayout.LayoutParams petParams = new FrameLayout.LayoutParams(
-                    dp(236), dp(250), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-                petParams.bottomMargin = dp(150);
-                root.addView(pet, petParams);
-                ObjectAnimator movement = ObjectAnimator.ofFloat(pet, "translationY", 0f, -dp(9), 0f);
-                movement.setDuration(2600);
+                pet.setScaleType(isFullSceneArtwork ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+                pet.setContentDescription("Mascota Premium elegida: " + petValue);
+                FrameLayout.LayoutParams petParams;
+                if (!galleryMediaIsActive) {
+                    petParams = new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
+                    if (!isFullSceneArtwork) {
+                        petParams.leftMargin = dp(10);
+                        petParams.rightMargin = dp(10);
+                        petParams.topMargin = dp(78);
+                        petParams.bottomMargin = dp(132);
+                    }
+                    // Put the artwork above the scene but below the dim layer, clock and controls.
+                    root.addView(pet, Math.min(1, root.getChildCount()), petParams);
+                } else {
+                    // Keep the existing selected gallery photo/video presentation unchanged.
+                    petParams = new FrameLayout.LayoutParams(
+                        dp(236), dp(250), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+                    petParams.bottomMargin = dp(150);
+                    root.addView(pet, petParams);
+                }
+                ObjectAnimator movement = ObjectAnimator.ofFloat(pet, "translationY", 0f, -dp(5), 0f);
+                movement.setDuration(isFullSceneArtwork && !galleryMediaIsActive ? 9000 : 2600);
                 movement.setRepeatCount(ValueAnimator.INFINITE);
                 movement.setRepeatMode(ValueAnimator.RESTART);
                 movement.start();
