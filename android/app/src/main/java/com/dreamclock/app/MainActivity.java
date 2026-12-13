@@ -624,6 +624,17 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * AlarmStore's legacy empty-path behavior falls back to the globally selected video.
+     * Pass a deliberately invalid, non-empty sentinel when this particular alarm has no video,
+     * so an unrelated gallery choice cannot leak into this alarm.
+     */
+    private String resolveVideoPathForSpecificAlarm(String selectedPath) {
+        String resolved=resolveGalleryVideoPathForAlarm(selectedPath);
+        return resolved==null||resolved.trim().isEmpty()
+            ? "__DREAM_CLOCK_NO_VIDEO_FOR_THIS_ALARM__" : resolved;
+    }
+
     private class Bridge {
         @JavascriptInterface public boolean scheduleAlarm(String t, String p, String a, String v, String tone, String days) { return schedule(t,p,a,v,tone,days); }
         @JavascriptInterface public boolean scheduleTimer(long delayMs, String tone, String volume, String pet, String accessory) { return scheduleTimer(delayMs,tone,volume,pet,accessory); }
@@ -685,7 +696,7 @@ public class MainActivity extends Activity {
                 AlarmDiagnostics.add(MainActivity.this,"ADD_ALARM_ABORT: no se pudo reparar next_alarm_id");
                 return 0;
             }
-            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveGalleryVideoPathForAlarm(galleryVideoPath),showEffects);
+            int id=AlarmStore.add(MainActivity.this,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveVideoPathForSpecificAlarm(galleryVideoPath),showEffects);
             if(id==0)return 0;
             AlarmDiagnostics.add(MainActivity.this,"ADD_ALARM_ID id="+id+" pet="+(p==null?"":p)+" previousMax="+maxExistingId+" previousCounter="+previousCounter);
             // A newly created alarm must never inherit visual data left under a reused ID.
@@ -702,7 +713,7 @@ public class MainActivity extends Activity {
             AlarmManager manager=(AlarmManager)getSystemService(ALARM_SERVICE);
             if(Build.VERSION.SDK_INT>=31&&manager!=null&&!manager.canScheduleExactAlarms())return false;
             AlarmScheduler.cancel(MainActivity.this,id);
-            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveGalleryVideoPathForAlarm(galleryVideoPath),showEffects))return false;
+            if(!AlarmStore.update(MainActivity.this,id,t,p,a,v,tone,days,reminder,speakReminder,reminderVolume,galleryImagePath,resolveVideoPathForSpecificAlarm(galleryVideoPath),showEffects))return false;
             boolean ok=AlarmScheduler.scheduleNext(MainActivity.this,id,System.currentTimeMillis());
             if(!ok){AlarmStore.setEnabled(MainActivity.this,id,false);getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"No se pudo reprogramar la alarma modificada.").apply();return false;}
             getSharedPreferences(PREFS,MODE_PRIVATE).edit().putString(DEBUG_KEY,"Alarma "+id+" modificada y reprogramada para "+t+".").apply();
