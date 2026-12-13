@@ -2151,8 +2151,12 @@ function loadPreferences() {
     setIfValid("themeChoice", p.theme);
     setIfValid("alarmTone", p.tone);
     if (typeof p.galleryImagePath === "string") selectedGalleryImagePath = p.galleryImagePath;
-    if (typeof p.galleryVideoPath === "string") selectedGalleryVideoPath = p.galleryVideoPath;
-    if (!selectedGalleryVideoPath && window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
+    if (typeof p.galleryVideoPath === "string") {
+      // Respetar también el valor vacío: significa que el usuario no eligió video.
+      // No restaurar por debajo una selección nativa antigua.
+      selectedGalleryVideoPath = p.galleryVideoPath;
+    } else if (window.DreamClockAndroid && window.DreamClockAndroid.getSelectedGalleryVideoPath) {
+      // Compatibilidad con preferencias antiguas que todavía no guardaban este campo.
       selectedGalleryVideoPath = window.DreamClockAndroid.getSelectedGalleryVideoPath() || "";
     }
     selectedGalleryImageUri = "";
