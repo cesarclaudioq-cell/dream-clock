@@ -174,6 +174,18 @@ public class AlarmActivity extends Activity {
         int savedAlarmId = getIntent().getIntExtra("alarmId", -1);
         org.json.JSONObject savedAlarm = savedAlarmId > 0 ? AlarmStore.get(this, savedAlarmId) : null;
         String galleryVideoPath = savedAlarm == null ? "" : savedAlarm.optString("galleryVideoPath", "");
+        // La selección individual es la autoridad para ESTA alarma.
+        // Un campo vacío significa que se quitó el video y no debe reaparecer el video global anterior.
+        if (appearance != null && appearance.has("galleryVideoPath")) {
+            String selectedAppearanceVideo = appearance.optString("galleryVideoPath", "").trim();
+            if (selectedAppearanceVideo.isEmpty()) {
+                galleryVideoPath = "";
+            } else if (!selectedAppearanceVideo.startsWith("asset:")) {
+                // Los videos propios se guardan con su ruta privada.
+                // Los alias asset: se resuelven a la ruta nativa ya validada en AlarmStore.
+                galleryVideoPath = selectedAppearanceVideo;
+            }
+        }
         android.util.Log.i("DREAMCLOCK_VIDEO", "Video guardado para alarma " + savedAlarmId + ": " + galleryVideoPath);
         if (galleryVideoPath != null && !galleryVideoPath.isEmpty()) {
             java.io.File videoFile = new java.io.File(galleryVideoPath);
@@ -233,7 +245,13 @@ public class AlarmActivity extends Activity {
             // conservar el fondo normal sin mostrar un mensaje de error.
             android.util.Log.i("DREAMCLOCK_VIDEO", "Sin video personalizado; se usa el fondo normal");
         }
-        String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        // Igual que con el video, una ruta vacía guardada en la presentación significa "sin imagen".
+        String galleryImagePath;
+        if (appearance != null && appearance.has("galleryImagePath")) {
+            galleryImagePath = appearance.optString("galleryImagePath", "");
+        } else {
+            galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        }
         if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
         else if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
