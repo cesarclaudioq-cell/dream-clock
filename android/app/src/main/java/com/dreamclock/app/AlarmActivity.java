@@ -89,14 +89,45 @@ public class AlarmActivity extends Activity {
         return "📝";
     }
 
-    // Presentation-only data saved by MainActivity when this alarm is created/edited.
+    // Appearance belongs to the exact alarm row addressed by the incoming alarmId.
+    // The old preference key remains only as a compatibility fallback for earlier installs.
     private org.json.JSONObject loadAlarmAppearance() {
-        int alarmId = getIntent().getIntExtra("alarmId", -1);
-        if (alarmId <= 0) return null;
-        String raw = getSharedPreferences("dream_clock", MODE_PRIVATE).getString("alarm_presentation_" + alarmId, null);
-        if (raw == null || raw.trim().isEmpty()) return null;
-        try { return new org.json.JSONObject(raw); }
-        catch (Exception e) { android.util.Log.e("DREAMCLOCK_APPEARANCE", "Presentación de alarma inválida", e); return null; }
+        int alarmId=getIntent().getIntExtra("alarmId",-1);
+        if(alarmId<=0)return null;
+        JSONObject alarm=AlarmStore.get(this,alarmId);
+        if(alarm!=null){
+            JSONObject stored=alarm.optJSONObject("appearance");
+            if(stored!=null){
+                int storedId=stored.optInt("alarmId",alarmId);
+                if(storedId!=alarmId){
+                    android.util.Log.e("DREAMCLOCK_APPEARANCE","ID visual incorrecto: esperado="+alarmId+" recibido="+storedId);
+                    AlarmDiagnostics.add(this,"APPEARANCE_ID_MISMATCH screen="+alarmId+" stored="+storedId);
+                    return null;
+                }
+                try{
+                    AlarmDiagnostics.add(this,"APPEARANCE_LOAD id="+alarmId
+                        +" pet="+stored.optString("petAssetId",stored.optString("pet",""))
+                        +" image="+!stored.optString("galleryImagePath","").isEmpty()
+                        +" video="+!stored.optString("galleryVideoPath","").isEmpty());
+                    return new JSONObject(stored.toString());
+                }catch(Exception e){
+                    android.util.Log.e("DREAMCLOCK_APPEARANCE","Apariencia integrada inválida para alarma "+alarmId,e);
+                    return null;
+                }
+            }
+        }
+        String legacy=getSharedPreferences("dream_clock",MODE_PRIVATE).getString("alarm_presentation_"+alarmId,null);
+        if(legacy==null||legacy.trim().isEmpty())return null;
+        try{
+            JSONObject appearance=new JSONObject(legacy);
+            if(appearance.optInt("alarmId",alarmId)!=alarmId)return null;
+            AlarmDiagnostics.add(this,"APPEARANCE_LOAD_LEGACY id="+alarmId
+                +" pet="+appearance.optString("petAssetId",appearance.optString("pet","")));
+            return appearance;
+        }catch(Exception e){
+            android.util.Log.e("DREAMCLOCK_APPEARANCE","Presentación antigua inválida para alarma "+alarmId,e);
+            return null;
+        }
     }
 
     private Bitmap loadBundledArtwork(String assetPath) {
