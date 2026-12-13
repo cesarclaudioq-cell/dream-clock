@@ -233,7 +233,18 @@ public class AlarmActivity extends Activity {
             // conservar el fondo normal sin mostrar un mensaje de error.
             android.util.Log.i("DREAMCLOCK_VIDEO", "Sin video personalizado; se usa el fondo normal");
         }
-        String galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        // Preferir la selección visual guardada para ESTA alarma. La fila antigua
+        // de AlarmStore puede conservar un galleryImagePath histórico si el usuario
+        // lo quitó al editar; un campo presente y vacío significa "sin foto".
+        String galleryImagePath;
+        if (appearance != null && appearance.has("galleryImagePath")) {
+            galleryImagePath = appearance.optString("galleryImagePath", "");
+        } else {
+            galleryImagePath = getIntent().getStringExtra("galleryImagePath");
+        }
+        android.util.Log.i("DREAMCLOCK_APPEARANCE",
+            "Imagen de alarma id=" + getIntent().getIntExtra("alarmId", -1) +
+            " path=" + galleryImagePath);
         if (alarmVideo != null) { /* TextureView permite superponer reloj y controles sobre el video. */ }
         else if (galleryImagePath != null && !galleryImagePath.isEmpty()) {
             Bitmap image = BitmapFactory.decodeFile(galleryImagePath);
