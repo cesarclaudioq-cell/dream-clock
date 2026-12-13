@@ -2850,16 +2850,63 @@ function editSavedAlarm(a){
   document.getElementById("reminderVolume").value=a.reminderVolume||"80";
   document.getElementById("alarmVolume").value=a.volume||"50";
   document.getElementById("alarmTone").value=a.tone||document.getElementById("alarmTone").value;
-  document.getElementById("petChoice").value=a.pet||"";
-  document.getElementById("showAlarmPet").checked=!!a.pet;
-  document.getElementById("accessoryChoice").value=a.accessory||"";
-  document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
-  selectedGalleryImagePath=a.galleryImagePath||"";
-  selectedGalleryVideoPath=a.galleryVideoPath||"";
+
+  // Editing an existing alarm must first restore THAT alarm's saved appearance.
+  // The global last-used selection is only the default for newly-created alarms.
+  let saved={};
+  try{
+    if(window.DreamClockAndroid&&typeof window.DreamClockAndroid.getAlarmAppearance==="function"){
+      const raw=window.DreamClockAndroid.getAlarmAppearance(Number(a.id));
+      if(raw)saved=JSON.parse(raw);
+    }
+  }catch(error){console.warn("No se pudo recuperar la personalización de la alarma "+a.id,error);}
+
+  const has=(key)=>Object.prototype.hasOwnProperty.call(saved,key);
+  const setIfValid=(id,value)=>{
+    const el=document.getElementById(id);
+    if(!el||value===undefined||value===null)return;
+    if(Array.from(el.options||[]).some(option=>option.value===String(value)))el.value=String(value);
+  };
+  const petValue=has("pet")?String(saved.pet||""):String(a.pet||"");
+  setIfValid("petChoice",petValue);
+  document.getElementById("showAlarmPet").checked=has("showAlarmPet")
+    ? saved.showAlarmPet===true : !!petValue;
+  const petAssetId=String(saved.petAssetId||"");
+  if(petAssetId)localStorage.setItem("dreamPremiumPetAsset",petAssetId);
+  else localStorage.removeItem("dreamPremiumPetAsset");
+
+  setIfValid("accessoryChoice",has("accessory")?saved.accessory:a.accessory||"");
+  const accessoryAssetId=String(saved.accessoryAssetId||"");
+  if(accessoryAssetId)localStorage.setItem("dreamPremiumAccessoryAsset",accessoryAssetId);
+  else localStorage.removeItem("dreamPremiumAccessoryAsset");
+
+  if(has("scene"))setIfValid("sceneChoice",saved.scene);
+  if(has("theme"))setIfValid("themeChoice",saved.theme);
+  if(has("alarmEffects"))document.getElementById("alarmEffectsChoice").value=saved.alarmEffects?"on":"off";
+  else document.getElementById("alarmEffectsChoice").value=a.showEffects?"on":"off";
+
+  selectedGalleryImagePath=has("galleryImagePath")
+    ? String(saved.galleryImagePath||"") : String(a.galleryImagePath||"");
+  selectedGalleryVideoPath=has("galleryVideoPath")
+    ? String(saved.galleryVideoPath||"") : String(a.galleryVideoPath||"");
+  selectedGalleryImageUri="";
+  try{
+    const found=(dreamGalleryImages||[]).find(item=>item.path===selectedGalleryImagePath);
+    if(found)selectedGalleryImageUri=found.uri||"";
+  }catch(error){}
+
+  // Refresh the customization preview so the form visibly matches this alarm.
+  applyScene();
+  applyPet();
+  applyAccessory();
+  applyTheme();
+  applyHeroImage();
+  renderGallery();
+
   document.querySelector(".save-alarm-top").textContent="✓ Guardar cambios";
   const d=document.getElementById("alarmSetup");if(d)d.open=true;
   d?.scrollIntoView({behavior:"smooth",block:"start"});
-  document.getElementById("alarmStatus").textContent="Editando alarma "+a.time+". Cambiá la hora o los datos y guardá los cambios.";
+  document.getElementById("alarmStatus").textContent="Editando alarma "+a.time+". Se cargó su personalización actual; podés cambiarla y guardar.";
 }
 function openAlarmSetup(){editingAlarmId=null;document.querySelector(".save-alarm-top").textContent="＋ Guardar esta alarma";const d=document.getElementById("alarmSetup");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});}}
 function toggleToolsMenu(){const d=document.getElementById("toolsMenu");if(d)d.open=!d.open;}
