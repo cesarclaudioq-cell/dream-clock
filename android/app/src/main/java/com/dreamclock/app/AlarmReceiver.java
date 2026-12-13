@@ -83,11 +83,10 @@ public class AlarmReceiver extends BroadcastReceiver {
                 screen.putExtra("alarmTime", alarm.optString("time", ""));
                 screen.putExtra("speakReminder", alarm.optBoolean("speakReminder", true));
                 screen.putExtra("reminderVolume", alarm.optInt("reminderVolume", 80));
-                String videoPath = alarm.optString("galleryVideoPath",
-                    intent == null ? "" : intent.getStringExtra("galleryVideoPath"));
-                if (videoPath == null || videoPath.isEmpty()) {
-                    videoPath = prefs.getString("selected_gallery_video_path", "");
-                }
+                // Solo reproducir un video que esta alarma tenga guardado explícitamente.
+                // No recuperar la última selección global: podría ser un video viejo
+                // aunque esta alarma se haya creado sin video.
+                String videoPath = alarm.optString("galleryVideoPath", "");
                 java.io.File selectedVideo = videoPath == null ? null : new java.io.File(videoPath);
                 if (selectedVideo == null || !selectedVideo.isFile() || selectedVideo.length() <= 0) videoPath = "";
                 AlarmDiagnostics.add(c, "ALARM_SCREEN_VIDEO id=" + id + " path=" + videoPath);
