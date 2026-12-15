@@ -1,76 +1,49 @@
-# DREAM CLOCK 5.2.15 — ficha de Google Play (borrador de preparación)
+# DREAM CLOCK — ficha de Google Play propuesta para 5.2.31
 
-Estado: borrador para la candidata aislada 5.2.15 / versionCode 30. No publicar ni enviar a producción sin autorización expresa del titular.
+**Aplicación:** DREAM CLOCK  
+**Paquete:** `com.cesarclaudioq.dreamclock`  
+**Versión candidata:** 5.2.31 · código 56  
+**Estado:** texto de apoyo; la ficha real se edita en Play Console.
 
-## Datos de la ficha
-
-**Nombre de la aplicación**  
+## Nombre
 DREAM CLOCK
 
-**Descripción breve**  
-Alarmas personalizables, música propia y un reloj con tu estilo.
+## Descripción breve
+Alarmas personalizables, música propia y mascotas para despertarte.
 
-**Descripción completa**  
-DREAM CLOCK es un reloj despertador personalizable para organizar tus horarios y elegir cómo querés despertarte.
+## Descripción completa
 
-**Alarmas para tu rutina**
-- Configurá varias alarmas.
-- Elegí los días en que querés que se repitan.
+DREAM CLOCK es un reloj despertador para Android que te permite organizar tus horarios y personalizar cómo querés despertarte.
+
+### Alarmas a tu manera
+- Configurá varias alarmas y elegí los días de repetición.
 - Usá el formato de 24 horas.
-- Elegí sonidos incluidos o música seleccionada desde tu teléfono.
-- Ajustá el volumen y probá el sonido antes de guardar.
-- Usá la opción de posponer cuando esté disponible en tu configuración.
+- Elegí sonidos incluidos o música de tu teléfono.
+- Ajustá el volumen y personalizá el aviso.
+- Posponé o apagá la alarma desde la pantalla de alarma.
+- Usá el temporizador y las herramientas de reloj disponibles.
 
-**Personalizá tu reloj**
-- Elegí mascotas, paisajes, accesorios y estilos visuales.
-- Seleccioná imágenes de tu galería para personalizar los fondos.
-- Conservá tus preferencias en el dispositivo.
+### Personalizá tu despertar
+- Elegí entre mascotas, escenarios y accesorios.
+- Usá los fondos de imagen y los dos videos de muestra incluidos gratuitamente.
+- Con el Pack Premium podés acceder al catálogo ampliado y elegir imágenes o videos personales compatibles desde tu dispositivo.
+- Elegí no usar imagen ni video para volver al escenario y la mascota.
 
-**Herramientas adicionales**
-- Temporizador.
-- Cronómetro.
-- Reloj mundial.
+### Pack Premium
+El Pack Premium es una compra única procesada por Google Play; no es una suscripción. El contenido Premium queda disponible después de que Google Play y el servidor de DREAM CLOCK verifican la compra. El precio que se muestra depende del país y de la cuenta de Google Play.
 
-DREAM CLOCK reúne funciones de reloj y alarma con opciones visuales para adaptar la experiencia a tus gustos. El comportamiento de las alarmas puede depender del modelo del teléfono, los permisos de Android y la configuración de batería del dispositivo.
+### Publicidad y privacidad
+La aplicación puede mostrar un banner en la parte inferior de la pantalla principal. No se muestran anuncios en la pantalla de alarma. Las solicitudes publicitarias dependen de las opciones de edad y del consentimiento aplicable. Consultá la política de privacidad antes de usar la aplicación.
 
-## Material gráfico necesario para Google Play
+### Permisos
+DREAM CLOCK utiliza alarmas exactas, notificaciones, pantalla de alarma y reproducción de audio para cumplir la función de despertador. El funcionamiento depende de que el usuario conceda los accesos especiales solicitados por Android y de la configuración del dispositivo.
 
-Preparar los siguientes recursos usando capturas reales de la versión candidata y sin simular funciones que todavía no estén disponibles:
+## Materiales que deben confirmarse en Play Console
+- Icono de tienda PNG 512 × 512.
+- Gráfico promocional 1024 × 500.
+- Mínimo dos capturas actuales y reales; se recomiendan 4–8.
+- Capturas sin datos personales ni notificaciones ajenas a DREAM CLOCK.
+- Correo de soporte y sitio web del desarrollador.
+- Enlace a la política: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html
 
-1. **Icono de tienda:** PNG de 512 × 512 px, 32 bits, con transparencia permitida; máximo 1 MB.
-2. **Gráfico promocional:** JPG o PNG de 24 bits, 1024 × 500 px, sin transparencia.
-3. **Capturas de teléfono:** mínimo 2; se recomienda preparar entre 4 y 8 capturas reales en PNG/JPG. Mostrar:
-   - Pantalla principal del reloj/alarma.
-   - Configuración de una alarma y repetición de días.
-   - Selección de sonido o música del teléfono.
-   - Personalización de mascota, paisaje o fondo.
-   - Herramientas adicionales, si la pantalla se ve clara.
-4. Mantener los textos de las capturas breves, legibles y en español. No mostrar información personal, direcciones de correo, notificaciones ni datos de testers.
-
-## Funciones que no se anuncian todavía
-
-- No anunciar los paquetes Premium ni sus precios hasta que los productos estén creados y las compras se hayan probado de punta a punta.
-- No anunciar importación Premium de videos personales ni afirmar que el flujo quedó validado hasta completar la prueba en un dispositivo con el AAB candidato. La candidata resuelve las rutas de los dos videos gratuitos al guardar la alarma, pero no se deben borrar archivos auxiliares hasta confirmar en teléfono que ambos videos se seleccionan y reproducen correctamente.
-- No afirmar que las alarmas funcionan en todos los teléfonos o bajo cualquier modo de ahorro de batería.
-- No anunciar publicidad como activa: en la candidata está bloqueada hasta terminar la configuración de AdMob/UMP y las revisiones aplicables.
-
-## Requisitos pendientes antes de completar la ficha en Play Console
-
-- Confirmar que el icono y las capturas correspondan exactamente a la versión que se enviará.
-- Confirmar derechos de uso comercial de los siete MP3, imágenes, videos y demás recursos audiovisuales.
-- Verificar públicamente la política de privacidad: https://cesarclaudioq-cell.github.io/dream-clock/privacy.html
-- Completar Seguridad de los datos, público objetivo, anuncios, clasificación de contenido y demás declaraciones según el binario final y el comportamiento real de los SDK.
-- Confirmar correo de soporte y datos del desarrollador.
-- Revisar traducciones y países de distribución.
-
-## Referencias oficiales de Google Play
-
-- Ficha y límites de texto: https://support.google.com/googleplay/android-developer/answer/9859152
-- Requisitos de icono, capturas y gráfico promocional: https://support.google.com/googleplay/android-developer/answer/9866151
-- Buenas prácticas y políticas de recursos gráficos: https://support.google.com/googleplay/android-developer/answer/13393723
-
-## Protección del proyecto
-
-- La rama estable y la versión usada por los testers no se modifican.
-- Este documento pertenece únicamente a la rama de preparación `dream-clock-5.2.15-stable-premium-candidate`.
-- No subir el AAB a Play Console, no distribuir una nueva versión a testers y no publicar sin autorización expresa.
+No usar como captura promocional una maqueta generada: las capturas de tienda deben mostrar la aplicación que realmente se distribuye. No prometer que la alarma funcionará en todos los modelos o con cualquier configuración de ahorro de batería.
