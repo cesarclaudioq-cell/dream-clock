@@ -206,6 +206,19 @@ public class MainActivity extends Activity {
         appRoot.setLayoutParams(new android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT));
+        // Keep the anchored AdMob banner above Android's navigation bar.
+        // Target SDK 36 enforces edge-to-edge, so apply the bottom system-bar inset
+        // to the app root instead of allowing the banner to sit behind navigation.
+        final int rootLeft = appRoot.getPaddingLeft();
+        final int rootTop = appRoot.getPaddingTop();
+        final int rootRight = appRoot.getPaddingRight();
+        final int rootBottom = appRoot.getPaddingBottom();
+        appRoot.setOnApplyWindowInsetsListener((view, insets) -> {
+            int navigationBottom = insets.getSystemWindowInsetBottom();
+            view.setPadding(rootLeft, rootTop, rootRight, rootBottom + navigationBottom);
+            return insets;
+        });
+        appRoot.requestApplyInsets();
         appRoot.addView(web, new android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         android.widget.FrameLayout adHost = new android.widget.FrameLayout(this);
