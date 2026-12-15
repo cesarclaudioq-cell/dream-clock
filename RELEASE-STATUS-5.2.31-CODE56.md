@@ -52,7 +52,6 @@
 ## 2. Pendientes que no se pueden completar desde el repositorio
 
 ### A. Backend Premium
-<badge status>
 **Cerrado para esta candidata.** No hace falta volver a desplegar el Worker:
 - Run #78 desplegó el Worker existente desde `dream-clock-5.2.14-monetization-fix-28`.
 - La fuente del Worker, `wrangler.toml`, migración D1, pruebas y `package.json` tienen el mismo SHA/blob que en la rama candidata 5.2.31.
