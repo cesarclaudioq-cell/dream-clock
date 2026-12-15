@@ -44,9 +44,10 @@
 - El chequeo `/ready` confirma D1 y OAuth; el chequeo `/play-product-check` confirma la consulta del producto. No debe describirse `/ready` como una prueba de token de compra.
 
 ### Privacidad
-- El archivo `privacy.html` de `main` se corrigió en el commit `555eca07719580dc6da91e2d6ff1bcb8bd723e5a`: ahora explica correctamente que la app ofrece una selección de grupo de edad y no solicita fecha de nacimiento.
-- La política describe Billing, el Worker, UMP/AdMob y el comportamiento de Auto Backup.
-- No se pudo verificar desde esta sesión que GitHub Pages ya esté sirviendo públicamente el último commit en la URL declarada. Comprobar la URL desde un navegador externo antes de enviar la ficha.
+- La política `privacy.html` de `main` se corrigió para explicar que DREAM CLOCK ofrece una selección de grupo de edad y no solicita fecha de nacimiento.
+- Los archivos `privacy.html` y `docs/privacy.html` están sincronizados. Última actualización del texto: 14/12/2026; commits `8e434e1593fe99aafec6ba92a12ccc3381c704af` y `506b37623f6fbc7682ab6aa9a194567cf1753a3c`.
+- La política describe Billing, Worker, UMP/AdMob y Android Auto Backup.
+- El contenido de GitHub Pages no pudo comprobarse externamente desde esta sesión; abrir la URL pública en un navegador antes de enviar la ficha de Play Console.
 
 ## 2. Pendientes que no se pueden completar desde el repositorio
 
