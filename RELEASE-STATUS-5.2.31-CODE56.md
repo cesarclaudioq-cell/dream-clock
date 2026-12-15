@@ -18,13 +18,13 @@
 - Se verificó la identidad del paquete oficial, Billing, la preparación AdMob/UMP, el banner por encima de la navegación Android, el catálogo Premium y los dos videos gratuitos.
 - El guard del motor de alarmas pasó. En la rama de ajuste del banner solo se cambió el inset inferior de la actividad principal, la metadata de versión y los workflows; no se modificaron los archivos nativos de reproducción/recepción/almacenamiento de alarmas.
 
-### Cloudflare — validación de fuente
-- Run #89: https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/49445655304
-- Resultado: validación SUCCESS.
-- 15/15 pruebas unitarias del Worker pasaron; sintaxis Node y Wrangler dry-run pasaron.
-- El job de despliegue quedó OMITIDO, porque el workflow exige una ejecución manual con la opción `DEPLOY_DREAM_CLOCK_PREMIUM`.
-- La rama 5.2.31 ya está incorporada a las listas de push, pull request y despliegue manual de `.github/workflows/premium-cloudflare.yml`.
-- La D1 existente `dream-clock-premium` se conserva; el workflow no crea ni reemplaza esa base.
+### Cloudflare — despliegue y código del Worker
+- Run #78, desplegado el 11/12/2026 desde `dream-clock-5.2.14-monetization-fix-28`: https://github.com/cesarclaudioq-cell/dream-clock/actions/runs/48800478472
+- Resultado: ambos jobs SUCCESS; el job `deploy-premium-worker` desplegó el Worker existente `dream-clock-premium`, conservó la D1 existente y cargó el secreto de Google Play.
+- Comparación exacta de la fuente desplegada con la candidata 5.2.31: `src/index.js`, `wrangler.toml`, migración D1, pruebas y `package.json` tienen los mismos SHA/blob en ambas ramas. El código del Worker que está desplegado ya coincide con el de la candidata.
+- Run #89, validación de la rama 5.2.31: SUCCESS; 15/15 pruebas unitarias, sintaxis Node y Wrangler dry-run aprobados. Su job de despliegue quedó OMITIDO por diseño; no hace falta redeplegar porque el Worker ya coincide.
+- `/ready` confirmó D1 y OAuth; `/play-product-check` confirmó el producto activo, una opción compatible y disponibilidad en AR. El titular además mostró un recibo de Google Play y confirmó el desbloqueo Premium en el teléfono.
+- La D1 existente `dream-clock-premium` se conserva; no recrear ni reemplazar la base.
 
 ### AdMob y consentimiento
 - App ID y unidad banner de AdMob del titular están configurados en el proyecto.
