@@ -1,3 +1,7 @@
+> **AVISO DE VIGENCIA (14/12/2026):** este archivo conserva una lista histórica de ramas y compilaciones anteriores. No usar sus códigos 5.2.13, 5.2.14 o 5.2.15 para la publicación actual. La candidata vigente es **DREAM CLOCK 5.2.31 / versionCode 56**, rama `dream-clock-5.2.31-live-ads-banner-safe-v56`. Usar **[RELEASE-STATUS-5.2.31-CODE56.md](RELEASE-STATUS-5.2.31-CODE56.md)** como fuente de estado y **[PLAY-CONSOLE-DECLARATIONS-5.2.31.md](PLAY-CONSOLE-DECLARATIONS-5.2.31.md)** como guía de declaraciones. Los elementos marcados como pendientes en esa guía son únicamente los que siguen sin evidencia de consola/dispositivo.
+
+---
+
 # DREAM CLOCK — Lista de cierre para Google Play
 
 ## Videos gratuitos y Premium
