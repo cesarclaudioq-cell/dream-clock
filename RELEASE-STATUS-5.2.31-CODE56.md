@@ -50,13 +50,13 @@
 
 ## 2. Pendientes que no se pueden completar desde el repositorio
 
-### A. Despliegue protegido del Worker
-El workflow ya está preparado y sus 15 pruebas pasan. Falta ejecutar manualmente:
-1. GitHub → Actions → `DREAM CLOCK Premium Cloudflare Candidate Checks`.
-2. Seleccionar la rama `dream-clock-5.2.31-live-ads-banner-safe-v56`.
-3. Ejecutar `Run workflow` con `DEPLOY_DREAM_CLOCK_PREMIUM`.
-4. Esperar que pasen las validaciones de secretos, D1 existente, despliegue y `/ready` + `/play-product-check`.
-No recrear D1 ni cambiar a Cloudflare de pago.
+### A. Backend Premium
+<badge status>
+**Cerrado para esta candidata.** No hace falta volver a desplegar el Worker:
+- Run #78 desplegó el Worker existente desde `dream-clock-5.2.14-monetization-fix-28`.
+- La fuente del Worker, `wrangler.toml`, migración D1, pruebas y `package.json` tienen el mismo SHA/blob que en la rama candidata 5.2.31.
+- Run #89 ejecutó 15/15 pruebas del Worker, validación de sintaxis y Wrangler dry-run; el despliegue se omitió por diseño.
+- No recrear ni reemplazar D1. Solo volver a desplegar si el código del Worker cambia en el futuro.
 
 ### B. Declaraciones en Play Console
 El proyecto targetSdk 36 declara:
