@@ -65,6 +65,8 @@ Los datos se transmiten cifrados por TLS. El Advertising ID es opcional según l
 ### Compras Google Play Billing + Cloudflare
 La app consulta el producto y compras con Google Play Billing. Al verificar una compra transmite por HTTPS al Worker el nombre del paquete, ID de producto y token de compra. Cloudflare Worker consulta Google Play Developer API y D1 conserva el hash SHA-256 del token, producto, paquete, estado, referencia de pedido cuando existe y marcas de tiempo. El token original no se conserva en texto claro en D1. Google Play procesa el pago; la app no recibe el número completo de la tarjeta.
 
+El Worker activo fue desplegado en el run #78 y los archivos de su fuente, configuración y pruebas coinciden exactamente con los de esta candidata. La compilación #698 comprobó compras habilitadas; el titular compartió un recibo de compra y confirmó que Premium se desbloqueó en su teléfono.
+
 ### Datos locales y Auto Backup
 Horarios, preferencias, grupo de edad y archivos elegidos se guardan en almacenamiento privado. El manifiesto tiene `allowBackup=true` sin exclusiones específicas para medios. La política informa que Android puede incluir datos elegibles en copias/transferencias del sistema. No declarar que todos esos archivos son exclusivamente locales sin revisar cómo responde el sistema de backup.
 
@@ -80,8 +82,9 @@ Horarios, preferencias, grupo de edad y archivos elegidos se guardan en almacena
 ## 7. Evidencia comercial y materiales
 
 - Producto Premium activo y región Argentina detectada por el chequeo automatizado.
-- El titular mostró un recibo Google Play del 12/12/2026 y confirmó que se desbloquearon mascotas, escenarios y accesorios.
-- Comprobar el precio que devuelve Google Play al tester en la pantalla de compra; el chequeo regional no devuelve el importe localizado.
+- El titular mostró un recibo Google Play del 12/12/2026 y confirmó que la compra desbloqueó mascotas, escenarios y accesorios en su teléfono.
+- La fuente del Worker que verifica las compras está desplegada en el servicio activo y coincide exactamente con la fuente/configuración de la candidata 5.2.31.
+- El chequeo regional confirma disponibilidad en AR, pero no devuelve el importe localizado. Para registrar la evidencia del precio mostrado, conservar una captura de la pantalla de Google Play Billing del tester.
 - Verificar icono 512×512, gráfico promocional 1024×500, mínimo dos capturas reales, descripción, correo de soporte y sitio web.
 
 ## 8. Referencias oficiales
