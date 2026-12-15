@@ -15,6 +15,7 @@ on:
           - dream-clock-public-release-prep-5.2.14
           - dream-clock-release-prep-no-ads
           - dream-clock-5.2.14-monetization-fix-28
+          - dream-clock-5.2.31-live-ads-banner-safe-v56
       deploy_confirmation:
         description: "Dejá DO_NOT_DEPLOY para validar. Elegí DEPLOY únicamente cuando los tres secretos estén configurados."
         required: true
