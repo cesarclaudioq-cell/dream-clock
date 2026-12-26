@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102e37">
+<title>ISLA VIVA · Demo jugable</title>
+<style>
+:root{color-scheme:dark;--bg:#102e37;--panel:#1c4a50;--panel2:#24565a;--cream:#f6f1dc;--muted:#b7d0c5;--mint:#9bd7a5;--gold:#f5c86b;--pink:#f0b0c7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#3c8277 0,#153b45 42%,#102a34 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--cream);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{width:min(100%,560px);margin:auto;padding:15px 14px 30px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-size:23px;font-weight:950;letter-spacing:2px}.sub{font-size:10px;letter-spacing:1.5px;color:var(--muted)}.pill{background:#ffffff16;border:1px solid #ffffff25;border-radius:99px;padding:8px 12px;font-size:12px}
+.hero{margin:16px 0 12px;padding:16px;border:1px solid #ffffff24;border-radius:22px;background:linear-gradient(135deg,#24565a,#173f49);box-shadow:0 12px 30px #071c244c}.island{height:112px;border-radius:17px;background:linear-gradient(180deg,#83c8d0 0 40%,#68b18b 41% 70%,#39785e 71%);position:relative;overflow:hidden}.sun{position:absolute;right:26px;top:14px;font-size:30px}.land{position:absolute;width:78%;height:76px;left:11%;bottom:-19px;border-radius:50%;background:linear-gradient(145deg,#b4d77b,#648b4d);box-shadow:0 -8px 0 #e2d28e}.tree{position:absolute;bottom:26px;font-size:35px}.tree.a{left:23%}.tree.b{right:23%;font-size:30px}.hut{position:absolute;bottom:23px;left:46%;font-size:26px}.island-meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px}.stats{display:flex;gap:8px;flex-wrap:wrap}.stat{flex:1;min-width:90px;background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:8px 10px;font-size:12px}.stat b{font-size:17px;display:block;color:var(--gold)}
+.panel{background:#1a424bdb;border:1px solid #ffffff20;border-radius:18px;padding:13px;margin-top:12px}.panel h2{font-size:14px;margin:0 0 10px;letter-spacing:.5px}.board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.cell{aspect-ratio:1;border:1px solid #ffffff24;border-radius:12px;background:#ffffff12;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--cream);font-size:clamp(23px,7vw,34px);padding:0;position:relative;min-width:0}.cell small{font-size:9px;color:#e7f0cf;margin-top:1px}.cell.empty{background:#0d303b80;border-style:dashed;color:#ffffff45}.cell.selected{outline:3px solid var(--gold);background:#f5c86b25;transform:scale(.97)}.cell:disabled{opacity:.45}
+.actions{display:flex;gap:8px;margin-top:10px}.btn{border:0;border-radius:12px;padding:11px 12px;font-weight:800;color:#17343a;background:var(--mint);font-size:12px;flex:1}.btn.secondary{background:#ffffff18;color:var(--cream);border:1px solid #ffffff25}.btn.gold{background:var(--gold)}.hint{min-height:19px;font-size:11px;color:var(--muted);margin-top:9px}
+.missions{display:grid;gap:7px}.mission{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffffff0e;border-radius:11px;padding:8px 10px;font-size:12px}.mission button{border:0;border-radius:8px;padding:7px 9px;background:var(--gold);font-weight:800;color:#3b3218;font-size:11px}.mission button:disabled{opacity:.35}.places{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.place{background:#ffffff10;border:1px solid #ffffff20;border-radius:12px;padding:9px 7px;text-align:center;font-size:11px}.place b{display:block;font-size:20px;margin-bottom:3px}.place button{margin-top:7px;width:100%;border:0;border-radius:8px;padding:7px 3px;background:var(--mint);color:#17343a;font-weight:800;font-size:10px}.place button:disabled{opacity:.35}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#f6f1dc;color:#17343a;padding:10px 15px;border-radius:12px;font-weight:800;font-size:12px;box-shadow:0 8px 28px #0006;display:none;max-width:90%;text-align:center}.footer{text-align:center;color:#a8c5b9;font-size:10px;margin:15px 0 0}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top"><div><div class="brand">🌿 ISLA VIVA</div><div class="sub">COMBINÁ · DESCUBRÍ · RESTAURÁ</div></div><div class="pill">DEMO 0.4</div></header>
+<section class="hero">
+<div class="island"><span class="sun">☀️</span><div class="land"></div><span class="tree a">🌳</span><span class="hut">🏡</span><span class="tree b">🌲</span></div>
+<div class="island-meta"><b id="islandName">Tu isla · Nivel 1</b><span id="creatureCount">🐾 0 criaturas</span></div>
+<div class="stats"><div class="stat">🌸 Pétalos<b id="petals">0</b></div><div class="stat">⚡ Energía<b id="energy">20/20</b></div><div class="stat">✨ Experiencia<b id="xp">0 XP</b></div></div>
+</section>
+<section class="panel">
+<h2>🌱 TABLERO DE COMBINACIONES</h2>
+<div class="board" id="board"></div>
+<div class="actions"><button class="btn" id="plantBtn">🌱 Sembrar (1 energía)</button><button class="btn secondary" id="resetBtn">Reiniciar demo</button></div>
+<div class="hint" id="hint">Tocá una pieza y después otra vecina del mismo nivel para combinarlas.</div>
+</section>
+<section class="panel">
+<h2>🎯 MISIONES DE HOY</h2><div class="missions" id="missions"></div>
+</section>
+<section class="panel">
+<h2>🏝️ RESTAURÁ TU ISLA</h2>
+<div class="places" id="places"></div>
+</section>
+<div class="footer">Prototipo jugable local · El progreso se guarda en este navegador.</div>
+</main><div class="toast" id="toast"></div>
+<script>
+(function(){
+const KEY="isla_viva_demo_04";
+const icons={1:"🌱",2:"🌿",3:"🌼",4:"🦋",5:"🦊"};
+const names={1:"Brote",2:"Planta",3:"Flor",4:"Mariposa",5:"Zorrito"};
+const missions=[{id:"merge",name:"Combiná 3 piezas",target:3,reward:10},{id:"plant",name:"Sembrá 3 elementos",target:3,reward:15},{id:"restore",name:"Restaurá 1 lugar",target:1,reward:25}];
+const places=[{id:"garden",name:"Jardín",icon:"🌷",cost:25,xp:45},{id:"bridge",name:"Puente",icon:"🌉",cost:60,xp:70},{id:"sanctuary",name:"Santuario",icon:"🛖",cost:100,xp:100}];
+const initial=[1,1,0,2,0,0,2,0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0];
+let s,selected=-1,plantMode=false,timer=null;
+function fresh(){return {board:initial.slice(),petals:0,energy:20,lastEnergy:Date.now(),xp:0,merges:0,plants:0,restores:0,claimed:[],restored:[],creatures:[],level:1}}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.board)&&v.board.length===25)return v}catch(e){}return fresh()}
+s=load();
+function save(){s.lastEnergy=s.lastEnergy||Date.now();localStorage.setItem(KEY,JSON.stringify(s))}
+function addToast(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(timer);timer=setTimeout(()=>el.style.display="none",1900)}
+function energyTick(){const now=Date.now(),n=Math.floor((now-s.lastEnergy)/120000);if(n>0){s.energy=Math.min(20,s.energy+n);s.lastEnergy+=n*120000;save()}}
+function adjacent(a,b){return Math.abs(Math.floor(a/5)-Math.floor(b/5))+Math.abs(a%5-b%5)===1}
+function missionDone(id){return id==="merge"?s.merges>=3:id==="plant"?s.plants>=3:s.restores>=1}
+function render(){
+energyTick();
+document.getElementById("petals").textContent=s.petals;
+document.getElementById("energy").textContent=s.energy+"/20";
+document.getElementById("xp").textContent=s.xp+" XP";
+document.getElementById("islandName").textContent="Tu isla · Nivel "+s.level;
+document.getElementById("creatureCount").textContent="🐾 "+s.creatures.length+" criaturas";
+const b=document.getElementById("board");b.innerHTML="";
+s.board.forEach((v,i)=>{const el=document.createElement("button");el.className="cell"+(v===0?" empty":"")+(selected===i?" selected":"");el.type="button";el.innerHTML=v?(icons[v]||"✨")+"<small>"+(names[v]||"Rara")+"</small>":"＋";el.addEventListener("click",()=>tap(i));b.appendChild(el)});
+const m=document.getElementById("missions");m.innerHTML="";
+missions.forEach(q=>{const done=missionDone(q.id),claimed=s.claimed.includes(q.id);const row=document.createElement("div");row.className="mission";const label=document.createElement("span");label.textContent=q.name+" · "+(q.id==="merge"?s.merges:q.id==="plant"?s.plants:s.restores)+"/"+q.target+" · +"+q.reward+" 🌸";const btn=document.createElement("button");btn.textContent=claimed?"Cobrado":done?"Cobrar":"En progreso";btn.disabled=!done||claimed;btn.onclick=()=>{if(done&&!claimed){s.claimed.push(q.id);s.petals+=q.reward;save();render();addToast("¡Ganaste "+q.reward+" pétalos!")}};row.append(label,btn);m.appendChild(row)});
+const p=document.getElementById("places");p.innerHTML="";
+places.forEach(q=>{const done=s.restored.includes(q.id);const box=document.createElement("div");box.className="place";const title=document.createElement("div");title.innerHTML="<b>"+q.icon+"</b>"+q.name;const info=document.createElement("div");info.textContent=done?"Restaurado":"Costo "+q.cost+" 🌸";const btn=document.createElement("button");btn.textContent=done?"Completado":"Restaurar";btn.disabled=done||s.petals<q.cost||(places.findIndex(x=>x.id===q.id)>0&&!s.restored.includes(places[places.findIndex(x=>x.id===q.id)-1].id));btn.onclick=()=>restore(q);box.append(title,info,btn);p.appendChild(box)});
+document.getElementById("plantBtn").disabled=s.energy<1||!s.board.includes(0);
+}
+function tap(i){
+if(plantMode){if(s.board[i]!==0){addToast("Elegí una casilla vacía.");return}if(s.energy<1){addToast("No tenés energía.");return}s.board[i]=1;s.energy--;s.plants++;plantMode=false;selected=-1;save();render();addToast("¡Semilla plantada!");return}
+if(selected<0){selected=i;render();return}
+if(selected===i){selected=-1;render();return}
+const a=selected,b=i,va=s.board[a],vb=s.board[b];
+if(!adjacent(a,b)){selected=i;render();addToast("Elegí una casilla vecina.");return}
+if(va>0&&va===vb){s.board[a]=0;s.board[b]=Math.min(5,vb+1);s.petals+=5;s.xp+=10;s.merges++;if(s.board[b]>=4&&!s.creatures.includes(names[s.board[b]])){s.creatures.push(names[s.board[b]]);addToast("¡Descubriste "+names[s.board[b]]+"!")}s.level=Math.max(1,1+Math.floor(s.xp/100));selected=-1;save();render();addToast("¡Combinación! +5 pétalos y +10 XP");return}
+if(vb===0){s.board[b]=va;s.board[a]=0;selected=-1;save();render();return}
+selected=b;render();addToast("Combiná dos piezas del mismo nivel.");
+}
+function restore(q){const idx=places.findIndex(x=>x.id===q.id);if(idx>0&&!s.restored.includes(places[idx-1].id))return;if(s.petals<q.cost)return;s.petals-=q.cost;s.restored.push(q.id);s.xp+=q.xp;s.restores++;s.level=Math.max(1,1+Math.floor(s.xp/100));save();render();addToast(q.name+" restaurado. ¡Bien hecho!")}
+document.getElementById("plantBtn").onclick=()=>{plantMode=true;selected=-1;render();addToast("Ahora elegí una casilla vacía.")};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("¿Reiniciar todo el progreso de esta demo?")){s=fresh();selected=-1;plantMode=false;save();render();addToast("Demo reiniciada.")}};
+setInterval(()=>{const old=s.energy;energyTick();if(old!==s.energy)render()},5000);
+render();save();
+})();
+</script>
+</body></html>
